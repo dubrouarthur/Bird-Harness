@@ -1,6 +1,6 @@
-# Itération 34 en préparation · quand changer de stratégie
+# Itération 34 · quand changer de stratégie
 
-Le [dernier essai Qwen](../twelve/README.md) reste celui de la série 33. Les comparaisons ci-dessous servent à choisir les changements à tester. La version distribuée reste la 0.1.3.
+La [série 33](../twelve/README.md) établit le point de départ sur le terminal. La [comparaison publique](../next24/comparison.md) couvre les 24 tâches du panel élargi. Les comparaisons ci-dessous servent à choisir les changements à tester. La version distribuée reste la 0.1.3.
 
 ## Le nombre d’appels dépend du problème
 

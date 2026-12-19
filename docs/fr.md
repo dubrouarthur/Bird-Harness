@@ -24,9 +24,11 @@ Effort élevé · 585 essais par harnais · 18 ex æquo dans le premier groupe d
 | 33 · six ajouts | 9/18 | 0,57675 | 396,3 |
 | **33 · douze tâches** | 24/36 | 0,77786 | 274,0 |
 
+**Panel élargi à 24 tâches.** OpenHands SDK obtient le meilleur total observé sur cette sélection Terminal-Bench et DeepSWE avec 56/72. Bird n’a pas encore de résultat comparable sur 72 essais.
+
 Le candidat 33 recule sur les six tâches communes. La version distribuée conserve la série 31 avec une correction Git testée séparément.
 
-[25 harnais et scores par tâche](../bench/campaign/twelve/leaderboard.md) · [Courbes par benchmark](../bench/campaign/trends/README.md) · [Prochaine expérience](../bench/campaign/diagnostics34/README.md) · [Coûts et méthode](../bench/campaign/twelve/README.md) · [36 essais](../bench/campaign/twelve/trials.csv) · [Correction Git](../bench/campaign/git-review/README.md) · [Historique et bureautique](../bench/campaign/README.md)
+[25 harnais et scores par tâche](../bench/campaign/twelve/leaderboard.md) · [Courbes par benchmark](../bench/campaign/trends/README.md) · [24 tâches et 25 harnais](../bench/campaign/next24/comparison.md) · [Itération 34](../bench/campaign/diagnostics34/README.md) · [Coûts et méthode](../bench/campaign/twelve/README.md) · [36 essais](../bench/campaign/twelve/trials.csv) · [Correction Git](../bench/campaign/git-review/README.md) · [Historique et bureautique](../bench/campaign/README.md)
 <!-- /bird-progress -->
 
 ## Installer la commande

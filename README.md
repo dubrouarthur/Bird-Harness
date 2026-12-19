@@ -24,9 +24,11 @@ High effort · 585 trials per harness · 18 harnesses tied in the first resoluti
 | #33 · six additions | 9/18 | 0.57675 | 396.3 |
 | **#33 · all twelve** | 24/36 | 0.77786 | 274.0 |
 
+**Expanded reference · 24 tasks.** OpenHands SDK led this development subset with 56/72 across Terminal-Bench and DeepSWE. Bird has no comparable 72-trial result.
+
 Candidate #33 lost ground on the original six tasks. The distributed code keeps #31 with an independently tested Git fix.
 
-[25 harnesses and task scores](bench/campaign/twelve/leaderboard.md) · [Trends by benchmark](bench/campaign/trends/README.md) · [Next experiment](bench/campaign/diagnostics34/README.md) · [Costs and method](bench/campaign/twelve/README.md) · [36 attempts](bench/campaign/twelve/trials.csv) · [Git fix](bench/campaign/git-review/README.md) · [History and Office](bench/campaign/README.md)
+[25 harnesses and task scores](bench/campaign/twelve/leaderboard.md) · [Trends by benchmark](bench/campaign/trends/README.md) · [24 tasks and 25 harnesses](bench/campaign/next24/comparison.md) · [Iteration 34](bench/campaign/diagnostics34/README.md) · [Costs and method](bench/campaign/twelve/README.md) · [36 attempts](bench/campaign/twelve/trials.csv) · [Git fix](bench/campaign/git-review/README.md) · [History and Office](bench/campaign/README.md)
 <!-- /bird-progress -->
 
 ## Get started

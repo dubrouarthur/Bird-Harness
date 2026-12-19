@@ -1,6 +1,6 @@
 # Itération 34 — admissibilité des 12 ajouts DeepSWE 1.1
 
-**12 tâches présentes dans la sélection complète de 108. Aucune trajectoire ni note produite.** Le contrôle porte sur les métadonnées publiques. Il ne valide ni le démarrage des images, ni les couches du registre, ni le fonctionnement des vérificateurs.
+**12 tâches présentes dans la sélection complète de 108.** Les [résultats des 25 harnais sur les 24 tâches](comparison.md) donnent les cibles de qualité, de coût et de durée. Le contrôle de métadonnées décrit ici ne produit aucune note. Le contrôle porte sur les métadonnées publiques. Il ne valide ni le démarrage des images, ni les couches du registre, ni le fonctionnement des vérificateurs.
 
 La sélection provient des lignes `first_panel_size=24` et `benchmark=deep-swe` du [plan antérieur](../doubling.csv). Le script vérifie le [manifeste Harness Hub épinglé](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/b440a1d965b6a02f991521321de96a6c56d5c76d/hlb/data/benchmarks.json) et la [révision DeepSWE](https://github.com/datacurve-ai/deep-swe/tree/0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea/tasks). Aucune entrée exclue ou retirée. On compte quatre tâches Go, quatre TypeScript, trois Python et une Rust. JavaScript est absent de ce sous-ensemble.
 
