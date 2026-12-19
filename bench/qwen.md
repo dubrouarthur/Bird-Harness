@@ -50,12 +50,14 @@ The experimental run used 158 metered model requests costing USD 0.06849 and too
 
 ## Appendix · Three models on three separate tasks
 
+The [offline verifier correction](campaign/corrections.md) changes the Qwen and GLM results in this appendix. The main panel of nine tasks is unchanged.
+
 We planned three attempts per task at the smaller budget. The task mean weights each covered task equally, so it can differ from the raw fraction when the repetition counts vary. Control columns give passes out of nine for the three largest full-board macro values at each setting.
 
 | Model · effort | Bird passes | Task mean | All 3 | Any of 3 | Control 1 | Control 2 | Control 3 |
 |---|---:|---:|---:|---:|---|---|---|
-| Qwen4 35B A3B · high | 5/9 | 55.6% | 1/3 | 2/3 | Claude Code 8/9 | OpenHands SDK 9/9 | DeepSeek Harness 7/9 |
-| GLM-5.3-Flash · high | 4/9 | 44.4% | 1/3 | 2/3 | oppi 7/9 | Bionic 6/9 | goose 8/9 |
+| Qwen4 35B A3B · high | 7/9 | 77.8% | 1/3 | 3/3 | Claude Code 8/9 | OpenHands SDK 9/9 | DeepSeek Harness 7/9 |
+| GLM-5.3-Flash · high | 7/9 | 77.8% | 2/3 | 3/3 | oppi 7/9 | Bionic 6/9 | goose 8/9 |
 | Inkling 2 Mini · max | 1/4 | 33.3% | — | — | OpenCode 7/9 | oppi 9/9 | Cline 7/9 |
 
 * **Inkling 2 Mini is partial.** We excluded 5 infrastructure interruptions including provider rate limiting. Scored attempts covered 3 of 3 tasks (1–2 attempts per task). No task had three complete attempts, so the two reliability measures are unavailable. Interrupted attempts recorded an additional USD 0.01142 in model usage, excluded below.

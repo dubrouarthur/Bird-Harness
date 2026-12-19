@@ -1,5 +1,5 @@
 task,attempt,candidate,model,effort,protocol,verdict,stop,calls,prompt_tokens,output_tokens,usd_with_reserves,seconds
-cancel-async-tasks,1,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,fail,answer,55,601866,48555,0.02133106,531.043
+cancel-async-tasks,1,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,pass,answer,55,601866,48555,0.02133106,531.043
 constraints-scheduling,1,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,pass,answer,4,13384,3543,0.00143724,62.443
 sparql-university,1,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,fail,answer,11,66363,13443,0.00507718,152.353
 sqlite-db-truncate,1,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,fail,answer,10,32751,9525,0.00344293,125.177

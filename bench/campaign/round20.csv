@@ -1,5 +1,5 @@
 task,attempt,candidate,model,effort,protocol,verdict,stop,calls,prompt_tokens,output_tokens,usd_with_reserves,seconds
-cancel-async-tasks,1,347aeacba3ccf43b7e03c0dc916714f94707840bbac19a0ad0b9bae70fa085ad,Qwen4-35B-A3B,high,local-development-48,fail,answer,15,47360,16184,0.00570294,154.0
+cancel-async-tasks,1,347aeacba3ccf43b7e03c0dc916714f94707840bbac19a0ad0b9bae70fa085ad,Qwen4-35B-A3B,high,local-development-48,pass,answer,15,47360,16184,0.00570294,154.0
 chess-best-move,1,347aeacba3ccf43b7e03c0dc916714f94707840bbac19a0ad0b9bae70fa085ad,Qwen4-35B-A3B,high,local-development-48,fail,empty_output,33,328640,48638,0.01928324,306.6
 circuit-fibsqrt,1,347aeacba3ccf43b7e03c0dc916714f94707840bbac19a0ad0b9bae70fa085ad,Qwen4-35B-A3B,high,local-development-48,fail,empty_output,5,21776,49329,0.01526718,315.0
 constraints-scheduling,1,347aeacba3ccf43b7e03c0dc916714f94707840bbac19a0ad0b9bae70fa085ad,Qwen4-35B-A3B,high,local-development-48,pass,answer,5,19123,4524,0.00180007,32.0

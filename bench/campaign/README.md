@@ -3,54 +3,56 @@
 <!-- bird-progress -->
 ## Terminal-Bench 2.1 · comparaison locale · #26 → #27
 
-Qwen4-35B-A3B · Un essai par tâche, 1/4 → 3/4. Deux réussites en plus, 25 % d’appels supplémentaires. Aucun rang officiel.
+Qwen4-35B-A3B · 4 tâches × 3 tentatives par version. 9/12 → 10/12 après correction du vérificateur. Coût total 0.14005 → 0.10283 USD. Aucun rang officiel.
 
-[Coûts et méthode](./classic.md) · [CSV 26](./paired26.csv) · [CSV 27](./paired27.csv) · [Essais longs](./long-runs.md)
+[Coûts et méthode](./repetitions.md) · [CSV 26](./three26.csv) · [CSV 27](./three27.csv) · [Essais longs](./long-runs.md)
 
-![Terminal-Bench 2.1 · comparaison locale](./classic.svg)
+![Terminal-Bench 2.1 · comparaison locale](./repetitions.svg)
 
 ### Résultats locaux · Qwen4-35B-A3B · #22
 
-![Périmètres fixes · Code #20 7/18 · Office #22 14/24](./progress.svg)
+![Périmètres fixes · Code #20 8/18 · Office #22 14/24](./progress.svg)
 
 Le panel de code #21 couvre 34/195 tâches. Un tiret indique une mesure non comparable ou en attente. Le graphique conserve les 18 mêmes tâches de terminal et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.
 
 | Série | Code | PPTX | Word | Office | USD / fichier tenté | Office 70/30 |
 |---|---:|---:|---:|---:|---:|---:|
 | Base | 8/18 | 8/12 | 6/12 | 14/24 | 0.002398 | 96.95 |
-| #20 | 7/18 | 7/12 | 6/12 | 13/24 | 0.002705 | 88.90 |
+| #20 | 8/18 | 7/12 | 6/12 | 13/24 | 0.002705 | 88.90 |
 | #21 | — | 5/12 | 7/12 | 12/24 | 0.002154 | 90.00 |
 | #22 | — | 8/12 | 6/12 | 14/24 | 0.002407 | 96.85 |
 
 La référence du code est 67378cc et celle des documents est la série 2 standard. L’indice Office relatif additionne 70 × taux de réussite / meilleur taux et 30 × coût minimal / coût par essai. Il varie avec les séries incluses. Les contrôles natifs déterminent le score. Les PDF sont vérifiés séparément. Le temps local varie avec la charge. Une seule exécution de code par tâche ne permet pas de conclure à un gain général.
 
+[Rectificatif sur la préparation des tests et historique des corrections](corrections.md)
+
 ### Itération 20
 
 [Essais de code](round20.csv) · [Fichiers Office](../quality/round20/README.md)
 
-35/195 tâches abordées. 11/26 essais de code réussis avec vérification locale, 11 diagnostics hors score et 1 incidents techniques. Coût des deux séries publiées, réserves incluses, 0.62064 USD. Tests annexes exclus.
+35/195 tâches abordées. 12/26 essais de code réussis avec vérification locale, 11 diagnostics hors score et 1 incident technique. Coût des deux séries publiées, réserves incluses, 0.62064 USD. Tests annexes exclus.
 
 Panel complet.
 
 | Version | Réussites | Taux | Sorties vides | USD / essai | USD / réussite | s / essai | Appels / essai | Jetons / essai |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Base | 8/18 | 44,4 % | 4 | 0,01302 | 0,02930 | 228,7 | 24,0 | 245 862 |
-| #20 | 7/18 | 38,9 % | 5 | 0,01439 | 0,03700 | 248,2 | 24,4 | 274 477 |
+| #20 | 8/18 | 44,4 % | 5 | 0,01439 | 0,03237 | 248,2 | 24,4 | 274 477 |
 
-Évolution sur les 18 tâches communes de code, -5.6 points. Gains sur aucune tâche. Reculs sur largest-eigenval. Test exact de McNemar bilatéral, p = 1.000.
+Évolution sur les 18 tâches communes de code, +0.0 points. Gains sur cancel-async-tasks. Reculs sur largest-eigenval. Test exact de McNemar bilatéral, p = 1.000.
 
 ### Itération 21
 
 [Essais de code](round21.csv) · [Fichiers Office](../quality/round21/README.md)
 
-34/195 tâches abordées. 8/25 essais de code réussis avec vérification locale, 11 diagnostics hors score et 2 incidents techniques. Coût des deux séries publiées, réserves incluses, 0.54978 USD. Tests annexes exclus.
+34/195 tâches abordées. 9/25 essais de code réussis avec vérification locale, 11 diagnostics hors score et 2 incidents techniques. Coût des deux séries publiées, réserves incluses, 0.54978 USD. Tests annexes exclus.
 
 Panel incomplet. Tâches exclues des deux côtés pour incident technique, largest-eigenval. Pas de taux sur 18 pour ce candidat.
 
 | Version | Réussites | Taux | Sorties vides | USD / essai | USD / réussite | s / essai | Appels / essai | Jetons / essai |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| #20 | 7/17 | 41,2 % | 5 | 0,01432 | 0,03477 | 246,7 | 23,1 | 260 176 |
-| #21 | 6/17 | 35,3 % | 4 | 0,01237 | 0,03504 | 443,3 | 22,4 | 234 230 |
+| #20 | 8/17 | 47,1 % | 5 | 0,01432 | 0,03042 | 246,7 | 23,1 | 260 176 |
+| #21 | 7/17 | 41,2 % | 4 | 0,01237 | 0,03003 | 443,3 | 22,4 | 234 230 |
 
 Évolution sur les 17 tâches communes de code, -5.9 points. Gains sur aucune tâche. Reculs sur sqlite-db-truncate. Test exact de McNemar bilatéral, p = 1.000.
 
@@ -69,7 +71,7 @@ Une tâche correspond à une demande distincte. Un essai correspond à une exéc
 
 ## Versions évaluées et version distribuée
 
-La révision [5933523](https://github.com/dubrouarthur/Bird-Harness/tree/5933523e80c1addb174253170b4f7cbaa39570e2) ajoute le contrôle de progression sous supervision externe. Voir la [comparaison avec la version précédente](classic.md). Le client web garde ses protections habituelles. Les numéros de ligne sont produits dans les deux éditions depuis la série 26.
+La révision [5933523](https://github.com/dubrouarthur/Bird-Harness/tree/5933523e80c1addb174253170b4f7cbaa39570e2) ajoute le contrôle de progression sous supervision externe. Voir la [comparaison avec la version précédente](repetitions.md). Le client web garde ses protections habituelles. Les numéros de ligne sont produits dans les deux éditions depuis la série 26.
 
 La révision [a22fd01](https://github.com/dubrouarthur/Bird-Harness/tree/a22fd017ac142fec4192d1ac3a0389e3611f6b77) isole le [retour d’édition](edits/README.md) du candidat 23 sans ajouter sa règle d’inférence Git. Les effets sur le classement ne sont pas établis.
 

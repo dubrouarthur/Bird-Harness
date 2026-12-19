@@ -9,8 +9,8 @@ class Classic(unittest.TestCase):
     def test_paired_results(self):
         r = compare(self.a, self.b[::-1])
         self.assertEqual(r["gains"], ["sparql-university", "sqlite-db-truncate"])
-        self.assertFalse(r["losses"])
-        self.assertEqual(r["p"], 0.5)
+        self.assertEqual(r["losses"], ["cancel-async-tasks"])
+        self.assertEqual(r["p"], 1.0)
 
     def test_cannot_drop_or_duplicate_a_task(self):
         for b in (self.b[:-1], self.b + self.b[:1], self.b[:-1]+self.b[:1], self.a):

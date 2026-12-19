@@ -1,26 +1,28 @@
 # Bird · Terminal-Bench 2.1 · essais 26 et 27
 
-![Quatre tâches de terminal, une réussite puis trois](classic.svg)
+**Premier essai seulement.** Voir les [trois répétitions et le rectificatif sur la préparation du correcteur](repetitions.md). Le premier score de 1/4 pour la version 26 était erroné.
 
-**Deux tâches résolues en plus sur quatre, sans perte observée sur ces quatre cas.** La comparaison porte sur huit exécutions locales, une par tâche et par version. Le test exact de McNemar bilatéral donne p = 0,50. Ces observations ne suffisent pas à établir une supériorité générale de la nouvelle version. Aucun rang officiel de Bird.
+![Quatre tâches de terminal, deux réussites puis trois](classic.svg)
+
+**Une réussite nette de plus sur quatre, avec deux gains et un recul.** La comparaison porte sur huit exécutions locales, une par tâche et par version. Le test exact de McNemar bilatéral donne p = 1,00. Ces observations ne suffisent pas à établir une supériorité générale de la nouvelle version. Aucun rang officiel de Bird.
 
 | Tâche | Durée limite | [26](paired26.csv) | [27](paired27.csv) |
 |---|---:|---|---|
-| Annulation de tâches asynchrones | 900 s | Échec | Échec |
+| Annulation de tâches asynchrones | 900 s | Réussite | Échec |
 | Planification sous contraintes | 1 200 s | Réussite | Réussite |
 | Requête SPARQL | 900 s | Échec | Réussite |
 | Récupération d’une base SQLite tronquée | 900 s | Échec | Réussite |
 
 | Indicateur | 26 | 27 | Évolution |
 |---|---:|---:|---:|
-| Tâches réussies | 1/4 | 3/4 | +2 |
+| Tâches réussies | 2/4 | 3/4 | +1 |
 | Dépense totale observée, USD | 0,03129 | 0,03062 | −2,1 % |
-| Coût par réussite, USD | 0,03129 | 0,01021 | −67,4 % |
+| Coût par réussite, USD | 0,01564 | 0,01021 | −34,8 % |
 | Temps moyen, s | 217,8 | 195,3 | −10,3 % |
 | Appels moyens | 20 | 25 | +25,0 % |
 | Jetons moyens en entrée et sortie | 197 358 | 227 464 | +15,3 % |
 
-La baisse de dépense totale vient de la tâche asynchrone, qui a échoué deux fois. Les trois autres tâches ont chacune coûté plus cher et pris plus de temps en 27. Le nombre d’appels et le trafic total augmentent. Il faudra reproduire les gains en mesurant aussi les coûts à prix et cache comparables.
+La baisse de dépense totale vient de la tâche asynchrone, qui réussit uniquement pour la version 26 au premier essai. Les trois autres tâches ont chacune coûté plus cher et pris plus de temps en 27. Le nombre d’appels et le trafic total augmentent. La comparaison avec deux répétitions supplémentaires figure dans le rapport consolidé.
 
 ### Changement testé
 

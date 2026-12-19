@@ -1,0 +1,13 @@
+task,attempt,candidate,model,effort,protocol,verdict,stop,calls,prompt_tokens,output_tokens,usd_with_reserves,seconds
+cancel-async-tasks,1,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,pass,answer,55,601866,48555,0.02133106,531.043
+constraints-scheduling,1,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,pass,answer,4,13384,3543,0.00143724,62.443
+sparql-university,1,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,fail,answer,11,66363,13443,0.00507718,152.353
+sqlite-db-truncate,1,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,fail,answer,10,32751,9525,0.00344293,125.177
+cancel-async-tasks,2,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,pass,answer,14,60541,18871,0.00671424,136.699
+constraints-scheduling,2,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,pass,answer,7,30013,5401,0.00217672,29.42
+sparql-university,2,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,fail,stuck,51,550537,28636,0.01402681,234.929
+sqlite-db-truncate,2,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,pass,answer,34,311990,98722,0.03315937,423.529
+cancel-async-tasks,3,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,pass,answer,9,31389,16599,0.00543014,124.579
+constraints-scheduling,3,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,pass,answer,16,107221,8837,0.00404151,54.833
+sparql-university,3,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,pass,answer,75,1022021,41338,0.02180205,263.779
+sqlite-db-truncate,3,7c240e28089e7396ba06ced442f7f88a881dfd22f427dc7563b7d0606718df37,Qwen4-35B-A3B,high,local-task-clock-fp-unknown,pass,answer,15,89817,67176,0.02141063,280.628

@@ -3,15 +3,15 @@
 <!-- bird-progress -->
 ## Terminal-Bench 2.1 · comparaison locale · #26 → #27
 
-Qwen4-35B-A3B · Un essai par tâche, 1/4 → 3/4. Deux réussites en plus, 25 % d’appels supplémentaires. Aucun rang officiel.
+Qwen4-35B-A3B · 4 tâches × 3 tentatives par version. 9/12 → 10/12 après correction du vérificateur. Coût total 0.14005 → 0.10283 USD. Aucun rang officiel.
 
-[Coûts et méthode](../bench/campaign/classic.md) · [CSV 26](../bench/campaign/paired26.csv) · [CSV 27](../bench/campaign/paired27.csv) · [Essais longs](../bench/campaign/long-runs.md)
+[Coûts et méthode](../bench/campaign/repetitions.md) · [CSV 26](../bench/campaign/three26.csv) · [CSV 27](../bench/campaign/three27.csv) · [Essais longs](../bench/campaign/long-runs.md)
 
-![Terminal-Bench 2.1 · comparaison locale](../bench/campaign/classic.svg)
+![Terminal-Bench 2.1 · comparaison locale](../bench/campaign/repetitions.svg)
 
 ### Résultats locaux · Qwen4-35B-A3B · #22
 
-![Périmètres fixes · Code #20 7/18 · Office #22 14/24](../bench/campaign/progress.svg)
+![Périmètres fixes · Code #20 8/18 · Office #22 14/24](../bench/campaign/progress.svg)
 
 Le panel de code #21 couvre 34/195 tâches. Un tiret indique une mesure non comparable ou en attente. Le graphique conserve les 18 mêmes tâches de terminal et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.
 

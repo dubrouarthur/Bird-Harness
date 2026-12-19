@@ -21,5 +21,5 @@ L’[extension Oppi](https://github.com/huggingface/oppy) retourne les lignes mo
 
 * `all108` et `all87` désignent les deux séries complètes. Ne pas additionner leurs pourcentages sans préciser la pondération.
 * `initial18` correspond aux 18 tâches fixes du graphique. `fixed27` ajoute neuf tâches. `usable20` exclut la tâche dont la collecte de tests a échoué. `empty20` est une analyse sur les cinq sorties vides sélectionnées après observation.
-* Sur les 26 tâches de terminal effectivement notées localement dans la série 20, Bird réussit 11/26, Codex 60/78 et Kimi Code 57/78. Ces deux références sont issues de trois essais officiels par tâche. Les images, le matériel, le fournisseur et le nombre d’essais diffèrent. Aucune position officielle de Bird ne peut en être déduite.
+* Sur les 26 tâches de terminal effectivement notées localement dans la série 20, Bird réussit 12/26, Codex 60/78 et Kimi Code 57/78. Ces deux références sont issues de trois essais officiels par tâche. Les images, le matériel, le fournisseur et le nombre d’essais diffèrent. Aucune position officielle de Bird ne peut en être déduite.
 * Les mesures de coûts publiées pour Bird emploient les décomptes du fournisseur et les réserves non soldées. Le classement emploie les tarifs et les compteurs d’un autre proxy.

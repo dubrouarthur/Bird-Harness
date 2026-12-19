@@ -3,15 +3,15 @@
 <!-- bird-progress -->
 ## Terminal-Bench 2.1 · paired pilot · #26 → #27
 
-Qwen4-35B-A3B · One attempt per task, 1/4 → 3/4. Two additional passes, 25% more calls. No official rank.
+Qwen4-35B-A3B · 4 tasks × 3 attempts per version. 9/12 → 10/12 after correcting the verifier setup. Total cost 0.14005 → 0.10283 USD. No official rank.
 
-[Costs and method](bench/campaign/classic.md) · [CSV 26](bench/campaign/paired26.csv) · [CSV 27](bench/campaign/paired27.csv) · [Long runs](bench/campaign/long-runs.md)
+[Costs and method](bench/campaign/repetitions.md) · [CSV 26](bench/campaign/three26.csv) · [CSV 27](bench/campaign/three27.csv) · [Long runs](bench/campaign/long-runs.md)
 
-![Terminal-Bench 2.1 · paired pilot](bench/campaign/classic.svg)
+![Terminal-Bench 2.1 · paired pilot](bench/campaign/repetitions.svg)
 
 ### Local results · Qwen4-35B-A3B · #22
 
-![Fixed panels · Code #20 7/18 · Office #22 14/24](bench/campaign/progress.svg)
+![Fixed panels · Code #20 8/18 · Office #22 14/24](bench/campaign/progress.svg)
 
 Code #21 covers 34/195 tasks. A dash means no comparable score. The chart keeps the same 18 terminal tasks and 8 Office briefs across rounds. One run per coding task, three per Office brief. No official Harness Hub rank. The two baselines come from separate experiments.
 

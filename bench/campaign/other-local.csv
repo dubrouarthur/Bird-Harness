@@ -17,7 +17,7 @@ u9-test,polyglot-c-py,2,11a65e1c91c0faca2c4bb17564b3311f86886a8d24d927ca9bb352f3
 u9-test,distribution-search,3,11a65e1c91c0faca2c4bb17564b3311f86886a8d24d927ca9bb352f349898812,Qwen4-35B-A3B,high,local-development-48,pass,answer,7,18926,11056,0.00375179,45.0
 u9-test,llm-inference-batching-scheduler,3,11a65e1c91c0faca2c4bb17564b3311f86886a8d24d927ca9bb352f349898812,Qwen4-35B-A3B,high,local-development-48,fail,budget,49,843531,34296,0.02325794,906.4
 u9-test,polyglot-c-py,3,11a65e1c91c0faca2c4bb17564b3311f86886a8d24d927ca9bb352f349898812,Qwen4-35B-A3B,high,local-development-48,pass,answer,12,34417,7156,0.00287938,40.1
-u10-qwen,cancel-async-tasks,1,e1ba0cf9da8cbc017618563e92fb4b0a83f4f85fac90498186b2b9fa5dcee482,Qwen4-35B-A3B,high,local-development-48,fail,answer,14,57690,7551,0.0032042,42.9
+u10-qwen,cancel-async-tasks,1,e1ba0cf9da8cbc017618563e92fb4b0a83f4f85fac90498186b2b9fa5dcee482,Qwen4-35B-A3B,high,local-development-48,pass,answer,14,57690,7551,0.0032042,42.9
 u10-qwen,constraints-scheduling,1,e1ba0cf9da8cbc017618563e92fb4b0a83f4f85fac90498186b2b9fa5dcee482,Qwen4-35B-A3B,high,local-development-48,pass,answer,6,21718,6300,0.00235616,24.8
 u10-qwen,log-summary-date-ranges,1,e1ba0cf9da8cbc017618563e92fb4b0a83f4f85fac90498186b2b9fa5dcee482,Qwen4-35B-A3B,high,local-development-48,pass,answer,7,19719,1785,0.00100221,16.0
 u10-qwen,regex-log,1,e1ba0cf9da8cbc017618563e92fb4b0a83f4f85fac90498186b2b9fa5dcee482,Qwen4-35B-A3B,high,local-development-48,pass,answer,7,28596,52824,0.01658848,177.0

@@ -1,7 +1,7 @@
 task,attempt,candidate,model,effort,protocol,verdict,stop,calls,prompt_tokens,output_tokens,usd_with_reserves,seconds
 bn-fit-modify,1,559c02fb9c87ef22412a076bf3b45c32ec2cdda412140239f8c4bd12f1d70a5d,Qwen4-35B-A3B,high,local-development-48,fail,answer,28,215736,18304,0.00792122,156.0
 build-pmars,1,559c02fb9c87ef22412a076bf3b45c32ec2cdda412140239f8c4bd12f1d70a5d,Qwen4-35B-A3B,high,local-development-48,fail,answer,15,52294,2547,0.00172869,33.4
-cancel-async-tasks,1,559c02fb9c87ef22412a076bf3b45c32ec2cdda412140239f8c4bd12f1d70a5d,Qwen4-35B-A3B,high,local-development-48,fail,answer,38,279841,41218,0.01550784,804.4
+cancel-async-tasks,1,559c02fb9c87ef22412a076bf3b45c32ec2cdda412140239f8c4bd12f1d70a5d,Qwen4-35B-A3B,high,local-development-48,pass,answer,38,279841,41218,0.01550784,804.4
 chess-best-move,1,559c02fb9c87ef22412a076bf3b45c32ec2cdda412140239f8c4bd12f1d70a5d,Qwen4-35B-A3B,high,local-development-48,fail,empty_output,35,437125,67242,0.02799616,983.7
 circuit-fibsqrt,1,559c02fb9c87ef22412a076bf3b45c32ec2cdda412140239f8c4bd12f1d70a5d,Qwen4-35B-A3B,high,local-development-48,fail,empty_output,4,16061,32926,0.0102787,318.8
 cobol-modernization,1,559c02fb9c87ef22412a076bf3b45c32ec2cdda412140239f8c4bd12f1d70a5d,Qwen4-35B-A3B,high,local-development-48,pass,answer,42,456339,49551,0.02160564,289.6

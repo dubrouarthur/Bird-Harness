@@ -10,6 +10,7 @@ from pathlib import Path
 
 from evolution import ROOT, matrix, paired, read
 from expansion import audit
+import repetitions
 
 REPO = ROOT.parents[1]
 QUALITY = ROOT.parent / "quality"
@@ -74,7 +75,7 @@ def run():
     docs = office(QUALITY)
     rows = [("Base", paired(base, base)["after"], docs)]
     versions = sorted(ROOT.glob("round[0-9][0-9].csv"))
-    details = []
+    details = ["[Rectificatif sur la préparation des tests et historique des corrections](corrections.md)", ""]
     prev = base
     for f in versions:
         n = f.stem[5:]
@@ -90,10 +91,12 @@ def run():
         wins = summary["verdicts"].get("pass", 0)
         diag = summary["verdicts"].get("diagnostic", 0)
         combined = sum(float(r["usd_with_reserves"]) for r in records) + doc["cost"]
+        incidents = summary["verdicts"].get("infra", 0)
+        incident_text = "1 incident technique" if incidents == 1 else f"{incidents} incidents techniques"
         details.extend([f'### Itération {n}', '',
                         f'[Essais de code]({f.name}) · [Fichiers Office](../quality/{f.stem}/README.md)', '',
                         f'{attempted}/195 tâches abordées. {wins}/{scored} essais de code réussis avec vérification locale, '
-                        f'{diag} diagnostics hors score et {summary["verdicts"].get("infra", 0)} incidents techniques. '
+                        f'{diag} diagnostics hors score et {incident_text}. '
                         f'Coût des deux séries publiées, réserves incluses, {combined:.5f} USD. Tests annexes exclus.', '',
                         ("Panel incomplet. Tâches exclues des deux côtés pour incident technique, "
                          + ", ".join(pair["excluded"]) + ". Pas de taux sur 18 pour ce candidat."
@@ -125,6 +128,10 @@ def run():
         lines.append(f'| {name} | {score} | {o["ppt"]}/12 | {o["word"]}/12 | {o["passed"]}/24 | {o["cost"]/24:.6f} | {index:.2f} |')
     last = rows[-1]
     code = next(row for row in reversed(rows) if row[1])
+    prev_run, cur_run = (repetitions.summarize(read(f"three{n}.csv"), read(f"paired{n}.csv")) for n in (26,27))
+    repetitions.visual(prev_run, cur_run)
+    ratio = f'{prev_run["wins"]}/12 → {cur_run["wins"]}/12'
+    costs = f'{prev_run["cost"]:.5f} → {cur_run["cost"]:.5f} USD'
     for path in ("README.md", "docs/fr.md", "bench/README.md", "bench/resultats.md",
                  "bench/quality/README.md", "bench/campaign/README.md"):
         target = REPO / path
@@ -142,13 +149,13 @@ def run():
                     "Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.")
         more = "Trials, cost and changes" if en else "Essais, coûts et évolution"
         comparison = ("Terminal-Bench 2.1 · paired pilot" if en else "Terminal-Bench 2.1 · comparaison locale")
-        outcome = ("Qwen4-35B-A3B · One attempt per task, 1/4 → 3/4. Two additional passes, 25% more calls. No official rank."
-                   if en else "Qwen4-35B-A3B · Un essai par tâche, 1/4 → 3/4. Deux réussites en plus, 25 % d’appels supplémentaires. Aucun rang officiel.")
+        outcome = (f"Qwen4-35B-A3B · 4 tasks × 3 attempts per version. {ratio} after correcting the verifier setup. Total cost {costs}. No official rank."
+                   if en else f"Qwen4-35B-A3B · 4 tâches × 3 tentatives par version. {ratio} après correction du vérificateur. Coût total {costs}. Aucun rang officiel.")
         links = (("Costs and method", "Long runs") if en else ("Coûts et méthode", "Essais longs"))
         text = [f"## {comparison} · #26 → #27", "", outcome, "",
-                f"[{links[0]}]({link}/classic.md) · [CSV 26]({link}/paired26.csv) · [CSV 27]({link}/paired27.csv) · [{links[1]}]({link}/long-runs.md)", ""]
+                f"[{links[0]}]({link}/repetitions.md) · [CSV 26]({link}/three26.csv) · [CSV 27]({link}/three27.csv) · [{links[1]}]({link}/long-runs.md)", ""]
         if path in {"README.md", "bench/campaign/README.md", "docs/fr.md"}:
-            text += [f"![{comparison}]({link}/classic.svg)", ""]
+            text += [f"![{comparison}]({link}/repetitions.svg)", ""]
         text += [f'### {heading} · Qwen4-35B-A3B · {last[0]}', '', f'![{label} · Code {code[0]} {code[1]["passed"]}/18 · Office {last[0]} {last[2]["passed"]}/24]({link}/progress.svg)', '', note, '']
         if target == ROOT / "README.md":
             text += lines + ['', 'La référence du code est 67378cc et celle des documents est la série 2 standard. '
