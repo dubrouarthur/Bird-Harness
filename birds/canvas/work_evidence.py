@@ -277,23 +277,17 @@ def review(project: dict, mem: dict, lang: str, step: int, limit: int) -> str:
         "file. After a fix, repeat the check. Once the requirements hold, finish instead of polishing further.")
 
 
-def restart_goal(lang: str, pivot: bool, changed: bool) -> str:
+def restart_goal(lang: str, changed: bool) -> str:
     """A distinct next objective without quoting or replaying untrusted tool data."""
     if lang == "fr":
-        if pivot:
-            return ("Change de méthode. Isole un exemple minimal qui distingue deux hypothèses. "
-                    "Essaie uniquement cet exemple avec un outil autorisé, puis utilise le résultat. "
-                    "Si aucun essai sûr n’est possible, indique le point précis qui bloque.")
-        return ("Garde les changements. Vérifie une propriété du résultat sur un seul exemple." if changed else
-                "Décompose la tâche. Commence par une action courte sur le cas le plus simple. "
-                "Diffère l’optimisation et respecte les demandes de lecture seule.")
-    if pivot:
-        return ("Switch methods. Pick a tiny input that distinguishes two hypotheses. "
-                "Use one permitted tool to check only that example, then use its result. "
-                "If no safe experiment is possible, identify the exact blocker.")
-    return ("Keep existing changes. Test one property of the saved result on a single example." if changed else
-            "Split the task. Emit a short tool call for the simplest case first. "
-            "Defer optimization and honor read-only requests.")
+        goal = ("Garde les changements. Vérifie une propriété du résultat sur un seul exemple." if changed else
+                "Isole un exemple minimal qui distingue deux hypothèses. Diffère l’optimisation.")
+        return goal + (" Commence par cet essai avec un outil autorisé. Respecte la lecture seule. "
+                       "Si aucun essai sûr n’est possible, indique le point précis qui bloque.")
+    goal = ("Keep existing changes. Test one property of the saved result on a single example." if changed else
+            "Pick a tiny input that distinguishes two hypotheses. Defer optimization.")
+    return goal + (" Start with one permitted tool call to check only that example. Honor read-only requests. "
+                   "If no safe experiment is possible, identify the exact blocker.")
 
 
 def reserve_goal(lang: str, left: int) -> str:

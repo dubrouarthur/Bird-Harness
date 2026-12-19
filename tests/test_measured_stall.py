@@ -30,9 +30,9 @@ def _replay(monkeypatch, *, mode="", steps=10, recover=True, first=8192, second=
         return {"head": "after" if writes else "base", "output": "untrusted diagnostic"}
 
     change = _action("project_write", path="fixture.txt", content="one", append=True)
-    data = [(change, "tool_calls", 10), ({}, "length", first), ({}, "length", second)]
+    data = [(change, "tool_calls", 10), ({}, "length", first)]
     if not recover:
-        data += [({}, "length", 8192)]
+        data += [({}, "length", second)]
     else:
         data += [(change, "tool_calls", 10), ({"content": "Saved"}, "stop", 4)]
 
@@ -50,30 +50,30 @@ def _replay(monkeypatch, *, mode="", steps=10, recover=True, first=8192, second=
     return out, sent
 
 
-def test_two_metered_cuts_change_objective_without_duplicate_append(monkeypatch):
+def test_metered_cut_changes_objective_without_duplicate_append(monkeypatch):
     result, sent = _replay(monkeypatch)
-    assert result["stop"] == "answer" and len(sent) == 5
+    assert result["stop"] == "answer" and len(sent) == 4
     assert "Keep existing changes" in sent[2]["messages"][-1]["content"]
-    goal = sent[3]["messages"][-1]["content"]
-    assert "Switch methods" in goal and "fixture.txt" not in goal and "untrusted" not in goal
+    goal = sent[2]["messages"][-1]["content"]
+    assert "one permitted tool call" in goal and "fixture.txt" not in goal and "untrusted" not in goal
     assert "Append once" in json.dumps(sent[3])
 
 
-def test_third_empty_never_enters_a_retry_loop(monkeypatch):
+def test_second_empty_never_enters_a_retry_loop(monkeypatch):
     result, sent = _replay(monkeypatch, recover=False)
-    assert result["stop"] == "empty_output" and len(sent) == 4
+    assert result["stop"] == "empty_output" and len(sent) == 3
 
 
 @pytest.mark.parametrize("opts", [
     {"steps": 4}, {"mode": "tainted"}, {"mode": "unsaved"}, {"mode": "ask_runs"},
     {"mode": "low"}, {"first": 0}, {"second": 0}, {"first": 128}, {"second": 1024},
 ])
-def test_no_extra_step_without_both_measurements_or_room(monkeypatch, opts):
-    result, sent = _replay(monkeypatch, **opts)
+def test_no_additional_spend_on_stall(monkeypatch, opts):
+    result, sent = _replay(monkeypatch, recover=False, **opts)
     assert result["stop"] == "empty_output" and len(sent) == 3
 
 
 @pytest.mark.parametrize("lang", ["fr", "en"])
 def test_scoped_recovery_notes(lang):
     assert "3" in work_evidence.reserve_goal(lang, 3)
-    assert len({work_evidence.restart_goal(lang, p, c) for p in (False, True) for c in (False, True)}) == 3
+    assert len({work_evidence.restart_goal(lang, c) for c in (False, True)}) == 2

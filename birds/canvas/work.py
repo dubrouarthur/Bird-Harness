@@ -1457,7 +1457,7 @@ class Loop:
                 and (not (self.project.get("last_run") or {}).get("unverified"))
             )
 
-        def prepare_recovery(*, empty_length=False, measured=False, pivot=False):
+        def prepare_recovery(*, empty_length=False, measured=False):
             remember_effects()
             if self.project.get("made"):
                 mem["artifact_reminder_head"] = self.project.get("head")
@@ -1502,7 +1502,7 @@ class Loop:
                     elif receipt.get("ok") is False:
                         note += "The last command failed. Resolve the cause before continuing."
             if measured:
-                note += " " + work_evidence.restart_goal(lang, pivot, bool(self.project.get("made")))
+                note += " " + work_evidence.restart_goal(lang, bool(self.project.get("made")))
             messages.append({"role": "user", "content": harness_note(note)})
 
         def inspect_unfinished_page(error):
@@ -1649,7 +1649,6 @@ class Loop:
                     mem.pop("resume_effects", None)
                     mem.pop("resuming_empty", None)
                     mem.pop("compact_empty_step", None)
-                    mem.pop("measured_stall", None)
                     if mem.get("asset_recovery"):
                         mem["asset_recovery"] = "done"
                     unproven_page = repeated_call = None
@@ -1715,13 +1714,23 @@ class Loop:
                     and (not mem.get("resuming_empty"))
                 ):
                     remaining = min(policy.execs - policy.ran, left_n)
-                    milestone = "final" if remaining <= 6 else "early" if remaining <= 12 or gen >= 24 else ""
+                    milestone = (
+                        "final"
+                        if remaining <= 6
+                        else "early"
+                        if remaining <= 12 or gen >= 24
+                        else "scope"
+                        if gen >= 10 and (not self.project.get("made"))
+                        else ""
+                    )
                     if milestone and remaining >= 2 and (not mem.get("git_" + milestone)):
                         mem["git_" + milestone] = True
                         if notice := check():
                             limit = (
                                 f"At most {remaining} more single-command steps. " if remaining <= 12 else ""
                             )
+                            if milestone == "scope":
+                                limit += "Turn the requirement into a focused regression case. Work from the failing observation to the smallest relevant implementation. "
                             guidance = " ".join(
                                 filter(
                                     None,
@@ -1918,7 +1927,6 @@ class Loop:
                         messages.append({"role": "user", "content": harness_note(MALFORMED[lang])})
                         continue
                 resuming_empty = mem.pop("resuming_empty", False)
-                previous_stall = mem.pop("measured_stall", False)
                 if not calls:
                     incomplete = (
                         mem["partial"]
@@ -1933,17 +1941,7 @@ class Loop:
                         or (incomplete and reason in (None, "stop"))
                     ):
                         measured = measured_stall(out)
-                        pivot = (
-                            resuming_empty
-                            and measured
-                            and previous_stall
-                            and (not mem.get("pivoted"))
-                            and (gen + 2 <= policy.max_steps)
-                            and (policy.out_tokens - tokens_out() >= 4096)
-                            and (policy.ran < policy.execs)
-                            and (not (box is not None and box.waiting()))
-                        )
-                        if resuming_empty and (not pivot) or budget_left():
+                        if resuming_empty or budget_left():
                             written = [p for p, did in mem["files"].items() if did != "delete"]
                             shown = ", ".join(written[-4:]) + (" …" if len(written) > 4 else "")
                             return finish(
@@ -1953,11 +1951,7 @@ class Loop:
                                 else reflexion.EMPTY_RESULT[lang],
                             )
                         mem["plain"] = mem["resuming_empty"] = True
-                        if pivot:
-                            mem["pivoted"] = True
-                        elif measured:
-                            mem["measured_stall"] = True
-                        prepare_recovery(empty_length=reason == "length", measured=measured, pivot=pivot)
+                        prepare_recovery(empty_length=reason == "length", measured=measured)
                         continue
                     messages.append(
                         {"role": "assistant", "content": said, "reasoning_content": parsed["reasoning"]}
