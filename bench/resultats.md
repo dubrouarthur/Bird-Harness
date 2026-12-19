@@ -73,3 +73,11 @@ Six demandes distinctes en français et anglais. Chaque fichier rouvert doit sat
 Les cinq fichiers absents concernent la note Word en anglais. La sixième erreur concerne la couverture et la géométrie d’une présentation. La relance ne démontre aucun gain et reste optionnelle. Les contrôles automatisés ne garantissent pas la qualité esthétique. Les six tâches ne couvrent pas les traductions PDF.
 
 [Grilles de contrôle et données](documents/README.md) · [Intervalles à 95 % et coûts](documents/report.json)
+
+### Deuxième série de documents
+
+[Huit nouveaux briefs et les résultats détaillés](quality/README.md) · [Graphique](quality/quality.svg) · [Contrôles par fichier](quality/checks.jsonl)
+
+48 fichiers sur 48 s’ouvrent et s’exportent avec LibreOffice. Les critères de contenu et de structure de la première grille sont satisfaits pour 14/24 documents en configuration standard et 13/24 avec une consigne de vérification indépendante. Trois tolérances ajoutées après inspection changent le verdict de 14 fichiers. Les deux lectures sont conservées. Aucune des deux ne mesure à elle seule la qualité visuelle.
+
+![Deuxième série, PowerPoint et Word](quality/quality.svg)

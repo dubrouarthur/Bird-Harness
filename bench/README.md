@@ -1,5 +1,7 @@
 # Bird benchmark kit
 
+[Results and costs in French](resultats.md) · [Second Office series and native checks](quality/README.md) · [OfficeRL editing inputs](quality/officerl.md)
+
 [Qwen4 35B on nine coding tasks](qwen.md) · [Document benchmark and 70/30 scoring](documents/README.md)
 
 The coding and document panels remain separate. The original four-task protocol appears below.

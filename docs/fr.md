@@ -109,3 +109,16 @@ Sur quatre tâches de Terminal-Bench 2.1, Bird a réussi **une tâche sur quatre
 [Résultats détaillés et coûts](../bench/pilot.md) · [Classement de référence](../bench/ranking.md) · [Protocole](../bench/README.md) · [Méthode et travaux antérieurs](prior-art.md)
 
 [Licence Apache 2.0](../LICENSE)
+
+## Vérifier un livrable avec la version de développement
+
+Depuis les sources de la branche principale, deux commandes permettent de tester la structure des fichiers natifs.
+
+```sh
+bird check bilan.pptx --slides 7 --charts 1
+bird check rapport.docx --tables 2
+```
+
+La première commande attend sept diapositives et au moins un graphique natif avec des données numériques. Une image seule ne suffit pas. La seconde attend deux tableaux natifs avec du texte dans le corps du document. La qualité graphique et l’exactitude du contenu restent à contrôler.
+
+[Résultats Qwen4 et bureautique](../bench/resultats.md) · [Grille PowerPoint et Word](../bench/quality/README.md)
