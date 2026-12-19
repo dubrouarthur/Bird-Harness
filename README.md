@@ -59,3 +59,5 @@ Apache License 2.0
 ## Failure recovery
 
 Bird treats a native call batch as one proposal. If a call is incomplete or ambiguous, the batch is discarded before any of its tools run. A provider refusal tied to a context limit can shorten the next reply while retaining completed edits. A Python traceback can trigger one request to verify the result even when a later shell command returned zero. This cue is advisory. It never grants automatic replay of a script. When the metered evaluator requests a trajectory, Bird records the last completed action before proceeding.
+
+Version 0.1.1 also detects unhandled Node.js failures in direct script runs when the full stack and runtime footer are present. A subsequent successful command can otherwise mask the failure. Bird asks for a review once and never uses the diagnostic to replay code.
