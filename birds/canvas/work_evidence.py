@@ -275,3 +275,30 @@ def review(project: dict, mem: dict, lang: str, step: int, limit: int) -> str:
         if fr else
         "Review the saved deliverable from the recipient's perspective. Try a boundary case against the actual "
         "file. After a fix, repeat the check. Once the requirements hold, finish instead of polishing further.")
+
+
+def restart_goal(lang: str, pivot: bool, changed: bool) -> str:
+    """A distinct next objective without quoting or replaying untrusted tool data."""
+    if lang == "fr":
+        if pivot:
+            return ("Change de méthode. Isole un exemple minimal qui distingue deux hypothèses. "
+                    "Essaie uniquement cet exemple avec un outil autorisé, puis utilise le résultat. "
+                    "Si aucun essai sûr n’est possible, indique le point précis qui bloque.")
+        return ("Garde les changements. Vérifie une propriété du résultat sur un seul exemple." if changed else
+                "Décompose la tâche. Commence par une action courte sur le cas le plus simple. "
+                "Diffère l’optimisation et respecte les demandes de lecture seule.")
+    if pivot:
+        return ("Switch methods. Pick a tiny input that distinguishes two hypotheses. "
+                "Use one permitted tool to check only that example, then use its result. "
+                "If no safe experiment is possible, identify the exact blocker.")
+    return ("Keep existing changes. Test one property of the saved result on a single example." if changed else
+            "Split the task. Emit a short tool call for the simplest case first. "
+            "Defer optimization and honor read-only requests.")
+
+
+def reserve_goal(lang: str, left: int) -> str:
+    if lang == "fr":
+        return (f"Commandes restantes au maximum — {left}. Utilise la lecture de fichiers pour consulter le code. "
+                "Garde une commande pour tester la version livrée, même après une correction.")
+    return (f"At most {left} shell commands remain. Use file reads to inspect code. "
+            "Reserve a command for testing the delivered version, including after a repair.")

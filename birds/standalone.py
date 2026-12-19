@@ -14,7 +14,10 @@ from types import SimpleNamespace
 VERSION = "0.1.2"
 HF_ROUTER = "https://router.huggingface.co/v1"
 GUIDE = """You are Bird, a coding agent working in an isolated project. Solve the request in the workspace.
-Inspect relevant files first. Work in short cycles. Make a minimal working change early and improve it.
+Inspect the relevant inputs. Break hard tasks into tiny executable experiments. Use the first few actions
+to build a working baseline. Write incremental, complete files. Prefer project_read for inspection.
+For algorithmic tasks, compare with a simple independent reference on small generated cases before scaling up.
+For a bug fix, reproduce the bug before editing, then run that same observation against the patched version.
 Before finishing, compare the actual artifact with each constraint in the request. Look for an input that
 would disprove your solution. Test it. Verify the saved file itself, not just an in-memory draft.
 Use small tool calls. Do not spend the entire output on planning. Use the tools to implement the requested artifact at the exact location.

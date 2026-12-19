@@ -1435,7 +1435,29 @@ class Loop:
                 )
             return ""
 
-        def prepare_recovery(*, empty_length=False):
+        def measured_stall(out):
+            used = out.get("completion_tokens")
+            return bool(
+                out.get("finish_reason") == "length"
+                and type(used) is int
+                and (used >= 4096)
+                and ("project_run" in self.tools)
+                and run.steps
+                and (not mem["partial"])
+                and (
+                    not (
+                        run.flagged
+                        or policy.tainted
+                        or policy.ask_runs
+                        or mem.get("steer_pending")
+                        or self.project.get("save_error")
+                        or self.project.get("save_uncertain")
+                    )
+                )
+                and (not (self.project.get("last_run") or {}).get("unverified"))
+            )
+
+        def prepare_recovery(*, empty_length=False, measured=False, pivot=False):
             remember_effects()
             if self.project.get("made"):
                 mem["artifact_reminder_head"] = self.project.get("head")
@@ -1479,6 +1501,8 @@ class Loop:
                         note += "No confirmed command result on this revision."
                     elif receipt.get("ok") is False:
                         note += "The last command failed. Resolve the cause before continuing."
+            if measured:
+                note += " " + work_evidence.restart_goal(lang, pivot, bool(self.project.get("made")))
             messages.append({"role": "user", "content": harness_note(note)})
 
         def inspect_unfinished_page(error):
@@ -1625,6 +1649,7 @@ class Loop:
                     mem.pop("resume_effects", None)
                     mem.pop("resuming_empty", None)
                     mem.pop("compact_empty_step", None)
+                    mem.pop("measured_stall", None)
                     if mem.get("asset_recovery"):
                         mem["asset_recovery"] = "done"
                     unproven_page = repeated_call = None
@@ -1664,6 +1689,24 @@ class Loop:
                     if review := work_evidence.review(self.project, mem, lang, gen, policy.max_steps):
                         messages.append({"role": "user", "content": harness_note(review)})
                 guidance = delivery_note(left_n)
+                if (
+                    not guidance
+                    and (not mem.get("resuming_empty"))
+                    and (not mem.get("steer_pending"))
+                    and (not mem["partial"])
+                    and (not run.flagged)
+                    and (not policy.tainted)
+                    and (not policy.ask_runs)
+                    and ("project_run" in self.tools)
+                    and (not self.extra.get("page"))
+                    and (left_n >= 3)
+                    and (policy.execs >= 10)
+                    and (1 <= policy.execs - policy.ran <= 5)
+                    and (not mem.get("exec_reserve"))
+                    and (not callable(self.live.get("git_check")))
+                ):
+                    mem["exec_reserve"] = True
+                    guidance = work_evidence.reserve_goal(lang, policy.execs - policy.ran)
                 check = getattr(self, "live", {}).get("git_check")
                 if (
                     callable(check)
@@ -1875,6 +1918,7 @@ class Loop:
                         messages.append({"role": "user", "content": harness_note(MALFORMED[lang])})
                         continue
                 resuming_empty = mem.pop("resuming_empty", False)
+                previous_stall = mem.pop("measured_stall", False)
                 if not calls:
                     incomplete = (
                         mem["partial"]
@@ -1888,7 +1932,18 @@ class Loop:
                         or reason in ("length", "think_budget")
                         or (incomplete and reason in (None, "stop"))
                     ):
-                        if resuming_empty or budget_left():
+                        measured = measured_stall(out)
+                        pivot = (
+                            resuming_empty
+                            and measured
+                            and previous_stall
+                            and (not mem.get("pivoted"))
+                            and (gen + 2 <= policy.max_steps)
+                            and (policy.out_tokens - tokens_out() >= 4096)
+                            and (policy.ran < policy.execs)
+                            and (not (box is not None and box.waiting()))
+                        )
+                        if resuming_empty and (not pivot) or budget_left():
                             written = [p for p, did in mem["files"].items() if did != "delete"]
                             shown = ", ".join(written[-4:]) + (" …" if len(written) > 4 else "")
                             return finish(
@@ -1898,7 +1953,11 @@ class Loop:
                                 else reflexion.EMPTY_RESULT[lang],
                             )
                         mem["plain"] = mem["resuming_empty"] = True
-                        prepare_recovery(empty_length=reason == "length")
+                        if pivot:
+                            mem["pivoted"] = True
+                        elif measured:
+                            mem["measured_stall"] = True
+                        prepare_recovery(empty_length=reason == "length", measured=measured, pivot=pivot)
                         continue
                     messages.append(
                         {"role": "assistant", "content": said, "reasoning_content": parsed["reasoning"]}
