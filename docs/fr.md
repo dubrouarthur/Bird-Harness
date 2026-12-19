@@ -19,13 +19,13 @@ Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer
 
 | Banc | Tirage | Tâches couvertes | Essais notés | Réussis | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10,34 % | 3/87 · 3,45 % | 15/27 | 8 | 53,33 % |
-| DeepSWE 1.1 | 11/108 · 10,19 % | 1/108 · 0,93 % | 15/33 | 0 | 0,00 % |
-| **Ensemble** | 20/195 · 10,26 % | 4/195 · 2,05 % | 30/60 | 8 | — |
+| Terminal-Bench 2.1 | 9/87 · 10,34 % | 6/87 · 6,90 % | 21/27 | 11 | 52,38 % |
+| DeepSWE 1.1 | 11/108 · 10,19 % | 2/108 · 1,85 % | 23/33 | 0 | 0,00 % |
+| **Ensemble** | 20/195 · 10,26 % | 8/195 · 4,10 % | 44/60 | 11 | — |
 
-Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. [Incidents techniques exclus](../bench/campaign/random20/incidents35.csv) · 0 remplacés, 12 en attente. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
+Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. [Incidents techniques exclus](../bench/campaign/random20/incidents35.csv) · 6 remplacés, 6 en attente. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
 
-[Comparaison](../bench/campaign/random20/scores.md) · [Tirage figé](../bench/campaign/random20/) · [Essais Bird 35](../bench/campaign/random20/trials35.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
+[Comparaison](../bench/campaign/random20/scores.md) · [Audit Git et variantes](../bench/campaign/random20/experiments.md) · [Tirage figé](../bench/campaign/random20/) · [Essais Bird 35](../bench/campaign/random20/trials35.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
 
 ### Pilote de développement · mêmes tâches pour les deux versions
 
@@ -107,7 +107,7 @@ Effort élevé · 585 essais par harnais · 18 ex æquo dans le premier groupe d
 
 **Panel élargi à 24 tâches.** OpenHands SDK obtient le meilleur total observé sur cette sélection Terminal-Bench et DeepSWE avec 56/72. Bird n’a pas encore de résultat comparable sur 72 essais.
 
-La version 0.1.4 intègre les changements testés en série 35. La série 34 complète et les nouvelles expériences Git restent à l’étude.
+La CLI 0.1.5 conserve la boucle évaluée en version 0.1.4 (série 35). Les changements du terminal ne donnent pas lieu à un nouveau score.
 
 [25 harnais et scores par tâche](../bench/campaign/twelve/leaderboard.md) · [Courbes par benchmark](../bench/campaign/trends/README.md) · [24 tâches et 25 harnais](../bench/campaign/next24/comparison.md) · [Itération 34](../bench/campaign/diagnostics34/README.md) · [Coûts et méthode](../bench/campaign/twelve/README.md) · [36 essais](../bench/campaign/twelve/trials.csv) · [Correction Git](../bench/campaign/git-review/README.md) · [Historique et bureautique](../bench/campaign/README.md)
 

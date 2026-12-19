@@ -1,5 +1,7 @@
 # Bird Harness · Historique des évaluations
 
+[Tirage aléatoire sur les deux bancs](../random20/scores.md) · [Audit Git et prototypes](../random20/experiments.md)
+
 **Après extension à huit tâches, Bird passe de 17 à 18 réussites sur 24, soit 75 % et une 13ᵉ place ex æquo sur 26 à titre indicatif.** La [comparaison élargie](../round35/expanded.md) inclut les quatre tâches du pilote. Sur ces huit tâches, Copilot CLI, ZCode et mini-swe-agent obtiennent chacun 21 réussites sur 24. Le [tirage aléatoire sur 20 tâches](../random20/scores.md) se poursuit séparément. Les environnements diffèrent. Bird n’a pas de rang officiel sur [Harness Hub 0.1.19](../../ranking.md).
 
 ## Code avec Qwen4‑35B‑A3B, effort élevé

@@ -1,5 +1,7 @@
 # Qwen4‑35B‑A3B · échantillon aléatoire enregistré
 
+[Audit des dépôts, vérifications et variantes expérimentales](experiments.md)
+
 **Cible minimale par itération** — 20 des 195 tâches du [classement de référence](https://huggingface.co/spaces/harness-hub/harness-leaderboard/tree/b440a1d965b6a02f991521321de96a6c56d5c76d), avec trois essais indépendants par tâche et par version. Départ sur Bird 0.1.4, effort élevé. La première mesure prévue utilise le fournisseur Pearl Research, différent de l’infrastructure du classement. Aucun rang officiel.
 
 | Banc | Population | Tâches tirées | Part prévue | Essais prévus |

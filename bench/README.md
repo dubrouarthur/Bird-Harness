@@ -7,13 +7,13 @@
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10.34 % | 3/87 · 3.45 % | 15/27 | 8 | 53.33 % |
-| DeepSWE 1.1 | 11/108 · 10.19 % | 1/108 · 0.93 % | 15/33 | 0 | 0.00 % |
-| **Overall** | 20/195 · 10.26 % | 4/195 · 2.05 % | 30/60 | 8 | — |
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 6/87 · 6.90 % | 21/27 | 11 | 52.38 % |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 2/108 · 1.85 % | 23/33 | 0 | 0.00 % |
+| **Overall** | 20/195 · 10.26 % | 8/195 · 4.10 % | 44/60 | 11 | — |
 
-Three grades complete a task. Scores are provisional until all 60 trials are graded. The final score weights both suites equally. [Excluded technical incidents](campaign/random20/incidents35.csv) · 0 replaced, 12 unresolved. Inference charges are incomplete. No cost or combined ranking.
+A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](campaign/random20/incidents35.csv) · 6 replaced, 6 unresolved. Inference charges are incomplete. No cost or combined ranking.
 
-[Comparison](campaign/random20/scores.md) · [Frozen draw](campaign/random20/) · [Bird 35 receipts](campaign/random20/trials35.csv) · Independent runs on Hugging Face. No official rank.
+[Comparison](campaign/random20/scores.md) · [Git audit and pilots](campaign/random20/experiments.md) · [Frozen draw](campaign/random20/) · [Bird 35 receipts](campaign/random20/trials35.csv) · Independent runs on Hugging Face. No official rank.
 
 ### Development pilot · same tasks for both versions
 
@@ -95,7 +95,7 @@ High effort · 585 trials per harness · 18 harnesses tied in the first resoluti
 
 **Expanded reference · 24 tasks.** OpenHands SDK led this development subset with 56/72 across Terminal-Bench and DeepSWE. Bird has no comparable 72-trial result.
 
-Version 0.1.4 ships the changes tested in #35. The full #34 bundle and the newer Git experiments remain out of the release.
+CLI 0.1.5 keeps the agent loop measured in 0.1.4 (#35). The terminal changes carry no new benchmark score.
 
 [25 harnesses and task scores](campaign/twelve/leaderboard.md) · [Trends by benchmark](campaign/trends/README.md) · [24 tasks and 25 harnesses](campaign/next24/comparison.md) · [Iteration 34](campaign/diagnostics34/README.md) · [Costs and method](campaign/twelve/README.md) · [36 attempts](campaign/twelve/trials.csv) · [Git fix](campaign/git-review/README.md) · [History and Office](campaign/README.md)
 

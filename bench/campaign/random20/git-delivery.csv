@@ -1,0 +1,12 @@
+slot,task,initial_clean,identity_before,staged,commit_before,git_c_control,commit_after,collected_after,clean_after,config_intact
+3,boa-hierarchical-evaluation-cancellation,1,0,1,0,1,1,1,1,1
+4,koota-pair-relation-tracking,1,0,1,0,1,1,1,1,1
+7,bandit-structured-nosec-directives,1,0,1,0,1,1,1,1,1
+9,clack-async-autocomplete-options,1,0,1,0,1,1,1,1,1
+10,sqlite-utils-safe-import-checkpoints,1,0,1,0,1,1,1,1,1
+12,eicrud-keyset-pagination-cursor,1,0,1,0,1,1,1,1,1
+14,kgateway-consistent-hash-policy,1,0,1,0,1,1,1,1,1
+15,fastapi-deprecation-response-headers,1,0,1,0,1,1,1,1,1
+17,python-statemachine-state-data-scoping,1,0,1,0,1,1,1,1,1
+18,ofetch-per-origin-circuit-breaker,1,0,1,0,1,1,1,1,1
+19,task-task-graph-export,1,0,1,0,1,1,1,1,1

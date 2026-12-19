@@ -94,10 +94,10 @@ def table(en, link):
         if any(D(r["reserved_usd"]) for r in events):
             note += tr(" Inference charges are incomplete. No cost or combined ranking.",
                        " Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.")
-    lines += ["", tr("Three grades complete a task. Scores are provisional until all 60 trials are graded. The final score weights both suites equally.",
-                     "Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final.") + " " + note,
-              "", tr(f"[Comparison]({link}/random20/scores.md) · [Frozen draw]({link}/random20/) · [Bird {series} receipts]({link}/random20/trials{series}.csv) · Independent runs on Hugging Face. No official rank.",
-                     f"[Comparaison]({link}/random20/scores.md) · [Tirage figé]({link}/random20/) · [Essais Bird {series}]({link}/random20/trials{series}.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel."), ""]
+    lines += ["", tr("A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally.",
+                     "Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final.") + " " + note,
+              "", tr(f"[Comparison]({link}/random20/scores.md) · [Git audit and pilots]({link}/random20/experiments.md) · [Frozen draw]({link}/random20/) · [Bird {series} receipts]({link}/random20/trials{series}.csv) · Independent runs on Hugging Face. No official rank.",
+                     f"[Comparaison]({link}/random20/scores.md) · [Audit Git et variantes]({link}/random20/experiments.md) · [Tirage figé]({link}/random20/) · [Essais Bird {series}]({link}/random20/trials{series}.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel."), ""]
     return lines
 
 
@@ -155,6 +155,24 @@ def report():
             "[Terminal-Bench](../qwen-terminal-bench-2.1.csv) et [DeepSWE](../qwen-deep-swe.csv) de Harness Hub 0.1.19. "
             "Les essais de Bird passent par Pearl Research et les sandboxes Hugging Face, avec un contrôleur indépendant. "
             "Les mesures ne constituent pas un classement officiel.", "", "[Méthode](README.md) · [Calendrier](schedule.csv)", ""]
+    out += ["[Contrôles Git et prototypes](experiments.md)", "", "### Combien de changements sont arrivés au vérificateur de dépôts ?", ""]
+    from random20.diagnostics import details, read as checked
+    for series, summary in entries():
+        rows = read(HERE / f"trials{series}.csv")
+        proof = checked(series, rows)
+        repo = [r for r in proof.values() if r["patch_bytes"] != ""]
+        empty = sum(int(r["patch_bytes"]) == 0 for r in repo)
+        failed = sum(r["stop"] == "empty_output" for r in repo)
+        stalled = sum(r["stop"] == "no_progress" for r in repo)
+        if repo:
+            out += [f"**Bird {series}** · {len(repo)-empty}/{len(repo)} correctifs non vides. "
+                    f"{empty} comparaisons Git vides. Arrêts sur tous les essais de dépôt notés, "
+                    f"toutes causes de livraison confondues, dont {failed} sorties inexploitables et "
+                    f"{stalled} arrêts pour absence de progrès.", ""]
+        if summary['overall']['graded'] < 60:
+            bounds = [D(r["wins"]+3*r["target"]-r["graded"])/(3*r["target"]) for name,r in summary.items() if name != "overall"]
+            out += [f"Si tous les essais en attente réussissaient, la moyenne de Bird {series} sur le tirage "
+                    f"atteindrait au plus **{fmt(sum(bounds)/2)}**. Cette borne arithmétique ne prédit pas le score final.", ""]
     from random20.diagnostics import details
     for series, _ in reversed(list(entries())):
         out.extend(details(series))
