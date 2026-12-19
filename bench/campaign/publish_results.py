@@ -156,6 +156,19 @@ def run():
                 f"[{links[0]}]({link}/repetitions.md) · [CSV 26]({link}/three26.csv) · [CSV 27]({link}/three27.csv) · [{links[1]}]({link}/long-runs.md)", ""]
         if path in {"README.md", "bench/campaign/README.md", "docs/fr.md"}:
             text += [f"![{comparison}]({link}/repetitions.svg)", ""]
+        scope_label = "Verifying the delivered revision" if en else "Vérification de la version livrée"
+        scope_text = ("21/66 → 66/66 on 22 scripts run with pytest, unittest and Node.js. "
+                      "Missed unresolved cases fell from 30 to 0. Both versions accepted all 21 valid outcomes. "
+                      "Test runs fell from 117 to 96. Final revision reads brought total worker calls from 237 to 240. "
+                      "Fixed responses, no inference or new HF spend."
+                      if en else "21/66 → 66/66 sur 22 scénarios avec pytest, unittest et Node.js. "
+                      "Les cas non résolus passés sous silence passent de 30 à 0. Les deux versions acceptent les 21 résultats valides. "
+                      "Le nombre de tests lancés passe de 117 à 96. Les lectures finales portent les appels à la sandbox de 237 à 240. "
+                      "Réponses prédéfinies, sans inférence ni dépense HF supplémentaire.")
+        scope_link = "Protocol, data and limits" if en else "Protocole, données et limites"
+        text += [f"### {scope_label} · #30 → #31", "", scope_text, "", f"[{scope_link}]({link}/scope/README.md)", ""]
+        if path in {"README.md", "docs/fr.md", "bench/campaign/README.md"}:
+            text += [f"![{scope_label} · 21/66 → 66/66]({link}/scope/scope.svg)", ""]
         delivery_label = "Completing Git requests" if en else "Livraison des modifications Git"
         delivery_text = ("Bird passed 8/34 → 34/34 scripted checks with real Git and Python. "
                          "Requested commits went from 4/24 to 24/24. Neither version committed in the eight prohibited cases. "

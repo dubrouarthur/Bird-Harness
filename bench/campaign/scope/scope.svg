@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="492" viewBox="0 0 824 492" role="img" aria-labelledby="t d">
+<title id="t">Revision and directory checks · Bird #30 and #31</title>
+<desc id="d">Correct verdict and execution 21 to 66. Unresolved cases missed 30 to 0. Valid results accepted 21 to 21. Test runs 117 to 96. Report writes 24 to 12. Worker calls, including reads 237 to 240. Scripted turns 258 to 258.</desc>
+<rect width="824" height="492" rx="14" fill="#f3f6fa"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#16293f">
+<text x="24" y="36" font-size="22" font-weight="bold">Did Bird verify the version it delivered?</text>
+<text x="24" y="64" font-size="15">22 scripts × 3 real test runners · fixed model responses · no inference</text>
+<rect x="335" y="87" width="18" height="12" rx="3" fill="#788ba2"/>
+<text x="361" y="98" font-size="15">#30</text>
+<rect x="440" y="87" width="18" height="12" rx="3" fill="#007668"/>
+<text x="466" y="98" font-size="15">#31</text>
+<text x="24" y="141" font-size="16">Correct verdict and execution</text>
+<rect x="335" y="122" width="122" height="11" rx="3" fill="#788ba2"/>
+<text x="783" y="133" text-anchor="end" font-weight="bold" font-size="14" fill="#788ba2">21</text>
+<rect x="335" y="138" width="382" height="11" rx="3" fill="#007668"/>
+<text x="783" y="149" text-anchor="end" font-weight="bold" font-size="14" fill="#007668">66</text>
+<text x="24" y="186" font-size="16">Unresolved cases missed</text>
+<rect x="335" y="167" width="382" height="11" rx="3" fill="#788ba2"/>
+<text x="783" y="178" text-anchor="end" font-weight="bold" font-size="14" fill="#788ba2">30</text>
+<rect x="335" y="183" width="0" height="11" rx="3" fill="#007668"/>
+<text x="783" y="194" text-anchor="end" font-weight="bold" font-size="14" fill="#007668">0</text>
+<text x="24" y="231" font-size="16">Valid results accepted</text>
+<rect x="335" y="212" width="382" height="11" rx="3" fill="#788ba2"/>
+<text x="783" y="223" text-anchor="end" font-weight="bold" font-size="14" fill="#788ba2">21</text>
+<rect x="335" y="228" width="382" height="11" rx="3" fill="#007668"/>
+<text x="783" y="239" text-anchor="end" font-weight="bold" font-size="14" fill="#007668">21</text>
+<text x="24" y="276" font-size="16">Test runs</text>
+<rect x="335" y="257" width="382" height="11" rx="3" fill="#788ba2"/>
+<text x="783" y="268" text-anchor="end" font-weight="bold" font-size="14" fill="#788ba2">117</text>
+<rect x="335" y="273" width="313" height="11" rx="3" fill="#007668"/>
+<text x="783" y="284" text-anchor="end" font-weight="bold" font-size="14" fill="#007668">96</text>
+<text x="24" y="321" font-size="16">Report writes</text>
+<rect x="335" y="302" width="382" height="11" rx="3" fill="#788ba2"/>
+<text x="783" y="313" text-anchor="end" font-weight="bold" font-size="14" fill="#788ba2">24</text>
+<rect x="335" y="318" width="191" height="11" rx="3" fill="#007668"/>
+<text x="783" y="329" text-anchor="end" font-weight="bold" font-size="14" fill="#007668">12</text>
+<text x="24" y="366" font-size="16">Worker calls, including reads</text>
+<rect x="335" y="347" width="377" height="11" rx="3" fill="#788ba2"/>
+<text x="783" y="358" text-anchor="end" font-weight="bold" font-size="14" fill="#788ba2">237</text>
+<rect x="335" y="363" width="382" height="11" rx="3" fill="#007668"/>
+<text x="783" y="374" text-anchor="end" font-weight="bold" font-size="14" fill="#007668">240</text>
+<text x="24" y="411" font-size="16">Scripted turns</text>
+<rect x="335" y="392" width="382" height="11" rx="3" fill="#788ba2"/>
+<text x="783" y="403" text-anchor="end" font-weight="bold" font-size="14" fill="#788ba2">258</text>
+<rect x="335" y="408" width="382" height="11" rx="3" fill="#007668"/>
+<text x="783" y="419" text-anchor="end" font-weight="bold" font-size="14" fill="#007668">258</text>
+<text x="24" y="463" font-size="14">Each row uses its own scale. Worker calls include final read-only revision checks.</text>
+</g></svg>

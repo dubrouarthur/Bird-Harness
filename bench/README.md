@@ -7,6 +7,12 @@ Qwen4-35B-A3B · 4 tasks × 3 attempts per version. 9/12 → 10/12 after correct
 
 [Costs and method](campaign/repetitions.md) · [CSV 26](campaign/three26.csv) · [CSV 27](campaign/three27.csv) · [Long runs](campaign/long-runs.md)
 
+### Verifying the delivered revision · #30 → #31
+
+21/66 → 66/66 on 22 scripts run with pytest, unittest and Node.js. Missed unresolved cases fell from 30 to 0. Both versions accepted all 21 valid outcomes. Test runs fell from 117 to 96. Final revision reads brought total worker calls from 237 to 240. Fixed responses, no inference or new HF spend.
+
+[Protocol, data and limits](campaign/scope/README.md)
+
 ### Completing Git requests · #29 → #30
 
 Bird passed 8/34 → 34/34 scripted checks with real Git and Python. Requested commits went from 4/24 to 24/24. Neither version committed in the eight prohibited cases. Scripted turns rose from 236 to 260. All 66 earlier controls still pass. No new model run or HF spend.
