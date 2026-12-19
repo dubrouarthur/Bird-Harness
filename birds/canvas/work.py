@@ -1664,6 +1664,32 @@ class Loop:
                     if review := work_evidence.review(self.project, mem, lang, gen, policy.max_steps):
                         messages.append({"role": "user", "content": harness_note(review)})
                 guidance = delivery_note(left_n)
+                check = getattr(self, "live", {}).get("git_check")
+                if (
+                    callable(check)
+                    and (not (policy.tainted or policy.ask_runs or run.flagged or mem["partial"]))
+                    and (not mem.get("steer_pending"))
+                    and (not mem.get("resuming_empty"))
+                ):
+                    remaining = min(policy.execs - policy.ran, left_n)
+                    milestone = "final" if remaining <= 6 else "early" if remaining <= 12 or gen >= 24 else ""
+                    if milestone and remaining >= 2 and (not mem.get("git_" + milestone)):
+                        mem["git_" + milestone] = True
+                        if notice := check():
+                            limit = (
+                                f"At most {remaining} more single-command steps. " if remaining <= 12 else ""
+                            )
+                            guidance = " ".join(
+                                filter(
+                                    None,
+                                    [
+                                        guidance,
+                                        notice,
+                                        limit
+                                        + "Prioritize a working patch now. Use project_read for inspection. Check the diff, test, and follow the user's Git instructions. Never stage unrelated files. Report any remaining limitations.",
+                                    ],
+                                )
+                            )
                 if (
                     gen
                     and mem.get("steps_told") != left_n
@@ -2616,6 +2642,19 @@ class Loop:
                 mem["todo_told"] = True
                 return ("note", GATE_TODO[lang].format(items="; ".join(left[:5])))
             return None
+        check = getattr(self, "live", {}).get("git_check")
+        if (
+            callable(check)
+            and (not mem.get("git_notice"))
+            and (not (self.policy.tainted or self.policy.ask_runs))
+            and (self.policy.ran < self.policy.execs)
+            and (notice := check())
+        ):
+            mem["git_notice"] = True
+            return (
+                "note",
+                notice + " Verify the diff against the request. Do not claim a commit without evidence.",
+            )
         receipt = getattr(self, "live", {}).get("delivery_check")
         if (
             callable(receipt)
