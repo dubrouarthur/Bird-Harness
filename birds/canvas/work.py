@@ -2198,20 +2198,20 @@ class Loop:
                         continue
                     grade = 0 if streak == REPEAT_AT[0] else 1 if streak == REPEAT_AT[1] else None
                 looks = (tool.kind == "exec" or name == "check_page") and (not c.get("gate"))
-                if (
+                last_suite = (
                     looks
-                    and mem["runs_idle"] == policy.runs_idle[1]
+                    and policy.runs_idle == (5, 8)
+                    and (mem["runs_idle"] in (7, 8))
                     and (name == "project_run")
-                    and (policy.runs_idle == (5, 8))
-                    and (not mem.get("reserved_suite"))
-                    and mem["files"]
                     and (tool.origin == "project")
-                    and (not c.get("gate"))
+                    and mem["files"]
+                    and (not mem.get("reserved_suite"))
                     and (policy.end_gates > 0)
                     and (not (policy.tainted or policy.ask_runs or run.flagged or policy.capped(tool)))
                     and (not policy.confirm(tool, args))
                     and work_evidence.final_suite(self.project, args, head)
-                ):
+                )
+                if last_suite and mem["runs_idle"] == policy.runs_idle[1]:
                     mem["reserved_suite"] = True
                     looks = False
                 if looks and mem["runs_idle"] >= policy.runs_idle[1]:
@@ -2430,6 +2430,19 @@ class Loop:
                     mem["runs_idle"] += 1
                     if mem["runs_idle"] == policy.runs_idle[0]:
                         result += RUNS_NOTE.format(n=mem["runs_idle"])
+                if (
+                    last_suite
+                    and (not mem.get("git_handoff_slot"))
+                    and (not step.error)
+                    and (step.decision == "allow")
+                    and (not (run.flagged or policy.tainted or policy.ask_runs))
+                    and callable(self.live.get("git_check"))
+                    and (policy.ran < policy.execs)
+                    and (self.project.get("last_run") is not previous_receipt)
+                    and work_evidence.current_test(self.project, head)
+                ):
+                    mem["git_handoff_slot"] = True
+                    mem["runs_idle"] -= 1
                 cap = result_cap()
                 if len(result) > cap:
                     rid, keep_out = ("", self.live.get("keep_output"))

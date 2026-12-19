@@ -44,13 +44,15 @@ def _session(monkeypatch, script, *, external=False, refuse=False, failed=True, 
             assert script[len(prompts) - 1] == _COMMIT
             committed = current
             return {"head": current, "exit": 0, "timed_out": False, "output": "Committed."}
+        if cmd.startswith("echo inspect-"):
+            return {"head": current, "exit": 0, "timed_out": False, "output": cmd}
         assert cmd == _TEST
         bad = failed and current == "r1"
         return {"head": current, "exit": int(bad), "timed_out": False,
                 "output": "1 failed in 0.02s" if bad else "1 passed in 0.02s"}
 
     def send(payload, timeout):
-        assert len(prompts) < 14, "The same Git reminder must not loop."
+        assert len(prompts) < 18, "The same Git reminder must not loop."
         index = len(prompts)
         action = script[index] if index < len(script) else "done"
         prompts.append(payload["messages"])
@@ -154,3 +156,16 @@ def test_review_during_inspection_is_bounded_and_host_scoped(monkeypatch, has_co
     assert bool(calls) is has_commit
     if reminders:
         assert ("commit" in reminders[0]) is has_commit
+
+
+@pytest.mark.parametrize("external", [False, True])
+@pytest.mark.parametrize("n", [7, 8])
+@pytest.mark.parametrize("success", [False, True])
+def test_git_handoff_at_inspection_limit(monkeypatch, n, success, external):
+    reads = [f"echo inspect-{i}" for i in range(n)]
+    # Only a green suite on the current revision earns a last delivery opportunity.
+    # A model that tries another command after the commit is still stopped.
+    script = ["r1", *reads, _TEST, "done", _COMMIT, "echo inspect-extra", "done"]
+    result, commands, _, _, _ = _session(monkeypatch, script, external=external, failed=not success)
+    assert commands == [*reads, _TEST] + ([_COMMIT] if success else [])
+    assert bool(result["outstanding"]) is not success
