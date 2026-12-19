@@ -1671,6 +1671,42 @@ class Loop:
                     if review := work_evidence.review(self.project, mem, lang, gen, policy.max_steps):
                         messages.append({"role": "user", "content": harness_note(review)})
                 guidance = delivery_note(left_n)
+                reading = False
+                if (
+                    not mem.get("read_checkpoint")
+                    and len(run.steps) >= 6
+                    and mem["files"]
+                    and (
+                        not (
+                            self.extra.get("page")
+                            or run.flagged
+                            or policy.tainted
+                            or policy.ask_runs
+                            or mem.get("steer_pending")
+                            or mem.get("resuming_empty")
+                            or mem["partial"]
+                        )
+                    )
+                    and (left_n >= 2)
+                    and (policy.ran < policy.execs)
+                    and ("project_run" in self.tools)
+                    and all(
+
+                            step.tool == "project_read" and (not step.error) and (step.decision == "allow")
+                            for step in run.steps[-6:]
+
+                    )
+                ):
+                    reading = mem["read_checkpoint"] = True
+                    guidance = (
+                        guidance
+                        + " "
+                        + (
+                            "Après ces lectures, vérifie la modification enregistrée avec un cas qui pourrait échouer. Si une exigence manque, corrige-la avant de conclure."
+                            if lang == "fr"
+                            else "After these reads, check the saved change with a case that could fail. Address any missing requirement before finishing."
+                        )
+                    ).strip()
                 check = getattr(self, "live", {}).get("git_check")
                 if (
                     callable(check)
@@ -1680,6 +1716,12 @@ class Loop:
                 ):
                     remaining = min(policy.execs - policy.ran, left_n)
                     milestone = "final" if remaining <= 6 else "early" if remaining <= 12 or gen >= 24 else ""
+                    if (
+                        reading
+                        and mem.get("runs_idle", 0) < policy.runs_idle[1]
+                        and (not milestone or mem.get("git_" + milestone))
+                    ):
+                        milestone = "inspection"
                     if milestone and remaining >= 2 and (not mem.get("git_" + milestone)):
                         mem["git_" + milestone] = True
                         if notice := check():
@@ -2156,6 +2198,22 @@ class Loop:
                         continue
                     grade = 0 if streak == REPEAT_AT[0] else 1 if streak == REPEAT_AT[1] else None
                 looks = (tool.kind == "exec" or name == "check_page") and (not c.get("gate"))
+                if (
+                    looks
+                    and mem["runs_idle"] == policy.runs_idle[1]
+                    and (name == "project_run")
+                    and (policy.runs_idle == (5, 8))
+                    and (not mem.get("reserved_suite"))
+                    and mem["files"]
+                    and (tool.origin == "project")
+                    and (not c.get("gate"))
+                    and (policy.end_gates > 0)
+                    and (not (policy.tainted or policy.ask_runs or run.flagged or policy.capped(tool)))
+                    and (not policy.confirm(tool, args))
+                    and work_evidence.final_suite(self.project, args, head)
+                ):
+                    mem["reserved_suite"] = True
+                    looks = False
                 if looks and mem["runs_idle"] >= policy.runs_idle[1]:
                     queue.pop(0)
                     pre.pop(id(c), None)
@@ -2507,7 +2565,33 @@ class Loop:
                 if mem["nudged"]:
                     return finish("no_progress", wrap_up("no_progress"), "idle")
                 mem["nudged"], mem["idle"] = (True, 0)
-                messages.append({"role": "user", "content": harness_note(NUDGE[lang])})
+                message = NUDGE[lang]
+                check = getattr(self, "live", {}).get("git_check")
+                if (
+                    callable(check)
+                    and (not mem.get("git_stall"))
+                    and mem["files"]
+                    and (not budget_left())
+                    and (
+                        not (
+                            self.extra.get("page")
+                            or run.flagged
+                            or policy.tainted
+                            or policy.ask_runs
+                            or mem.get("steer_pending")
+                            or mem.get("resuming_empty")
+                            or mem["partial"]
+                            or (box and box.waiting())
+                            or (hooks.cancel and hooks.cancel.is_set())
+                        )
+                    )
+                    and (policy.ran < policy.execs)
+                    and (mem["runs_idle"] < policy.runs_idle[1])
+                ):
+                    mem["git_stall"] = True
+                    if notice := check():
+                        message += " " + notice + " Verify the diff and follow the user's Git instructions."
+                messages.append({"role": "user", "content": harness_note(message)})
 
     def _state_lines(self, mem: dict, lang: str) -> str:
         fr = lang != "en"
@@ -2682,6 +2766,32 @@ class Loop:
             return None
         lang = self.lang if self.lang in LANGS else "fr"
         left = [t["text"] for t in self.project.get("todos") or [] if t.get("status") != "done"]
+        check = getattr(self, "live", {}).get("git_check")
+        can_review = (
+            callable(check)
+            and (not (self.policy.tainted or self.policy.ask_runs))
+            and (self.policy.ran < self.policy.execs)
+            and ("project_run" in self.tools)
+            and (mem.get("runs_idle", 0) < self.policy.runs_idle[1])
+        )
+        if (
+            can_review
+            and "git_review_head" in mem
+            and (not mem.get("git_after_repair"))
+            and (not self.extra.get("page"))
+            and self.project.get("made")
+            and (current := (self.head() if callable(self.head) else self.project.get("head")))
+            and (current == self.project["made"][-1])
+            and (current != mem["git_review_head"])
+            and work_evidence.current_test(self.project, current)
+        ):
+            mem["git_after_repair"] = mem["git_notice"] = True
+            if notice := check():
+                return (
+                    "note",
+                    notice
+                    + " Check the diff against the request and follow the user's Git instructions. Never stage unrelated files or claim a commit without evidence.",
+                )
         if mem["gates"] >= self.policy.end_gates:
             page = self.project.get("last_page") or {}
             if (
@@ -2701,19 +2811,21 @@ class Loop:
                 mem["todo_told"] = True
                 return ("note", GATE_TODO[lang].format(items="; ".join(left[:5])))
             return None
-        check = getattr(self, "live", {}).get("git_check")
-        if (
-            callable(check)
-            and (not mem.get("git_notice"))
-            and (not (self.policy.tainted or self.policy.ask_runs))
-            and (self.policy.ran < self.policy.execs)
-            and (notice := check())
-        ):
-            mem["git_notice"] = True
-            return (
-                "note",
-                notice + " Verify the diff against the request. Do not claim a commit without evidence.",
-            )
+        if can_review and (not mem.get("git_notice")):
+            current = self.head() if callable(self.head) else self.project.get("head")
+            mem.setdefault("git_review_head", current)
+            latest = self.project.get("last_run") or {}
+            if (
+                not work_evidence.summary(self.project, current, lang)
+                and (not work_evidence.diagnostic(self.project, lang))
+                and (not (latest and (not latest.get("ok") or latest.get("unverified"))))
+                and (notice := check())
+            ):
+                mem["git_notice"] = True
+                return (
+                    "note",
+                    notice + " Verify the diff against the request. Do not claim a commit without evidence.",
+                )
         receipt = getattr(self, "live", {}).get("delivery_check")
         if (
             callable(receipt)
