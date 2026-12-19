@@ -1,0 +1,75 @@
+# Bird Harness · résultats du 19 décembre 2026
+
+## Code avec Qwen4‑35B‑A3B
+
+Neuf tâches de Terminal-Bench 2.1, trois essais chacune. Les valeurs des autres harnais sont extraites des essais publics de Harness Hub pour ces tâches. L’environnement Docker de Bird diffère de Harbor. Ce tableau ne donne aucun rang officiel.
+
+![Taux de réussite, fiabilité et coûts sur les neuf tâches](qwen.svg)
+
+| Harnais | Réussites | Taux | Tâches réussies trois fois sur trois | Coût par réussite en USD |
+|---|---:|---:|---:|---:|
+| Bird | 10/27 | 37,0 % | 2/9 | 0,03063 |
+| Claude Code | 14/27 | 51,9 % | 4/9 | 0,01613 |
+| OpenHands SDK | 16/27 | 59,3 % | 3/9 | 0,01264 |
+| DeepSeek Harness | 18/27 | 66,7 % | 5/9 | 0,01087 |
+| Codex | 20/27 | 74,1 % | 5/9 | 0,01007 |
+
+Le meilleur résultat sur la sélection est de 20/27, obtenu par Codex. Il faudrait 21/27 pour le dépasser sur cette sélection inchangée. Les prix de Bird proviennent du fournisseur. Harness Hub utilise sa propre grille de coûts. La comparaison 70/30 entre ces deux sources serait trompeuse.
+
+[Les 25 références](qwen.csv) · [Détail des pilotes sur les trois modèles et limites](qwen.md)
+
+### Où se joue l’écart ?
+
+| Tâche | Bird | OpenHands SDK | DeepSeek Harness | Codex |
+|---|---:|---:|---:|---:|
+| distribution-search | 1/3 | 3/3 | 3/3 | 3/3 |
+| gcode-to-text | 0/3 | 1/3 | 1/3 | 2/3 |
+| largest-eigenval | 1/3 | 1/3 | 1/3 | 2/3 |
+| llm-inference-batching-scheduler | 0/3 | 2/3 | 3/3 | 3/3 |
+| merge-diff-arc-agi-task | 3/3 | 3/3 | 3/3 | 3/3 |
+| polyglot-c-py | 3/3 | 3/3 | 3/3 | 3/3 |
+| raman-fitting | 0/3 | 0/3 | 0/3 | 0/3 |
+| sqlite-db-truncate | 2/3 | 2/3 | 3/3 | 3/3 |
+| write-compressor | 0/3 | 1/3 | 1/3 | 1/3 |
+
+L’ordonnancement des requêtes explique trois des dix réussites d’écart avec Codex. L’interprétation du G-code et la recherche d’une distribution en expliquent deux chacune. Les quatre harnais ont échoué sur tous les essais d’ajustement Raman.
+
+| Sur 27 essais par harnais | Commandes médianes | Essais avec une commande répétée à l’identique | Réussites au-delà de 25 commandes |
+|---|---:|---:|---:|
+| Bird | 25 | 9 | 0 |
+| OpenHands SDK | 17 | 6 | 1 |
+| DeepSeek Harness | 13 | 2 | 1 |
+| Codex | 17 | 1 | 4 |
+
+[108 trajectoires, compteurs par essai](qwen-actions.csv). Une commande désigne un appel à project_run, terminal, bash ou exec_command, selon le harnais. Deux chaînes identiques peuvent correspondre à un test légitimement rejoué après correction. Les commandes groupées et les actions enregistrées diffèrent selon l’outil. Le compteur de plusieurs outils par étape dépend du format de trace et ne démontre aucun parallélisme. Le plafond de 25 commandes est propre au pilote local Bird. Le profil Harbor laisse les limites à la plateforme.
+
+Pour les 81 essais publics, utiliser la colonne trial_path des CSV de [Codex](https://huggingface.co/buckets/harness-hub/harness-leaderboard/resolve/results/codex/Qwen4-35B-A3B-FP8_high/terminal-bench-2.1/trials.csv), [OpenHands SDK](https://huggingface.co/buckets/harness-hub/harness-leaderboard/resolve/results/openhands-sdk/Qwen4-35B-A3B-FP8_high/terminal-bench-2.1/trials.csv) et [DeepSeek Harness](https://huggingface.co/buckets/harness-hub/harness-leaderboard/resolve/results/deepseek-harness/Qwen4-35B-A3B-FP8_high/terminal-bench-2.1/trials.csv), puis agent/trajectory.json. On analyse les actions enregistrées après l’évaluation. Aucun corrigé ni texte de trajectoire concurrente n’est fourni au modèle.
+
+Sur les 17 échecs de Bird, 12 se terminent par une réponse, trois par une sortie vide après troncature et deux par épuisement du budget global de la boucle. Une réponse finale ne suffit donc pas à valider le résultat. [Lecture des implémentations](../docs/prior-art.md).
+
+### Expérience supplémentaire sur la limite des commandes
+
+Sur les 17 échecs du panel initial, neuf tentatives se terminent par une écriture et utilisent les 25 commandes disponibles. Nous avons choisi, après observation, la tâche du premier lot qui a épuisé cette réserve à chaque tentative. L’expérience mesure un rappel avant l’épuisement du nombre de commandes et un second à la limite. Aucun changement de plafond, aucun outil lancé automatiquement. Même modèle, même fournisseur, effort élevé, 48 étapes, jusqu’à 16 384 jetons de sortie par appel et 1 200 s par tentative. Six nouveaux essais indépendants, sur une variante de développement après la version 0.1.2.
+
+| Condition sur gcode-to-text | Réussites | Appels au modèle | Coût total en USD | Temps moyen |
+|---|---:|---:|---:|---:|
+| Sans rappel | 0/3 | 123 | 0,03376 | 132,4 s |
+| Avec rappel | 0/3 | 118 | 0,03674 | 124,5 s |
+
+Les six essais ont produit un fichier et épuisé les 25 commandes. Aucun fichier n’a passé le vérificateur de la tâche. Le coût par réussite est indéfini. Le rappel reste hors de la version publiée. Une seule tâche sélectionnée après échec ne permet pas de généraliser. La prochaine expérience doit tester la capacité à repérer une sortie incorrecte avant de livrer, en mesurant aussi les régressions sur des tâches déjà réussies.
+
+## Création de documents
+
+Six demandes distinctes en français et anglais. Chaque fichier rouvert doit satisfaire huit critères. L’indice relatif combine 70 % de réussite normalisée et 30 % de coût normalisé. Il dépend des candidats comparés. La première ligne obtient 100 car elle est la plus performante et la moins chère. Un essai y reste en échec.
+
+![Résultats et coûts par fichier livré](documents/results.svg)
+
+| Configuration | Excel | PowerPoint | Word | Total | Taux | Indice |
+|---|---:|---:|---:|---:|---:|---:|
+| Référence | 6/6 | 6/6 | 5/6 | 17/18 | 94,4 % | 100,00 |
+| Contrôle du fichier et relance | 6/6 | 6/6 | 4/6 | 16/18 | 88,9 % | 88,93 |
+| Consigne de relecture | 6/6 | 5/6 | 4/6 | 15/18 | 83,3 % | 89,09 |
+
+Les cinq fichiers absents concernent la note Word en anglais. La sixième erreur concerne la couverture et la géométrie d’une présentation. La relance ne démontre aucun gain et reste optionnelle. Les contrôles automatisés ne garantissent pas la qualité esthétique. Les six tâches ne couvrent pas les traductions PDF.
+
+[Grilles de contrôle et données](documents/README.md) · [Intervalles à 95 % et coûts](documents/report.json)

@@ -6,6 +6,8 @@ Bird passed **10/27 attempts (37%)** and solved **2/9 tasks on all three attempt
 
 This candidate predates the final pagination and Office delivery receipts in 0.1.2. The lean guest also lacked Rust and bc for the compression task. The result retains that task in the denominator.
 
+[French results and command-budget follow-up](resultats.md) · [Office benchmark](documents/README.md)
+
 ## Three public controls
 
 We selected the three largest reported [Harness Leaderboard](https://huggingface.co/spaces/harness-hub/harness-leaderboard) macro values for this model and effort. Macro gives equal weight to resolution on the full Terminal-Bench 2.1 and DeepSWE 1.1 panels. The remaining columns cover only this pilot’s tasks. Each harness has three scored attempts per task. “All 3” counts tasks with three successes. “Any of 3” counts tasks with at least one success.

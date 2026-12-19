@@ -1,6 +1,7 @@
 ![Bird Harness. Exécuter le code en environnement isolé et examiner chaque modification.](banner.svg)
 
 **[English](../README.md) · [Guide du terminal et de VS Code](terminal.md) · [Résultats du pilote](../bench/pilot.md)**
+[Résultats en français · code et documents](../bench/resultats.md)
 
 **Bird Harness** est un agent de programmation en ligne de commande. Vous lui confiez une tâche et choisissez les fichiers à partager. Il travaille sur des copies dans un conteneur Docker temporaire, exécute des vérifications et dépose le résultat dans un nouveau dossier. Vous pouvez examiner chaque modification avant de la reprendre dans votre projet.
 
