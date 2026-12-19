@@ -82,8 +82,20 @@ def table(en, link):
                      f"{r['covered']}/{r['size']} · {pct(D(r['covered'])/r['size'])} | "
                      f"{r['graded']}/{r['target']*3} | {r['wins'] if r['graded'] else '—'} | {score} |")
     infra = current["overall"]["infra"]
-    lines += ["", tr(f"Three grades complete a task. Scores are provisional until all 60 trials are graded. The final score weights both suites equally. This snapshot excludes {infra} infrastructure incidents.",
-                     f"Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. Incidents techniques exclus à cette étape · {infra}."),
+    note = tr(f"This snapshot excludes {infra} infrastructure incidents.",
+              f"Incidents techniques exclus à cette étape · {infra}.")
+    if (HERE / f"incidents{series}.csv").exists():
+        from random20.diagnostics import incidents
+        events = incidents(series, read(HERE / f"trials{series}.csv"))
+        replaced = sum(int(r["replaced"]) for r in events)
+        url = f"{link}/random20/incidents{series}.csv"
+        note = tr(f"[Excluded technical incidents]({url}) · {replaced} replaced, {infra} unresolved.",
+                  f"[Incidents techniques exclus]({url}) · {replaced} remplacés, {infra} en attente.")
+        if any(D(r["reserved_usd"]) for r in events):
+            note += tr(" Inference charges are incomplete. No cost or combined ranking.",
+                       " Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.")
+    lines += ["", tr("Three grades complete a task. Scores are provisional until all 60 trials are graded. The final score weights both suites equally.",
+                     "Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final.") + " " + note,
               "", tr(f"[Comparison]({link}/random20/scores.md) · [Frozen draw]({link}/random20/) · [Bird {series} receipts]({link}/random20/trials{series}.csv) · Independent runs on Hugging Face. No official rank.",
                      f"[Comparaison]({link}/random20/scores.md) · [Tirage figé]({link}/random20/) · [Essais Bird {series}]({link}/random20/trials{series}.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel."), ""]
     return lines

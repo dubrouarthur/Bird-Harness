@@ -6,6 +6,50 @@ from decimal import Decimal as D
 from random20 import draw, results
 
 FIELDS = "slot stop passed total preserved regressions_total patch_bytes".split()
+INCIDENT_FIELDS = results.FIELDS + "source replaced stop reserved_usd".split()
+
+
+def validate_incidents(trials, rows):
+    """Only superseded infra receipts are extra spend beyond the trial rows."""
+    slots = {r["slot"]: r for r in trials}
+    seen, replaced, pending = set(), set(), set()
+    for r in rows:
+        key, source = r["slot"], r["source"]
+        active = slots.get(key)
+        if (not active or (key, source) in seen or source not in ("original", "replacement")
+                or r["replaced"] not in ("0", "1")
+                or any(r[k] != active[k] for k in ("benchmark", "task", "attempt", "revision"))
+                or not re.fullmatch("[a-z_]{1,30}", r["stop"])
+                or not re.fullmatch("[0-9]{1,10}", r["calls"])
+                or not all(re.fullmatch(r"[0-9]{1,10}(?:\.[0-9]{1,9})?", r[k])
+                           for k in ("usd", "reserved_usd", "seconds"))):
+            raise ValueError("Invalid incident receipt")
+        seen.add((key, source))
+        if r["replaced"] == "1":
+            if source != "original" or r["status"] != "infra":
+                raise ValueError("Cannot replace a verdict")
+            replaced.add(key)
+        elif any(r[k] != active[k] for k in results.FIELDS):
+            raise ValueError("Wrong active receipt")
+        elif r["status"] == "infra":
+            pending.add(key)
+        elif D(r["reserved_usd"]) <= 0 or r["stop"] != "local_deadline":
+            raise ValueError("Graded receipt without a pending deadline")
+    if (pending != {k for k, r in slots.items() if r["status"] == "infra"}
+            or any(k not in replaced for k, source in seen if source == "replacement")):
+        raise ValueError("Missing original incident")
+    return rows
+
+
+def incidents(series, trials):
+    path = results.HERE / f"incidents{series}.csv"
+    if not path.exists():
+        return []
+    with path.open(newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames != INCIDENT_FIELDS:
+            raise ValueError("Unexpected incident fields")
+        return validate_incidents(trials, list(reader))
 
 
 def read(series, trials):
@@ -43,6 +87,8 @@ def validate(trials, rows):
 def details(series):
     trials = results.read(results.HERE/f"trials{series}.csv")
     checks = read(series, trials)
+    events = incidents(series, trials)
+    pending = {r["slot"] for r in events if r["replaced"] == "0" and D(r["reserved_usd"])}
     by_slot = {int(r["slot"]): r for r in trials}
     labels = {"pass": "✓", "fail": "×", "infra": "incident"}
     actions = {"answer": "réponse", "empty_output": "sortie vide", "local_deadline": "échéance",
@@ -52,6 +98,20 @@ def details(series):
            "Les nouvelles exigences et les tests existants sont séparés pour les dépôts. "
            "Un correctif vide signifie que la comparaison des commits est vide. Cela ne permet pas de savoir si le modèle a modifié des fichiers sans les enregistrer dans Git.", "",
            f"[Vérifications](checks{series}.csv) · [Mesures](trials{series}.csv)", ""]
+    if events:
+        excluded = [r for r in events if r["status"] == "infra"]
+        replaced = sum(int(r["replaced"]) for r in excluded)
+        reserved = sum(D(r["reserved_usd"]) for r in events)
+        observed = sum(D(r["usd"]) for r in excluded)
+        calls = sum(int(r["calls"]) for r in excluded)
+        out += [f"[Incidents et réserves](incidents{series}.csv) · {len(excluded)} essais hors score, "
+                f"dont {replaced} remplacés. Ces essais comptent {calls} appels avec reçu et "
+                f"{observed:.9f} USD observés, exclus du tableau. "
+                "Seuls les incidents techniques peuvent être remplacés.", ""]
+        if reserved:
+            out += [f"Réserve supplémentaire sur l’ensemble des essais · {reserved:.9f} USD. "
+                    "Le montant final est inconnu. Les lignes notées avec une réserve affichent — en USD. "
+                    "Aucun classement par coût ou score combiné.", ""]
     for bench, label in zip(draw.SIZES, ("Terminal-Bench 2.1", "DeepSWE 1.1"), strict=True):
         out.extend([f"### {label}", "", "| Tâche | Essai 1 | Essai 2 | Essai 3 | Appels | USD |",
                     "|---|---|---|---|---:|---:|"])
@@ -75,8 +135,10 @@ def details(series):
                 if c["stop"] != "answer":
                     cell += " · " + actions[c["stop"]]
                 row.append(cell)
-            row += ([str(sum(int(r["calls"]) for r in graded)),
-                     f"{sum(D(r['usd']) for r in graded):.5f}".replace(".", ",")] if graded else ["—", "—"])
+            amount = "—"
+            if graded and not any(r["slot"] in pending for r in graded):
+                amount = f"{sum(D(r['usd']) for r in graded):.5f}".replace(".", ",")
+            row += [str(sum(int(r["calls"]) for r in graded)) if graded else "—", amount]
             out.append("| " + " | ".join(row) + " |")
         out.append("")
     return out + ["Appels et montant d’inférence cumulés sur les essais notés de chaque ligne, hors hébergement. "

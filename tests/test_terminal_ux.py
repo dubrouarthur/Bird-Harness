@@ -134,7 +134,7 @@ def test_failure_gives_a_safe_next_action_and_never_resends(failure, hint, local
         request = httpx.Request("POST", "https://example.invalid/" + PRIVATE)
         failure = httpx.HTTPStatusError(PRIVATE, request=request, response=httpx.Response(failure, text=PRIVATE))
     client.side_effect = failure
-    assert terminal.main(["start", PRIVATE]) == 1
+    assert terminal.main(["start", "Review this project"]) == 1
     assert hint in _output(capsys).err
     assert client.call_count == 1 and docker.call_args_list[-1].args == ("rm", "-f", CID)
 

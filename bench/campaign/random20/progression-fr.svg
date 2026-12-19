@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="750" height="380" viewBox="0 0 750 380" role="img" aria-labelledby="title details" lang="fr">
 <title id="title">Bird · Tirage fixe de 20 tâches · Qwen4-35B-A3B</title>
-<desc id="details">Trois essais par tâche. 25 références publiques. Aucun rang officiel. Terminal-Bench 2.1 · Cline, goose · 66,67 %. DeepSWE 1.1 · DeepSeek Harness · 72,73 %. Macro 50/50 · goose · 65,15 %. Bird 35 · Terminal-Bench 2.1 · Essais notés 12/27 · En attente. Bird 35 · DeepSWE 1.1 · Essais notés 14/33 · En attente. Bird 35 · Macro 50/50 · Essais notés 26/60 · En attente</desc>
+<desc id="details">Trois essais par tâche. 25 références publiques. Aucun rang officiel. Terminal-Bench 2.1 · Cline, goose · 66,67 %. DeepSWE 1.1 · DeepSeek Harness · 72,73 %. Macro 50/50 · goose · 65,15 %. Bird 35 · Terminal-Bench 2.1 · Essais notés 15/27 · En attente. Bird 35 · DeepSWE 1.1 · Essais notés 15/33 · En attente. Bird 35 · Macro 50/50 · Essais notés 30/60 · En attente</desc>
 <rect width="100%" height="100%" rx="16" fill="white"/>
 <rect x=".75" y=".75" width="748.5" height="378.5" rx="16" fill="none" stroke="#d9e3ee" stroke-width="1.5"/>
 <g font-family="system-ui, sans-serif" font-variant-numeric="tabular-nums">
@@ -23,16 +23,16 @@
 <rect x="10" y="204" width="730" height="88" rx="10" fill="#eff5ff"/>
 <text x="58" y="256" text-anchor="middle" font-size="23" font-weight="750" fill="#102444">35</text>
 <rect x="120" y="226" width="100" height="10" rx="5" fill="#cedaeb"/>
-<rect x="120" y="226" width="44.44" height="10" rx="5" fill="#1e50b7"/>
-<text x="296" y="238" text-anchor="end" font-size="20" font-weight="700" fill="#1e50b7">12/27</text>
+<rect x="120" y="226" width="55.56" height="10" rx="5" fill="#1e50b7"/>
+<text x="296" y="238" text-anchor="end" font-size="20" font-weight="700" fill="#1e50b7">15/27</text>
 <text x="208" y="271" text-anchor="middle" font-size="19" font-weight="500" fill="#455d79">En attente</text>
 <rect x="332" y="226" width="100" height="10" rx="5" fill="#cedaeb"/>
-<rect x="332" y="226" width="42.42" height="10" rx="5" fill="#006e61"/>
-<text x="508" y="238" text-anchor="end" font-size="20" font-weight="700" fill="#006e61">14/33</text>
+<rect x="332" y="226" width="45.45" height="10" rx="5" fill="#006e61"/>
+<text x="508" y="238" text-anchor="end" font-size="20" font-weight="700" fill="#006e61">15/33</text>
 <text x="420" y="271" text-anchor="middle" font-size="19" font-weight="500" fill="#455d79">En attente</text>
 <rect x="544" y="226" width="100" height="10" rx="5" fill="#cedaeb"/>
-<rect x="544" y="226" width="43.33" height="10" rx="5" fill="#4435ac"/>
-<text x="720" y="238" text-anchor="end" font-size="20" font-weight="700" fill="#4435ac">26/60</text>
+<rect x="544" y="226" width="50.00" height="10" rx="5" fill="#4435ac"/>
+<text x="720" y="238" text-anchor="end" font-size="20" font-weight="700" fill="#4435ac">30/60</text>
 <text x="632" y="271" text-anchor="middle" font-size="19" font-weight="500" fill="#455d79">En attente</text>
 <path d="M20 302L730 302" stroke="#d9e3ee" stroke-width="1.5"/>
 <text x="22" y="332" text-anchor="start" font-size="19" font-weight="550" fill="#455d79">Barres · essais notés</text>

@@ -8,9 +8,9 @@ Chaque version conserve les mêmes 9 tâches de terminal et 11 tâches de dépô
 
 | Série | Banc | Couverture | Réussis / notés | Taux | Position indicative | Meilleur score public sur le tirage |
 |---|---|---:|---:|---:|---:|---|
-| [Bird 35](trials35.csv) | terminal-bench-2.1 | 1/87 · 1,15 % | 6/12 | 50,00 % | — | 66,67 % · Cline, goose |
-| [Bird 35](trials35.csv) | deep-swe | 1/108 · 0,93 % | 0/14 | 0,00 % | — | 72,73 % · DeepSeek Harness |
-| [Bird 35](trials35.csv) | Macro | 2/195 · 1,03 % | — | — | — | 65,15 % · goose |
+| [Bird 35](trials35.csv) | terminal-bench-2.1 | 3/87 · 3,45 % | 8/15 | 53,33 % | — | 66,67 % · Cline, goose |
+| [Bird 35](trials35.csv) | deep-swe | 1/108 · 0,93 % | 0/15 | 0,00 % | — | 72,73 % · DeepSeek Harness |
+| [Bird 35](trials35.csv) | Macro | 4/195 · 2,05 % | — | — | — | 65,15 % · goose |
 
 Chaque position insère Bird parmi 25 harnais sur les mêmes tâches, avant arrondi. Le signe = indique une égalité. La macro fait la moyenne des deux taux. Les résultats publics proviennent des archives [Terminal-Bench](../qwen-terminal-bench-2.1.csv) et [DeepSWE](../qwen-deep-swe.csv) de Harness Hub 0.1.19. Les essais de Bird passent par Pearl Research et les sandboxes Hugging Face, avec un contrôleur indépendant. Les mesures ne constituent pas un classement officiel.
 
@@ -22,6 +22,10 @@ Chaque cellule montre le verdict puis les contrôles réussis. ✓ réussi, × �
 
 [Vérifications](checks35.csv) · [Mesures](trials35.csv)
 
+[Incidents et réserves](incidents35.csv) · 12 essais hors score, dont 0 remplacés. Ces essais comptent 1594 appels avec reçu et 0.462181256 USD observés, exclus du tableau. Seuls les incidents techniques peuvent être remplacés.
+
+Réserve supplémentaire sur l’ensemble des essais · 0.170000000 USD. Le montant final est inconnu. Les lignes notées avec une réserve affichent — en USD. Aucun classement par coût ou score combiné.
+
 ### Terminal-Bench 2.1
 
 | Tâche | Essai 1 | Essai 2 | Essai 3 | Appels | USD |
@@ -30,11 +34,11 @@ Chaque cellule montre le verdict puis les contrôles réussis. ✓ réussi, × �
 | `adaptive-rejection-sampler` | ✓ 9/9 | ✓ 9/9 | — | 156 | 0,08155 |
 | `fix-ocaml-gc` | incident | incident | — | — | — |
 | `sqlite-with-gcov` | ✓ 3/3 | ✓ 3/3 | — | 42 | 0,00461 |
-| `configure-git-webserver` | ✓ 1/1 | × 0/1 | — | 37 | 0,00726 |
+| `configure-git-webserver` | ✓ 1/1 | × 0/1 | ✓ 1/1 | 78 | 0,01977 |
 | `query-optimize` | — | incident | incident | — | — |
-| `code-from-image` | — | — | incident | — | — |
+| `code-from-image` | ✓ 2/2 | — | incident | 62 | 0,01037 |
 | `tune-mjcf` | incident | incident | × 2/4 · sans progrès | 110 | 0,02704 |
-| `gcode-to-text` | × 1/2 · sortie vide | — | × 1/2 | 287 | 0,08082 |
+| `gcode-to-text` | × 1/2 · sortie vide | × 1/2 · sans progrès | × 1/2 | 456 | 0,13618 |
 
 ### DeepSWE 1.1
 
@@ -43,7 +47,7 @@ Chaque cellule montre le verdict puis les contrôles réussis. ✓ réussi, × �
 | `boa-hierarchical-evaluation-cancellation` | incident | × 0/17 · 7/7 existants · correctif vide · sans progrès | — | 315 | 0,11375 |
 | `koota-pair-relation-tracking` | × 0/38 · 172/172 existants · correctif vide · sortie vide | × 0/38 · 172/172 existants · correctif vide · sortie vide | × 0/38 · 172/172 existants · correctif vide · sortie vide | 117 | 0,01679 |
 | `bandit-structured-nosec-directives` | × 0/69 · 282/282 existants · correctif vide · sortie vide | × 0/69 · 282/282 existants · correctif vide · sans progrès | — | 245 | 0,08162 |
-| `clack-async-autocomplete-options` | — | — | — | — | — |
+| `clack-async-autocomplete-options` | × 0/82 · 643/643 existants · correctif vide · sans progrès | — | — | 79 | 0,03712 |
 | `sqlite-utils-safe-import-checkpoints` | — | incident | incident | — | — |
 | `eicrud-keyset-pagination-cursor` | — | × 8/14 · 164/168 existants · sans progrès | incident | 209 | 0,04217 |
 | `kgateway-consistent-hash-policy` | — | — | × 0/2 · 214/214 existants · correctif vide · sortie vide | 10 | 0,00191 |

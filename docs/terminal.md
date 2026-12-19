@@ -1,33 +1,35 @@
 # Bird in the terminal
 
-[Overview](../README.md) · [Français](fr.md) · [Office checks](#check-an-office-file) · [Troubleshooting](#troubleshooting)
+[Overview](../README.md) · [Français](fr.md) · [Multiline tasks](#write-a-multiline-task) · [Resume](#reopen-an-export) · [Office checks](#check-an-office-file) · [Troubleshooting](#troubleshooting)
 
 ## Install
 
-Use [uv](https://docs.astral.sh/uv/getting-started/installation/), Git and Python 3.11+. For attachments and comparisons, use Linux, macOS or WSL.
+On Linux, macOS or WSL, review the [installer](../install.sh), then run this line in your shell.
 
-```bash
-uv tool install git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4
+```sh
+curl -qfsSL --proto '=https' https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/install.sh | sh
+```
+
+If your shell cannot find `bird`, run `export PATH="$HOME/.local/bin:$PATH"`. Check the installed version and try the offline demo.
+
+```sh
+bird --version
 bird demo
 ```
 
-The demo compares sample code and checks a workbook locally. It needs no Docker or API key. To try it without installing a persistent command, run the following.
+The demo shows a Python fix and catches a missing chart in a workbook. It removes its sample files when done. You need neither Docker nor a key. At the initial Bird prompt, `/demo` runs the same check.
 
-```bash
-uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4 bird demo
-```
-
-If your shell cannot find `bird`, run `uv tool update-shell` and reopen the terminal.
+The installer selects a tagged release. Run `bird --help` to check which commands your version supports. If `resume` is missing, check the installed version and the [latest installer](../install.sh) before updating.
 
 ## Start a conversation
 
-Start Docker with Linux containers. In a trusted project folder, run `bird`. You can also launch a session with `uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4 bird`.
+Start Docker with Linux containers. In a trusted project folder, run `bird`. Commands starting with `/` belong at the Bird prompt. Use `/help` to see the commands available now, or `/examples` for ideas before your first task.
 
 **Inference may incur charges.** Tools run offline in Docker. The host sends requests, filenames and tool results to the model provider. Those results may contain file contents. Keep credentials, private logs and sensitive data out of prompts and attachments.
 
 On the first request, Bird offers to download `python:3.12-slim` if needed. If no key is configured, enter a [Hugging Face token](https://huggingface.co/settings/tokens) with Inference Providers access at the hidden prompt. Bird keeps the prompted token in memory for the session. Press Enter there to cancel.
 
-For example, if `app.py` subtracts instead of adding, type one line at a time in Bird.
+If `app.py` subtracts instead of adding, try this example. Wait for a new prompt before typing each line. Bird leaves the originals in place.
 
 ```text
 /add app.py
@@ -41,11 +43,47 @@ Support numeric strings too. Test both cases.
 
 | When | Available commands |
 |---|---|
-| Before the first request | `/add path`, `/files`, `/clear` to remove all attachments, `/doctor`, `/model` or `/model org/name:provider` |
-| After a reply | Type a follow-up in the same sandbox. Use `/diff` for a summary or `/diff --patch` for changed lines |
-| At either prompt | `/help` for commands, `/quit` or an empty line to exit |
+| Before the first request | `/add path` selects a file, `/files` lists the selection, `/remove 2` unselects file 2, `/clear` resets the selection. `/resume` lists local exports. |
+| Before the first request | `/doctor` checks local setup. `/model` shows the model. `/model org/name:provider` selects one. Try `/help files`, `/help model`, `/help paste` or `/help resume`. |
+| After a reply | `/files` lists the latest export. `/diff` summarizes changes and `/diff --patch` shows changed lines. Type a follow-up to keep working in the same sandbox. |
+| At either prompt | `/status` shows the current selection or the turn and sandbox time left. `/paste` starts a multiline draft. `/quit` or an empty line outside a draft ends the session. |
 
 The default model is `Qwen/Qwen4-35B-A3B:pearl-research`. Start another session to change models or attach more files. Bird keeps the last four request and reply pairs in memory, shortening long messages. Files in the sandbox carry over between turns. Exiting removes the sandbox and leaves completed exports on disk.
+
+## Write a multiline task
+
+Enter `/paste` first. Paste your instructions at the draft prompt. Blank lines are preserved. On a line of its own, type `/send` to submit or `/cancel` to discard.
+
+```text
+/paste
+Create a CSV validator with Python's standard library.
+
+Test a missing column and an empty file.
+Show the test results.
+/send
+```
+
+In a draft, a line containing only `/send` or `/cancel` ends the draft immediately. If the task itself contains these lines, use a [task file](#run-one-task). Wait for the next prompt before entering a follow-up. Bird can discard trailing lines from the same paste.
+
+## Continue an unfinished task
+
+If the provider disconnects or returns an invalid reply, Bird tries to export available files before closing the sandbox. An interrupted request may have been billed. Check usage and inspect `/files` or `/diff` first.
+
+While the conversation is open, `/status` shows the state of the last turn. When Bird offers `/continue`, entering it **requests another model turn** in the same sandbox. You can also give a more specific instruction or use `/quit` to stop. If the session has ended, use a saved export.
+
+## Reopen an export
+
+In the original project folder, run this in an interactive terminal.
+
+```sh
+bird resume
+```
+
+1. Choose from up to eight recent local exports. Type `/resume 1` for the first entry. You can also run `bird resume bird-output-example` from your shell with the exact folder name.
+2. Check the names with `/files` and review the actual files in your editor. Use `/remove 2` to exclude file 2 or `/clear` to start fresh. The selection stays local. Neither command deletes files.
+3. **Send a new instruction to confirm.** For example, type “Check the existing parser, finish the missing tests and report the results.” Bird copies the selected files into a fresh sandbox. To leave without submitting anything, type `/quit`.
+
+Only the selected text files carry over. The previous chat, keys and running processes are not restored. Bird checks the whole export against the [attachment limits](#runtime-boundaries) before selection and checks selected files again before submission. If a file changed, clear the selection and review it again. For a mixed or oversized export, start `bird` in the export folder and use `/add` for specific eligible files.
 
 ## Review a result
 
@@ -69,7 +107,7 @@ bird "Create a CSV validator using Python's standard library. Run unittest."
 bird -a parser.py -a test_parser.py "Fix the parser and rerun the tests."
 ```
 
-Each command runs once in a fresh sandbox. In scripts, prepare the image with `bird setup` first and supply `HF_TOKEN` through your secret manager. Use `bird start --task-file request.txt` for a multiline request. Bird sends the entire UTF-8 task file as instructions. Use `-a` for files the tools should read. See `bird start --help` for model and attachment options.
+Each command runs once in a fresh sandbox. In scripts, prepare the image with `bird setup` first and supply `HF_TOKEN` through your secret manager. Use `bird start --task-file request.txt` for a multiline request. Bird sends the entire regular UTF-8 task file as instructions. Avoid links and credentials. Use `-a` for files the tools should read. See `bird start --help` for model and attachment options.
 
 ## Check an Office file
 

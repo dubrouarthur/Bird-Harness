@@ -9,6 +9,9 @@ curl -qfsSL --proto '=https' https://raw.githubusercontent.com/dubrouarthur/Bird
 ```
 
 Essayez `bird demo` hors ligne, sans Docker ni clé. Si nécessaire, lancez `export PATH="$HOME/.local/bin:$PATH"`. Pour discuter, démarrez Docker puis tapez `bird`. L’inférence peut être facturée. [Premiers pas](#installer-la-commande)
+
+Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer ou `/cancel` pour annuler. Pour [reprendre un travail](terminal.md#reopen-an-export), lancez `bird resume`, choisissez un export et vérifiez les fichiers avant d’envoyer une nouvelle demande.
+
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
@@ -16,11 +19,11 @@ Essayez `bird demo` hors ligne, sans Docker ni clé. Si nécessaire, lancez `exp
 
 | Banc | Tirage | Tâches couvertes | Essais notés | Réussis | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10,34 % | 1/87 · 1,15 % | 12/27 | 6 | 50,00 % |
-| DeepSWE 1.1 | 11/108 · 10,19 % | 1/108 · 0,93 % | 14/33 | 0 | 0,00 % |
-| **Ensemble** | 20/195 · 10,26 % | 2/195 · 1,03 % | 26/60 | 6 | — |
+| Terminal-Bench 2.1 | 9/87 · 10,34 % | 3/87 · 3,45 % | 15/27 | 8 | 53,33 % |
+| DeepSWE 1.1 | 11/108 · 10,19 % | 1/108 · 0,93 % | 15/33 | 0 | 0,00 % |
+| **Ensemble** | 20/195 · 10,26 % | 4/195 · 2,05 % | 30/60 | 8 | — |
 
-Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. Incidents techniques exclus à cette étape · 12.
+Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. [Incidents techniques exclus](../bench/campaign/random20/incidents35.csv) · 0 remplacés, 12 en attente. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
 
 [Comparaison](../bench/campaign/random20/scores.md) · [Tirage figé](../bench/campaign/random20/) · [Essais Bird 35](../bench/campaign/random20/trials35.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
 
@@ -117,7 +120,7 @@ La version 0.1.4 intègre les changements testés en série 35. La série 34 com
 Prévoyez Python 3.11 ou plus récent sous Linux, macOS ou WSL. Pour essayer la démo sans installer de commande permanente, utilisez `uvx`.
 
 ```bash
-uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4 bird demo
+uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.5 bird demo
 ```
 
 La démo compare une correction Python et repère un graphique manquant dans un classeur. Elle crée ses propres exemples et les supprime à la fin.

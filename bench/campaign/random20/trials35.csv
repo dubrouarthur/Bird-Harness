@@ -7,6 +7,8 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds
 6,terminal-bench-2.1,sqlite-with-gcov,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,24,0.002647820,122.147
 7,deep-swe,bandit-structured-nosec-directives,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,37,0.012760936,144.313
 8,terminal-bench-2.1,configure-git-webserver,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,18,0.003374696,72.599
+9,deep-swe,clack-async-autocomplete-options,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,79,0.037119424,328.761
+13,terminal-bench-2.1,code-from-image,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,62,0.010365332,198.501
 15,deep-swe,fastapi-deprecation-response-headers,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,17,0.006109156,70.707
 16,terminal-bench-2.1,tune-mjcf,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,0,0.000000000,0.383
 18,deep-swe,ofetch-per-origin-circuit-breaker,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,231,0.065848216,772.434
@@ -24,8 +26,10 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds
 31,terminal-bench-2.1,query-optimize,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,3,0.000830400,80.167
 32,deep-swe,eicrud-keyset-pagination-cursor,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,209,0.042174404,392.45
 36,terminal-bench-2.1,tune-mjcf,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,127,0.041593344,900
+40,terminal-bench-2.1,gcode-to-text,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,169,0.055355812,555.734
 41,terminal-bench-2.1,bn-fit-modify,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,30,0.008038904,128.15
 44,deep-swe,koota-pair-relation-tracking,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,77,0.011953208,153.436
+48,terminal-bench-2.1,configure-git-webserver,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,41,0.012506440,248.16
 50,deep-swe,sqlite-utils-safe-import-checkpoints,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,59,0.016798716,185.246
 51,terminal-bench-2.1,query-optimize,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,10,0.002170032,479.966
 52,deep-swe,eicrud-keyset-pagination-cursor,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,68,0.012023476,159.696

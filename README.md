@@ -9,6 +9,9 @@ curl -qfsSL --proto '=https' https://raw.githubusercontent.com/dubrouarthur/Bird
 ```
 
 Try `bird demo` offline without Docker or a key. If needed, run `export PATH="$HOME/.local/bin:$PATH"`. For live tasks, start Docker and run `bird`. Inference may incur charges. [Quick start](#get-started)
+
+Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. To [pick up earlier work](docs/terminal.md#reopen-an-export), run `bird resume`, select an export and review the files before sending a new task.
+
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
 
@@ -16,11 +19,11 @@ Try `bird demo` offline without Docker or a key. If needed, run `export PATH="$H
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10.34 % | 1/87 · 1.15 % | 12/27 | 6 | 50.00 % |
-| DeepSWE 1.1 | 11/108 · 10.19 % | 1/108 · 0.93 % | 14/33 | 0 | 0.00 % |
-| **Overall** | 20/195 · 10.26 % | 2/195 · 1.03 % | 26/60 | 6 | — |
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 3/87 · 3.45 % | 15/27 | 8 | 53.33 % |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 1/108 · 0.93 % | 15/33 | 0 | 0.00 % |
+| **Overall** | 20/195 · 10.26 % | 4/195 · 2.05 % | 30/60 | 8 | — |
 
-Three grades complete a task. Scores are provisional until all 60 trials are graded. The final score weights both suites equally. This snapshot excludes 12 infrastructure incidents.
+Three grades complete a task. Scores are provisional until all 60 trials are graded. The final score weights both suites equally. [Excluded technical incidents](bench/campaign/random20/incidents35.csv) · 0 replaced, 12 unresolved. Inference charges are incomplete. No cost or combined ranking.
 
 [Comparison](bench/campaign/random20/scores.md) · [Frozen draw](bench/campaign/random20/) · [Bird 35 receipts](bench/campaign/random20/trials35.csv) · Independent runs on Hugging Face. No official rank.
 
@@ -117,7 +120,7 @@ Version 0.1.4 ships the changes tested in #35. The full #34 bundle and the newer
 Use Python 3.11+ on Linux, macOS or WSL. To try the demo without installing a persistent command, run this once.
 
 ```bash
-uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4 bird demo
+uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.5 bird demo
 ```
 
 The demo compares a Python fix and catches a missing chart in a spreadsheet. It creates and removes its own sample files.

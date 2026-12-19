@@ -1,7 +1,9 @@
 """One interactive process, one offline Docker workspace. No saved credentials or transcripts."""
 from __future__ import annotations
 
+import contextlib
 import getpass
+import io
 import re
 import subprocess
 import sys
@@ -11,6 +13,7 @@ import warnings
 import httpx
 
 from birds import standalone
+from birds.terminal_welcome import discard_pending
 
 
 def interactive():
@@ -32,6 +35,7 @@ def prepare():
     except subprocess.CalledProcessError:
         if not interactive():
             return terminal._failure(f"Run 'docker pull {terminal.IMAGE}' or open 'bird setup' in a terminal.")
+        discard_pending()
         if input(f"Download {terminal.IMAGE} from Docker Hub? [y/N] ").strip().lower() not in ("y", "yes", "o", "oui"):
             return terminal._failure("No download. Run 'bird setup' when ready.")
         print("Preparing the sandbox image…", flush=True)
@@ -54,6 +58,7 @@ def key():
         return standalone._resolve_auth(standalone.HF_ROUTER, isolated=False)[1]
     if not interactive():
         raise ValueError
+    discard_pending()
     print("Use a Hugging Face token with Inference Providers access.\n"
           "https://huggingface.co/settings/tokens  ·  This session only.")
     with warnings.catch_warnings():
@@ -70,35 +75,88 @@ def _remember(text):
     return text
 
 
-def _next(folder, token, plain):
+def _next(folder, token, plain, *, model, turn, started, incomplete):
     from birds import terminal
-    from birds.terminal_welcome import _sensitive
+    from birds.terminal_welcome import _fit, _sensitive, _width, commands, filename, paste, say
 
-    print("\nSame sandbox  ·  /diff  ·  /help  ·  Enter to finish")
+    def files():
+        if not folder:
+            say("There were no files in the latest export.")
+            return
+        try:
+            names = terminal._export_names(folder.name)
+            if any(_sensitive(name, token) for name in names):
+                raise ValueError
+        except (ValueError, OSError, AttributeError, NotImplementedError):
+            say("Cannot show this export safely. Review the local folder.")
+            return
+        say("Latest local export")
+        for name in names:
+            filename(name)
+
+    discard_pending()
+    print()
+    if incomplete:
+        say("Use /continue to request another turn. It may incur charges.")
+    say("Same sandbox · /diff · /help · Enter to finish")
     while True:
         try:
             line = input(terminal._accent("› ", plain)).strip()
+            draft = line == "/paste"
+            if draft:
+                line = paste(plain, terminal._accent)
+                if not line:
+                    continue
+            else:
+                discard_pending()
         except EOFError:
             return ""
+        if draft or (line and not line.startswith("/")):
+            if _sensitive(line, token):
+                say("Remove possible keys before sending a task.")
+                continue
+            return line
         if line in ("", "/quit", "/exit"):
             return ""
         if line in ("/diff", "/diff --patch"):
             if folder:
-                terminal._diff([folder.name] + (["--patch"] if line.endswith("--patch") else []))
+                with contextlib.redirect_stdout(io.StringIO()) as review:
+                    terminal._diff([folder.name] + (["--patch"] if line.endswith("--patch") else []))
+                print(terminal._clean(review.getvalue(), token), end="")
             else:
-                print("There were no files in the latest export.")
-        elif line == "/help":
-            print("Type a follow-up to continue with the same files. Inference may incur charges.\n"
-                  "/diff          Compare the latest export with this folder\n"
-                  "/diff --patch  Inspect changes locally\n"
-                  "/quit          End the session and remove the sandbox\n"
-                  "Start a new session to change the model or attach other files.")
-        elif line.startswith("/"):
-            print("Unknown command. See /help.")
-        elif token in line or _sensitive(line):
-            print("Remove possible keys before sending a task.")
+                say("There were no files in the latest export.")
+        elif line == "/files":
+            files()
+        elif line == "/status":
+            remaining = max(0, int(started + 1750 - time.monotonic()))
+            print(_fit(terminal._clean(model, token), _width()))
+            say(f"Turn {turn} · " + ("incomplete" if incomplete else "reply received"))
+            say(f"Sandbox time left · {remaining // 60}m {remaining % 60:02d}s" if remaining >= 30
+                else "Sandbox time is up. Reopen an export with bird resume.")
+            if folder:
+                say("Reopen the text files later · bird resume " + folder.name)
+        elif line == "/continue":
+            if incomplete:
+                return ("Continue the unfinished task in the current workspace. Inspect the files first, "
+                        "avoid repeating completed actions and verify the result.")
+            say("No unfinished turn. Type your next request.")
+        elif line in ("/help", "/?"):
+            say("Type a follow-up to work with the same files. Inference may incur charges.")
+            options = [
+                ("/status", "Show the model and time left"),
+                ("/files", "List the latest local export"),
+                ("/diff", "Compare it with this folder"),
+                ("/diff --patch", "Inspect changed lines locally"),
+                ("/paste", "Write a multiline request"),
+            ]
+            if incomplete:
+                options.append(("/continue", "Request another turn on the unfinished task"))
+            commands([*options, ("/quit", "Close the sandbox and keep local exports")])
+            say("Use bird resume after closing to work from a text export.")
+        elif line in ("/model", "/resume", "/add") or line.startswith(("/model ", "/resume ", "/add ")):
+            say("Use /quit and start a new session to change the model or the files.")
         else:
-            return line
+            say("Unknown command. See /help.")
 
 
 def run(worker, task, model, token, plain, *, chat, started):
@@ -112,21 +170,31 @@ def run(worker, task, model, token, plain, *, chat, started):
         def transport(payload, timeout):
             return standalone._post_completion(http, standalone.HF_ROUTER + "/chat/completions", payload, timeout)
 
+        turn = 0
         while True:
             # Leave time for an export before the worker's fixed 30-minute lifetime.
             remaining = int(started + 1750 - time.monotonic())
             if remaining < 30:
                 return terminal._failure("Sandbox expired. Start a new session with the files you exported.")
-            print(terminal._accent("Bird", plain) + "  Working…", file=sys.stderr, flush=True)
+            turn += 1
+            print(terminal._accent("Bird", plain) + f"  Turn {turn} · Working…", file=sys.stderr, flush=True)
             try:
                 result = standalone.session(task, model=model, effort="default", transport=transport,
                                             prefix=prefix, seconds=min(1200, remaining), verbose=sys.stderr.isatty(),
                                             conversation=state if chat else None)
             except ToolError:
                 return terminal._failure("Sandbox unavailable. Check 'bird doctor --sandbox'.")
-            text = terminal._clean(result["answer"], token)
-            print(text)
-            code = int(result["stop"] != "answer" or bool(result["outstanding"]))
+            except (httpx.HTTPError, terminal.EndpointError, ValueError) as error:
+                # A disconnected provider may leave useful changes in the worker.
+                # Preserve them and wait for an explicit new request. Never resend.
+                terminal._provider_failure(error)
+                text = "Provider interrupted. No automatic retry. Check the current files."
+                print(text, file=sys.stderr)
+                code = 1
+            else:
+                text = terminal._clean(result["answer"], token)
+                print(text)
+                code = int(result["stop"] != "answer" or bool(result["outstanding"]))
             if code:
                 print("Task incomplete. Review any exported files.", file=sys.stderr)
             try:
@@ -138,6 +206,6 @@ def run(worker, task, model, token, plain, *, chat, started):
             state["history"].extend([{"role": "user", "content": _remember(task)},
                                      {"role": "assistant", "content": _remember(text or "Incomplete.")}])
             state["history"] = state["history"][-8:]
-            task = _next(folder, token, plain)
+            task = _next(folder, token, plain, model=model, turn=turn, started=started, incomplete=bool(code))
             if not task:
                 return code
