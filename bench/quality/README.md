@@ -7,6 +7,12 @@ Qwen4-35B-A3B · 4 tâches × 3 tentatives par version. 9/12 → 10/12 après co
 
 [Coûts et méthode](../campaign/repetitions.md) · [CSV 26](../campaign/three26.csv) · [CSV 27](../campaign/three27.csv) · [Essais longs](../campaign/long-runs.md)
 
+### Contrôles ciblés · #27 → #28
+
+Le ciblage des lignes passe de 12/30 à 30/30 et les décisions sur les tests de 9/18 à 18/18. Ces cas synthétiques reproduisent deux défauts connus. Aucun nouvel essai de modèle ni coût HF.
+
+[Méthode, données et limites](../campaign/guards/README.md)
+
 ### Résultats locaux · Qwen4-35B-A3B · #22
 
 ![Périmètres fixes · Code #20 8/18 · Office #22 14/24](../campaign/progress.svg)

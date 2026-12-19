@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="270" viewBox="0 0 800 270" role="img" aria-labelledby="title summary">
+<title id="title">Bird Harness · #27 → #28</title>
+<desc id="summary">Correct decisions in synthetic checks. edit 12 to 30 of 30. suite 9 to 18 of 18.</desc>
+<rect width="800" height="270" rx="14" fill="#f3f6fa"/>
+<g fill="#13243a" font-family="DejaVu Sans, sans-serif">
+<text x="24" y="35" font-size="21" font-weight="bold">Bird Harness · #27 → #28</text>
+<text x="24" y="60" font-size="15">Correct decisions on 48 synthetic checks · No model calls</text>
+<text x="24" y="114" font-size="17" font-weight="bold">Line selection</text>
+<text x="191" y="102" font-size="16">#27</text>
+<rect x="241" y="85" width="448" height="21" rx="4" fill="#dde4ee"/>
+<rect x="241" y="85" width="179.20" height="21" rx="4" fill="#627897"/>
+<text x="711" y="102" font-size="16" font-weight="bold">12/30</text>
+<text x="191" y="134" font-size="16">#28</text>
+<rect x="241" y="117" width="448" height="21" rx="4" fill="#dde4ee"/>
+<rect x="241" y="117" width="448.00" height="21" rx="4" fill="#00776b"/>
+<text x="711" y="134" font-size="16" font-weight="bold">30/30</text>
+<text x="24" y="201" font-size="17" font-weight="bold">Test verdicts</text>
+<text x="191" y="189" font-size="16">#27</text>
+<rect x="241" y="172" width="448" height="21" rx="4" fill="#dde4ee"/>
+<rect x="241" y="172" width="224.00" height="21" rx="4" fill="#627897"/>
+<text x="711" y="189" font-size="16" font-weight="bold">9/18</text>
+<text x="191" y="221" font-size="16">#28</text>
+<rect x="241" y="204" width="448" height="21" rx="4" fill="#dde4ee"/>
+<rect x="241" y="204" width="448.00" height="21" rx="4" fill="#00776b"/>
+<text x="711" y="221" font-size="16" font-weight="bold">18/18</text>
+</g></svg>

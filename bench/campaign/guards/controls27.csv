@@ -1,0 +1,49 @@
+family,case,expected,actual
+suite,pytest -q/success,settled,settled
+suite,pytest -q/skip,open,settled
+suite,pytest -q/failure,open,open
+suite,pytest -q/masked,open,settled
+suite,pytest -q/color_skip,open,settled
+suite,pytest -q/empty,open,open
+suite,python -m unittest/success,settled,settled
+suite,python -m unittest/skip,open,settled
+suite,python -m unittest/failure,open,open
+suite,python -m unittest/masked,open,settled
+suite,python -m unittest/color_skip,open,settled
+suite,python -m unittest/empty,open,open
+suite,node --test/success,settled,settled
+suite,node --test/skip,open,settled
+suite,node --test/failure,open,open
+suite,node --test/masked,open,settled
+suite,node --test/color_skip,open,settled
+suite,node --test/empty,open,open
+edit,0/first/whole,updated,updated
+edit,0/first/part,updated,updated
+edit,0/first/ambiguous,refused,wrong
+edit,0/first/stale,refused,wrong
+edit,0/first/outside,refused,wrong
+edit,0/last/whole,updated,updated
+edit,0/last/part,updated,updated
+edit,0/last/ambiguous,refused,wrong
+edit,0/last/stale,refused,wrong
+edit,0/last/outside,refused,wrong
+edit,1/first/whole,updated,updated
+edit,1/first/part,updated,updated
+edit,1/first/ambiguous,refused,wrong
+edit,1/first/stale,refused,wrong
+edit,1/first/outside,refused,wrong
+edit,1/last/whole,updated,updated
+edit,1/last/part,updated,updated
+edit,1/last/ambiguous,refused,wrong
+edit,1/last/stale,refused,wrong
+edit,1/last/outside,refused,wrong
+edit,2/first/whole,updated,updated
+edit,2/first/part,updated,updated
+edit,2/first/ambiguous,refused,wrong
+edit,2/first/stale,refused,wrong
+edit,2/first/outside,refused,wrong
+edit,2/last/whole,updated,updated
+edit,2/last/part,updated,updated
+edit,2/last/ambiguous,refused,wrong
+edit,2/last/stale,refused,wrong
+edit,2/last/outside,refused,wrong

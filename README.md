@@ -9,6 +9,14 @@ Qwen4-35B-A3B · 4 tasks × 3 attempts per version. 9/12 → 10/12 after correct
 
 ![Terminal-Bench 2.1 · paired pilot](bench/campaign/repetitions.svg)
 
+### Targeted checks · #27 → #28
+
+Line selection improved from 12/30 to 30/30 and test verdicts from 9/18 to 18/18. These synthetic cases reproduce two known bugs. No new model run or HF spend.
+
+[Method, raw data and limits](bench/campaign/guards/README.md)
+
+![Targeted checks · 21/48 → 48/48](bench/campaign/guards/comparison.svg)
+
 ### Local results · Qwen4-35B-A3B · #22
 
 ![Fixed panels · Code #20 8/18 · Office #22 14/24](bench/campaign/progress.svg)

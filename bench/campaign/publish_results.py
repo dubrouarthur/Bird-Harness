@@ -156,6 +156,15 @@ def run():
                 f"[{links[0]}]({link}/repetitions.md) · [CSV 26]({link}/three26.csv) · [CSV 27]({link}/three27.csv) · [{links[1]}]({link}/long-runs.md)", ""]
         if path in {"README.md", "bench/campaign/README.md", "docs/fr.md"}:
             text += [f"![{comparison}]({link}/repetitions.svg)", ""]
+        guards = "Targeted checks" if en else "Contrôles ciblés"
+        detail = ("Line selection improved from 12/30 to 30/30 and test verdicts from 9/18 to 18/18. "
+                  "These synthetic cases reproduce two known bugs. No new model run or HF spend."
+                  if en else "Le ciblage des lignes passe de 12/30 à 30/30 et les décisions sur les tests de 9/18 à 18/18. "
+                  "Ces cas synthétiques reproduisent deux défauts connus. Aucun nouvel essai de modèle ni coût HF.")
+        source = "Method, raw data and limits" if en else "Méthode, données et limites"
+        text += [f"### {guards} · #27 → #28", "", detail, "", f"[{source}]({link}/guards/README.md)", ""]
+        if path in {"README.md", "docs/fr.md", "bench/campaign/README.md"}:
+            text += [f"![{guards} · 21/48 → 48/48]({link}/guards/comparison.svg)", ""]
         text += [f'### {heading} · Qwen4-35B-A3B · {last[0]}', '', f'![{label} · Code {code[0]} {code[1]["passed"]}/18 · Office {last[0]} {last[2]["passed"]}/24]({link}/progress.svg)', '', note, '']
         if target == ROOT / "README.md":
             text += lines + ['', 'La référence du code est 67378cc et celle des documents est la série 2 standard. '

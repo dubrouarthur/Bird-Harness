@@ -7,6 +7,12 @@ Qwen4-35B-A3B · 4 tasks × 3 attempts per version. 9/12 → 10/12 after correct
 
 [Costs and method](campaign/repetitions.md) · [CSV 26](campaign/three26.csv) · [CSV 27](campaign/three27.csv) · [Long runs](campaign/long-runs.md)
 
+### Targeted checks · #27 → #28
+
+Line selection improved from 12/30 to 30/30 and test verdicts from 9/18 to 18/18. These synthetic cases reproduce two known bugs. No new model run or HF spend.
+
+[Method, raw data and limits](campaign/guards/README.md)
+
 ### Local results · Qwen4-35B-A3B · #22
 
 ![Fixed panels · Code #20 8/18 · Office #22 14/24](campaign/progress.svg)
