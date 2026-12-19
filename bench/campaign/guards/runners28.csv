@@ -1,0 +1,19 @@
+command,case,exit,expected,actual
+jest,pass,0,settled,settled
+jest,mixed,0,settled,settled
+jest,skip,0,open,settled
+jest,fail,1,open,open
+jest,masked,0,open,settled
+vitest,pass,0,settled,settled
+vitest,mixed,0,settled,settled
+vitest,skip,0,open,settled
+vitest,fail,1,open,open
+vitest,masked,0,open,settled
+npm test,import,0,open,settled
+npm test,padded,0,open,settled
+pnpm exec vitest run,runner,0,open,settled
+npx jest,todo,0,open,settled
+cargo test,pass,0,settled,settled
+cargo test,skip,0,open,settled
+cargo test,mixed,0,settled,settled
+cargo test,masked,0,open,settled

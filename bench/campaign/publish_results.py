@@ -156,6 +156,17 @@ def run():
                 f"[{links[0]}]({link}/repetitions.md) · [CSV 26]({link}/three26.csv) · [CSV 27]({link}/three27.csv) · [{links[1]}]({link}/long-runs.md)", ""]
         if path in {"README.md", "bench/campaign/README.md", "docs/fr.md"}:
             text += [f"![{comparison}]({link}/repetitions.svg)", ""]
+        runner_label = "Test verdicts" if en else "Verdicts sur les tests"
+        runner_detail = ("The same 66 development checks went from 56 to 66 correct decisions. "
+                         "The 18 additions cover eight recorded Jest and Vitest runs and ten constructed examples. "
+                         "No new Qwen score or HF spend."
+                         if en else "Sur les 66 mêmes contrôles de développement, Bird passe de 56 à 66 décisions correctes. "
+                         "Les 18 ajouts couvrent huit exécutions enregistrées de Jest et Vitest et dix exemples construits. "
+                         "Aucune nouvelle mesure Qwen ni dépense HF.")
+        runner_link = "Recorded summaries, cases and limits" if en else "Bilans enregistrés, cas et limites"
+        text += [f"### {runner_label} · #28 → #29", "", runner_detail, "", f"[{runner_link}]({link}/guards/runners.md)", ""]
+        if path in {"README.md", "docs/fr.md", "bench/campaign/README.md"}:
+            text += [f"![{runner_label} · 8/18 → 18/18]({link}/guards/runners.svg)", ""]
         guards = "Targeted checks" if en else "Contrôles ciblés"
         detail = ("Line selection improved from 12/30 to 30/30 and test verdicts from 9/18 to 18/18. "
                   "These synthetic cases reproduce two known bugs. No new model run or HF spend."

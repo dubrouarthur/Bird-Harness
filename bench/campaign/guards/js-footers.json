@@ -1,0 +1,10 @@
+{
+  "jest-fail": "Test Suites: 1 failed, 1 total\nTests:       1 failed, 1 passed, 2 total",
+  "jest-mixed": "Test Suites: 1 passed, 1 total\nTests:       1 skipped, 1 passed, 2 total",
+  "jest-pass": "Test Suites: 1 passed, 1 total\nTests:       1 passed, 1 total",
+  "jest-skip": "Test Suites: 1 passed, 1 total\nTests:       1 skipped, 1 todo, 2 total",
+  "vitest-fail": " Test Files  1 failed (1)\n      Tests  1 failed | 1 passed (2)",
+  "vitest-mixed": " Test Files  1 passed (1)\n      Tests  1 passed | 1 skipped (2)",
+  "vitest-pass": " Test Files  1 passed (1)\n      Tests  1 passed (1)",
+  "vitest-skip": " Test Files  1 skipped (1)\n      Tests  1 skipped | 1 todo (2)"
+}

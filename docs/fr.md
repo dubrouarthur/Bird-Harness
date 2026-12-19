@@ -9,6 +9,14 @@ Qwen4-35B-A3B · 4 tâches × 3 tentatives par version. 9/12 → 10/12 après co
 
 ![Terminal-Bench 2.1 · comparaison locale](../bench/campaign/repetitions.svg)
 
+### Verdicts sur les tests · #28 → #29
+
+Sur les 66 mêmes contrôles de développement, Bird passe de 56 à 66 décisions correctes. Les 18 ajouts couvrent huit exécutions enregistrées de Jest et Vitest et dix exemples construits. Aucune nouvelle mesure Qwen ni dépense HF.
+
+[Bilans enregistrés, cas et limites](../bench/campaign/guards/runners.md)
+
+![Verdicts sur les tests · 8/18 → 18/18](../bench/campaign/guards/runners.svg)
+
 ### Contrôles ciblés · #27 → #28
 
 Le ciblage des lignes passe de 12/30 à 30/30 et les décisions sur les tests de 9/18 à 18/18. Ces cas synthétiques reproduisent deux défauts connus. Aucun nouvel essai de modèle ni coût HF.

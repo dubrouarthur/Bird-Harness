@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="215" viewBox="0 0 800 215" role="img" aria-labelledby="title description">
+<title id="title">Bird Harness · #28 → #29</title>
+<desc id="description">Correct test verdicts on eight recorded and ten constructed examples. 6 to 8 of 8. 2 to 10 of 10.</desc>
+<rect width="800" height="215" rx="14" fill="#f3f6fa"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#13243a">
+<text x="24" y="34" font-weight="bold" font-size="21">Correct test verdicts · #28 → #29</text>
+<text x="26" y="65" font-size="15">Recorded Jest and Vitest runs</text>
+<text x="415" y="65" font-size="15">Constructed examples, including Cargo</text>
+<text x="26" y="110" font-size="16">#28</text>
+<rect x="76" y="93" width="19" height="22" rx="3" fill="#627897"/>
+<rect x="100" y="93" width="19" height="22" rx="3" fill="#627897"/>
+<rect x="124" y="93" width="19" height="22" rx="3" fill="#627897"/>
+<rect x="148" y="93" width="19" height="22" rx="3" fill="#627897"/>
+<rect x="172" y="93" width="19" height="22" rx="3" fill="#627897"/>
+<rect x="196" y="93" width="19" height="22" rx="3" fill="#627897"/>
+<rect x="220" y="93" width="19" height="22" rx="3" fill="#d7dfe9"/>
+<rect x="244" y="93" width="19" height="22" rx="3" fill="#d7dfe9"/>
+<text x="322" y="110" font-size="16" font-weight="bold">6/8</text>
+<text x="26" y="162" font-size="16">#29</text>
+<rect x="76" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="100" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="124" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="148" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="172" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="196" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="220" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="244" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<text x="322" y="162" font-size="16" font-weight="bold">8/8</text>
+<text x="415" y="110" font-size="16">#28</text>
+<rect x="465" y="93" width="19" height="22" rx="3" fill="#627897"/>
+<rect x="489" y="93" width="19" height="22" rx="3" fill="#627897"/>
+<rect x="513" y="93" width="19" height="22" rx="3" fill="#d7dfe9"/>
+<rect x="537" y="93" width="19" height="22" rx="3" fill="#d7dfe9"/>
+<rect x="561" y="93" width="19" height="22" rx="3" fill="#d7dfe9"/>
+<rect x="585" y="93" width="19" height="22" rx="3" fill="#d7dfe9"/>
+<rect x="609" y="93" width="19" height="22" rx="3" fill="#d7dfe9"/>
+<rect x="633" y="93" width="19" height="22" rx="3" fill="#d7dfe9"/>
+<rect x="657" y="93" width="19" height="22" rx="3" fill="#d7dfe9"/>
+<rect x="681" y="93" width="19" height="22" rx="3" fill="#d7dfe9"/>
+<text x="711" y="110" font-size="16" font-weight="bold">2/10</text>
+<text x="415" y="162" font-size="16">#29</text>
+<rect x="465" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="489" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="513" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="537" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="561" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="585" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="609" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="633" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="657" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<rect x="681" y="145" width="19" height="22" rx="3" fill="#00776b"/>
+<text x="711" y="162" font-size="16" font-weight="bold">10/10</text>
+</g></svg>
