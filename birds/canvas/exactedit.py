@@ -272,6 +272,9 @@ class Result:
     text: str
     changed: list[tuple[int, int]]
     notes: list[str]
+    placements: list[tuple[int, int, int, int]] = dataclasses.field(
+        default_factory=list, repr=False, compare=False
+    )
 
 
 def _line_starts(text: str) -> list[int]:
@@ -363,13 +366,53 @@ def apply(text: str, edits: list[dict]) -> Result:
         parts += [text[at:a], repl]
         at = b
     out = "".join(parts) + text[at:]
-    shift, prev, line_at = (0, 0, 0)
+    placements = []
+    shift, prev, line_at, delta = (0, 0, 0, 0)
     for a, b, repl, _n, _line, _span in plan:
         line_at += text.count("\n", prev, a)
         prev = a
+        start = a + delta
+        placements.append((_line + 1, line_at + shift + 1, start, start + len(repl)))
+        delta += len(repl) - (b - a)
         piece = repl.removesuffix("\n")
         if piece:
             first = line_at + shift
             changed.append((first, first + piece.count("\n") + 1))
         shift += repl.count("\n") - text.count("\n", a, b)
-    return Result(out, changed, notes)
+    return Result(out, changed, notes, placements)
+
+
+def feedback(result: Result, redact, *, show_indent: bool = False) -> str:
+    count = len(result.placements)
+    title = f"Saved {count} replacement{('s' if count != 1 else '')}. Fragments by new line number"
+    if result.notes:
+        title += " (matching or spacing adjusted)"
+    output = title + ":"
+    for old_line, line, start, end in result.placements:
+        if start == end:
+            output += f"\n- original line {old_line}: deletion"
+        else:
+            piece = result.text[start : min(start + 2048, end)]
+            if redact(piece) != piece:
+                output += f"\n+ {line}: [redacted]"
+            else:
+                for offset, row in enumerate(piece.removesuffix("\n").split("\n")):
+                    row = row.removesuffix("\r")
+                    safe = "".join(c if c.isprintable() else ascii(c)[1:-1] for c in row[:180])
+                    indent = 0
+                    if show_indent and offset == 0:
+                        bound = max(0, start - 65)
+                        bol = result.text.rfind("\n", bound, start) + 1
+                        if 0 < start - bol <= 64 and result.text[bol:start].strip(" ") == "":
+                            indent = start - bol
+                    marker = "  " + " " * indent if indent else ": "
+                    output += f"\n+ {line + offset}" + marker + safe
+                    if len(row) > 180:
+                        output += " [line clipped]"
+                    if len(output) > 740:
+                        break
+                if end - start > len(piece) and len(output) <= 740:
+                    output += "\n[fragment clipped]"
+        if len(output) > 740:
+            return output[:740] + "\n[preview clipped, use project_read for more]"
+    return output
