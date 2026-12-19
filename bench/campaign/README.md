@@ -1,8 +1,44 @@
 # Couverture de Bird sur Qwen4‑35B‑A3B
 
+<!-- bird-progress -->
+## Résultats locaux · Qwen4-35B-A3B · #20
+
+![Périmètres fixes · Code 7/18 · Office 13/24](./progress.svg)
+
+21/195 tâches de code abordées dans cette série. Le graphique conserve les 18 mêmes tâches de terminal et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.
+
+| Série | Code | PPTX | Word | Office | USD / fichier tenté | Office 70/30 |
+|---|---:|---:|---:|---:|---:|---:|
+| Base | 8/18 | 8/12 | 6/12 | 14/24 | 0.002398 | 100.00 |
+| #20 | 7/18 | 7/12 | 6/12 | 13/24 | 0.002705 | 91.60 |
+
+La référence du code est 67378cc et celle des documents est la série 2 standard. L’indice Office relatif additionne 70 × taux de réussite / meilleur taux et 30 × coût minimal / coût par essai. Il varie avec les séries incluses. Les contrôles natifs déterminent le score. Les PDF sont vérifiés séparément. Le temps local varie avec la charge. Une seule exécution de code par tâche ne permet pas de conclure à un gain général.
+
+### Itération 20
+
+[Essais de code](round20.csv) · [Fichiers Office](../quality/round20/README.md)
+
+21/195 tâches abordées. 8/21 essais de code réussis avec vérification locale, 0 diagnostics hors score et 0 incidents techniques. Coût des deux séries publiées, réserves incluses, 0.34350 USD. Tests annexes exclus.
+
+| Version | Réussites | Taux | Sorties vides | USD / essai | USD / réussite | s / essai | Appels / essai | Jetons / essai |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base | 8/18 | 44,4 % | 4 | 0,01302 | 0,02930 | 228,7 | 24,0 | 245 862 |
+| #20 | 7/18 | 38,9 % | 5 | 0,01439 | 0,03700 | 248,2 | 24,4 | 274 477 |
+
+Évolution sur les 18 tâches fixes de code, -5.6 points. Gains sur aucune tâche. Reculs sur largest-eigenval. Test exact de McNemar bilatéral, p = 1.000.
+
+Recalculer le suivi avec `python -B publish_results.py` depuis ce dossier.
+<!-- /bird-progress -->
+
 Une tâche correspond à une demande distincte. Un essai correspond à une exécution sur cette demande. Les redémarrages et les appels au modèle restent dans le même essai. Bird n’a pas de rang dans Harness Leaderboard 0.1.19.
 
-## Résultats de développement du 19 décembre 2026
+## Ce que les essais ont changé
+
+Le [candidat 20](https://github.com/dubrouarthur/Bird-Harness/tree/34121b67c39f3e5243f89580ce9c8f3da416a1d4) a ajouté un rappel sur les dernières commandes disponibles et une tentative supplémentaire après deux sorties vides à la limite du modèle. La troisième tentative échoue sur les trois cas concernés. Elle est retirée du candidat suivant. La baisse sur le panel fixe provient de `largest-eigenval`. Une exécution par tâche ne permet pas de l’attribuer à un changement précis.
+
+Les extensions utilisent les mêmes limites. Les tests publics s’exécutent contre un instantané figé dans des conteneurs adaptés au mode hors ligne. Les images diffèrent des images officielles. La compilation de pMARS utilise des sources déjà présentes dans le conteneur. Les différences de dépendances peuvent influer sur les résultats. Les demandes DeepSWE servent uniquement à vérifier le transfert de changements Git. Leurs tests de base et nos sondes fonctionnelles ne donnent aucun point de classement.
+
+## Référence historique du 19 décembre 2026
 
 Le [candidat testé](https://github.com/dubrouarthur/Bird-Harness/tree/67378cc01e65be763d7df1c9403cbc55dd5d99c7) a abordé **20 tâches distinctes sur 195** (10,3 %), dont 14 du pilote. Sur les 22 essais, 18 ont reçu une note locale et quatre servent à diagnostiquer la livraison Git sur deux tâches DeepSWE. Les 175 autres tâches restent à essayer. Aucun essai officiel de Bird ne figure dans ces chiffres.
 

@@ -1,0 +1,138 @@
+"""Publish paired local results to six READMEs. Run after freezing the two trial files."""
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+from collections import Counter
+from pathlib import Path
+
+from evolution import ROOT, matrix, paired, read
+from expansion import audit
+
+REPO = ROOT.parents[1]
+QUALITY = ROOT.parent / "quality"
+
+
+def office(directory):
+    trials = [json.loads(x) for x in (directory / "trials.jsonl").read_text().splitlines()]
+    rows = [r for r in trials if r["candidate"] == "base"]
+    keys = [(r["task"], r["attempt"]) for r in rows]
+    if len(set(keys)) != 24 or len(keys) != 24 or Counter(r["family"] for r in rows) != {"slides": 12, "word": 12}:
+        raise ValueError("incomplete or duplicated Office panel")
+    if any(r["setup"] != "qwen4-pearl-high-office2" or r["outcome"] not in ("pass", "fail")
+           or not 0 < r["cost_usd"] < math.inf or r["attempt"] not in (1, 2, 3) for r in rows):
+        raise ValueError("invalid or unscored Office trial")
+    ppt, word = (sum(r["outcome"] == "pass" for r in rows if r["family"] == f) for f in ("slides", "word"))
+    return dict(ppt=ppt, word=word, passed=ppt + word, keys=set(keys), cost=sum(r["cost_usd"] for r in rows))
+
+
+def chart(data):
+    h = 98 + 94 * len(data)
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="{h}" viewBox="0 0 800 {h}" role="img">',
+           '<title>Bird · Qwen4-35B-A3B · Tests locaux à périmètre fixe</title>',
+           '<rect width="100%" height="100%" fill="#f3f6fb" rx="14"/>',
+           '<g fill="#13243a" font-family="system-ui,sans-serif" font-size="16">',
+           '<text x="24" y="35" font-size="21" font-weight="700">Bird · Qwen4-35B-A3B</text>',
+           '<text x="776" y="34" text-anchor="end">Local · high</text>']
+    for i, (name, c, o) in enumerate(data):
+        y = 81 + i * 94
+        svg.append(f'<text x="24" y="{y+16}" font-weight="700">{name}</text>')
+        for label, good, n, color in (("Code", c["passed"], 18, "#2358ad"), ("Office", o["passed"], 24, "#007462")):
+            svg.extend([f'<text x="161" y="{y}">{label}</text>',
+                        f'<rect x="236" y="{y-15}" width="390" height="17" rx="4" fill="#dbe4ed"/>',
+                        f'<rect x="236" y="{y-15}" width="{390*good/n:.2f}" height="17" rx="4" fill="{color}"/>',
+                        f'<text x="776" y="{y}" text-anchor="end">{good}/{n} · {100*good/n:.1f}%</text>'])
+            y += 33
+    svg.extend([f'<text x="24" y="{h-18}" font-size="14">Terminal-Bench 2.1 × 1 · PPTX/DOCX × 3 · No official rank / Hors classement</text>',
+                '</g></svg>'])
+    (ROOT / "progress.svg").write_text("\n".join(svg) + "\n")
+
+
+def update(target, new):
+    start, end = "<!-- bird-progress -->", "<!-- /bird-progress -->"
+    text = target.read_text()
+    block = f"{start}\n{new}\n{end}"
+    if start in text:
+        if text.count(start) != 1 or text.count(end) != 1:
+            raise ValueError(f"invalid block in {target}")
+        text = text[:text.index(start)] + block + text[text.index(end)+len(end):]
+    else:
+        text = re.sub(r"\[Qwen4 · 20-task development panel and coverage\].*?\n\n", "", text)
+        first, rest = text.split("\n", 1)
+        text = first + "\n\n" + block + "\n" + rest
+    target.write_text(text)
+
+
+def run():
+    base = read("trials.csv")
+    docs = office(QUALITY)
+    rows = [("Base", paired(base, base)["after"], docs)]
+    versions = sorted(ROOT.glob("round[0-9][0-9].csv"))
+    details = []
+    prev = base
+    for f in versions:
+        n = f.stem[5:]
+        records = read(f.name)
+        summary = audit(records, "full")
+        pair = paired(prev, records)
+        doc = office(QUALITY / f.stem)
+        if doc["keys"] != docs["keys"]:
+            raise ValueError("Office tasks changed")
+        rows.append((f"#{n}", pair["after"], doc))
+        scored = summary["scored_attempts"]
+        attempted = summary["attempted_tasks"]
+        wins = summary["verdicts"].get("pass", 0)
+        diag = summary["verdicts"].get("diagnostic", 0)
+        combined = sum(float(r["usd_with_reserves"]) for r in records) + doc["cost"]
+        details.extend([f'### Itération {n}', '',
+                        f'[Essais de code]({f.name}) · [Fichiers Office](../quality/{f.stem}/README.md)', '',
+                        f'{attempted}/195 tâches abordées. {wins}/{scored} essais de code réussis avec vérification locale, '
+                        f'{diag} diagnostics hors score et {summary["verdicts"].get("infra", 0)} incidents techniques. '
+                        f'Coût des deux séries publiées, réserves incluses, {combined:.5f} USD. Tests annexes exclus.', '',
+                        matrix(pair, (rows[-2][0], rows[-1][0])), '',
+                        f'Évolution sur les 18 tâches fixes de code, {pair["points"]:+.1f} points. '
+                        f'Gains sur {", ".join(pair["gains"]) or "aucune tâche"}. '
+                        f'Reculs sur {", ".join(pair["losses"]) or "aucune tâche"}. '
+                        f'Test exact de McNemar bilatéral, p = {pair["p"]:.3f}.', ''])
+        prev = records
+    chart(rows)
+    lines = ["| Série | Code | PPTX | Word | Office | USD / fichier tenté | Office 70/30 |",
+             "|---|---:|---:|---:|---:|---:|---:|"]
+    for name, c, o in rows:
+        index = 70 * o["passed"] / max(d["passed"] for _, _, d in rows) + 30 * min(d["cost"] for _, _, d in rows) / o["cost"]
+        lines.append(f'| {name} | {c["passed"]}/18 | {o["ppt"]}/12 | {o["word"]}/12 | {o["passed"]}/24 | {o["cost"]/24:.6f} | {index:.2f} |')
+    last = rows[-1]
+    for path in ("README.md", "docs/fr.md", "bench/README.md", "bench/resultats.md",
+                 "bench/quality/README.md", "bench/campaign/README.md"):
+        target = REPO / path
+        link = os.path.relpath(ROOT, target.parent)
+        en = path in ("README.md", "bench/README.md")
+        heading = "Local results" if en else "Résultats locaux"
+        label = "Fixed panels" if en else "Périmètres fixes"
+        if en:
+            note = (f'{attempted}/195 coding tasks attempted so far in this round. The chart keeps the same 18 terminal tasks '
+                    'and 8 Office briefs across rounds. One run per coding task, three per Office brief. '
+                    'No official Harness Hub rank. The two baselines come from separate experiments.')
+        else:
+            note = (f"{attempted}/195 tâches de code abordées dans cette série. Le graphique conserve les 18 mêmes tâches de terminal "
+                    "et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. "
+                    "Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.")
+        more = "Trials, cost and changes" if en else "Essais, coûts et évolution"
+        text = [f'## {heading} · Qwen4-35B-A3B · {last[0]}', '', f'![{label} · Code {last[1]["passed"]}/18 · Office {last[2]["passed"]}/24]({link}/progress.svg)', '', note, '']
+        if target == ROOT / "README.md":
+            text += lines + ['', 'La référence du code est 67378cc et celle des documents est la série 2 standard. '
+                              'L’indice Office relatif additionne 70 × taux de réussite / meilleur taux et '
+                              '30 × coût minimal / coût par essai. Il varie avec les séries incluses. '
+                              'Les contrôles natifs déterminent le score. Les PDF sont vérifiés séparément. '
+                              'Le temps local varie avec la charge. Une seule exécution de code par tâche ne permet pas de conclure à un gain général.', '']
+            text += details
+            text += ['Recalculer le suivi avec `python -B publish_results.py` depuis ce dossier.']
+        else:
+            text += [f'[{more}]({link}/README.md) · [CSV]({link}/{versions[-1].name})']
+        update(target, "\n".join(text))
+
+
+if __name__ == "__main__":
+    run()

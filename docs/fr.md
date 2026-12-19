@@ -1,5 +1,15 @@
 ![Bird Harness. Exécuter le code en environnement isolé et examiner chaque modification.](banner.svg)
 
+<!-- bird-progress -->
+## Résultats locaux · Qwen4-35B-A3B · #20
+
+![Périmètres fixes · Code 7/18 · Office 13/24](../bench/campaign/progress.svg)
+
+21/195 tâches de code abordées dans cette série. Le graphique conserve les 18 mêmes tâches de terminal et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.
+
+[Essais, coûts et évolution](../bench/campaign/README.md) · [CSV](../bench/campaign/round20.csv)
+<!-- /bird-progress -->
+
 **[English](../README.md) · [Guide du terminal et de VS Code](terminal.md) · [Résultats du pilote](../bench/pilot.md)**
 [Résultats en français · code et documents](../bench/resultats.md)
 

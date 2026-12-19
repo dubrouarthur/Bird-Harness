@@ -1,6 +1,14 @@
 ![Bird Harness. Run code in isolation. Review every change.](docs/banner.svg)
 
-[Qwen4 · 20-task development panel and coverage](bench/campaign/README.md)
+<!-- bird-progress -->
+## Local results · Qwen4-35B-A3B · #20
+
+![Fixed panels · Code 7/18 · Office 13/24](bench/campaign/progress.svg)
+
+21/195 coding tasks attempted so far in this round. The chart keeps the same 18 terminal tasks and 8 Office briefs across rounds. One run per coding task, three per Office brief. No official Harness Hub rank. The two baselines come from separate experiments.
+
+[Trials, cost and changes](bench/campaign/README.md) · [CSV](bench/campaign/round20.csv)
+<!-- /bird-progress -->
 
 **[Français](docs/fr.md) · [Terminal & VS Code](docs/terminal.md) · [Pilot results](bench/pilot.md) · [Evaluation protocol](bench/README.md)**
 
