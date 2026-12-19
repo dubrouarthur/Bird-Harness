@@ -1,0 +1,29 @@
+panel,folder,case,expected_hint,published_hint,initial_prototype_hint,revised_prototype_hint,exits,tools,turns
+named,.,same,1,0,1,1,1 1 0,6,7
+named,.,verbose,1,0,1,1,1 1 0 0,7,8
+named,.,double-quiet,1,0,1,1,1 1 0 0,7,8
+named,.,exit-first,1,0,1,1,1 1 0 0,7,8
+named,.,distinct,0,0,0,0,1 1 0,6,7
+named,.,unchanged,0,0,0,0,1 1 0,5,6
+named,.,fixed,0,0,0,0,1 0 0,6,7
+named,.,filter,0,0,0,0,1 1 0,6,8
+named,.,resolved,0,0,0,0,1 0 1 0,8,9
+named,nested,same,1,0,1,1,1 1 0,6,7
+named,nested,verbose,1,0,1,1,1 1 0 0,7,8
+named,nested,double-quiet,1,0,1,1,1 1 0 0,7,8
+named,nested,exit-first,1,0,1,1,1 1 0 0,7,8
+named,nested,distinct,0,0,0,0,1 1 0,6,7
+named,nested,unchanged,0,0,0,0,1 1 0,5,6
+named,nested,fixed,0,0,0,0,1 0 0,6,7
+named,nested,filter,0,0,0,0,1 1 0,6,8
+named,nested,resolved,0,0,0,0,1 0 1 0,8,9
+negative,.,same_assertion,1,0,1,1,1 1 0,6,7
+negative,.,next_assertion,0,0,1,0,1 1 0,6,7
+negative,.,rewritten_assertion,0,0,1,0,1 1 0,7,8
+negative,.,resolved_quiet,0,0,0,0,1 0 1 0,8,9
+negative,.,resolved_long_quiet,0,0,1,0,1 0 1 0,8,10
+negative,.,resolved_no_warnings,0,0,1,0,1 0 1 0,8,10
+negative,.,resolved_module,0,0,1,0,1 0 1 0 0,9,10
+negative,nested,sibling,0,0,0,0,1 1 0 0,7,8
+negative,nested,sibling_alias,1,0,1,1,1 1 0,6,7
+negative,nested,sibling_resolved,1,0,1,1,1 0 1 0 0,9,10

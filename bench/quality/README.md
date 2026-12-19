@@ -22,7 +22,7 @@ Effort élevé · 585 essais par harnais · 18 ex æquo dans le premier groupe d
 
 Le candidat 33 recule sur les six tâches communes. La version distribuée conserve la série 31 avec une correction Git testée séparément.
 
-[25 harnais et scores par tâche](../campaign/twelve/leaderboard.md) · [Courbes par benchmark](../campaign/trends/README.md) · [Coûts et méthode](../campaign/twelve/README.md) · [36 essais](../campaign/twelve/trials.csv) · [Correction Git](../campaign/git-review/README.md) · [Historique et bureautique](../campaign/README.md)
+[25 harnais et scores par tâche](../campaign/twelve/leaderboard.md) · [Courbes par benchmark](../campaign/trends/README.md) · [Prochaine expérience](../campaign/diagnostics34/README.md) · [Coûts et méthode](../campaign/twelve/README.md) · [36 essais](../campaign/twelve/trials.csv) · [Correction Git](../campaign/git-review/README.md) · [Historique et bureautique](../campaign/README.md)
 
 <details><summary>Mesures et diagnostics précédents</summary>
 

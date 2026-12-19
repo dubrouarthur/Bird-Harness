@@ -113,6 +113,7 @@ def short(en, link, a, b, added, total):
              " · ".join(f"[{title}]({link}/{url})" for title, url in [
                  (lang("25 harnesses and task scores", "25 harnais et scores par tâche"), "twelve/leaderboard.md"),
                  (lang("Trends by benchmark", "Courbes par benchmark"), "trends/README.md"),
+                 (lang("Next experiment", "Prochaine expérience"), "diagnostics34/README.md"),
                  (lang("Costs and method", "Coûts et méthode"), "twelve/README.md"),
                  (lang("36 attempts", "36 essais"), "twelve/trials.csv"),
                  (lang("Git fix", "Correction Git"), "git-review/README.md"),

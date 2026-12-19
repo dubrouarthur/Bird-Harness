@@ -22,7 +22,7 @@ High effort · 585 trials per harness · 18 harnesses tied in the first resoluti
 
 Candidate #33 lost ground on the original six tasks. The distributed code keeps #31 with an independently tested Git fix.
 
-[25 harnesses and task scores](campaign/twelve/leaderboard.md) · [Trends by benchmark](campaign/trends/README.md) · [Costs and method](campaign/twelve/README.md) · [36 attempts](campaign/twelve/trials.csv) · [Git fix](campaign/git-review/README.md) · [History and Office](campaign/README.md)
+[25 harnesses and task scores](campaign/twelve/leaderboard.md) · [Trends by benchmark](campaign/trends/README.md) · [Next experiment](campaign/diagnostics34/README.md) · [Costs and method](campaign/twelve/README.md) · [36 attempts](campaign/twelve/trials.csv) · [Git fix](campaign/git-review/README.md) · [History and Office](campaign/README.md)
 
 <details><summary>Earlier measurements and diagnostics</summary>
 
