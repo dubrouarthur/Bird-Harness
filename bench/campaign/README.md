@@ -1,7 +1,15 @@
 # Couverture de Bird sur Qwen4‑35B‑A3B
 
 <!-- bird-progress -->
-## Résultats locaux · Qwen4-35B-A3B · #22
+## Terminal-Bench 2.1 · comparaison locale · #26 → #27
+
+Qwen4-35B-A3B · Un essai par tâche, 1/4 → 3/4. Deux réussites en plus, 25 % d’appels supplémentaires. Aucun rang officiel.
+
+[Coûts et méthode](./classic.md) · [CSV 26](./paired26.csv) · [CSV 27](./paired27.csv) · [Essais longs](./long-runs.md)
+
+![Terminal-Bench 2.1 · comparaison locale](./classic.svg)
+
+### Résultats locaux · Qwen4-35B-A3B · #22
 
 ![Périmètres fixes · Code #20 7/18 · Office #22 14/24](./progress.svg)
 
@@ -60,6 +68,8 @@ Recalculer le suivi avec `python -B publish_results.py` depuis ce dossier.
 Une tâche correspond à une demande distincte. Un essai correspond à une exécution sur cette demande. Les redémarrages et les appels au modèle restent dans le même essai. Bird n’a pas de rang dans Harness Leaderboard 0.1.19.
 
 ## Versions évaluées et version distribuée
+
+La révision [5933523](https://github.com/dubrouarthur/Bird-Harness/tree/5933523e80c1addb174253170b4f7cbaa39570e2) ajoute le contrôle de progression sous supervision externe. Voir la [comparaison avec la version précédente](classic.md). Le client web garde ses protections habituelles. Les numéros de ligne sont produits dans les deux éditions depuis la série 26.
 
 La révision [a22fd01](https://github.com/dubrouarthur/Bird-Harness/tree/a22fd017ac142fec4192d1ac3a0389e3611f6b77) isole le [retour d’édition](edits/README.md) du candidat 23 sans ajouter sa règle d’inférence Git. Les effets sur le classement ne sont pas établis.
 

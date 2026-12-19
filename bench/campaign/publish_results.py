@@ -141,7 +141,15 @@ def run():
                     "et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. "
                     "Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.")
         more = "Trials, cost and changes" if en else "Essais, coûts et évolution"
-        text = [f'## {heading} · Qwen4-35B-A3B · {last[0]}', '', f'![{label} · Code {code[0]} {code[1]["passed"]}/18 · Office {last[0]} {last[2]["passed"]}/24]({link}/progress.svg)', '', note, '']
+        comparison = ("Terminal-Bench 2.1 · paired pilot" if en else "Terminal-Bench 2.1 · comparaison locale")
+        outcome = ("Qwen4-35B-A3B · One attempt per task, 1/4 → 3/4. Two additional passes, 25% more calls. No official rank."
+                   if en else "Qwen4-35B-A3B · Un essai par tâche, 1/4 → 3/4. Deux réussites en plus, 25 % d’appels supplémentaires. Aucun rang officiel.")
+        links = (("Costs and method", "Long runs") if en else ("Coûts et méthode", "Essais longs"))
+        text = [f"## {comparison} · #26 → #27", "", outcome, "",
+                f"[{links[0]}]({link}/classic.md) · [CSV 26]({link}/paired26.csv) · [CSV 27]({link}/paired27.csv) · [{links[1]}]({link}/long-runs.md)", ""]
+        if path in {"README.md", "bench/campaign/README.md", "docs/fr.md"}:
+            text += [f"![{comparison}]({link}/classic.svg)", ""]
+        text += [f'### {heading} · Qwen4-35B-A3B · {last[0]}', '', f'![{label} · Code {code[0]} {code[1]["passed"]}/18 · Office {last[0]} {last[2]["passed"]}/24]({link}/progress.svg)', '', note, '']
         if target == ROOT / "README.md":
             text += lines + ['', 'La référence du code est 67378cc et celle des documents est la série 2 standard. '
                               'L’indice Office relatif additionne 70 × taux de réussite / meilleur taux et '

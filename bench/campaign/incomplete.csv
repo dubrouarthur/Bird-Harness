@@ -1,0 +1,3 @@
+round,task,target_s,wall_s_at_stop,completed_calls,settled_usd,reason
+22,write-compressor,900,1761.8,154,0.123688,unscored_no_snapshot_at_deadline
+23,write-compressor,900,1573.5,201,0.112916,unscored_no_snapshot_at_deadline

@@ -1,0 +1,2 @@
+task,attempt,candidate,model,effort,protocol,verdict,stop,calls,prompt_tokens,output_tokens,usd_with_reserves,seconds
+tomlkit-toml-table-converters,1,2dbebae419f32edc6f415d481925075c47b410e1c2023d43e3c8c630f1bb77b2,Qwen4-35B-A3B,high,local-external-meter-393216,diagnostic,no_progress,232,5675598,113070,0.10056502,756.0

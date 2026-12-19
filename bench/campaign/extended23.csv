@@ -1,0 +1,5 @@
+task,attempt,candidate,model,effort,protocol,verdict,stop,calls,prompt_tokens,output_tokens,usd_with_reserves,seconds
+gcode-to-text,1,308e9a74b60a8e35171413f7702c8dcd324bf92e0597d0f31cb3d1488d94548a,Qwen4-35B-A3B,high,local-external-meter-393216,diagnostic,no_progress,326,26271747,183481,0.19645063,1106.6
+largest-eigenval,1,308e9a74b60a8e35171413f7702c8dcd324bf92e0597d0f31cb3d1488d94548a,Qwen4-35B-A3B,high,local-external-meter-393216,fail,answer,134,3120512,60128,0.04350707,473.0
+llm-inference-batching-scheduler,1,308e9a74b60a8e35171413f7702c8dcd324bf92e0597d0f31cb3d1488d94548a,Qwen4-35B-A3B,high,local-external-meter-393216,pass,answer,222,12191323,222164,0.14940727,1208.9
+tomlkit-toml-table-converters,1,308e9a74b60a8e35171413f7702c8dcd324bf92e0597d0f31cb3d1488d94548a,Qwen4-35B-A3B,high,local-external-meter-393216,diagnostic,no_progress,149,2849895,161532,0.09216842,878.6

@@ -1,7 +1,13 @@
 # Bird · création de documents, deuxième série
 
 <!-- bird-progress -->
-## Résultats locaux · Qwen4-35B-A3B · #22
+## Terminal-Bench 2.1 · comparaison locale · #26 → #27
+
+Qwen4-35B-A3B · Un essai par tâche, 1/4 → 3/4. Deux réussites en plus, 25 % d’appels supplémentaires. Aucun rang officiel.
+
+[Coûts et méthode](../campaign/classic.md) · [CSV 26](../campaign/paired26.csv) · [CSV 27](../campaign/paired27.csv) · [Essais longs](../campaign/long-runs.md)
+
+### Résultats locaux · Qwen4-35B-A3B · #22
 
 ![Périmètres fixes · Code #20 7/18 · Office #22 14/24](../campaign/progress.svg)
 
