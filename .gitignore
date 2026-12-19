@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.env*
+bird-output-*/
+trajectory.json
+bench/community/bird/manifest.json

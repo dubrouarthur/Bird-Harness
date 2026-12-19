@@ -1,0 +1,212 @@
+"""Generate a community/bird bundle from the exact published source archive.
+
+No networking, upload or benchmark execution. Validation optionally uses a local
+checkout of the published Harness Leaderboard Space, at the exact pinned revision.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+import tarfile
+import tomllib
+from pathlib import Path, PurePosixPath
+from urllib.parse import urlsplit
+
+REV = "b440a1d965b6a02f991521321de96a6c56d5c76d"
+VERSION = "0.1.0"
+ARCHIVE = f"bird-harness-{VERSION}.tar.gz"
+LOGO = Path(__file__).resolve().parent / "bird" / "logo.svg"
+DEFAULT_HOMEPAGE = "https://github.com/dubrouarthur/Bird-Harness"
+# Only these upstream files are needed to check the schema and render every public route.
+VALIDATOR_SHA256 = {
+    "hlb/__init__.py": "154220e61e92dfb6043d1f2f31c4c189c89b6a71232f3dc7da892b96f86eeb2d",
+    "hlb/config.py": "34f48de2f635e3970ebce9cfc09b39c5dd2704874748002c139630aa4ca8df6c",
+    "hlb/community.py": "63846f138d009ba4b3b1abd70855de889db2764ebd6a278189b191078b39abdf",
+    "hlb/conformity.py": "30adc2a372076163b47d7e3c31179b4789082cc69aed23a4cf875fa2075cb0ed",
+    "hlb/wiring.py": "729db41ca947ae1c91c2c8455fb0bb218cda9fe1d451b20d118fda51c85d624f",
+    "hlb/data/harnesses.json": "0d9b376a177fc94ca289bac048b1a85a0e2ad7c87631d11feab3413bc4ce2f5f",
+    "hlb/data/models.json": "8ccc5c80da35676547959e68e06e5dafdd3912a922926f2c7a0212c0d06e291c",
+    "hlb/data/staged_releases.json": "5287cd6eb7b62786ae5a59c633b7bea1646bdc716a161bfa1a7d9a1814c61c92",
+    "pyproject.toml": "32c51ac61c2e092dfcb02536a257bd7d8e76e3fa7d6c6894fe4ad38a50537e78",
+}
+
+
+def digest(path: Path) -> str:
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def archive_digest(path: Path) -> str:
+    """Check packaging without installing, importing or extracting the candidate."""
+    if path.name != ARCHIVE:
+        raise ValueError(f"Expected {ARCHIVE}")
+    with tarfile.open(path, "r:gz") as tar:
+        entries = {}
+        for member in tar:
+            key = PurePosixPath(member.name)
+            if (key.is_absolute() or ".." in key.parts or str(key) in entries
+                    or not (member.isdir() or member.isfile())):
+                raise ValueError(f"Unsafe or ambiguous tar member {key}")
+            entries[str(key)] = member
+        if not {"pyproject.toml", "birds/__init__.py"} <= entries.keys() or not (
+            {"birds/standalone.py", "birds/standalone/__main__.py"} & entries.keys()
+        ):
+            raise ValueError("Archive root must contain pyproject.toml and the birds.standalone package")
+        pyproject = entries["pyproject.toml"]
+        if not pyproject.isfile() or pyproject.size > 200_000:
+            raise ValueError("Invalid pyproject.toml")
+        with tar.extractfile(pyproject) as f:
+            project = tomllib.load(f)["project"]
+        license_id = project.get("license")
+        if isinstance(license_id, dict):
+            license_id = license_id.get("text")
+        if project.get("version") != VERSION or license_id != "Apache-2.0":
+            raise ValueError("Review the Bird version and license before changing the recipe")
+    return digest(path)
+
+
+def public_url(url: str) -> str:
+    parsed = urlsplit(url)
+    if (parsed.scheme != "https" or not parsed.hostname or parsed.username is not None
+            or parsed.query or parsed.fragment or re.search(r"[^a-zA-Z0-9._:/-]", url)):
+        raise ValueError("Expected a public HTTPS URL with no credentials, secrets or query string")
+    return url.rstrip("/")
+
+
+def manifest(checksum: str, homepage: str, url: str | None = None) -> dict:
+    homepage = public_url(homepage)
+    release = public_url(url or f"{homepage}/releases/download/v{VERSION}/{ARCHIVE}")
+    if not release.endswith("/" + ARCHIVE):
+        raise ValueError("Release URL must point to the exact versioned archive")
+    if not re.fullmatch(r"[a-f0-9]{64}", checksum):
+        raise ValueError("Expected the archive SHA-256")
+    cli = "<install>/venv/bin/python -I -m birds.standalone"
+    src = "Bird 0.1.0, birds.standalone CLI"
+    loop = "Bird 0.1.0, birds/canvas/work.py, Loop.run and microcompact"
+    command = (
+        cli + " --task-file <task_file> --model '<model>' --effort '<effort>'"
+        " --base-url '<base_url>' --context-window <context_window>"
+        " --max-output-tokens <max_output_tokens> --trajectory <logs>/trajectory.json"
+        " --isolated --external-limits"
+    )
+    return {
+        "schema": 1,
+        "id": "bird",
+        "display": "Bird",
+        "vendor": "Bird",
+        "homepage": homepage,
+        "license": "Apache-2.0",
+        "logo": "logo.svg",
+        "version": VERSION,
+        "install": {
+            "release": {"url": release, "sha256": checksum, "format": "tar.gz"},
+            "tools": ["uv"],
+            "system_packages": ["curl", "coreutils", "tar", "bash", "git"],
+            "setup": [
+                "uv python install 3.12",
+                "uv venv --clear --python 3.12 <install>/venv",
+                "uv pip install --python <install>/venv/bin/python <install>",
+            ],
+        },
+        "version_command": cli + " --version",
+        "wire_api": "openai-chat",
+        "key_env": "BIRD_API_KEY",
+        "run": command + " > <logs>/bird.log 2>&1",
+        "trajectory": "atif",
+        "settings": {
+            "context_window": {"given": True, "path": ["run"], "source": src + ", --context-window"},
+            "output_limit": {"given": True, "path": ["run"], "source": src + ", --max-output-tokens"},
+            "input_modalities": {
+                "given": False, "path": None, "assumes": "text only",
+                "why": "The standalone tool protocol returns text.", "source": src,
+            },
+            "compaction": {
+                "trigger": "Context pressure during the task",
+                "method": "Shorten earlier tool outputs while preserving calls and their corresponding results.",
+                "source": loop,
+            },
+            "effort": {"path": ["run"], "sends": "Reasoning effort set by --effort", "source": src},
+            "sampling": {"sends": "Provider defaults", "source": src},
+            "disabled": [],
+            "tools": {
+                "default": "project_run, project_read, project_write, project_edit",
+                "source": src,
+            },
+            "instructions": {
+                "files": "The task is supplied via --task-file, external to the working tree.",
+                "source": src,
+            },
+            "permissions": {
+                "mode": "Noninteractive, inside a disposable task sandbox. Isolation is provided externally.",
+                "source": src + ", --isolated",
+            },
+            "loop": {"limits": "Harbor sets the trial timeout. No additional trial budget. Per-command timeout and nonprogress stops remain.", "source": loop},
+        },
+        "board": {
+            "command": (
+                "python -Im birds.standalone --model <model> --effort <effort> --task-file <task> "
+                "--base-url $METER --context-window $CTX --max-output-tokens $OUT "
+                "--trajectory $LOG --isolated --external-limits"
+            ),
+            "wire_api": "OpenAI Chat Completions through the leaderboard meter",
+            "deviations": "Text-only standalone runner. Uses the supplied model, effort and route limits.",
+        },
+    }
+
+
+def validate(folder: Path, checkout: Path) -> None:
+    for name, pinned in VALIDATOR_SHA256.items():
+        if digest(checkout / name) != pinned:
+            raise ValueError(f"Check out the official Space at {REV} before validation: {name}")
+    sys.path.append(str(checkout.resolve()))
+    from hlb import community, config
+    if Path(community.__file__).resolve() != (checkout / "hlb/community.py").resolve():
+        raise ValueError("Wrong Harness Leaderboard package")
+    bundle = community.bundle(folder)
+    recipe = bundle["manifest"]
+    problems = community.check_schema(recipe, folder)
+    errors = [p.message for p in problems if p.level == "error"]
+    if errors:
+        raise ValueError(errors)
+    errors = community.conformity_problems(bundle)
+    if errors:
+        raise ValueError(errors)
+    rendered = 0
+    for model, spec in config.models().items():
+        if not config.released(model):
+            continue
+        provider = spec["default_provider"]
+        for effort in config.reasoning_efforts(model):
+            plan = community.render(recipe, config.route_model(model, provider), effort, spec["limits"][provider])
+            if plan["trajectory"] != "atif" or plan["key_env"] != "BIRD_API_KEY":
+                raise ValueError("Unexpected trajectory or credential channel")
+            rendered += 1
+    print(f"HLB {REV}: schema and conformity passed, {rendered} route plans rendered")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("--homepage", default=DEFAULT_HOMEPAGE)
+    parser.add_argument("--release-url", help="Override the GitHub release URL, e.g. an immutable public HF URL")
+    parser.add_argument("--out", type=Path, default=LOGO.parent, help="Target directory named bird")
+    parser.add_argument("--validate-with", type=Path, help=f"Local checkout of harness-leaderboard at {REV}")
+    args = parser.parse_args()
+    if args.out.name != "bird":
+        parser.error("--out must end in bird")
+    recipe = manifest(archive_digest(args.archive), args.homepage, args.release_url)
+    args.out.mkdir(parents=True, exist_ok=True)
+    if LOGO.resolve() != (args.out / LOGO.name).resolve():
+        (args.out / LOGO.name).write_bytes(LOGO.read_bytes())
+    target = args.out / "manifest.json"
+    target.write_text(json.dumps(recipe, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{target}  {digest(target)}")
+    if args.validate_with:
+        validate(args.out, args.validate_with)
+
+
+if __name__ == "__main__":
+    main()

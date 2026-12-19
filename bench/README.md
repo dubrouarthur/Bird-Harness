@@ -1,0 +1,46 @@
+# Bird benchmark kit
+
+**Bird has no official rank in Harness Leaderboard 0.1.19.** The accompanying [reference table](harness-hub-0.1.19.csv) lists results published by the leaderboard authors. It contains aggregate scores only. See [the audit](ranking.md) for the exact task-set revisions, strongest reference settings, uncertainty intervals, cost metric and caveats.
+
+## What to freeze
+
+Before fetching any reference verdicts by task, record the candidate source revision or artifact digest, the model and its provider, the quantization if known, reasoning effort, tool configuration, trial time and token limits, container image, verifier and number of attempts. Lock the candidate verdicts before comparing. Keep scores outside the agent workspace.
+
+The exploratory panel consists of four preselected Terminal-Bench 2.1 tasks. The official two-benchmark panel has 195 tasks, including 108 DeepSWE tasks. A four-task comparison is descriptive only. Different model routes, quantization, graders, budgets and sandbox permissions can explain performance differences.
+
+## Local checks
+
+Run from the root of [Bird-Harness](https://github.com/dubrouarthur/Bird-Harness). No model, network access or benchmark data is required for these tests.
+
+```bash
+python -B -m unittest discover -s bench -p test_compare_hlb.py -v
+python -B -m unittest discover -s bench/community -p test_build_manifest.py -v
+```
+
+## Compare a frozen pilot
+
+Prepare a CSV with the header `task,attempt,verdict` or an equivalent tab-separated file with a `.tsv` extension. Include each of the following task IDs in every attempt.
+
+- `cancel-async-tasks`
+- `constraints-scheduling`
+- `log-summary-date-ranges`
+- `regex-log`
+
+Use consecutive attempt numbers beginning at 1, up to 3, and verdicts `pass` or `fail`. Keep infrastructure exclusions in a separate log. The script refuses incomplete or duplicate panels. If a candidate trial needs adjudication, postpone the comparison.
+
+```bash
+python -B bench/compare_hlb.py scores.csv \
+  --freeze "$BIRD_ARTIFACT_SHA256" \
+  --candidate "$ACTUAL_MODEL_PROVIDER_EFFORT_AND_GRADER" \
+  --model Qwen/Qwen4-35B-A3B-FP8 --effort high > comparison.json
+```
+
+The two model flags select the published reference configuration. The candidate description must identify the actual run independently. The comparator retrieves the release index and the public verdict CSV for each of the 25 matching reference harnesses, checks their SHA-256 digests and keeps only aggregate counts for the selected tasks. It never requests solutions, hidden tests or agent logs. The reported difference is Bird's average task success rate minus each reference's average, in percentage points. No significance or superiority claim follows from this sample.
+
+For the aggregate reference table only, `python -B bench/fetch_harness_hub.py current-reference.csv` checks the live release before exporting. A different live version requires a fresh protocol review. The [community recipe](community/README.md) explains how to prepare a release manifest. Generating it does not submit Bird or start a paid evaluation.
+
+## Qwen targets and independent sample
+
+Run `python bench/targets.py` to read the three highest published two-benchmark resolution rates on Qwen4-35B-A3B-FP8 at high effort. The command checks the release CSV digest. It does not award Bird a rank. The cost-weighted overall index is a separate measure.
+
+For the disjoint four-task sample use `bench/compare_holdout.py` with the same options and a different frozen CSV. It requires exactly polyglot-c-py, distribution-search, largest-eigenval and gcode-to-text. Keep each variant separate and report every result. Do not select the best output across runs. For infrastructure failures, do not report an incomplete panel as a score.

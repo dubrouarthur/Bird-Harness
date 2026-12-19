@@ -1,0 +1,115 @@
+from __future__ import annotations
+
+import itertools
+import json
+import re
+
+_RESERVED_TAG = re.compile("<(?:/?(?:tool_call|function|parameter|think)\\b|\\|im_end\\|>)")
+
+
+def call_text(name: str, arguments) -> str:
+    if not isinstance(name, str) or not name.strip() or (not re.fullmatch("[\\w. -]+", name)):
+        raise ValueError("invalid tool name")
+    if isinstance(arguments, str):
+        arguments = json.loads(arguments) if arguments.strip() else {}
+    if not isinstance(arguments, dict) or any(not re.fullmatch("[\\w-]+", k) for k in arguments):
+        raise ValueError("expected a tool arguments object")
+    out = [f"<tool_call>\n<function={name}>\n"]
+    for k, v in arguments.items():
+        raw = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+        if _RESERVED_TAG.search(raw):
+            raw = json.dumps(v, ensure_ascii=False).replace("<", "\\u003c")
+        out.append(f"<parameter={k}>\n{raw}\n</parameter>\n")
+    out.append("</function>\n</tool_call>")
+    return "".join(out)
+
+
+MAX_IMAGES = 8
+TOOL_IMAGES = 4
+TOOL_IMAGE_BYTES = 1500000
+LEFT_OUT = "\n(Picture left out of this result: image budget of the request.)"
+
+
+def tool_image_budget(messages: list[dict], turn_images: int = 0) -> dict[int, list[str]]:
+    from birds.harness.toolresult import is_data_image
+
+    room = max(0, min(TOOL_IMAGES, MAX_IMAGES - turn_images))
+    size, keep = (0, {})
+    for i in range(len(messages) - 1, -1, -1):
+        m = messages[i]
+        if m.get("role") != "tool" or not m.get("images"):
+            continue
+        kept = []
+        for u in m["images"]:
+            if room and is_data_image(u) and (size + len(u) <= TOOL_IMAGE_BYTES):
+                kept.append(u)
+                room, size = (room - 1, size + len(u))
+        keep[i] = kept
+    return keep
+
+
+def openai_messages(messages: list[dict], images: list[str] | None = None) -> list[dict]:
+    out, pending, ids, notes = ([], [], itertools.count(1), itertools.count(1))
+    last_user = max((i for i, m in enumerate(messages) if m.get("role") == "user"), default=-1)
+    shown = tool_image_budget(messages, len(images or []))
+    for i, m in enumerate(messages):
+        role = m.get("role")
+        if role == "assistant":
+            msg = {"role": "assistant", "content": m.get("content") or ""}
+            if m.get("reasoning_content"):
+                msg["reasoning_content"] = m["reasoning_content"]
+            calls = []
+            for c in m.get("tool_calls") or []:
+                fn = c.get("function") if isinstance(c.get("function"), dict) else c
+                args = fn.get("arguments")
+                cid = c.get("id") or f"call_{next(ids)}"
+                calls.append(
+                    {
+                        "id": cid,
+                        "type": "function",
+                        "function": {
+                            "name": fn.get("name", ""),
+                            "arguments": args
+                            if isinstance(args, str)
+                            else json.dumps(args or {}, ensure_ascii=False),
+                        },
+                    }
+                )
+                pending.append(cid)
+            if calls:
+                msg["tool_calls"] = calls
+            out.append(msg)
+        elif role == "tool":
+            cid = m.get("tool_call_id") or (pending.pop(0) if pending else f"note_{next(notes)}")
+            text = _text(m.get("content"))
+            if i in shown:
+                kept = shown[i]
+                text += LEFT_OUT if len(kept) < len(m["images"]) else ""
+                content = (
+                    [
+                        {"type": "text", "text": text},
+                        *({"type": "image_url", "image_url": {"url": u}} for u in kept),
+                    ]
+                    if kept
+                    else text
+                )
+            else:
+                content = text
+            out.append({"role": "tool", "tool_call_id": cid, "content": content})
+        else:
+            if role == "user":
+                pending = []
+            content = m.get("content")
+            if i == last_user and images:
+                parts = [{"type": "image_url", "image_url": {"url": u}} for u in images]
+                content = [*parts, {"type": "text", "text": _text(content)}]
+            out.append({"role": role, "content": content if isinstance(content, list) else _text(content)})
+    return out
+
+
+def _text(content) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "".join(p.get("text", "") for p in content if isinstance(p, dict) and p.get("type") == "text")
+    return "" if content is None else json.dumps(content, ensure_ascii=False)

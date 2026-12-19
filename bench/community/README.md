@@ -1,0 +1,33 @@
+# Bird community recipe
+
+This directory prepares a submission for the [Harness Leaderboard](https://huggingface.co/spaces/harness-hub/harness-leaderboard). Its output is a declarative install and run recipe. It does not submit a pull request, spend credits or execute a benchmark.
+
+## Prepare a final release
+
+Build the exact public asset `bird-harness-0.1.0.tar.gz` before generating the manifest. The tarball must be installable as a Python project and contain `pyproject.toml` and `birds/` at its root. Keep the generated manifest outside the archive to avoid a circular checksum. Use the same immutable bytes for the release and the checker. A GitHub-generated source archive with an extra top-level directory is unsuitable.
+
+Run these commands from the Bird-Harness project root. The default source repository is [dubrouarthur/Bird-Harness](https://github.com/dubrouarthur/Bird-Harness). Substitute the actual local paths and stable release URL. Python 3.11+ can generate the manifest. The optional official validator requires Python 3.12+ and PyYAML.
+
+```bash
+python -B -m unittest discover -s bench/community -v
+python -IB bench/community/build_manifest.py dist/bird-harness-0.1.0.tar.gz \
+  --homepage https://github.com/dubrouarthur/Bird-Harness \
+  --release-url "$BIRD_IMMUTABLE_ASSET_URL" \
+  --validate-with "$HLB_CHECKOUT"
+```
+
+The optional release URL overrides the default GitHub release URL. For a public Hugging Face repository use a revision-pinned HTTPS link to the asset under `resolve/<commit>/`. The generator rejects URLs that embed credentials, query strings or fragments. Verify the SHA-256 after downloading the public asset independently. The digest covers the project archive only. Transitive Python dependencies are resolved by uv during installation according to the package metadata.
+
+## Validate and review
+
+Set `HLB_CHECKOUT` to a trusted local checkout of the [upstream Space at b440a1d9](https://huggingface.co/spaces/harness-hub/harness-leaderboard/tree/b440a1d965b6a02f991521321de96a6c56d5c76d). The validator checks hashes of the relevant upstream files, invokes the official schema and cross-model conformity checks, and renders plans for every released model and effort. The upstream registry also contains deprecated and additional configurations. Each rendered plan is a dry run. Verify actual installation, a noninteractive task and ATIF output in a fresh disposable sandbox before requesting external evaluation.
+
+Copy only `bench/community/bird/manifest.json` and `bench/community/bird/logo.svg` into `community/bird/` in a proposed Space contribution. Do not send the generator, tests, credentials, task logs or local checkout. The worker passes its own sandbox key through `BIRD_API_KEY` and supplies the metered route, model, effort, context window and output limit. The `--isolated` switch signals that the caller already provided a disposable environment. It does not create an OS security boundary.
+
+The board maintainers review the release. If accepted, a [community evaluation](https://harness-hub-harness-leaderboard.hf.space/community) is a separate, billable action. Check the current process and obtain approval before scheduling it.
+
+## Which limits apply
+
+The manifest uses `--external-limits` in a disposable, independently timed and metered Harbor sandbox. The benchmark supplies the task deadline and the route's actual context window and per-reply limit. The agent still respects remaining context, checks for repetitions, detects nonprogress, and times out individual shell operations. The option requires an isolated task, a task file and a trajectory destination. The ordinary Docker launcher retains its finite trial limits. The earlier, capped pilots were conducted before this change. A successful dry run validates wiring only.
+
+The 200-character board caption uses symbolic names for the supervisor's meter, model limits and trajectory destination. The executable command is the manifest's `run` field, rendered from actual plan values by the leaderboard worker.
