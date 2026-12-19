@@ -3,6 +3,8 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
+**Bird 33 → 34 · 23/27 → 22/27** sur 9 tâches communes au terminal, 694 → 1190 appels. Contrôles locaux sur dépôts 0/8. Candidat écarté. [Résultats, positions et exclusions](../campaign/round34/report.md).
+
 **Bird 33 · 24/36 en local (66,7 %).** Copilot CLI, mini-swe-agent obtiennent chacun 29/36 sur les mêmes 12 tâches Terminal-Bench sous Harbor. Bird totalise 5 réussites de moins. Facture locale de **0,02161 USD par essai**.
 
 | 12 tâches de terminal | Bird 33 · local | Position¹ | Meilleure des 25 références · Harbor |

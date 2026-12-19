@@ -148,6 +148,40 @@ def detailed(trials):
     return "\n".join(lines)
 
 
+def paired_update(en, link):
+    """Use only the common, fully observed trials. Keep unlike panels separate."""
+    from round34 import report as comparison
+    from next24 import compare
+
+    updates = []
+    archive = HERE.parent / "round34/trials.csv"
+    if not archive.exists():
+        return updates
+    rows = read(archive)
+    comparison.validate(rows)
+    previous = comparison.bucket([dict(r, verdict="interrupted") if r["stop"] == "budget" else r
+                                  for r in compare.local33()])
+    current = comparison.bucket(rows)
+    data, groups = compare.inputs()
+    names = comparison.paired(previous, current, groups[compare.prices.TB])
+    if not names:
+        raise ValueError("No complete comparison")
+    arms = [[r for task in names for r in comparison.trio(pool, task)] for pool in (previous, current)]
+    code = [r for r in rows if r["panel"] == comparison.REPO and r["verdict"] in comparison.SCORED]
+    check = f"{comparison.wins(code)}/{len(code)}"
+    score = " → ".join(f"{comparison.wins(arm)}/{len(arm)}" for arm in arms)
+    calls = " → ".join(str(sum(int(r["calls"]) for r in arm)) for arm in arms)
+    title = f"**Bird 33 → 34 · {score}**"
+    detail = f"{link}/round34/report.md"
+    if en:
+        updates += [f"{title} on {len(names)} shared terminal tasks, {calls} calls. "
+                    f"Local repository checks {check}. Candidate withheld. [Results, comparison and exclusions]({detail}).", ""]
+    else:
+        updates += [f"{title} sur {len(names)} tâches communes au terminal, {calls} appels. "
+                    f"Contrôles locaux sur dépôts {check}. Candidat écarté. [Résultats, positions et exclusions]({detail}).", ""]
+    return updates
+
+
 def short(en, link, a, b, added, total):
     pool, local = reference()
     macro, rate = leaders(pool, "macro")
@@ -162,6 +196,7 @@ def short(en, link, a, b, added, total):
     gap = lang(f"{abs(delta)} fewer passes", f"{abs(delta)} réussites de moins") if delta < 0 else (
         lang("same count", "même total") if not delta else lang(f"{delta} more passes", f"{delta} réussites de plus"))
     rows = ["## Qwen4‑35B‑A3B · " + lang("Leaderboard and results", "Classement et résultats"), "",
+            *paired_update(en, link),
             lang(f"**Bird #33 · {wins}/36 locally ({num(100*wins/36,1)}%).** {names} each scored {int(best)}/36 on the same 12 Terminal-Bench tasks under Harbor. Bird recorded {gap}. Local bill **{num(float(total['usd'])/total['trials'],5)} USD/trial**.",
                  f"**Bird 33 · {wins}/36 en local ({num(100*wins/36,1)} %).** {names} obtiennent chacun {int(best)}/36 sur les mêmes 12 tâches Terminal-Bench sous Harbor. Bird totalise {gap}. Facture locale de **{num(float(total['usd'])/total['trials'],5)} USD par essai**."), "",
             *scorecard(en, link, read(HERE / "trials.csv"), 33),

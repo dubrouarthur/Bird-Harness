@@ -3,6 +3,8 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
 
+**Bird 33 → 34 · 23/27 → 22/27** on 9 shared terminal tasks, 694 → 1190 calls. Local repository checks 0/8. Candidate withheld. [Results, comparison and exclusions](campaign/round34/report.md).
+
 **Bird #33 · 24/36 locally (66.7%).** Copilot CLI, mini-swe-agent each scored 29/36 on the same 12 Terminal-Bench tasks under Harbor. Bird recorded 5 fewer passes. Local bill **0.02161 USD/trial**.
 
 | 12 terminal tasks | Bird #33 · local | Position¹ | Best of 25 · Harbor |
