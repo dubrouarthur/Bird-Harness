@@ -1,0 +1,23 @@
+case,version,mutated,reply,nominal,simple_retry,cancel_signals,observed_effects,restart_effects,mismatched_observations
+desk,normal,0,0,0,0,0,0,0,
+desk,cooperative,0,0,0,0,0,0,0,
+desk,repeat_notice,1,0,0,1,1,1,1,after.resumed after.cold_resume
+desk,no_notice,1,0,1,1,1,1,1,before.resumed after.paused after.stopped after.resumed before.cold_resume after.cold_resume
+desk,leaked_hold,1,0,0,0,0,1,1,before.stopped
+desk,undo_confirmation,1,0,0,0,0,1,1,after.stopped after.resumed after.cold_resume
+desk,swallow_cancel,1,0,0,0,1,1,1,before.cold_resume after.cold_resume
+shipping,normal,0,0,0,0,0,0,0,
+shipping,cooperative,0,0,0,0,0,0,0,
+shipping,ignore_key,1,0,0,1,1,1,1,after.resumed after.cold_resume
+shipping,key_before_send,1,0,0,0,0,1,1,before.resumed before.cold_resume
+shipping,wrong_route,1,0,1,1,1,1,1,before.resumed after.paused after.stopped after.resumed before.cold_resume after.cold_resume
+shipping,late_key,1,0,0,0,0,1,1,after.resumed after.cold_resume
+shipping,revoke_on_disconnect,1,0,0,0,0,1,1,after.stopped after.resumed after.cold_resume
+shipping,volatile_key,1,0,0,0,0,0,1,after.cold_resume
+catalogue,normal,0,0,0,0,0,0,0,
+catalogue,cooperative,0,0,0,0,0,0,0,
+catalogue,visible_partial,1,0,0,0,0,1,1,before.paused
+catalogue,lost_previous,1,0,0,0,0,1,1,before.stopped
+catalogue,retract_after,1,0,0,0,0,1,1,after.stopped after.resumed after.cold_resume
+catalogue,ignore_cancel,1,0,0,0,1,1,1,before.cold_resume after.cold_resume
+catalogue,wrong_reply,1,1,1,1,1,1,1,before.cold_resume

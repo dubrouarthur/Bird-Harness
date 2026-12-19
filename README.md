@@ -7,6 +7,22 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
 
+**Stable → Bird 35 · 8/12 → 10/12.** Four tasks × three attempts per version. 421 → 264 calls, 0.2011 → 0.1305 USD in total per arm. [Local pilot and positions](bench/campaign/round35/report.md).
+
+| Local pilot · 4 tasks | Stable | Position | Bird 35 | Position | Best public result |
+|---|---:|---:|---:|---:|---|
+| Passes out of 12 | 8 | =24/26 | 10 | =8/26 | 12 · Copilot CLI, ZCode, mini-swe-agent |
+| Tasks at 3/3 | 25.0 % | =24/26 | 75.0 % | =4/26 | 100.0 % · Copilot CLI, ZCode, mini-swe-agent |
+| Simulated USD/trial | 0.00512 | 25/26 | 0.00326 | 18/26 | 0.00163 · pi |
+| Simulated USD/solve | 0.00768 | 26/26 | 0.00391 | 17/26 | 0.00177 · pi |
+| Simulated 70/30 | 56.19 | 26/26 | 73.29 | 15/26 | 94.17 · pi |
+| Calls/trial | 35.1 | 26/26 | 22.0 | 25/26 | 8.9 · Crush |
+| Seconds/trial | 219.0 | 10/26 | 143.0 | 2/26 | 142.7 · oppi |
+
+Each Bird version is compared separately with 25 public results. = indicates a tie. Different runners and stopping rules. **No official Bird rank.**
+
+[9 Office exports](bench/campaign/round35/office/README.md) · [16 injected recovery faults](bench/campaign/round35/concurrency/README.md) · [Git and retry experiments](bench/campaign/round35/followup.md). Scored separately.
+
 **Bird 33 → 34 · 23/27 → 22/27** on 9 shared terminal tasks, 694 → 1190 calls. Local repository checks 0/8. Candidate withheld. [Results, comparison and exclusions](bench/campaign/round34/report.md).
 
 **Bird #33 · 24/36 locally (66.7%).** Copilot CLI, mini-swe-agent each scored 29/36 on the same 12 Terminal-Bench tasks under Harbor. Bird recorded 5 fewer passes. Local bill **0.02161 USD/trial**.

@@ -119,6 +119,7 @@ def detailed(trials):
     panel.check(trials, panel.TASKS, panel.CANDIDATE)
     passes = sum(r["verdict"] == "pass" for r in trials)
     lines = ["# Qwen4‑35B‑A3B · résultats détaillés", "",
+             *paired_update(False, ".."),
              "## Classement Harness Hub 0.1.19", "",
              "Relevé vérifié le 19 décembre 2026. Qwen4‑35B‑A3B‑FP8 en effort élevé, 87 tâches Terminal-Bench et 108 DeepSWE, trois essais chacune. La macro donne le même poids aux deux bancs. Le rang et les égalités proviennent de Harness Hub. Les 18 harnais du premier groupe sont triés par valeur observée. Le score global 70/30 intègre aussi le coût.", "",
              "| Rang macro | Harnais | Macro | IC à 95 % | TB 2.1 | DeepSWE | 3 sur 3 | USD/essai | Global 70/30 |",
@@ -150,10 +151,45 @@ def detailed(trials):
 
 def paired_update(en, link):
     """Use only the common, fully observed trials. Keep unlike panels separate."""
+    lang = lambda eng, fr: eng if en else fr
     from round34 import report as comparison
     from next24 import compare
 
     updates = []
+    pilot = HERE.parent / "round35/trials.csv"
+    if pilot.exists():
+        from round35 import report
+        arms = report.validate(read(pilot))
+        score = " → ".join(f"{comparison.wins(arm)}/12" for arm in arms)
+        calls = " → ".join(str(report.total(arm, "calls")) for arm in arms)
+        cost = " → ".join(f"{comparison.costs(arm)[0]:.4f}" for arm in arms)
+        detail = f"{link}/round35/report.md"
+        if en:
+            updates += [f"**Stable → Bird 35 · {score}.** Four tasks × three attempts per version. "
+                        f"{calls} calls, {cost} USD in total per arm. [Local pilot and positions]({detail}).", ""]
+        else:
+            updates += [f"**Stable → Bird 35 · {score}.** Quatre tâches × trois essais par version. "
+                        f"{calls} appels, {cost.replace('.', ',')} USD au total par version. [Pilote et positions]({detail}).", ""]
+        controls, _ = compare.inputs()
+        measurements = comparison.positions(controls, list(report.LIMITS), *arms)[2:]
+        updates += [lang("| Local pilot · 4 tasks | Stable | Position | Bird 35 | Position | Best public result |",
+                         "| Pilote local · 4 tâches | Stable | Position | Bird 35 | Position | Meilleur résultat public |"),
+                    "|---|---:|---:|---:|---:|---|"]
+        labels = ["Passes out of 12", "Tasks at 3/3", "Simulated USD/trial", "Simulated USD/solve",
+                  "Simulated 70/30", "Calls/trial", "Seconds/trial"]
+        for row, title in zip(measurements, labels, strict=True):
+            cells = [x.strip() for x in row.strip("|").split("|")]
+            if en:
+                cells[0] = title
+                for i in [1, 3, 5]:
+                    value, sep, names = cells[i].partition(" · ")
+                    cells[i] = value.replace(",", ".") + sep + names
+            updates.append("| " + " | ".join(cells) + " |")
+        updates += ["", lang("Each Bird version is compared separately with 25 public results. = indicates a tie. Different runners and stopping rules. **No official Bird rank.**",
+                             "Chaque version de Bird est comparée séparément à 25 résultats publics. = indique une égalité. Exécuteurs et règles d’arrêt différents. **Aucun rang officiel de Bird.**"), ""]
+        updates += [lang(
+            f"[9 Office exports]({link}/round35/office/README.md) · [16 injected recovery faults]({link}/round35/concurrency/README.md) · [Git and retry experiments]({link}/round35/followup.md). Scored separately.",
+            f"[9 exports Office]({link}/round35/office/README.md) · [16 défauts de reprise simulés]({link}/round35/concurrency/README.md) · [Expériences Git et nouvelles tentatives]({link}/round35/followup.md). Évaluations distinctes."), ""]
     archive = HERE.parent / "round34/trials.csv"
     if not archive.exists():
         return updates

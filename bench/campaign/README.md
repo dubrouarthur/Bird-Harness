@@ -3,6 +3,22 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
+**Stable → Bird 35 · 8/12 → 10/12.** Quatre tâches × trois essais par version. 421 → 264 appels, 0,2011 → 0,1305 USD au total par version. [Pilote et positions](./round35/report.md).
+
+| Pilote local · 4 tâches | Stable | Position | Bird 35 | Position | Meilleur résultat public |
+|---|---:|---:|---:|---:|---|
+| Réussites sur 12 | 8 | =24/26 | 10 | =8/26 | 12 · Copilot CLI, ZCode, mini-swe-agent |
+| Tâches à 3/3 | 25,0 % | =24/26 | 75,0 % | =4/26 | 100,0 % · Copilot CLI, ZCode, mini-swe-agent |
+| USD simulés/essai | 0,00512 | 25/26 | 0,00326 | 18/26 | 0,00163 · pi |
+| USD simulés/réussite | 0,00768 | 26/26 | 0,00391 | 17/26 | 0,00177 · pi |
+| Indice simulé 70/30 | 56,19 | 26/26 | 73,29 | 15/26 | 94,17 · pi |
+| Appels/essai | 35,1 | 26/26 | 22,0 | 25/26 | 8,9 · Crush |
+| Secondes/essai | 219,0 | 10/26 | 143,0 | 2/26 | 142,7 · oppi |
+
+Chaque version de Bird est comparée séparément à 25 résultats publics. = indique une égalité. Exécuteurs et règles d’arrêt différents. **Aucun rang officiel de Bird.**
+
+[9 exports Office](./round35/office/README.md) · [16 défauts de reprise simulés](./round35/concurrency/README.md) · [Expériences Git et nouvelles tentatives](./round35/followup.md). Évaluations distinctes.
+
 **Bird 33 → 34 · 23/27 → 22/27** sur 9 tâches communes au terminal, 694 → 1190 appels. Contrôles locaux sur dépôts 0/8. Candidat écarté. [Résultats, positions et exclusions](./round34/report.md).
 
 **Bird 33 · 24/36 en local (66,7 %).** Copilot CLI, mini-swe-agent obtiennent chacun 29/36 sur les mêmes 12 tâches Terminal-Bench sous Harbor. Bird totalise 5 réussites de moins. Facture locale de **0,02161 USD par essai**.

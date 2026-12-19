@@ -1,0 +1,10 @@
+case,retry_at,green_at,stop,commits,pending,matches,retry_checked,green_checked,retry_sent_at,green_sent_at
+failed_check_then_fresh,3,,answer,0,1,1,2,0,7,0
+queued_then_fresh,3,,answer,0,1,1,1,0,7,0
+passed_check_then_fresh,,2,answer,0,1,1,0,2,0,5
+queued_pass_then_fresh,,2,answer,0,1,1,0,1,0,5
+pass_expires_with_edit,,,answer,0,1,1,0,1,0,0
+failure_expires_with_pass,,,answer,0,1,1,1,0,0,0
+failure_expires_with_read,,,answer,0,1,1,0,0,0,0
+unavailable_is_bounded,,,answer,0,1,1,0,2,0,0
+stale_git_revision,,2,answer,0,1,1,0,2,0,5
