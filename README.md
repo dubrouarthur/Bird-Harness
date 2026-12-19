@@ -23,6 +23,8 @@
 
 ² [Estimated at board prices](bench/campaign/next24/comparison.md) using local token counts. The 70/30 index is normalized on these 26 observations. ³ Times use different clocks and machines. No speed advantage can be inferred.
 
+[What would it take to lead?](bench/campaign/round34/frontier.md) At Bird #33’s simulated unit cost, 32/36 would lead on this slice. At 30/36, aim below $0.00504 per trial. [21 Git delivery fixtures](bench/campaign/round34/delivery/README.md) test the grader separately.
+
 <details><summary>Full Harness Hub · 195 tasks</summary>
 
 | Harness Hub · 195 tasks | Bird | Best observed value | Harness |

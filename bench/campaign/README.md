@@ -19,6 +19,8 @@
 
 ² [Simulation aux tarifs du classement](./next24/comparison.md) sur les volumes de Bird. L’indice 70/30 est normalisé sur ces 26 observations. ³ Les machines et le chronométrage diffèrent. Aucun avantage de vitesse démontré.
 
+[Quelle cible pour passer devant ?](./round34/frontier.md) Avec le coût simulé de Bird 33, il faudrait 32/36 sur ce panel. Avec 30/36, viser moins de 0,00504 USD par essai. [21 scénarios Git synthétiques](./round34/delivery/README.md) vérifient le correcteur séparément.
+
 <details><summary>Classement complet Harness Hub · 195 tâches</summary>
 
 | Harness Hub · 195 tâches | Bird | Meilleure valeur observée | Harnais |

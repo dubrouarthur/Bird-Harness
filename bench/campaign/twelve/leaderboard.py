@@ -165,6 +165,8 @@ def short(en, link, a, b, added, total):
             lang(f"**Bird #33 · {wins}/36 locally ({num(100*wins/36,1)}%).** {names} each scored {int(best)}/36 on the same 12 Terminal-Bench tasks under Harbor. Bird recorded {gap}. Local bill **{num(float(total['usd'])/total['trials'],5)} USD/trial**.",
                  f"**Bird 33 · {wins}/36 en local ({num(100*wins/36,1)} %).** {names} obtiennent chacun {int(best)}/36 sur les mêmes 12 tâches Terminal-Bench sous Harbor. Bird totalise {gap}. Facture locale de **{num(float(total['usd'])/total['trials'],5)} USD par essai**."), "",
             *scorecard(en, link, read(HERE / "trials.csv"), 33),
+            lang(f"[What would it take to lead?]({link}/round34/frontier.md) At Bird #33’s simulated unit cost, 32/36 would lead on this slice. At 30/36, aim below $0.00504 per trial. [21 Git delivery fixtures]({link}/round34/delivery/README.md) test the grader separately.",
+                 f"[Quelle cible pour passer devant ?]({link}/round34/frontier.md) Avec le coût simulé de Bird 33, il faudrait 32/36 sur ce panel. Avec 30/36, viser moins de 0,00504 USD par essai. [21 scénarios Git synthétiques]({link}/round34/delivery/README.md) vérifient le correcteur séparément."), "",
             lang("<details><summary>Full Harness Hub · 195 tasks</summary>", "<details><summary>Classement complet Harness Hub · 195 tâches</summary>"), "",
             lang("| Harness Hub · 195 tasks | Bird | Best observed value | Harness |", "| Harness Hub · 195 tâches | Bird | Meilleure valeur observée | Harnais |"),
             "|---|---|---:|---|",
