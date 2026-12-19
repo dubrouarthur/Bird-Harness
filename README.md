@@ -1,63 +1,124 @@
-# Bird Harness
+![Bird Harness. Run code in isolation. Review every change.](docs/banner.svg)
 
-A coding loop that remembers which checks still need to pass. Bird records a test command, its working directory and the revision it checked. After an edit it can ask for a fresh result, or rerun a narrow set of literal commands in the same sandbox. An unrelated successful command cannot clear a tracked failure.
+**[Français](docs/fr.md) · [Terminal & VS Code](docs/terminal.md) · [Pilot results](bench/pilot.md) · [Evaluation protocol](bench/README.md)**
 
-This is a release candidate. No official Harness Leaderboard score is claimed.
+**Bird Harness** is a command-line coding agent. Give it a task and selected files. It works on copies in a disposable Docker container, runs checks and exports the result to a new folder. You decide which changes to bring back to your project.
 
-## Run a first task
+A failed test stays on Bird’s list of things to verify, even after the conversation is shortened. A successful `pwd` cannot clear that failure. After an edit, Bird can tell which checks belong to an older version.
 
-Use Python 3.11 or newer and Docker with Linux containers. In a checkout of this repository, install Bird as a command with [uv](https://docs.astral.sh/uv/).
+## Get started
+
+Install with [uv](https://docs.astral.sh/uv/) and Git. Bird requires Python 3.11 or newer. Use Linux, macOS or WSL for file attachments and comparisons.
 
 ```bash
-uv tool install .
+uv tool install git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.2
+bird --version
+```
+
+| What you want to do | Command | What it uses |
+|---|---|---|
+| Check your setup | `bird doctor --json` | Local settings and Docker |
+| Give the agent a task | `bird start` | Docker and a model provider |
+| Review the result | `bird diff bird-output-example` | Local files |
+| Inspect changed lines | `bird diff bird-output-example --patch` | Local files and Git |
+| Check an Office file | `bird check sales.xlsx --sheet Sales --charts 1` | Local files |
+
+### Try a review without a model key
+
+This Bash example creates a temporary folder with a source file and a sample export. It works without Docker or a Git repository.
+
+```bash
+(
+  workdir=$(mktemp -d) && cd "$workdir" || exit 2
+  mkdir bird-output-example
+  printf '%s\n' 'print("hello")' > hello.py
+  printf '%s\n' 'print("hello, world")' > bird-output-example/hello.py
+  bird diff bird-output-example --patch
+)
+```
+
+Bird reports one modified file and returns `1`. Exit `0` means identical files and `2` means the comparison failed. Bird checks only exported paths. It leaves the working files and Git index untouched.
+
+### Ask Bird to write and test code
+
+Enable Linux containers in Docker. In Bash, enter a Hugging Face token with Inference Providers access at the hidden prompt. Skip the prompt if `HF_TOKEN` is already set.
+
+```bash
 docker pull python:3.12-slim
-read -rsp 'Hugging Face token: ' HF_TOKEN && export HF_TOKEN
+read -rsp 'Hugging Face token > ' HF_TOKEN && export HF_TOKEN
 printf '\n'
 bird doctor
-bird start "Create a CSV validator, add unittest tests, and run them."
 ```
 
-The interactive launcher is `bird start`. It uses Qwen4-35B-A3B through Hugging Face by default. Inference is billable. Select a different model with `--model`. No provider request is made by `bird doctor`.
-
-Bird starts with an **empty**, temporary container and writes results to a new `bird-output-*` directory. Keep secrets out of requests and generated files. Tools see the sandbox. Model providers receive the prompt and tool observations. Review exported code before running it.
-
-[IDE terminal setup, Docker limits and prepared workspaces](docs/terminal.md)
-
-## Check a document locally
+**Inference can incur charges.** The default route is `Qwen/Qwen4-35B-A3B:pearl-research`. The host sends your task, attached names and tool results to the provider. Those results may contain file contents. Review anything you share.
 
 ```bash
-bird-check report.xlsx --sheet Summary --charts 2
-bird-check pitch.pptx
-bird-check brief.docx
+bird start "Build a CSV validator using Python's standard library. Test quoted commas and missing headers with unittest. Run the tests and report the results."
 ```
 
-The local checker opens the saved Office file. It looks for visible content and, for Excel, required sheets and chart series. It cannot certify numerical accuracy, layout, or the document's business meaning.
+Run `bird start` with no task for an interactive prompt. For an existing project, run the next command from its root and substitute files you have reviewed.
 
-## How completion works
+```bash
+bird start --attach src/parser.py --attach tests/test_parser.py \
+  "Reproduce the failing test, fix the parser, add a regression case and rerun the suite."
+```
 
-1. A four-tool adapter supports shell execution, reading, writing and exact edits in an isolated project.
-2. The controller checks tool arguments and keeps failed results in a bounded table outside the conversation. A stale pass calls for new evidence. A failed or truncated call must not silently count as successful.
-3. Before finishing, the agent can inspect the saved output and check a constraint. Completion still depends on the available time, steps and recognized commands.
+`bird start` mounts no host project directory. It copies at most **16 UTF-8 files and 512 KiB total**. The worker has no external network. Bird exports up to **128 regular files and 8 MiB total** to a new `bird-output-*` folder. Use the actual folder name with `bird diff`. Review generated code before running it.
 
-The standalone package shares its decision loop and document checks with the application source. Transport, identity, persistence, the tool catalog and sandbox provisioning differ. No running Bird account is required.
+[Choose a model, use a task file, review changes in VS Code or diagnose a failed run →](docs/terminal.md)
 
-## Audit
+## What counts as a verified result?
+
+Consider a parser fix in the directory `src`. Each row describes a possible observation during one run.
+
+| Action | What Bird can conclude |
+|---|---|
+| `python -m unittest` fails | That command in `src` still needs attention. |
+| `pwd` succeeds | The directory is known. The test failure remains open. |
+| The parser changes | Earlier results describe an older workspace revision. |
+| The same suite succeeds on the current revision | Bird can retire that failure. |
+
+The [check tracker](birds/canvas/work_evidence.py) keeps up to 12 recognized checks outside the transcript. The [control loop](birds/canvas/work.py) can ask for fresh evidence or rerun a narrow set of literal checks after an edit. A Python traceback or an unhandled Node.js exception can prompt a review even when the shell reports success. These diagnostics alone cannot authorize a replay.
+
+The [provider adapter](birds/standalone.py) checks a native tool batch before execution. If its final call is truncated, the first call is withheld too. The model can then try a smaller request. This protection applies to malformed proposals. An error during execution can still leave earlier actions in place.
+
+## Check the saved document
+
+```bash
+bird check report.xlsx --sheet Summary --sheet Data --charts 2
+bird check pitch.pptx
+bird check brief.docx
+```
+
+The local checker opens the saved file and prints JSON. It can detect missing content, worksheets and native chart series. It cannot certify layout, calculations or business accuracy. Files stay local. The [Office guide](docs/terminal.md#check-an-office-file) explains the limits and return codes.
+
+## Qwen4 35B · code and documents
+
+[![Nine Terminal-Bench tasks, three attempts each. Bird passed 10 out of 27.](bench/qwen.svg)](bench/qwen.md)
+
+**10/27 code trials passed.** Bird solved two tasks on every attempt. The three top Qwen macro references passed 14, 16 and 18 of these 27 trials. Bird used a different sandbox. These pilot results cover a development snapshot before the final file and paging checks.
+
+[Read the comparison, limits and cost table](bench/qwen.md) · [Test Office files and score three attempts per task](bench/documents/README.md)
+
+## Pilot results
+
+Bird passed **one of four Terminal-Bench 2.1 tasks on each of three models**. That is three passes in twelve attempts. The controls had three attempts per task, Bird had one, and the execution environments differed. Bird has no official rank in Harness Leaderboard 0.1.19.
+
+[![Four-task pilot. Bird passed 1/4 with Qwen4 35B A3B, 1/4 with GLM-5.3-Flash and 1/4 with Inkling 2 Mini. Open the full table and caveats.](bench/pilot.svg)](bench/pilot.md)
+
+[Results and costs](bench/pilot.md) · [Public reference scores](bench/ranking.md) · [Comparison protocol](bench/README.md) · [Prior work and method](docs/prior-art.md)
+
+## Reproduce the checks
+
+From a source checkout, run the tests and compare the loop’s decisions with selected checks disabled. Use a fresh output directory for each comparison. The commands below require no model inference.
 
 ```bash
 uv run --extra test python -m pytest -q tests
-python -B -m unittest discover -s bench -p test_compare_hlb.py
-python -B -m unittest discover -s bench/community -p test_build_manifest.py
+python -B -m unittest discover -s bench -p 'test_*.py'
+python -B -m unittest discover -s bench/community -p 'test_*.py'
 uv run python bench/ablation.py --out local-decisions
 ```
 
-[Benchmark and evaluation protocol](bench/README.md) · [Prior art](docs/prior-art.md) · [Community recipe](bench/community/README.md)
+The [community recipe](bench/community/README.md) covers the separate evaluation adapter. The `--isolated` flag assumes an existing disposable sandbox and a dummy metering key. It creates no OS isolation.
 
-Use the direct `--isolated` adapter only inside an externally provisioned disposable evaluation worker using a metering proxy with a dummy key. It has no internal OS sandbox. The default launcher provisions a Docker worker separately from the model client. Avoid mounting any sensitive directory or forwarding credentials into workers.
-
-Apache License 2.0
-
-## Failure recovery
-
-Bird treats a native call batch as one proposal. If a call is incomplete or ambiguous, the batch is discarded before any of its tools run. A provider refusal tied to a context limit can shorten the next reply while retaining completed edits. A Python traceback can trigger one request to verify the result even when a later shell command returned zero. This cue is advisory. It never grants automatic replay of a script. When the metered evaluator requests a trajectory, Bird records the last completed action before proceeding.
-
-Version 0.1.1 also detects unhandled Node.js failures in direct script runs when the full stack and runtime footer are present. A subsequent successful command can otherwise mask the failure. Bird asks for a review once and never uses the diagnostic to replay code.
+[Apache License 2.0](LICENSE)

@@ -4,13 +4,13 @@ This directory prepares a submission for the [Harness Leaderboard](https://huggi
 
 ## Prepare a final release
 
-Build the exact public asset `bird-harness-0.1.1.tar.gz` before generating the manifest. The tarball must be installable as a Python project and contain `pyproject.toml` and `birds/` at its root. Keep the generated manifest outside the archive to avoid a circular checksum. Use the same immutable bytes for the release and the checker. A GitHub-generated source archive with an extra top-level directory is unsuitable.
+Build the exact public asset `bird-harness-0.1.2.tar.gz` before generating the manifest. The tarball must be installable as a Python project and contain `pyproject.toml` and `birds/` at its root. Keep the generated manifest outside the archive to avoid a circular checksum. Use the same immutable bytes for the release and the checker. A GitHub-generated source archive with an extra top-level directory is unsuitable.
 
 Run these commands from the Bird-Harness project root. The default source repository is [dubrouarthur/Bird-Harness](https://github.com/dubrouarthur/Bird-Harness). Substitute the actual local paths and stable release URL. Python 3.11+ can generate the manifest. The optional official validator requires Python 3.12+ and PyYAML.
 
 ```bash
 python -B -m unittest discover -s bench/community -v
-python -IB bench/community/build_manifest.py dist/bird-harness-0.1.1.tar.gz \
+python -IB bench/community/build_manifest.py dist/bird-harness-0.1.2.tar.gz \
   --homepage https://github.com/dubrouarthur/Bird-Harness \
   --release-url "$BIRD_IMMUTABLE_ASSET_URL" \
   --validate-with "$HLB_CHECKOUT"

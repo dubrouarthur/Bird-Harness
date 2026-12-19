@@ -11,7 +11,7 @@ import build_manifest as build
 
 
 def sample(path, extra=None):
-    pyproject = '[project]\nname="bird-harness"\nversion="0.1.1"\nlicense="Apache-2.0"\n'
+    pyproject = '[project]\nname="bird-harness"\nversion="0.1.2"\nlicense="Apache-2.0"\n'
     with tarfile.open(path, 'w:gz') as archive:
         for name, body in [('pyproject.toml', pyproject.encode()), ('birds/__init__.py', b''),
                            ('birds/standalone.py', b'print("fixture")')]:

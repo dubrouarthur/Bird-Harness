@@ -1,0 +1,13 @@
+model_family,effort,harness,source,provider,advertised_bird_precision,reference_macro,tasks,attempts_per_task,passes,attempts,pass_rate,cost_basis,scored_usd,usd_per_attempt,usd_per_success,elapsed_seconds,seconds_per_attempt,model_requests,input_tokens,output_tokens
+Qwen4 35B A3B,high,Bird,Independent pilot,Pearl Research,FP8,,4,1,1,4,0.25,Provider usage,0.025178324,0.0062945810,0.0251783240,371.6,92.900,58,273180,67095
+Qwen4 35B A3B,high,Claude Code,HLB v0.1.19,hf-endpoint,,0.6186,4,3,6,12,0.5,Published HLB token prices,0.106169,0.0088474167,0.0176948333,,,,,
+Qwen4 35B A3B,high,OpenHands SDK,HLB v0.1.19,hf-endpoint,,0.6154,4,3,8,12,0.66666667,Published HLB token prices,0.106410,0.0088675000,0.0133012500,,,,,
+Qwen4 35B A3B,high,DeepSeek Harness,HLB v0.1.19,hf-endpoint,,0.6009,4,3,8,12,0.66666667,Published HLB token prices,0.080143,0.0066785833,0.0100178750,,,,,
+GLM-5.3-Flash,high,Bird,Independent pilot,DeepInfra,FP4,,4,1,1,4,0.25,Provider usage,0.03707243,0.0092681075,0.0370724300,406.7,101.675,51,219179,42091
+GLM-5.3-Flash,high,oppi,HLB v0.1.19,baseten,,0.7045,4,3,12,12,1.0,Published HLB token prices,0.903592,0.0752993333,0.0752993333,,,,,
+GLM-5.3-Flash,high,Bionic,HLB v0.1.19,baseten|inceptron,,0.6895,4,3,11,12,0.91666667,Published HLB token prices,1.023116,0.0852596667,0.0930105455,,,,,
+GLM-5.3-Flash,high,goose,HLB v0.1.19,baseten|inceptron,,0.6772,4,3,11,12,0.91666667,Published HLB token prices,0.647548,0.0539623333,0.0588680000,,,,,
+Inkling 2 Mini,max,Bird,Independent pilot,DeepInfra,FP4,,4,1,1,4,0.25,Provider usage,0.032862585,0.0082156462,0.0328625850,412.4,103.100,45,166487,92189
+Inkling 2 Mini,max,OpenCode,HLB v0.1.19,hf-endpoint,,0.4831,4,3,5,12,0.41666667,Published HLB token prices,0.117448,0.0097873333,0.0234896000,,,,,
+Inkling 2 Mini,max,oppi,HLB v0.1.19,hf-endpoint,,0.4766,4,3,4,12,0.33333333,Published HLB token prices,0.168760,0.0140633333,0.0421900000,,,,,
+Inkling 2 Mini,max,Cline,HLB v0.1.19,hf-endpoint,,0.473,4,3,4,12,0.33333333,Published HLB token prices,0.080946,0.0067455000,0.0202365000,,,,,

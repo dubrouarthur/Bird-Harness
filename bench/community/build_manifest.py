@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 REV = "b440a1d965b6a02f991521321de96a6c56d5c76d"
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 ARCHIVE = f"bird-harness-{VERSION}.tar.gz"
 LOGO = Path(__file__).resolve().parent / "bird" / "logo.svg"
 DEFAULT_HOMEPAGE = "https://github.com/dubrouarthur/Bird-Harness"
@@ -84,8 +84,8 @@ def manifest(checksum: str, homepage: str, url: str | None = None) -> dict:
     if not re.fullmatch(r"[a-f0-9]{64}", checksum):
         raise ValueError("Expected the archive SHA-256")
     cli = "<install>/venv/bin/python -I -m birds.standalone"
-    src = "Bird 0.1.1, birds.standalone CLI"
-    loop = "Bird 0.1.1, birds/canvas/work.py, Loop.run and microcompact"
+    src = "Bird 0.1.2, birds.standalone CLI"
+    loop = "Bird 0.1.2, birds/canvas/work.py, Loop.run and microcompact"
     command = (
         cli + " --task-file <task_file> --model '<model>' --effort '<effort>'"
         " --base-url '<base_url>' --context-window <context_window>"

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="396" viewBox="0 0 1440 396" role="img" aria-labelledby="title description">
+  <title id="title">Bird Harness</title>
+  <desc id="description">A blue and white bird in flight over a mountain valley. Run code in isolation. Review every change.</desc>
+  <defs>
+    <clipPath id="frame"><rect width="1440" height="396" rx="26"/></clipPath>
+    <linearGradient id="sky" x2="1" y2=".2">
+      <stop stop-color="#08182f"/><stop offset=".45" stop-color="#102852"/>
+      <stop offset="1" stop-color="#164384"/>
+    </linearGradient>
+    <radialGradient id="dawn" cx=".76" cy=".98" r=".58">
+      <stop stop-color="#bffbff"/><stop offset=".25" stop-color="#60cbf9"/>
+      <stop offset=".60" stop-color="#3374ec" stop-opacity=".66"/><stop offset="1" stop-color="#275aca" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cloud" x1="0" x2=".95" y1=".5" y2=".5">
+      <stop stop-color="#c5eaff" stop-opacity="0"/><stop offset="1" stop-color="#eaf7ff" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1=".2" y1=".4" x2=".88" y2="1">
+      <stop stop-color="#3364c4"/><stop offset="1" stop-color="#234994"/>
+    </linearGradient>
+    <linearGradient id="near" x1=".3" y1="0" x2=".9" y2="1">
+      <stop stop-color="#142d61"/><stop offset="1" stop-color="#0b1c3c"/>
+    </linearGradient>
+    <linearGradient id="veil">
+      <stop stop-color="#08182f"/><stop offset=".55" stop-color="#08182f" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#08182f" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path d="M0 0h1440v396H0z" fill="url(#sky)"/>
+    <path d="M0 0h1440v396H0z" fill="url(#dawn)"/>
+    <!-- Fine arcs follow the rising light over the horizon. -->
+    <g fill="none" stroke="#bae2ff" stroke-width="1">
+      <circle cx="1128" cy="447" r="290" opacity=".22"/>
+      <circle cx="1128" cy="447" r="340" opacity=".21"/>
+      <circle cx="1128" cy="447" r="406" opacity=".18"/>
+      <circle cx="1128" cy="447" r="482" opacity=".15"/>
+      <circle cx="1128" cy="447" r="567" opacity=".12"/>
+    </g>
+    <g fill="#e1f7ff">
+      <path d="M817 76l2-9 2 9 9 2-9 2-2 9-2-9-9-2z"/>
+      <path d="M1320 73l2-11 2 11 11 2-11 2-2 11-2-11-11-2z"/>
+      <path d="M909 163l1.5-6 1.5 6 6 1.5-6 1.5-1.5 6-1.5-6-6-1.5z"/>
+      <circle cx="937" cy="58" r="1.8"/><circle cx="1378" cy="117" r="1.8"/>
+      <circle cx="1203" cy="69" r="2"/><circle cx="885" cy="124" r="1.2"/>
+      <circle cx="767" cy="156" r="1.8"/><circle cx="716" cy="64" r="1.2"/>
+      <circle cx="1290" cy="48" r="1.2"/><circle cx="1150" cy="21" r="1.6"/>
+    </g>
+    <g fill="url(#cloud)">
+      <path d="M780 240l163-13 24 5 54 3-44 4z"/>
+      <path d="M699 252l217-6 24 4z" opacity=".65"/>
+      <path d="M1180 202l208-13 22 3 55 3-240 9z" opacity=".65"/>
+      <path d="M1247 218l186-10 42 5z"/>
+    </g>
+    <!-- Successive silhouettes leave the central valley open. -->
+    <path d="M560 346l105-35 67-8 43-21 73-3 72-15 58 16 32-1 35 15 38 6 62-27 53 5 79-32 58 1 77-37 49 12v188H560z" fill="#5698eb"/>
+    <path d="M478 315l110-38 58-2 60-27 28 10 55 6 80 37 53 3 102 37 51-9 79-34 46-5 60-30 47-5 52-32 34 8 68-56v230H478z" fill="url(#ridge)"/>
+    <path d="M724 368l85-38 50 4 35-10 115 38 70-6 128-38 36 2 72-31 13-14 51-17 68-54v202H724z" fill="#183c81"/>
+    <path d="M405 333l89-36 37-1 68-22 35 5 66 40 20 2 74 28 74 7 61 19 111 21H405z" fill="#132e63"/>
+    <path d="M1041 396l104-13 86-25 43-3 83-42 85-22v105z" fill="url(#near)"/>
+    <path d="M300 364L474 311l150-5 102 54 121 36H300z" fill="#091e40"/>
+    <path d="M0 0h820v396H0z" fill="url(#veil)"/>
+    <!-- Flight trail and the original Bird mark. -->
+    <path d="M570 338C754 335 848 297 985 249" fill="none" stroke="url(#cloud)" stroke-width="2.6" stroke-dasharray="6 10" stroke-linecap="round"/>
+    <g transform="translate(937 -16) rotate(-8 185 168) scale(5.3)">
+      <path d="M7 46 27 35 13 14C28 19 34 24 37 32L42 25Q45 21 50 24L57 29 49 30Q44 43 26 45Z" fill="#fff"/>
+      <path d="M12 19 26 35 8 44 31 39 40 14C33 18 29 21 27 26Z" fill="#5997ff"/>
+      <circle cx="47" cy="27" r="1.25" fill="#102442"/>
+    </g>
+    <g font-family="Liberation Sans, Arial, sans-serif">
+      <text x="74" y="156" font-weight="700" font-size="102" letter-spacing="-4" fill="white">Bird Harness</text>
+      <text x="80" y="221" font-size="31" fill="#dbeaff">Run code in isolation. Review every change.</text>
+    </g>
+    <path d="M83 284l12 10-12 10" stroke="#82f3d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="115" y="303" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="27" fill="#eff7ff">bird start</text>
+    <rect x="295" y="281" width="12" height="26" fill="#79aaf8"/>
+  </g>
+</svg>

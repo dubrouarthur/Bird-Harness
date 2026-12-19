@@ -30,6 +30,34 @@ def _int(v) -> int | None:
 
 SUPERSEDED = "[superseded: {path} was read again or changed later in this turn]"
 EARLY_COMPACT_TOKENS = 12000
+BROWSER_UNAVAILABLE = "Repeated browser attempts on this revision lacked measurements. Changing scenarios will not help. Report what remains unverified. Do not edit the project just to retry."
+BROWSER_REPLAY_FAILED = "An original check still failed on replay. A passing alternative cannot prove a fix. Correct the code if the requirement warrants it, or report the remaining failure. Do not change the page to satisfy a mistaken check."
+
+
+def browser_suite_id(checks: list[dict]) -> str:
+    rows = sorted(
+        json.dumps({k: v for k, v in check.items() if k != "name"}, sort_keys=True) for check in checks
+    )
+    return _digest(json.dumps(rows))
+
+
+def browser_retry_stop(page: dict, head, args: dict) -> str:
+    if not head or page.get("head") != head:
+        return ""
+    if page.get("recovered_suite") and args.get("checks"):
+        from birds.canvas import acceptance
+
+        if browser_suite_id(acceptance.clean(args["checks"])) == page["recovered_suite"]:
+            return "This substitute suite was already played. Use the actual results of the original checks."
+    if not page.get("ok"):
+        outages = page.get("technical_failures")
+        if outages == 3 or (outages == 2 and (not page.get("prior_js") or args.get("checks"))):
+            return BROWSER_UNAVAILABLE
+        if page.get("replay_exhausted"):
+            return BROWSER_REPLAY_FAILED
+    return ""
+
+
 PRIOR_JS = {
     "fr": "Dernier contrôle incomplet. Un contrôle antérieur de cette même version a relevé une erreur JavaScript ({error}). Vérifie sa cause dans le code. Si la demande autorise les modifications, corrige-la et teste la nouvelle version. Ne rejoue pas une action au résultat incertain sur la version inchangée.",
     "en": "Latest check incomplete. An earlier check of this same revision found a JavaScript error ({error}). Inspect its cause in the code. If edits are in scope, fix it and test the new revision. Do not replay an action with an unknown outcome on the unchanged revision.",
@@ -373,6 +401,10 @@ def _successful_probe(last: dict) -> bool:
 _REWRITE = "This exact change was not applied again. The project is unchanged. Use project_edit with a different, unique excerpt from the current file. If the page needs rebuilding, use project_write with the complete corrected file, preserve existing features and linked files, then check the result."
 
 
+def _read_first(args: dict) -> int:
+    return _int(args.get("from_line")) or _int(args.get("start")) or 1
+
+
 def _target(name: str, args: dict) -> str:
     if name in ("todo_write", "check_page") and args:
         body = args.get("todos") if name == "todo_write" else args
@@ -383,7 +415,10 @@ def _target(name: str, args: dict) -> str:
     for k in ("path", "command", "text", "from", "since"):
         if args.get(k):
             span = ""
-            if k == "path" and (args.get("from_line") is not None or args.get("to_line") is not None):
+            if k == "path" and name == "project_read" and ("start" in args) and ("from_line" not in args):
+                start = _read_first(args)
+                span = f":{start}-" if start != 1 else ""
+            elif k == "path" and (args.get("from_line") is not None or args.get("to_line") is not None):
                 span = f":{args.get('from_line') or ''}-{args.get('to_line') or ''}"
             return f"{name}:{args[k]}{span}"
     return name
@@ -820,6 +855,7 @@ class Loop:
     def run(
         self, messages: list[dict] | None = None, *, resume: dict | None = None, decision: bool | None = None
     ):
+        from birds.canvas import work_focus
         from birds.harness import compaction, extras, guard, meter, models, reflexion, repair
         from birds.harness.agent import MAX_CONTEXT_RETRIES, Run, Step, context_gap, shrink_messages
         from birds.harness.config import Context
@@ -827,7 +863,11 @@ class Loop:
         from birds.parse import dangling_call, parse_output, parse_step
         from birds.render import prompt as render
 
+        focus = self.extra.get("focus_long_runs") is True
+
         def render_prompt(tok, rows, tools, think):
+            if focus and (not (policy.tainted or policy.ask_runs or run.flagged)):
+                rows = work_focus.project(rows, mem, gen, cached=bool(mem.get("focus_cached")))
             return render(tok, _model_view(rows), tools, think)
 
         agent, policy, hooks = (self.agent, self.policy, self.agent.hooks)
@@ -1031,6 +1071,10 @@ class Loop:
                     if k in out
                 }
             )
+            if focus:
+                details = out.get("prompt_tokens_details")
+                if out.get("cached_tokens") or (isinstance(details, dict) and details.get("cached_tokens")):
+                    mem["focus_cached"] = True
             sent = out.get("prompt_tokens")
             if isinstance(sent, int) and (not isinstance(sent, bool)) and (sent >= 500):
                 mem["cpt"] = round(min(4.5, max(1.5, len(prompt) / sent)), 3)
@@ -1212,7 +1256,7 @@ class Loop:
             from . import exactedit
 
             _, path, lines, hint = miss
-            first = _int(args.get("from_line")) or 1
+            first = _read_first(args)
             last = min(len(lines), _int(args.get("to_line")) or len(lines))
             if first > last:
                 return ""
@@ -1320,11 +1364,86 @@ class Loop:
             if effects:
                 mem["resume_effects"] = effects
 
-        def prepare_recovery():
+        def delivery_enabled():
+            return bool(
+                self.extra.get("delivery_checkpoints") is True
+                and (
+                    not (
+                        self.extra.get("page")
+                        or self.extra.get("review_checkpoints")
+                        or policy.ask_runs
+                        or policy.tainted
+                        or run.flagged
+                        or mem["partial"]
+                    )
+                )
+                and ("project_run" in self.tools)
+                and ("project_write" in self.tools)
+            )
+
+        def delivery_note(left):
+            if (
+                not delivery_enabled()
+                or left < 2
+                or (not run.steps)
+                or (run.steps[-1].tool != "project_run")
+                or (run.steps[-1].decision != "allow")
+                or run.steps[-1].error
+                or mem.get("resuming_empty")
+                or mem.get("steer_pending")
+                or (mem.get("asset_recovery") == "fill")
+            ):
+                return ""
+            last = self.project.get("last_run") or {}
+            if (
+                last.get("complete") is not True
+                or type(last.get("exit")) is not int
+                or (not last.get("head"))
+                or (last.get("head") != self.project.get("head"))
+                or last.get("unverified")
+                or last.get("background")
+                or last.get("timed_out")
+            ):
+                return ""
+            if (
+                2 <= left <= 5
+                and (not mem.get("repair_prompt"))
+                and (last.get("ok") is False)
+                and (last["exit"] != 0)
+                and self.project.get("made")
+            ):
+                mem["repair_prompt"] = True
+                return (
+                    "Le dernier contrôle a échoué. Si le défaut est réel, corrige sa cause maintenant, puis vérifie ce même comportement. Signale toute limite restante."
+                    if lang == "fr"
+                    else "The last command failed. If it exposed a defect, fix the cause now, then check the same behavior. Report any remaining limitation."
+                )
+            if (
+                not mem.get("delivery_prompt")
+                and (not self.project.get("made"))
+                and (mem["runs_idle"] >= 3)
+                and (last.get("ok") is True)
+                and (last["exit"] == 0)
+            ):
+                mem["delivery_prompt"] = True
+                return (
+                    "Si une modification est demandée et les informations suffisantes, enregistre maintenant une première partie fonctionnelle. Sinon, cible la seule inconnue qui bloque. Pour une demande de lecture seule, ne change rien."
+                    if lang == "fr"
+                    else "If a change is requested and the inputs are clear, save a working first part now. Otherwise resolve the specific missing fact. Keep read-only requests read-only."
+                )
+            return ""
+
+        def prepare_recovery(*, empty_length=False):
             remember_effects()
             if self.project.get("made"):
                 mem["artifact_reminder_head"] = self.project.get("head")
             note = CONTINUE[lang] if mem["partial"] else reflexion.resume_note(lang, page=False)
+            if empty_length and delivery_enabled():
+                note = (
+                    "La réponse précédente a été coupée avant toute action. Garde les résultats existants. Donne une seule action courte et complète pour avancer, ou réponds si les preuves suffisent. Ne répète aucune action et ne modifie rien sans demande."
+                    if lang == "fr"
+                    else "The last generation ended before any usable action. Use the existing results. Emit one short complete next action now, or answer if the evidence suffices. Never repeat an action or make unrequested changes."
+                )
             messages.append({"role": "user", "content": harness_note(note)})
 
         def inspect_unfinished_page(error):
@@ -1508,6 +1627,7 @@ class Loop:
                 ):
                     if review := work_evidence.review(self.project, mem, lang, gen, policy.max_steps):
                         messages.append({"role": "user", "content": harness_note(review)})
+                guidance = delivery_note(left_n)
                 if (
                     gen
                     and mem.get("steps_told") != left_n
@@ -1519,9 +1639,9 @@ class Loop:
                     )
                 ):
                     mem["steps_told"] = left_n
-                    messages.append(
-                        {"role": "user", "content": harness_note(STEPS_LEFT[lang].format(n=left_n))}
-                    )
+                    guidance = (STEPS_LEFT[lang].format(n=left_n) + " " + guidance).strip()
+                if guidance:
+                    messages.append({"role": "user", "content": harness_note(guidance)})
                 recent = mem["speed"][-3:]
                 est = (
                     MIN_GENERATION_S
@@ -1716,7 +1836,7 @@ class Loop:
                                 else reflexion.EMPTY_RESULT[lang],
                             )
                         mem["plain"] = mem["resuming_empty"] = True
-                        prepare_recovery()
+                        prepare_recovery(empty_length=reason == "length")
                         continue
                     messages.append(
                         {"role": "assistant", "content": said, "reasoning_content": parsed["reasoning"]}
@@ -1869,6 +1989,16 @@ class Loop:
                     )
                     continue
                 head = self.head() if callable(self.head) else None
+                if (
+                    name == "check_page"
+                    and tool.origin == "project"
+                    and (stop := browser_retry_stop(self.project.get("last_page") or {}, head, args))
+                ):
+                    queue.pop(0)
+                    mem["runs_refused"] += 1
+                    refused_checks += 1
+                    messages.append({"role": "tool", "content": "Not rerun. " + stop})
+                    continue
                 if name == "project_read" and tool.origin == "project" and self.live.get("misplaced_edit"):
                     checked, error = extras.validate(tool, args)
                     if not error and (hint := redundant_read(checked, head)):
@@ -2160,6 +2290,18 @@ class Loop:
                 if hooks.on_step_end:
                     hooks.on_step_end(len(run.steps) - 1, step)
                 messages.append({"role": "tool", "content": result})
+                if (
+                    focus
+                    and name == "project_run"
+                    and (tool.origin == "project")
+                    and (not step.error)
+                    and (step.decision == "allow")
+                    and (not (policy.tainted or policy.ask_runs or run.flagged))
+                    and (self.project.get("last_run") is not previous_receipt)
+                ):
+                    work_focus.remember(
+                        mem, len(messages) - 1, gen, args, self.project.get("last_run") or {}, result
+                    )
                 if c.get("inventory"):
                     if step.error or step.decision != "allow" or self.head() != self.project.get("head"):
                         return finish("timeout", MODEL_UNCERTAIN[lang])
@@ -2191,7 +2333,7 @@ class Loop:
                 mem["hist"] = [*mem["hist"][-60:], [key, head, digest, *outcome]]
                 path = str(args.get("path") or "")
                 if name == "project_read" and path and (not step.error):
-                    first, last = (_int(args.get("from_line")) or 1, _int(args.get("to_line")))
+                    first, last = (_read_first(args), _int(args.get("to_line")))
                     supersede(path, (first, last))
                     mem["reads"].append([len(messages) - 1, path, first, last])
                 elif tool.kind == "write" and (not step.error) and (name != "todo_write") and (not unchanged):
@@ -2438,6 +2580,20 @@ class Loop:
                 mem["todo_told"] = True
                 return ("note", GATE_TODO[lang].format(items="; ".join(left[:5])))
             return None
+        receipt = getattr(self, "live", {}).get("delivery_check")
+        if (
+            callable(receipt)
+            and (not mem.get("delivery_notice"))
+            and (not (self.policy.tainted or self.policy.ask_runs))
+            and (receipt() == "missing")
+        ):
+            mem["delivery_notice"] = True
+            return (
+                "note",
+                "Le fichier Office demandé est absent ou son conteneur est invalide. Vérifie le chemin, corrige la création et rouvre le fichier avant de conclure."
+                if lang == "fr"
+                else "The requested Office file is missing or its package is invalid. Inspect the path and any errors, fix the cause, then reopen the saved file. Do not claim delivery without evidence.",
+            )
         last = self.project.get("last_run") or {}
         head = self.head() if callable(self.head) else self.project.get("head")
         mem.pop("retry_directory", None)
@@ -2507,6 +2663,7 @@ class Loop:
                 and (not page.get("ok"))
                 and (page is not unproven_page)
                 and (not page.get("incomplete"))
+                and (not page.get("replay_exhausted"))
             ):
                 return (
                     "note",

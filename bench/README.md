@@ -1,5 +1,9 @@
 # Bird benchmark kit
 
+[Qwen4 35B on nine coding tasks](qwen.md) · [Document benchmark and 70/30 scoring](documents/README.md)
+
+The coding and document panels remain separate. The original four-task protocol appears below.
+
 **Bird has no official rank in Harness Leaderboard 0.1.19.** The accompanying [reference table](harness-hub-0.1.19.csv) lists results published by the leaderboard authors. It contains aggregate scores only. See [the audit](ranking.md) for the exact task-set revisions, strongest reference settings, uncertainty intervals, cost metric and caveats.
 
 ## What to freeze
