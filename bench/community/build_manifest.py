@@ -6,6 +6,7 @@ checkout of the published Harness Leaderboard Space, at the exact pinned revisio
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import re
@@ -16,7 +17,28 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 REV = "b440a1d965b6a02f991521321de96a6c56d5c76d"
-VERSION = "0.1.2"
+ROOT = Path(__file__).resolve().parents[2]
+CLI_PATH = "birds/standalone.py"
+
+
+def release_version(root: Path) -> str:
+    """Read the reviewed checkout, never import the candidate or select a version from its URL."""
+    with (root / "pyproject.toml").open("rb") as f:
+        project = tomllib.load(f)["project"]
+    version = project.get("version")
+    if (project.get("name") != "bird-harness" or not isinstance(version, str)
+            or not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version)):
+        raise ValueError("Expected a final bird-harness release in pyproject.toml")
+    tree = ast.parse((root / CLI_PATH).read_text(encoding="utf-8"))
+    assignments = [node.value for node in tree.body if isinstance(node, ast.Assign)
+                   and any(isinstance(target, ast.Name) and target.id == "VERSION" for target in node.targets)]
+    if (len(assignments) != 1 or not isinstance(assignments[0], ast.Constant)
+            or assignments[0].value != version):
+        raise ValueError("Bird CLI VERSION must match pyproject.toml")
+    return version
+
+
+VERSION = release_version(ROOT)
 ARCHIVE = f"bird-harness-{VERSION}.tar.gz"
 LOGO = Path(__file__).resolve().parent / "bird" / "logo.svg"
 DEFAULT_HOMEPAGE = "https://github.com/dubrouarthur/Bird-Harness"
@@ -51,10 +73,17 @@ def archive_digest(path: Path) -> str:
                     or not (member.isdir() or member.isfile())):
                 raise ValueError(f"Unsafe or ambiguous tar member {key}")
             entries[str(key)] = member
-        if not {"pyproject.toml", "birds/__init__.py"} <= entries.keys() or not (
-            {"birds/standalone.py", "birds/standalone/__main__.py"} & entries.keys()
-        ):
-            raise ValueError("Archive root must contain pyproject.toml and the birds.standalone package")
+        if not {"pyproject.toml", "birds/__init__.py", CLI_PATH} <= entries.keys():
+            raise ValueError("Archive root must contain pyproject.toml and birds/standalone.py")
+        if "birds/standalone/__init__.py" in entries:
+            raise ValueError("Ambiguous CLI package in archive")
+        cli = entries[CLI_PATH]
+        source = ROOT / CLI_PATH
+        if not cli.isfile() or cli.size != source.stat().st_size:
+            raise ValueError("Archive CLI differs from the checkout")
+        with tar.extractfile(cli) as f:
+            if hashlib.file_digest(f, "sha256").hexdigest() != digest(source):
+                raise ValueError("Archive CLI differs from the checkout")
         pyproject = entries["pyproject.toml"]
         if not pyproject.isfile() or pyproject.size > 200_000:
             raise ValueError("Invalid pyproject.toml")
@@ -63,7 +92,8 @@ def archive_digest(path: Path) -> str:
         license_id = project.get("license")
         if isinstance(license_id, dict):
             license_id = license_id.get("text")
-        if project.get("version") != VERSION or license_id != "Apache-2.0":
+        if (project.get("name") != "bird-harness" or project.get("version") != VERSION
+                or license_id != "Apache-2.0"):
             raise ValueError("Review the Bird version and license before changing the recipe")
     return digest(path)
 
@@ -84,8 +114,8 @@ def manifest(checksum: str, homepage: str, url: str | None = None) -> dict:
     if not re.fullmatch(r"[a-f0-9]{64}", checksum):
         raise ValueError("Expected the archive SHA-256")
     cli = "<install>/venv/bin/python -I -m birds.standalone"
-    src = "Bird 0.1.2, birds.standalone CLI"
-    loop = "Bird 0.1.2, birds/canvas/work.py, Loop.run and microcompact"
+    src = f"Bird {VERSION}, birds.standalone CLI"
+    loop = f"Bird {VERSION}, birds/canvas/work.py, Loop.run and microcompact"
     command = (
         cli + " --task-file <task_file> --model '<model>' --effort '<effort>'"
         " --base-url '<base_url>' --context-window <context_window>"

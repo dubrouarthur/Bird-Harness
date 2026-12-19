@@ -1,0 +1,139 @@
+{
+  "night_shift": {
+    "audit": {
+      "discordant": 1,
+      "reserved_ok": {
+        "abc": true,
+        "ac": false
+      },
+      "separated": 1
+    },
+    "checks": {
+      "abc": {
+        "decision": "request_probe",
+        "uncovered": [
+          "b"
+        ],
+        "witnesses": [
+          "s2"
+        ]
+      },
+      "ac": {
+        "decision": "distinguished",
+        "uncovered": [],
+        "witnesses": [
+          "s2"
+        ]
+      }
+    },
+    "extra_inputs": 113,
+    "public_green": [
+      "ac",
+      "abc"
+    ],
+    "questions": [
+      {
+        "outcomes": {
+          "abc": [
+            "NoneType",
+            null
+          ],
+          "ac": [
+            "int",
+            390
+          ]
+        },
+        "value": "98:40>09:10"
+      }
+    ],
+    "versions": 8
+  },
+  "sensor_byte": {
+    "audit": {
+      "discordant": 0,
+      "reserved_ok": {
+        "abc": true
+      },
+      "separated": 0
+    },
+    "checks": {
+      "abc": {
+        "decision": "distinguished",
+        "uncovered": [],
+        "witnesses": [
+          "t2",
+          "t3"
+        ]
+      }
+    },
+    "extra_inputs": 30,
+    "public_green": [
+      "abc"
+    ],
+    "questions": [],
+    "versions": 8
+  },
+  "voucher_format": {
+    "audit": {
+      "discordant": 2,
+      "reserved_ok": {
+        "a": false,
+        "ab": false,
+        "b": true
+      },
+      "separated": 2
+    },
+    "checks": {
+      "a": {
+        "decision": "distinguished",
+        "uncovered": [],
+        "witnesses": [
+          "v1"
+        ]
+      },
+      "ab": {
+        "decision": "request_probe",
+        "uncovered": [
+          "a",
+          "b"
+        ],
+        "witnesses": [
+          "v1"
+        ]
+      },
+      "b": {
+        "decision": "distinguished",
+        "uncovered": [],
+        "witnesses": [
+          "v1"
+        ]
+      }
+    },
+    "extra_inputs": 91,
+    "public_green": [
+      "a",
+      "b",
+      "ab"
+    ],
+    "questions": [
+      {
+        "outcomes": {
+          "a": [
+            "bool",
+            true
+          ],
+          "ab": [
+            "bool",
+            true
+          ],
+          "b": [
+            "bool",
+            false
+          ]
+        },
+        "value": " spring-021 0"
+      }
+    ],
+    "versions": 4
+  }
+}

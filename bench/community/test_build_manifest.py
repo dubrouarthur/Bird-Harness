@@ -10,11 +10,13 @@ from pathlib import Path
 import build_manifest as build
 
 
-def sample(path, extra=None):
-    pyproject = '[project]\nname="bird-harness"\nversion="0.1.2"\nlicense="Apache-2.0"\n'
+def sample(path, extra=None, *, version=build.VERSION, cli=None):
+    pyproject = f'[project]\nname="bird-harness"\nversion="{version}"\nlicense="Apache-2.0"\n'
+    if cli is None:
+        cli = (build.ROOT / build.CLI_PATH).read_bytes()
     with tarfile.open(path, 'w:gz') as archive:
         for name, body in [('pyproject.toml', pyproject.encode()), ('birds/__init__.py', b''),
-                           ('birds/standalone.py', b'print("fixture")')]:
+                           ('birds/standalone.py', cli)]:
             info = tarfile.TarInfo(name)
             info.size = len(body)
             archive.addfile(info, io.BytesIO(body))
@@ -23,12 +25,46 @@ def sample(path, extra=None):
 
 
 class ManifestTests(unittest.TestCase):
+    def test_only_final_versions_matching_the_reviewed_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "birds").mkdir()
+            for version in ("0.1.3", "0.1.4", "0.1.4rc1", "0.1.4+local", "01.2.3", "0.1"):
+                (root / "pyproject.toml").write_text(
+                    f'[project]\nname="bird-harness"\nversion="{version}"\n')
+                cli = root / build.CLI_PATH
+                cli.write_text(f'VERSION = "{version}"\nraise AssertionError("not imported")\n')
+                if version in ("0.1.3", "0.1.4"):
+                    self.assertEqual(build.release_version(root), version)
+                else:
+                    with self.assertRaises(ValueError):
+                        build.release_version(root)
+            (root / "pyproject.toml").write_text('[project]\nname="bird-harness"\nversion="0.1.4"\n')
+            for code in ('VERSION = "0.1.3"', 'VERSION = get_version()', 'VERSION = "0.1.4"\nVERSION = "0.1.4"'):
+                cli.write_text(code)
+                with self.assertRaises(ValueError):
+                    build.release_version(root)
+
+    def test_archive_cannot_override_the_source_version_or_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / build.ARCHIVE
+            source = (build.ROOT / build.CLI_PATH).read_bytes()
+            for args in ({"version": "0.0.0"}, {"cli": b"!" + source[1:]},
+                         {"extra": tarfile.TarInfo("birds/standalone/__init__.py")}):
+                sample(archive, **args)
+                with self.assertRaises(ValueError):
+                    build.archive_digest(archive)
+
     def test_digest_and_proxy_bindings(self):
         with tempfile.TemporaryDirectory() as tmp:
             archive = Path(tmp) / build.ARCHIVE
             sample(archive)
             recipe = build.manifest(build.archive_digest(archive), build.DEFAULT_HOMEPAGE)
             release = recipe['install']['release']
+            self.assertEqual(recipe["version"], build.VERSION)
+            self.assertEqual(build.ARCHIVE, f"bird-harness-{build.VERSION}.tar.gz")
+            for key in ("context_window", "compaction", "loop"):
+                self.assertIn(f"Bird {build.VERSION},", recipe["settings"][key]["source"])
             self.assertEqual(release['sha256'], hashlib.sha256(archive.read_bytes()).hexdigest())
             self.assertTrue(release['url'].endswith('/' + build.ARCHIVE))
             self.assertNotIn('HF_TOKEN', json.dumps(recipe))

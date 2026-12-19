@@ -25,6 +25,8 @@
 
 [Quelle cible pour passer devant ?](../bench/campaign/round34/frontier.md) Avec le coût simulé de Bird 33, il faudrait 32/36 sur ce panel. Avec 30/36, viser moins de 0,00504 USD par essai. [21 scénarios Git synthétiques](../bench/campaign/round34/delivery/README.md) vérifient le correcteur séparément.
 
+[Expérience 35 · trouver les tests manquants](../bench/campaign/round35/contrast/README.md) Deux entrées distinguent trois paires de correctifs sur des cas synthétiques. Aucun score modèle.
+
 <details><summary>Classement complet Harness Hub · 195 tâches</summary>
 
 | Harness Hub · 195 tâches | Bird | Meilleure valeur observée | Harnais |

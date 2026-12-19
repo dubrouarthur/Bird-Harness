@@ -4,13 +4,14 @@ This directory prepares a submission for the [Harness Leaderboard](https://huggi
 
 ## Prepare a final release
 
-Build the exact public asset `bird-harness-0.1.2.tar.gz` before generating the manifest. The tarball must be installable as a Python project and contain `pyproject.toml` and `birds/` at its root. Keep the generated manifest outside the archive to avoid a circular checksum. Use the same immutable bytes for the release and the checker. A GitHub-generated source archive with an extra top-level directory is unsuitable.
+Build the exact public asset `bird-harness-<version>.tar.gz` from the reviewed checkout before generating the manifest. The generator reads the final version from `pyproject.toml`, checks that the CLI reports the same version constant, and compares the packaged CLI byte for byte with this checkout. The tarball must be installable as a Python project and contain `pyproject.toml` and `birds/` at its root. Keep the generated manifest outside the archive to avoid a circular checksum. Use the same immutable bytes for the release and the checker. A GitHub-generated source archive with an extra top-level directory is unsuitable.
 
 Run these commands from the Bird-Harness project root. The default source repository is [dubrouarthur/Bird-Harness](https://github.com/dubrouarthur/Bird-Harness). Substitute the actual local paths and stable release URL. Python 3.11+ can generate the manifest. The optional official validator requires Python 3.12+ and PyYAML.
 
 ```bash
 python -B -m unittest discover -s bench/community -v
-python -IB bench/community/build_manifest.py dist/bird-harness-0.1.2.tar.gz \
+version=$(python -IB -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+python -IB bench/community/build_manifest.py "dist/bird-harness-$version.tar.gz" \
   --homepage https://github.com/dubrouarthur/Bird-Harness \
   --release-url "$BIRD_IMMUTABLE_ASSET_URL" \
   --validate-with "$HLB_CHECKOUT"
@@ -22,7 +23,7 @@ The optional release URL overrides the default GitHub release URL. For a public 
 
 Set `HLB_CHECKOUT` to a trusted local checkout of the [upstream Space at b440a1d9](https://huggingface.co/spaces/harness-hub/harness-leaderboard/tree/b440a1d965b6a02f991521321de96a6c56d5c76d). The validator checks hashes of the relevant upstream files, invokes the official schema and cross-model conformity checks, and renders plans for every released model and effort. The upstream registry also contains deprecated and additional configurations. Each rendered plan is a dry run. Verify actual installation, a noninteractive task and ATIF output in a fresh disposable sandbox before requesting external evaluation.
 
-Copy only `bench/community/bird/manifest.json` and `bench/community/bird/logo.svg` into `community/bird/` in a proposed Space contribution. Do not send the generator, tests, credentials, task logs or local checkout. The worker passes its own sandbox key through `BIRD_API_KEY` and supplies the metered route, model, effort, context window and output limit. The `--isolated` switch signals that the caller already provided a disposable environment. It does not create an OS security boundary.
+Once the maintainers open submissions, propose only `bench/community/bird/manifest.json` and `bench/community/bird/logo.svg` under `community/bird/` through their announced channel. Do not send the generator, tests, credentials, task logs or local checkout. The worker passes its own sandbox key through `BIRD_API_KEY` and supplies the metered route, model, effort, context window and output limit. The `--isolated` switch signals that the caller already provided a disposable environment. It does not create an OS security boundary.
 
 The board maintainers review the release. If accepted, a [community evaluation](https://harness-hub-harness-leaderboard.hf.space/community) is a separate, billable action. Check the current process and obtain approval before scheduling it.
 
