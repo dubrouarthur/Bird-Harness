@@ -322,7 +322,7 @@ def command_failure_count(errors: dict, receipt: dict, args: dict) -> int:
         return 0
     scope = _digest(json.dumps([directory, command])) + ":"
     if receipt.get("ok"):
-        if not receipt.get("unverified"):
+        if not receipt.get("unverified") and (not receipt.get("suite_issue")):
             for key in list(errors):
                 if key.startswith(scope):
                     del errors[key]
@@ -2138,6 +2138,7 @@ class Loop:
                             and (last_run.get("command") == str(args.get("command") or "").strip())
                             and ((last_run.get("directory") or "") == (args.get("directory") or ""))
                             and (not last_run.get("unverified"))
+                            and (not last_run.get("suite_issue"))
                         ):
                             state = (
                                 " (passes)"
@@ -2316,7 +2317,14 @@ class Loop:
                     and step.decision in ("allow", "confirmed")
                     and (self.project.get("last_run") is not previous_receipt)
                 ):
-                    work_evidence.observe(self.project, args, self.project.get("last_run") or {}, result)
+                    observed = self.project.get("last_run") or {}
+                    work_evidence.observe(self.project, args, observed, result)
+                    if reason := work_evidence.suite_notice(observed, lang):
+                        result += (
+                            f"\n[Tests à vérifier — {reason}.]"
+                            if lang == "fr"
+                            else f"\n[Tests to verify — {reason}.]"
+                        )
                 if name == "project_run" and (not step.error):
                     last = self.project.get("last_run") or {}
                     failures = command_failure_count(mem["errors"], last, args)
@@ -2537,7 +2545,9 @@ class Loop:
                 if fr
                 else " (before your last changes)"
             )
-            if last.get("unverified"):
+            if reason := work_evidence.suite_notice(last, "fr" if fr else "en"):
+                state = reason
+            elif last.get("unverified"):
                 state = "résultat indisponible" if fr else "result unavailable"
             rows.append(
                 ("- Dernière commande : " if fr else "- Last command: ")
@@ -2928,7 +2938,9 @@ def check_line(project: dict, lang: str) -> str:
     out = ""
     if last:
         cmd = str(last.get("command") or "")[:80]
-        if last.get("unverified"):
+        if reason := work_evidence.suite_notice(last, lang):
+            out = f"`{cmd}` — {reason}."
+        elif last.get("unverified"):
             out = f"Résultat indisponible pour `{cmd}`." if fr else f"Result unavailable for `{cmd}`."
         elif last.get("ok"):
             out = f"Commande `{cmd}` terminée sans erreur." if fr else f"Command `{cmd}` ended without error."

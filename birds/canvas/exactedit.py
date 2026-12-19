@@ -167,6 +167,10 @@ def _many(
         (numbered(lines, max(0, a - 1), min(len(lines), b + 1)) for a, b in spans[:MANY_SHOWN])
     )
     first = spans[0][0] + 1
+    if line and sum((a <= line - 1 < b for a, b in spans)) > 1:
+        return EditError(
+            f"edit {idx}: `old` matches {count} {what} (lines {where}): Multiple matches cover line {line}. Quote a longer unique `old`. No change was saved."
+        )
     miss = f" No match covers line {line}." if line else ""
     return EditError(
         f'edit {idx}: `old` matches {count} {what} (lines {where}):{miss}\n{shown}\nTo change one of them, send this same edit with "line": the number of the line where that match starts (for the first one: "line": {first}); to change all {count}, set "replace_all": true. The file has not changed: do not read it again.'
@@ -207,6 +211,8 @@ def _find(
         one = _pick(spans, line)
         if one is not None:
             return [one]
+        if line is not None:
+            raise _many(lines, [(s.start, s.end) for s in spans], idx, count, "times", line)
         whole, how = _line_matches(lines, want)
         if len(whole) == 1 and how in ("rstrip", "strip") and (len(_whole_lines(lines, want)) == 1):
             return [
