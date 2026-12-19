@@ -189,7 +189,13 @@ def main(name,a):
                 git('merge-base','--is-ancestor',base,oid)
                 changed=git('rev-parse',base+'^{tree}')!=git('rev-parse',oid+'^{tree}')
             else:changed=False
-            return dict(status='dirty' if dirty else 'clean',oid=oid,branch=branch,changed=changed)
+            # Compare opaque branch identities. No ref names or repo output in model notes.
+            refs=git('for-each-ref','--count=1025','--format=%(refname:lstrip=2) %(objectname)','refs/heads/')
+            rows=refs.splitlines()
+            if len(rows)>1024:return dict(status='unknown')
+            branches={hashlib.sha256(k).hexdigest():v.decode('ascii') for k,v in (row.rsplit(b' ',1) for row in rows)}
+            return dict(status='dirty' if dirty else 'clean',oid=oid,branch=branch,changed=changed,
+                        branches=branches,ref=hashlib.sha256(branch.encode()).hexdigest())
         except (OSError,ValueError,subprocess.SubprocessError):return dict(status='unknown')
 
     if name=='office_receipt':
@@ -602,8 +608,14 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             return "Cannot verify the requested Git commit."
         if current.get("oid") == initial["oid"] or current.get("changed") is not True:
             return "No new committed change since the start of this task."
-        if new_branch and (not current.get("branch") or current["branch"] == initial.get("branch")):
-            return "The requested separate branch has not been verified."
+        if not current.get("branch"):
+            return "The Git commit is on a detached HEAD. Verify the requested branch."
+        if new_branch:
+            if current.get("ref") in initial.get("branches", {}) or current["branch"] == initial.get("branch"):
+                return "The requested separate branch has not been verified."
+            if (initial.get("branch") and initial.get("ref")
+                    and current.get("branches", {}).get(initial["ref"]) != initial["oid"]):
+                return "The starting branch changed. Report this and do not reset or rewrite history."
         if current["status"] == "dirty":
             return "Working tree changes remain outside the commit. Review their scope."
         return ""
