@@ -415,7 +415,9 @@ def _target(name: str, args: dict) -> str:
     for k in ("path", "command", "text", "from", "since"):
         if args.get(k):
             span = ""
-            if k == "path" and name == "project_read" and ("start" in args) and ("from_line" not in args):
+            if k == "path" and name == "project_read" and (args.get("to_line") is not None):
+                span = f":{_read_first(args)}-{args['to_line']}"
+            elif k == "path" and name == "project_read" and ("start" in args) and ("from_line" not in args):
                 start = _read_first(args)
                 span = f":{start}-" if start != 1 else ""
             elif k == "path" and (args.get("from_line") is not None or args.get("to_line") is not None):
@@ -607,6 +609,41 @@ def _model_view(messages):
     return view
 
 
+def _older_diagnostic(messages: list[dict], i: int, content: str) -> str:
+    marker = "\n[diagnostic excerpt]\n"
+    if i < 1 or content.count(marker) != 1:
+        return ""
+    previous = messages[i - 1]
+    calls = previous.get("tool_calls") or []
+    if (
+        previous.get("role") != "assistant"
+        or len(calls) != 1
+        or (calls[0].get("function") or {}).get("name") != "project_run"
+    ):
+        return ""
+    from birds.harness import guard
+
+    envelope, _, body = content.partition("\n")
+    status = body.partition("\n")[0]
+    if envelope not in guard.UNTRUSTED_NOTE.values() or not re.fullmatch(
+        "exit -?[1-9][0-9]{0,4}(?: \\(timeout\\))?", status
+    ):
+        return ""
+    before, _, after = body.partition(marker)
+    excerpt, end, _ = after.partition("\n[... end excerpt ...]\n")
+    if (
+        not re.fullmatch("\\[\\.\\.\\. [0-9]+ bytes omitted \\.\\.\\.\\]", before.rpartition("\n")[2])
+        or not end
+        or (not 0 < len(excerpt) <= 800)
+        or (excerpt.count("\n") > 2)
+        or guard.scan_injection(content)
+    ):
+        return ""
+    excerpt = unforge(guard.defang(guard.redact(excerpt)))
+    short = f"{envelope}\n{status}\n[Earlier failed command, selected output only]\n{excerpt}"
+    return short if len(short) < min(960, len(content)) else ""
+
+
 def microcompact(
     messages: list[dict],
     turn_at: int,
@@ -622,18 +659,22 @@ def microcompact(
         keep = max(keep, len(messages[acts[-1]].get("tool_calls") or []))
     protected = set()
     if early:
-        for i in reversed(results):
+        for age, i in enumerate(reversed(results)):
             c = str(messages[i].get("content") or "")
             if c.endswith(CLEARED):
                 continue
             diagnostic = c[:500] + "\n" + c[-500:]
-            if re.search(
+            if not re.search(
                 "(?i)\\b(?:error:|failed\\b|failure:|exception:|traceback\\b|erreur\\b|échec\\b|incomplete\\b)",
                 diagnostic,
             ):
-                protected.add(i)
-                if len(protected) == 2:
-                    break
+                if age < keep or not (brief := _older_diagnostic(messages, i, c)):
+                    continue
+                messages[i]["content"] = brief
+                changed = True
+            protected.add(i)
+            if len(protected) == 2:
+                break
     for i in results[: max(0, len(results) - keep)]:
         c = str(messages[i].get("content") or "")
         if i not in protected and len(c) > MICRO_MIN and (not c.endswith(CLEARED)):
@@ -788,6 +829,47 @@ MALFORMED = {
     "fr": "Ton appel d'outil était mal formé et n'a pas pu être lu : rien n'a été exécuté. Renvoie-le, complet, avec le nom exact de l'outil et ses arguments.",
     "en": "Your tool call was malformed and could not be parsed: nothing ran. Send it again, whole, with the tool's exact name and its arguments.",
 }
+
+
+def _native_retry(issue, lang):
+    if not isinstance(issue, dict):
+        return MALFORMED[lang]
+    kind, pos = (issue.get("kind"), issue.get("position"))
+    if kind == "empty":
+        return (
+            "Le fournisseur a annoncé des appels sans en livrer. Rien n’a été exécuté pour ce lot. Envoie un seul appel court pour la prochaine action en attente."
+            if lang == "fr"
+            else "The provider announced tool calls but returned none. Nothing ran in this batch. Send one short call for the next pending action."
+        )
+    if type(pos) is not int or not 1 <= pos <= 99 or kind not in ("arguments", "schema"):
+        return MALFORMED[lang]
+    if kind == "arguments":
+        detail = (
+            "Utilise un objet JSON valide sans clé en double."
+            if lang == "fr"
+            else "Use a valid JSON argument object with unique keys."
+        )
+    else:
+        missing = issue.get("missing")
+        if missing in ("command", "path", "content", "edits"):
+            detail = (
+                f"Champ obligatoire manquant « {missing} »."
+                if lang == "fr"
+                else f"Required field '{missing}' is missing."
+            )
+        else:
+            detail = (
+                "Vérifie les champs et types du schéma."
+                if lang == "fr"
+                else "Check the fields and types in the tool schema."
+            )
+    return (
+        f"Appel {pos} invalide. {detail} Rien n’a été exécuté pour ce lot. Corrige seulement les actions en attente."
+        if lang == "fr"
+        else f"Call {pos} rejected. {detail} Nothing ran in this batch. Correct only the pending actions."
+    )
+
+
 RESTORE_FILES = 2
 RESTORE_SHARE = 0.05
 RESTORED = {
@@ -1133,14 +1215,23 @@ class Loop:
                 if tokens_of(prompt) + OUT_MIN + MARGIN <= window and summary_room > 0:
                     try:
                         out, _ = generate(prompt, False, hard_end, summary_room, quiet=True)
-                        summary = unforge(guard.redact(parse_output(out.get("text") or "")["content"])).strip()
+                        cut = out.get("finish_reason") in (
+                            "length",
+                            "max_tokens",
+                            "max_output_tokens",
+                            "think_budget",
+                            "repetition",
+                        )
+                        if not (cut or out.get("cut_call") or out.get("incomplete_tool_batch")):
+                            text = parse_output(out.get("text") or "")["content"]
+                            summary = unforge(guard.redact(text)).strip()
                     except EndpointError:
                         summary = ""
                 if len(summary) < 80:
                     summary, comp["fail"] = ("", comp["fail"] + 1)
                     mem.pop("summary", None)
                 else:
-                    summary = summary[:6000]
+                    summary = guard.truncate_both(summary, 6000)
                     comp["fail"], comp["summary_at"], mem["summary"] = (0, gen, summary)
             head = messages[: turn_at + 1]
             last_a = max(
@@ -1824,7 +1915,8 @@ class Loop:
                 mem.pop("plain", None)
                 fresh = False
                 mem["speed"] = [*mem["speed"][-4:], round(self.clock() - t_gen, 1)]
-                text = out.get("text") or ""
+                broken_batch = out.get("incomplete_tool_batch")
+                text = "" if broken_batch else out.get("text") or ""
                 if "</think>" not in text and (think or text.lstrip().startswith("<think>")):
                     cut = dangling_call(text) if "<function" in text or "<tool_call>" in text else None
                     text = (
@@ -1847,12 +1939,7 @@ class Loop:
                         "name": str(native_cut.get("name") or ""),
                         "path": str(native_cut.get("path") or ""),
                     }
-                elif (
-                    out.get("incomplete_tool_batch")
-                    and (not limit_hit)
-                    and (not parsed["tool_calls"])
-                    and (not said.strip())
-                ):
+                elif broken_batch:
                     mem["malformed_n"] += 1
                     if mem["malformed"] < MALFORMED_MAX:
                         mem["malformed"] += 1
@@ -1862,8 +1949,10 @@ class Loop:
                         messages.append(
                             {"role": "assistant", "content": "", "reasoning_content": parsed["reasoning"]}
                         )
-                        messages.append({"role": "user", "content": harness_note(MALFORMED[lang])})
+                        retry_note = _native_retry(out.get("batch_issue"), lang)
+                        messages.append({"role": "user", "content": harness_note(retry_note)})
                         continue
+                    return finish("empty_output", reflexion.EMPTY_RESULT[lang])
                 if dangling is not None:
                     calls = []
                     prior, broken = parse_step(answer[: dangling["at"]], truncated=True)
@@ -2462,7 +2551,8 @@ class Loop:
                     mem["git_handoff_slot"] = True
                     mem["runs_idle"] -= 1
                 cap = result_cap()
-                if len(result) > cap:
+                clipped = len(result) > cap
+                if clipped:
                     rid, keep_out = ("", self.live.get("keep_output"))
                     if callable(keep_out) and "project_output" in self.tools and (name != "project_output"):
                         try:
@@ -2527,7 +2617,13 @@ class Loop:
                 path = str(args.get("path") or "")
                 if name == "project_read" and path and (not step.error):
                     first, last = (_read_first(args), _int(args.get("to_line")))
-                    supersede(path, (first, last))
+                    if not last or not (
+                        clipped
+                        or "Next page: project_read" in result
+                        or "[line clipped" in result
+                        or ("[…line cut:" in result)
+                    ):
+                        supersede(path, (first, last))
                     mem["reads"].append([len(messages) - 1, path, first, last])
                 elif tool.kind == "write" and (not step.error) and (name != "todo_write") and (not unchanged):
                     if name in ("project_edit", "project_write") and path:

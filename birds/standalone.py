@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-VERSION = "0.1.3"
+VERSION = "0.1.4"
 DEFAULT_MODEL = "Qwen/Qwen4-35B-A3B:pearl-research"
 HF_ROUTER = "https://router.huggingface.co/v1"
 _CSI = re.compile(r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
@@ -176,24 +176,37 @@ def run(a):
         stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)
     data=bytearray()
     omitted=0
-    evidence=b''
-    evidence_at=0
-    diagnostic=re.compile(rb'(?im)^[^\r\n]{0,100}(?:traceback \(|assertionerror|uncaught |error:|failed |not ok )[^\r\n]{0,80}')
+    # Sample whole diagnostic lines only. Never cut into a value partway
+    # through a line or retain an unbounded line while streaming.
+    evidence=[]
+    carry=b''
+    sensitive=False
+    diagnostic=re.compile(rb'(?im)^[^\r\n]{0,100}(?:traceback \(|assertionerror|uncaught |error:|failed |not ok |--- FAIL:)')
     def read():
-        nonlocal omitted,evidence,evidence_at
+        nonlocal omitted,carry,sensitive
         for chunk in iter(lambda:p.stdout.read(8192),b''):
             data.extend(chunk)
+            sensitive |= bool(re.search(rb'-----BEGIN [A-Z ]{0,80}PRIVATE KEY-----',data))
             if len(data)>12000 or (omitted and len(data)>11000):
-                # Reserve a small middle excerpt around the first omitted diagnostic.
                 stop=len(data)-7000
-                if not evidence:
-                    match=diagnostic.search(data,4000,min(len(data),stop+256))
-                    if match and match.start()<=stop:
-                        start=max(4000,match.start()-100)
-                        evidence_at=omitted+start-4000
-                        evidence=bytes(data[start:match.start()+725])
-                omitted+=stop-4000
+                removed=bytes(data[4000:stop])
+                if not omitted and data[3999]!=10:
+                    carry=None
+                omitted+=len(removed)
                 del data[4000:stop]
+                if sensitive:continue
+                if carry is None:
+                    _,sep,removed=removed.partition(b'\n')
+                    if not sep:continue
+                    carry=b''
+                lines,_,carry=(carry+removed).rpartition(b'\n')
+                if len(carry)>255:carry=None
+                for hit in diagnostic.finditer(lines):
+                    start=hit.start()
+                    line=lines[start:start+256].partition(b'\n')[0]
+                    if len(line)>255 or b'\x00' in line or line in evidence:continue
+                    if len(evidence)==3:evidence.pop()
+                    evidence.append(line)
     t=threading.Thread(target=read,daemon=True)
     t.start()
     timeout=False
@@ -205,10 +218,15 @@ def run(a):
         p.wait()
     t.join(1)
     if omitted:
-        evidence=evidence[:omitted-evidence_at]
-        marker=('\n[... %d bytes omitted ...]\n'%(omitted-len(evidence))).encode()
-        if evidence:marker+=b'[diagnostic excerpt]\n'+evidence+b'\n[... end excerpt ...]\n'
-        data[4000:4000]=marker
+        if sensitive:
+            # A private key can span many lines in the omitted section.
+            data=b'[truncated output with a possible private key redacted]'
+        else:
+            excerpt=b'\n'.join(evidence)
+            shown=sum(len(line)+1 for line in evidence)
+            marker=('\n[... %d bytes omitted ...]\n'%(omitted-shown)).encode()
+            if excerpt:marker+=b'[diagnostic excerpt]\n'+excerpt+b'\n[... end excerpt ...]\n'
+            data[4000:4000]=marker
     return dict(exit=p.returncode,timed_out=timeout,output=data.decode(errors='replace'))
 def main(name,a):
     if name=='head':return {}
@@ -293,11 +311,17 @@ def main(name,a):
         # Keep the original UTF-8 bytes round-trippable for the optimistic edit check.
         text=p.read_bytes().decode('utf-8')
         if a.get('full'):return dict(output=text)
-        start=max(1,a.get('start',1))
+        start=a.get('start',1)
+        if 'to_line' in a:
+            end=a['to_line']
+            if type(start) is not int or type(end) is not int or not 1<=start<=end:
+                raise ValueError('use positive integer lines with start <= to_line')
+        start=max(1,start)
         lines=text.splitlines()
+        stop=min(len(lines),a.get('to_line',len(lines)))
         rows=['Total lines: %d'%len(lines)]
         size=len(rows[0])+1
-        for n in range(start-1,min(len(lines),start+198)):
+        for n in range(start-1,min(stop,start+198)):
             row='%d: %s'%(n+1,lines[n])
             if size+len(row)>13600:
                 if n==start-1:
@@ -306,7 +330,13 @@ def main(name,a):
             rows.append(row)
             size+=len(row)+1
         nxt=start+len(rows)-1
-        if nxt<=len(lines):rows.append('Next page: project_read start=%d'%nxt)
+        if nxt<=stop:
+            suffix=' to_line=%d'%stop if stop<len(lines) else ''
+            rows.append('Next page: project_read start=%d%s'%(nxt,suffix))
+        elif stop<len(lines):
+            rows.append('Range complete. To read on: project_read start=%d'%nxt)
+        elif start>len(lines) and 'to_line' in a:
+            rows.append('Start is past the end of the file.')
         return dict(output='\n'.join(rows))
     raise ValueError('unsupported operation')
 try:r=main(*json.load(sys.stdin))
@@ -326,8 +356,8 @@ SCHEMAS = [
     schema("project_run", "Run a shell command at the workspace root. Inspect files, run programs and verify tests. "
            "Optional project subdirectory and timeout in seconds (default 60, max 300).",
            ["command"], command="string", directory="string", timeout_s="integer"),
-    schema("project_read", "Read numbered text lines. Use start from the Next page marker for long files.", ["path"],
-           path="string", start="integer"),
+    schema("project_read", "Read numbered lines. start and to_line are inclusive.",
+           ["path"], path="string", start="integer", to_line={"type": "integer", "minimum": 1}),
     schema("project_write", "Write a complete file, creating parents. Set append only to add content.",
            ["path", "content"], path="string", content="string", append="boolean"),
     schema("project_edit", "Replace non-overlapping text in one file, all or none. Give a unique old string or "
@@ -448,6 +478,8 @@ class Project:
             self.state["made"].append(head)
             self.state["head"] = head
         if name == "project_run":
+            # Sanitize before recording a run, not only on delivery to the model.
+            text = work.unforge(guard.defang(guard.redact(text)))
             ok = result["exit"] == 0 and not result["timed_out"]
             self.state["last_run"] = {"command": args["command"].strip(), "directory": args.get("directory", ""),
                                       "head": previous, "complete": True, "ok": ok, "exit": result["exit"],
@@ -486,11 +518,11 @@ class Messages:
         return json.dumps({"messages": wire, "tools": tools}, ensure_ascii=False)
 
 
-def decode_response(data):
+def decode_response(data, *, diagnostics=False):
     """Preserve native truncation for Loop and reject malformed batches atomically."""
     from jsonschema import Draft202012Validator
 
-    from birds.harness.chatroute import call_text
+    from birds.harness.chatroute import call_text, unique_arguments
     from birds.harness.config import Config
 
     choices = data.get("choices") if isinstance(data, dict) else None
@@ -510,6 +542,14 @@ def decode_response(data):
         calls = []
     schemas = {s["function"]["name"]: s["function"]["parameters"] for s in SCHEMAS}
     malformed = ("", reason, {"incomplete_tool_batch": True})
+
+    def rejected(kind, position=None, missing=None):
+        # Keep the original decoder contract outside the work loop. Only fixed
+        # categories, a local ordinal and a schema-owned key can reach the retry.
+        if diagnostics:
+            malformed[2]["batch_issue"] = {"kind": kind, "position": position, "missing": missing}
+        return malformed
+
     if reason == "length" and (calls or msg.get("function_call")):
         last = calls[-1] if isinstance(calls, list) and isinstance(calls[-1], dict) else {}
         fn = last.get("function")
@@ -517,14 +557,10 @@ def decode_response(data):
         return "", reason, {"cut_call": {"name": name if isinstance(name, str) and name in schemas else ""}}
     if (not isinstance(calls, list) or len(calls) > Config.max_calls_per_step
             or msg.get("function_call") is not None or reason == "function_call"
-            or (reason == "tool_calls" and not calls) or (calls and reason == "think_budget")):
+            or (calls and reason == "think_budget")):
         return malformed
-
-    def unique(pairs):
-        obj = dict(pairs)
-        if len(obj) != len(pairs):
-            raise ValueError("Duplicate argument")
-        return obj
+    if reason == "tool_calls" and not calls:
+        return rejected("empty")
 
     try:
         answer = msg.get("content")
@@ -548,9 +584,6 @@ def decode_response(data):
             if not answer.strip() and reason != "length":
                 return "", "think_budget", {}
             return answer, reason, {}
-        # A second, textual batch in the prose must not be executed alongside native calls.
-        if re.search(r"<(?:tool_call|function)\b", answer):
-            return malformed
         ids = set()
         rendered = [answer]
         for index, call in enumerate(calls):
@@ -565,31 +598,43 @@ def decode_response(data):
                 ids.add(cid)
             fn = call["function"]
             name = fn["name"]
-            args = fn["arguments"]
             if name not in schemas:
                 return malformed
+            args = fn.get("arguments")
             if isinstance(args, str):
                 try:
-                    args = json.loads(args, object_pairs_hook=unique)
+                    args = json.loads(args, object_pairs_hook=unique_arguments)
                 except json.JSONDecodeError as exc:
                     # Some providers label a cut JSON prefix as a completed tool call.
                     if (index == len(calls) - 1 and args.lstrip().startswith("{") and len(args.strip()) > 1
                             and (exc.pos == len(args) or exc.msg.startswith("Unterminated string"))):
                         return "", "length", {"cut_call": {"name": name}}
-                    return malformed
+                    return rejected("arguments", index + 1)
+                except (ValueError, RecursionError):
+                    return rejected("arguments", index + 1)
             # Preserve the shared loop's support for a single redundant envelope.
             # Never merge nested values into an outer command or accept guessed keys.
             if isinstance(args, dict) and len(args) == 1 and next(iter(args)) in (
                 "arguments", "parameters", "args", "input", "params", "kwargs",
             ):
                 inner = next(iter(args.values()))
-                args = json.loads(inner, object_pairs_hook=unique) if isinstance(inner, str) else inner
-            if not isinstance(args, dict) or not Draft202012Validator(schemas[name]).is_valid(args):
-                return malformed
+                try:
+                    args = json.loads(inner, object_pairs_hook=unique_arguments) if isinstance(inner, str) else inner
+                except (ValueError, RecursionError):
+                    return rejected("arguments", index + 1)
+            if not isinstance(args, dict):
+                return rejected("arguments", index + 1)
+            if not Draft202012Validator(schemas[name]).is_valid(args):
+                missing = next((k for k in schemas[name]["required"] if k not in args), None)
+                return rejected("schema", index + 1, missing)
             # Keep JSON-looking strings (including whole files) strings in the text parser.
             packed = {k: json.dumps(v, ensure_ascii=False).replace("<", r"\u003c") if isinstance(v, str) else v
                       for k, v in args.items()}
             rendered.append(call_text(name, packed))
+        # Preserve native truncation diagnostics above, even when mislabeled as
+        # stop/tool_calls. Never expose a second, textual batch to the loop.
+        if re.search(r"<(?:tool_call|function)\b", answer):
+            return malformed
         text = "\n".join(rendered)
         text.encode("utf-8")
         return text, reason, {}
@@ -794,7 +839,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             payload.update(model=model, max_tokens=self.cfg.max_tokens)
             start = time.monotonic()
             data = transport(payload, None if external_limits else max(1, deadline - start))
-            answer, reason, recovery = decode_response(data)
+            answer, reason, recovery = decode_response(data, diagnostics=True)
             if verbose:
                 count = len(records)
                 activity = "1 action" if count == 1 else f"{count} actions"
