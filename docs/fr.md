@@ -2,7 +2,7 @@
 
 **Bird Harness** modifie et teste une copie de votre code dans Docker. Examinez les changements avant de les appliquer. [English](../README.md) · [Terminal et VS Code](terminal.md) · [Résultats](../bench/campaign/twelve/leaderboard.md)
 
-- Avec [uv](https://docs.astral.sh/uv/getting-started/installation/) et Git, installez Bird via `uv tool install git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.3`
+- Avec [uv](https://docs.astral.sh/uv/getting-started/installation/) et Git, installez Bird via `uv tool install git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4`
 - Lancez `bird` pour discuter ou `bird demo` pour essayer hors ligne, sans Docker ni clé. [Premiers pas](#installer-la-commande)
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
@@ -66,7 +66,7 @@ Effort élevé · 585 essais par harnais · 18 ex æquo dans le premier groupe d
 
 **Panel élargi à 24 tâches.** OpenHands SDK obtient le meilleur total observé sur cette sélection Terminal-Bench et DeepSWE avec 56/72. Bird n’a pas encore de résultat comparable sur 72 essais.
 
-Le candidat 33 recule sur les six tâches communes. La version distribuée conserve la série 31 avec une correction Git testée séparément.
+La version 0.1.4 intègre les changements testés en série 35. La série 34 complète et les nouvelles expériences Git restent à l’étude.
 
 [25 harnais et scores par tâche](../bench/campaign/twelve/leaderboard.md) · [Courbes par benchmark](../bench/campaign/trends/README.md) · [24 tâches et 25 harnais](../bench/campaign/next24/comparison.md) · [Itération 34](../bench/campaign/diagnostics34/README.md) · [Coûts et méthode](../bench/campaign/twelve/README.md) · [36 essais](../bench/campaign/twelve/trials.csv) · [Correction Git](../bench/campaign/git-review/README.md) · [Historique et bureautique](../bench/campaign/README.md)
 <!-- /bird-progress -->
@@ -76,7 +76,7 @@ Le candidat 33 recule sur les six tâches communes. La version distribuée conse
 Prévoyez Python 3.11 ou plus récent sous Linux, macOS ou WSL. Pour essayer la démo sans installer de commande permanente, utilisez `uvx`.
 
 ```bash
-uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.3 bird demo
+uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4 bird demo
 ```
 
 La démo compare une correction Python et repère un graphique manquant dans un classeur. Elle crée ses propres exemples et les supprime à la fin.

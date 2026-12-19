@@ -2,7 +2,7 @@
 
 **Bird Harness** edits and tests a copy of your code in Docker. Review each change before applying it. [Français](docs/fr.md) · [Terminal & VS Code](docs/terminal.md) · [Results](bench/campaign/twelve/leaderboard.md)
 
-- Install with [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git `uv tool install git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.3`
+- Install with [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git `uv tool install git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4`
 - Run `bird` for a conversation or `bird demo` to try it offline without Docker or a key. [Quick start](#get-started)
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
@@ -66,7 +66,7 @@ High effort · 585 trials per harness · 18 harnesses tied in the first resoluti
 
 **Expanded reference · 24 tasks.** OpenHands SDK led this development subset with 56/72 across Terminal-Bench and DeepSWE. Bird has no comparable 72-trial result.
 
-Candidate #33 lost ground on the original six tasks. The distributed code keeps #31 with an independently tested Git fix.
+Version 0.1.4 ships the changes tested in #35. The full #34 bundle and the newer Git experiments remain out of the release.
 
 [25 harnesses and task scores](bench/campaign/twelve/leaderboard.md) · [Trends by benchmark](bench/campaign/trends/README.md) · [24 tasks and 25 harnesses](bench/campaign/next24/comparison.md) · [Iteration 34](bench/campaign/diagnostics34/README.md) · [Costs and method](bench/campaign/twelve/README.md) · [36 attempts](bench/campaign/twelve/trials.csv) · [Git fix](bench/campaign/git-review/README.md) · [History and Office](bench/campaign/README.md)
 <!-- /bird-progress -->
@@ -76,7 +76,7 @@ Candidate #33 lost ground on the original six tasks. The distributed code keeps 
 Use Python 3.11+ on Linux, macOS or WSL. To try the demo without installing a persistent command, run this once.
 
 ```bash
-uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.3 bird demo
+uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4 bird demo
 ```
 
 The demo compares a Python fix and catches a missing chart in a spreadsheet. It creates and removes its own sample files.

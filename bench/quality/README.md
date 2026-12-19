@@ -62,7 +62,7 @@ Effort élevé · 585 essais par harnais · 18 ex æquo dans le premier groupe d
 
 **Panel élargi à 24 tâches.** OpenHands SDK obtient le meilleur total observé sur cette sélection Terminal-Bench et DeepSWE avec 56/72. Bird n’a pas encore de résultat comparable sur 72 essais.
 
-Le candidat 33 recule sur les six tâches communes. La version distribuée conserve la série 31 avec une correction Git testée séparément.
+La version 0.1.4 intègre les changements testés en série 35. La série 34 complète et les nouvelles expériences Git restent à l’étude.
 
 [25 harnais et scores par tâche](../campaign/twelve/leaderboard.md) · [Courbes par benchmark](../campaign/trends/README.md) · [24 tâches et 25 harnais](../campaign/next24/comparison.md) · [Itération 34](../campaign/diagnostics34/README.md) · [Coûts et méthode](../campaign/twelve/README.md) · [36 essais](../campaign/twelve/trials.csv) · [Correction Git](../campaign/git-review/README.md) · [Historique et bureautique](../campaign/README.md)
 

@@ -7,21 +7,21 @@
 Use [uv](https://docs.astral.sh/uv/getting-started/installation/), Git and Python 3.11+. For attachments and comparisons, use Linux, macOS or WSL.
 
 ```bash
-uv tool install git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.3
+uv tool install git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4
 bird demo
 ```
 
 The demo compares sample code and checks a workbook locally. It needs no Docker or API key. To try it without installing a persistent command, run the following.
 
 ```bash
-uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.3 bird demo
+uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4 bird demo
 ```
 
 If your shell cannot find `bird`, run `uv tool update-shell` and reopen the terminal.
 
 ## Start a conversation
 
-Start Docker with Linux containers. In a trusted project folder, run `bird`. You can also launch a session with `uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.3 bird`.
+Start Docker with Linux containers. In a trusted project folder, run `bird`. You can also launch a session with `uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4 bird`.
 
 **Inference may incur charges.** Tools run offline in Docker. The host sends requests, filenames and tool results to the model provider. Those results may contain file contents. Keep credentials, private logs and sensitive data out of prompts and attachments.
 

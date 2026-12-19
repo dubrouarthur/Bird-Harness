@@ -7,13 +7,44 @@ import re
 _RESERVED_TAG = re.compile("<(?:/?(?:tool_call|function|parameter|think)\\b|\\|im_end\\|>)")
 
 
+class InvalidArguments(ValueError):
+    pass
+
+
+def unique_arguments(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise InvalidArguments("duplicate argument")
+    return obj
+
+
 def call_text(name: str, arguments) -> str:
     if not isinstance(name, str) or not name.strip() or (not re.fullmatch("[\\w. -]+", name)):
         raise ValueError("invalid tool name")
     if isinstance(arguments, str):
-        arguments = json.loads(arguments) if arguments.strip() else {}
+        arguments = json.loads(arguments, object_pairs_hook=unique_arguments) if arguments.strip() else {}
     if not isinstance(arguments, dict) or any(not re.fullmatch("[\\w-]+", k) for k in arguments):
-        raise ValueError("expected a tool arguments object")
+        raise InvalidArguments("expected a tool arguments object")
+    if len(arguments) == 1 and next(iter(arguments)) in (
+        "arguments",
+        "parameters",
+        "args",
+        "input",
+        "params",
+        "kwargs",
+    ):
+        inner = next(iter(arguments.values()))
+        if isinstance(inner, str):
+            raw = inner.strip()
+            if raw.startswith('"'):
+                try:
+                    raw = json.loads(raw).strip()
+                except json.JSONDecodeError:
+                    raw = ""
+            if raw.startswith("```"):
+                raw = re.sub("^```[a-zA-Z]*\\s*|\\s*```$", "", raw)
+            if raw.startswith("{"):
+                json.loads(raw, object_pairs_hook=unique_arguments)
     out = [f"<tool_call>\n<function={name}>\n"]
     for k, v in arguments.items():
         raw = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
