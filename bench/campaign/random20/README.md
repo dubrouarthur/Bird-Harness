@@ -13,3 +13,15 @@ Le [calendrier](schedule.csv) est fixé avant la première tentative de cette ex
 **Décompte** — Une tâche est couverte lorsque les trois verdicts du vérificateur de référence sont disponibles. Chaque tableau doit séparer les réussites des essais notés, les tâches couvertes et la population. Un essai manquant, une erreur technique et une adaptation locale restent distincts d’un échec. Aucun remplacement en fonction du résultat ou de la difficulté. Une tâche bloquée reste inscrite. Le score de résolution global n’est calculé que lorsque les deux bancs sont complets sur ce tirage. Les taux de résolution des deux bancs ont chacun un poids de 50 %. L’indice de coût et résolution 70/30 est distinct et exige des coûts comparables.
 
 Pour contrôler la [population figée](../coverage.csv), la graine et les 60 créneaux, exécuter `python3 -B bench/campaign/random20/draw.py` depuis la racine du dépôt. Le script ne lance aucune inférence.
+
+## Suivi et conditions d’exécution
+
+[Résultats et vérifications par tâche](scores.md) · [Avancement par version](progression-fr.svg) · [English](progression-en.svg)
+
+Chaque essai commence dans une sandbox Hugging Face distincte, sur l’image de la tâche. Le modèle Qwen4‑35B‑A3B est servi par Pearl Research en FP8 à effort élevé. Le contrôleur externe applique l’échéance de la tâche. Les coûts sont les montants d’inférence déclarés par le fournisseur. Les durées excluent la création de la machine et la correction.
+
+- **Terminal-Bench 2.1** · Les contrôles sont installés après l’arrêt de Bird. Les images sans Python reçoivent les dépendances du client avant le début du chronomètre. Deux démarrages du test d’échantillonnage adaptatif ont été repris avant tout appel au modèle pour cette raison.
+- **DeepSWE 1.1** · Les commandes de l’agent et les tests fonctionnent hors réseau. Un second environnement vérifie uniquement la différence entre le commit de départ et le dernier commit. Il faut satisfaire les nouvelles exigences et préserver les tests déjà réussis.
+- **Comparaison** · On ne classe que des ensembles entièrement notés. Le rapport compare les mêmes identifiants de tâches aux résultats publics archivés. Les machines, le fournisseur et le contrôleur diffèrent de ceux de Harness Hub. Un essai diagnostique sur une autre version ne remplace jamais un échec.
+
+Pour ajouter une série, enregistrer sa révision dans `versions.csv`, les verdicts dans `trialsN.csv` et les vérifications dans `checksN.csv`, où N est le numéro de série. Exécuter `python3 -B bench/campaign/publish_results.py` puis `python3 -B bench/campaign/release_check.py`. Ces commandes fonctionnent hors ligne.

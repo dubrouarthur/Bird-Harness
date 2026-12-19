@@ -3,7 +3,7 @@ import csv
 import io
 from pathlib import Path
 
-from random20 import results
+from random20 import progression, results
 from round35 import expanded, report
 from round34 import report as previous
 from trends import fixed_score, score_svg
@@ -31,6 +31,7 @@ def generate():
     files = {"trends/fixed_score.csv": data.getvalue()}
     files["random20/scores.md"] = results.report()
     for en, code in ((True, "en"), (False, "fr")):
+        files[f"random20/progression-{code}.svg"] = progression.render(en)
         files[f"trends/score-{code}.svg"] = score_svg.render(en)
     extra = report.HERE / "stage2.csv"
     if extra.exists():

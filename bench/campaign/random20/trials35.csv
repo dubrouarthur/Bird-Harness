@@ -3,6 +3,12 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds
 2,terminal-bench-2.1,adaptive-rejection-sampler,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,27,0.010785228,190.123
 4,deep-swe,koota-pair-relation-tracking,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,17,0.001773236,31.59
 15,deep-swe,fastapi-deprecation-response-headers,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,17,0.006109156,70.707
+20,terminal-bench-2.1,gcode-to-text,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,89,0.024084340,325.713
 21,terminal-bench-2.1,bn-fit-modify,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,26,0.004583956,111.158
+22,terminal-bench-2.1,adaptive-rejection-sampler,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,129,0.070768140,817.842
+23,deep-swe,boa-hierarchical-evaluation-cancellation,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,315,0.113750984,782.819
 24,deep-swe,koota-pair-relation-tracking,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,23,0.003063372,42.256
+26,terminal-bench-2.1,sqlite-with-gcov,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,18,0.001961416,75.034
 28,terminal-bench-2.1,configure-git-webserver,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,19,0.003884660,87.363
+32,deep-swe,eicrud-keyset-pagination-cursor,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,209,0.042174404,392.45
+59,deep-swe,task-task-graph-export,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,20,0.002634280,34.742

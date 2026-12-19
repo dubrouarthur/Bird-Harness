@@ -116,6 +116,7 @@ def report():
 
     controls = reference()
     out = ["# Résultats du tirage fixe de 20 tâches", "",
+           "![Avancement, scores et positions par version](progression-fr.svg)", "", "[English chart](progression-en.svg)", "",
            "Chaque version conserve les mêmes 9 tâches de terminal et 11 tâches de dépôt, trois fois chacune. "
            "Le taux provisoire utilise les essais notés, échecs compris. Le tableau comparatif attend trois verdicts par tâche. "
            "Les points manquants ne valent jamais zéro.", "",
@@ -142,4 +143,7 @@ def report():
             "[Terminal-Bench](../qwen-terminal-bench-2.1.csv) et [DeepSWE](../qwen-deep-swe.csv) de Harness Hub 0.1.19. "
             "Les essais de Bird passent par Pearl Research et les sandboxes Hugging Face, avec un contrôleur indépendant. "
             "Les mesures ne constituent pas un classement officiel.", "", "[Méthode](README.md) · [Calendrier](schedule.csv)", ""]
+    from random20.diagnostics import details
+    for series, _ in reversed(list(entries())):
+        out.extend(details(series))
     return "\n".join(out)

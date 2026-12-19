@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="628" viewBox="0 0 900 628" role="img" aria-labelledby="title description">
+<title id="title">Bird 35 · huit tâches de terminal</title>
+<desc id="description">Réussites sur trois essais par tâche, totaux par vague et appels au modèle. Les flèches vont de la stable vers Bird 35.</desc>
+<rect width="900" height="628" fill="#f3f6fb" rx="14"/>
+<g fill="#13243a" font-family="system-ui,sans-serif" font-size="16">
+<text x="24" y="35" font-size="22" font-weight="700">Bird 35 · huit tâches de Terminal-Bench 2.1</text>
+<text x="24" y="61">Qwen4-35B-A3B · effort élevé · trois essais par tâche et par version</text>
+<g font-weight="700"><text x="24" y="98">Réussites</text>
+<text x="306" y="98" fill="#2259a3">Stable</text>
+<text x="506" y="98" fill="#006557">Bird 35</text>
+<text x="872" y="98" text-anchor="end">Appels au modèle</text></g>
+<rect x="14" y="111" width="872" height="40" rx="6" fill="#e1eaf5"/>
+<text x="24" y="137" font-weight="700">Ensemble</text>
+<rect x="306" y="124" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="306" y="124" width="72.25" height="14" rx="3" fill="#2259a3"/>
+<text x="416" y="137" fill="#2259a3" font-weight="700">17/24</text>
+<rect x="506" y="124" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="506" y="124" width="76.50" height="14" rx="3" fill="#006557"/>
+<text x="616" y="137" fill="#006557" font-weight="700">18/24</text>
+<text x="872" y="137" text-anchor="end">714 → 557</text>
+<rect x="14" y="155" width="872" height="40" rx="6" fill="#e1eaf5"/>
+<text x="24" y="181" font-weight="700">Pilote</text>
+<rect x="306" y="168" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="306" y="168" width="68.00" height="14" rx="3" fill="#2259a3"/>
+<text x="416" y="181" fill="#2259a3" font-weight="700">8/12</text>
+<rect x="506" y="168" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="506" y="168" width="85.00" height="14" rx="3" fill="#006557"/>
+<text x="616" y="181" fill="#006557" font-weight="700">10/12</text>
+<text x="872" y="181" text-anchor="end">421 → 264</text>
+<text x="24" y="225" font-weight="400">cancel-async-tasks</text>
+<rect x="306" y="212" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="306" y="212" width="34.00" height="14" rx="3" fill="#2259a3"/>
+<text x="416" y="225" fill="#2259a3" font-weight="700">1/3</text>
+<rect x="506" y="212" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="506" y="212" width="34.00" height="14" rx="3" fill="#006557"/>
+<text x="616" y="225" fill="#006557" font-weight="700">1/3</text>
+<text x="872" y="225" text-anchor="end">127 → 69</text>
+<text x="24" y="269" font-weight="400">constraints-scheduling</text>
+<rect x="306" y="256" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="306" y="256" width="102.00" height="14" rx="3" fill="#2259a3"/>
+<text x="416" y="269" fill="#2259a3" font-weight="700">3/3</text>
+<rect x="506" y="256" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="506" y="256" width="102.00" height="14" rx="3" fill="#006557"/>
+<text x="616" y="269" fill="#006557" font-weight="700">3/3</text>
+<text x="872" y="269" text-anchor="end">32 → 24</text>
+<text x="24" y="313" font-weight="400">sparql-university</text>
+<rect x="306" y="300" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="306" y="300" width="68.00" height="14" rx="3" fill="#2259a3"/>
+<text x="416" y="313" fill="#2259a3" font-weight="700">2/3</text>
+<rect x="506" y="300" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="506" y="300" width="102.00" height="14" rx="3" fill="#006557"/>
+<text x="616" y="313" fill="#006557" font-weight="700">3/3</text>
+<text x="872" y="313" text-anchor="end">120 → 85</text>
+<text x="24" y="357" font-weight="400">sqlite-db-truncate</text>
+<rect x="306" y="344" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="306" y="344" width="68.00" height="14" rx="3" fill="#2259a3"/>
+<text x="416" y="357" fill="#2259a3" font-weight="700">2/3</text>
+<rect x="506" y="344" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="506" y="344" width="102.00" height="14" rx="3" fill="#006557"/>
+<text x="616" y="357" fill="#006557" font-weight="700">3/3</text>
+<text x="872" y="357" text-anchor="end">142 → 86</text>
+<rect x="14" y="375" width="872" height="40" rx="6" fill="#e1eaf5"/>
+<text x="24" y="401" font-weight="700">Extension</text>
+<rect x="306" y="388" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="306" y="388" width="76.50" height="14" rx="3" fill="#2259a3"/>
+<text x="416" y="401" fill="#2259a3" font-weight="700">9/12</text>
+<rect x="506" y="388" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="506" y="388" width="68.00" height="14" rx="3" fill="#006557"/>
+<text x="616" y="401" fill="#006557" font-weight="700">8/12</text>
+<text x="872" y="401" text-anchor="end">293 → 293</text>
+<text x="24" y="445" font-weight="400">regex-log</text>
+<rect x="306" y="432" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="306" y="432" width="102.00" height="14" rx="3" fill="#2259a3"/>
+<text x="416" y="445" fill="#2259a3" font-weight="700">3/3</text>
+<rect x="506" y="432" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="506" y="432" width="68.00" height="14" rx="3" fill="#006557"/>
+<text x="616" y="445" fill="#006557" font-weight="700">2/3</text>
+<text x="872" y="445" text-anchor="end">31 → 32</text>
+<text x="24" y="489" font-weight="400">log-summary-date-ranges</text>
+<rect x="306" y="476" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="306" y="476" width="102.00" height="14" rx="3" fill="#2259a3"/>
+<text x="416" y="489" fill="#2259a3" font-weight="700">3/3</text>
+<rect x="506" y="476" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="506" y="476" width="102.00" height="14" rx="3" fill="#006557"/>
+<text x="616" y="489" fill="#006557" font-weight="700">3/3</text>
+<text x="872" y="489" text-anchor="end">66 → 17</text>
+<text x="24" y="533" font-weight="400">raman-fitting</text>
+<rect x="306" y="520" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="306" y="520" width="0.00" height="14" rx="3" fill="#2259a3"/>
+<text x="416" y="533" fill="#2259a3" font-weight="700">0/3</text>
+<rect x="506" y="520" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="506" y="520" width="0.00" height="14" rx="3" fill="#006557"/>
+<text x="616" y="533" fill="#006557" font-weight="700">0/3</text>
+<text x="872" y="533" text-anchor="end">148 → 202</text>
+<text x="24" y="577" font-weight="400">merge-diff-arc-agi-task</text>
+<rect x="306" y="564" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="306" y="564" width="102.00" height="14" rx="3" fill="#2259a3"/>
+<text x="416" y="577" fill="#2259a3" font-weight="700">3/3</text>
+<rect x="506" y="564" width="102" height="14" rx="3" fill="#cbd8e6"/>
+<rect x="506" y="564" width="102.00" height="14" rx="3" fill="#006557"/>
+<text x="616" y="577" fill="#006557" font-weight="700">3/3</text>
+<text x="872" y="577" text-anchor="end">48 → 42</text>
+<text x="24" y="610" font-size="14">Stable → Bird 35 · Essais locaux · Hors classement officiel</text>
+</g></svg>

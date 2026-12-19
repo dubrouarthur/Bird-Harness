@@ -1,0 +1,14 @@
+slot,stop,passed,total,preserved,regressions_total,patch_bytes
+1,answer,6,9,,,
+2,answer,9,9,,,
+4,empty_output,0,38,172,172,0
+15,empty_output,0,137,3134,3134,0
+20,empty_output,1,2,,,
+21,answer,7,9,,,
+22,answer,9,9,,,
+23,no_progress,0,17,7,7,0
+24,empty_output,0,38,172,172,0
+26,answer,3,3,,,
+28,answer,0,1,,,
+32,no_progress,8,14,164,168,9168
+59,empty_output,0,20,17,17,0

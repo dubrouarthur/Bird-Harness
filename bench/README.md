@@ -7,9 +7,9 @@
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10.34 % | 0/87 · 0.00 % | 4/27 | 1 | 25.00 % |
-| DeepSWE 1.1 | 11/108 · 10.19 % | 0/108 · 0.00 % | 3/33 | 0 | 0.00 % |
-| **Overall** | 20/195 · 10.26 % | 0/195 · 0.00 % | 7/60 | 1 | — |
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 0/87 · 0.00 % | 7/27 | 3 | 42.86 % |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 0/108 · 0.00 % | 6/33 | 0 | 0.00 % |
+| **Overall** | 20/195 · 10.26 % | 0/195 · 0.00 % | 13/60 | 3 | — |
 
 Three grades complete a task. Scores are provisional until all 60 trials are graded. The final score weights both suites equally. This snapshot excludes 0 infrastructure incidents.
 
@@ -19,10 +19,12 @@ Three grades complete a task. Scores are provisional until all 60 trials are gra
 
 | Bird | Terminal coverage | Full coverage | Passed | Score | Calls | Inference USD |
 |---|---:|---:|---:|---:|---:|---:|
-| 0.1.3 | 4/87 · 4.60 % | 4/195 · 2.05 % | 8/12 | 66.7 % | 421 | 0.20114 |
-| 0.1.4 | 4/87 · 4.60 % | 4/195 · 2.05 % | 10/12 | 83.3 % | 264 | 0.13049 |
+| 0.1.3 | 8/87 · 9.20 % | 8/195 · 4.10 % | 17/24 | 70.8 % | 714 | 0.31140 |
+| 0.1.4 | 8/87 · 9.20 % | 8/195 · 4.10 % | 18/24 | 75.0 % | 557 | 0.28008 |
 
-[Task scores and positions](campaign/round35/report.md) · Three attempts per task. The pilot and random draw are separate.
+Only settled usage is shown. Unconfirmed reservations for requests at timeout · 0.1.3 · 0.17 USD, 0.1.4 · 0.17 USD. Cost rankings are pending.
+
+[Task scores and positions](campaign/round35/expanded.md) · Three attempts per task. The pilot and random draw are separate.
 
 ### Evolution on three shared tasks
 

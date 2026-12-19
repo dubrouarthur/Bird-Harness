@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="380" viewBox="0 0 750 380" role="img" aria-labelledby="title details" lang="en">
+<title id="title">Bird · Fixed draw of 20 tasks · Qwen4-35B-A3B</title>
+<desc id="details">Three attempts per task. 25 public references. No official rank. Terminal-Bench 2.1 · Cline, goose · 66.67 %. DeepSWE 1.1 · DeepSeek Harness · 72.73 %. Macro 50/50 · goose · 65.15 %. Bird 35 · Terminal-Bench 2.1 · Graded trials 7/27 · Pending. Bird 35 · DeepSWE 1.1 · Graded trials 6/33 · Pending. Bird 35 · Macro 50/50 · Graded trials 13/60 · Pending</desc>
+<rect width="100%" height="100%" rx="16" fill="white"/>
+<rect x=".75" y=".75" width="748.5" height="378.5" rx="16" fill="none" stroke="#d9e3ee" stroke-width="1.5"/>
+<g font-family="system-ui, sans-serif" font-variant-numeric="tabular-nums">
+<text x="22" y="38" text-anchor="start" font-size="26" font-weight="750" fill="#102444">Bird · Fixed draw of 20 tasks</text>
+<text x="728" y="38" text-anchor="end" font-size="22" font-weight="650" fill="#455d79">Qwen4-35B-A3B</text>
+<text x="22" y="72" text-anchor="start" font-size="20" font-weight="500" fill="#455d79">3 attempts per task</text>
+<text x="728" y="72" text-anchor="end" font-size="20" font-weight="500" fill="#455d79">25 public references</text>
+<path d="M20 93L730 93" stroke="#d9e3ee" stroke-width="1.5"/>
+<text x="22" y="127" text-anchor="start" font-size="19" font-weight="650" fill="#455d79">Bird</text>
+<text x="22" y="171" text-anchor="start" font-size="19" font-weight="650" fill="#8b4b08">Best</text>
+<text x="208" y="127" text-anchor="middle" font-size="19" font-weight="700" fill="#102444">Terminal-Bench 2.1</text>
+<text x="208" y="158" text-anchor="middle" font-size="21" font-weight="750" fill="#8b4b08">66.67 %</text>
+<text x="208" y="188" text-anchor="middle" font-size="18" font-weight="550" fill="#455d79">Cline, goose</text>
+<text x="420" y="127" text-anchor="middle" font-size="19" font-weight="700" fill="#102444">DeepSWE 1.1</text>
+<text x="420" y="158" text-anchor="middle" font-size="21" font-weight="750" fill="#8b4b08">72.73 %</text>
+<text x="420" y="188" text-anchor="middle" font-size="18" font-weight="550" fill="#455d79">DeepSeek Harness</text>
+<text x="632" y="127" text-anchor="middle" font-size="19" font-weight="700" fill="#102444">Macro 50/50</text>
+<text x="632" y="158" text-anchor="middle" font-size="21" font-weight="750" fill="#8b4b08">65.15 %</text>
+<text x="632" y="188" text-anchor="middle" font-size="18" font-weight="550" fill="#455d79">goose</text>
+<rect x="10" y="204" width="730" height="88" rx="10" fill="#eff5ff"/>
+<text x="58" y="256" text-anchor="middle" font-size="23" font-weight="750" fill="#102444">35</text>
+<rect x="120" y="226" width="100" height="10" rx="5" fill="#cedaeb"/>
+<rect x="120" y="226" width="25.93" height="10" rx="5" fill="#1e50b7"/>
+<text x="296" y="238" text-anchor="end" font-size="20" font-weight="700" fill="#1e50b7">7/27</text>
+<text x="208" y="271" text-anchor="middle" font-size="19" font-weight="500" fill="#455d79">Pending</text>
+<rect x="332" y="226" width="100" height="10" rx="5" fill="#cedaeb"/>
+<rect x="332" y="226" width="18.18" height="10" rx="5" fill="#006e61"/>
+<text x="508" y="238" text-anchor="end" font-size="20" font-weight="700" fill="#006e61">6/33</text>
+<text x="420" y="271" text-anchor="middle" font-size="19" font-weight="500" fill="#455d79">Pending</text>
+<rect x="544" y="226" width="100" height="10" rx="5" fill="#cedaeb"/>
+<rect x="544" y="226" width="21.67" height="10" rx="5" fill="#4435ac"/>
+<text x="720" y="238" text-anchor="end" font-size="20" font-weight="700" fill="#4435ac">13/60</text>
+<text x="632" y="271" text-anchor="middle" font-size="19" font-weight="500" fill="#455d79">Pending</text>
+<path d="M20 302L730 302" stroke="#d9e3ee" stroke-width="1.5"/>
+<text x="22" y="332" text-anchor="start" font-size="19" font-weight="550" fill="#455d79">Bars show graded trials</text>
+<text x="360" y="332" text-anchor="middle" font-size="19" font-weight="500" fill="#455d79">= tie</text>
+<text x="728" y="332" text-anchor="end" font-size="19" font-weight="650" fill="#102444">Local ranks only</text>
+<text x="22" y="361" text-anchor="start" font-size="19" font-weight="500" fill="#455d79">Each score and rank requires all trials in that column.</text>
+</g>
+</svg>

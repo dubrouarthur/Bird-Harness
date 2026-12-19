@@ -105,8 +105,8 @@ def report(first, second):
     lines = ["# Bird 35 · huit tâches de terminal avec Qwen4‑35B‑A3B", "",
              f"**{prior.wins(a)}/24 pour la stable et {prior.wins(b)}/24 pour Bird 35** "
              f"({signed(D(100*sum(wins))/24)} points). "
-             f"Sur huit tâches, {sum(d>0 for d in wins)} progressent, {sum(d<0 for d in wins)} reculent "
-             f"et {wins.count(0)} gardent le même nombre de réussites. "
+             f"Sur huit tâches, Bird 35 progresse sur {sum(d>0 for d in wins)}, recule sur {sum(d<0 for d in wins)} "
+             f"et conserve le même nombre de réussites sur {wins.count(0)}. "
              "Toutes les flèches vont de la stable vers Bird 35.", "",
              "![Réussites et appels par tâche, par vague et au total](expanded.svg)", "",
              "## Le résultat du pilote se retrouve-t-il dans la seconde vague ?", "",

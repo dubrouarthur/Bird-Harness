@@ -11,9 +11,9 @@
 
 | Banc | Tirage | Tâches couvertes | Essais notés | Réussis | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10,34 % | 0/87 · 0,00 % | 4/27 | 1 | 25,00 % |
-| DeepSWE 1.1 | 11/108 · 10,19 % | 0/108 · 0,00 % | 3/33 | 0 | 0,00 % |
-| **Ensemble** | 20/195 · 10,26 % | 0/195 · 0,00 % | 7/60 | 1 | — |
+| Terminal-Bench 2.1 | 9/87 · 10,34 % | 0/87 · 0,00 % | 7/27 | 3 | 42,86 % |
+| DeepSWE 1.1 | 11/108 · 10,19 % | 0/108 · 0,00 % | 6/33 | 0 | 0,00 % |
+| **Ensemble** | 20/195 · 10,26 % | 0/195 · 0,00 % | 13/60 | 3 | — |
 
 Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. Incidents techniques exclus à cette étape · 0.
 
@@ -23,10 +23,12 @@ Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60
 
 | Bird | Part du terminal | Part du total | Réussis | Score | Appels | Inférence USD |
 |---|---:|---:|---:|---:|---:|---:|
-| 0.1.3 | 4/87 · 4,60 % | 4/195 · 2,05 % | 8/12 | 66,7 % | 421 | 0,20114 |
-| 0.1.4 | 4/87 · 4,60 % | 4/195 · 2,05 % | 10/12 | 83,3 % | 264 | 0,13049 |
+| 0.1.3 | 8/87 · 9,20 % | 8/195 · 4,10 % | 17/24 | 70,8 % | 714 | 0,31140 |
+| 0.1.4 | 8/87 · 9,20 % | 8/195 · 4,10 % | 18/24 | 75,0 % | 557 | 0,28008 |
 
-[Détails et positions](../bench/campaign/round35/report.md) · Trois essais par tâche. Le pilote et le tirage aléatoire sont distincts.
+Seuls les montants confirmés sont affichés. Réserves sur les requêtes à l’échéance · 0.1.3 · 0,17 USD, 0.1.4 · 0,17 USD. Classements de coût suspendus.
+
+[Détails et positions](../bench/campaign/round35/expanded.md) · Trois essais par tâche. Le pilote et le tirage aléatoire sont distincts.
 
 ### Évolution sur trois tâches communes
 

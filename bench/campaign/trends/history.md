@@ -1,6 +1,6 @@
 # Bird Harness · Historique des évaluations
 
-**Sur les quatre tâches du [pilote 35](../round35/report.md), Bird passe de 8 à 10 réussites sur 12 et de 421 à 264 appels.** Les deux gains concernent SPARQL et SQLite. Copilot CLI, ZCode et mini-swe-agent atteignent 12/12 sur ces tâches dans les données publiques. Les environnements diffèrent. Bird n’a pas de rang officiel sur [Harness Hub 0.1.19](../../ranking.md).
+**Après extension à huit tâches, Bird passe de 17 à 18 réussites sur 24, soit 75 % et une 13ᵉ place ex æquo sur 26 à titre indicatif.** La [comparaison élargie](../round35/expanded.md) inclut les quatre tâches du pilote. Sur ces huit tâches, Copilot CLI, ZCode et mini-swe-agent obtiennent chacun 21 réussites sur 24. Le [tirage aléatoire sur 20 tâches](../random20/scores.md) se poursuit séparément. Les environnements diffèrent. Bird n’a pas de rang officiel sur [Harness Hub 0.1.19](../../ranking.md).
 
 ## Code avec Qwen4‑35B‑A3B, effort élevé
 
@@ -15,6 +15,10 @@ Chaque ligne compte uniquement les tâches de terminal ayant **trois verdicts va
 | [34](../round34/trials.csv) | 22/30 | 73,3 % | 10/87 · 11,49 % | 10/195 · 5,13 % | 1 355 | 0,39301 |
 | [35 · stable rejouée](../round35/trials.csv) | 8/12 | 66,7 % | 4/87 · 4,60 % | 4/195 · 2,05 % | 421 | 0,20114 |
 | [35 · candidate](../round35/trials.csv) | 10/12 | 83,3 % | 4/87 · 4,60 % | 4/195 · 2,05 % | 264 | 0,13049 |
+| [35 · stable élargie](../round35/expanded.md) | 17/24 | 70,8 % | 8/87 · 9,20 % | 8/195 · 4,10 % | 714 | 0,31140 + réserve |
+| [35 · candidate élargie](../round35/expanded.md) | 18/24 | 75,0 % | 8/87 · 9,20 % | 8/195 · 4,10 % | 557 | 0,28008 + réserve |
+
+Une requête par version reste sans facture définitive sur Raman, avec 0,17 USD en réserve par version. Les appels sans reçu sont exclus de la colonne des appels. Les lignes élargies comprennent les lignes du pilote.
 
 Appels et coûts portent sur les seuls essais retenus, échecs compris. Le tableau ne mesure donc pas la facture de campagne. La quantification était inconnue pour 26 et 27, puis annoncée FP8. Le [tirage de 20 tâches](../random20/README.md) fixe un objectif de couverture distinct.
 
@@ -25,6 +29,8 @@ Appels et coûts portent sur les seuls essais retenus, échecs compris. Le table
 - **[32 → 33](../twelve/README.md)** · Sur cinq tâches complètes, 14/15 des deux côtés et 465 → 239 appels. L’archive compte les arrêts budgétaires comme échecs et donne 17/18 → 15/18 sur six tâches, puis 24/36 sur douze. Avec la règle des trois verdicts, cinq interruptions écartent SQLite, Raman et la tâche `regex-chess`.
 - **[33 → 34](../round34/report.md)** · Sur les neuf tâches communes, 23/27 → 22/27 et 694 → 1 190 appels. La dixième tâche complète de la 34, Raman, donne 0/3. Les contrôles locaux sur dépôts donnent 0/8. La variante complète a été écartée.
 - **[Stable → 35](../round35/report.md)** · Retour à la stable pour tester ensemble le rejet des lots invalides, la conservation des diagnostics au compactage et la lecture par plage de lignes. Le coût local par réussite passe de 0,02514 à 0,01305 USD. Sur quatre tâches, impossible d’isoler l’effet de chaque mécanisme.
+
+- **[Extension à huit tâches](../round35/expanded.md)** · Sur les quatre tâches supplémentaires, la stable réussit 9/12 et la candidate 8/12. La perte sur regex-log réduit de moitié le gain observé sur le pilote. Sur l’ensemble, le gain d’un essai reste compatible avec la dispersion entre répétitions.
 
 Sur les **trois tâches communes à toutes les séries** (annulation, planification et SPARQL), le [calcul à références fixes](fixed_score.py) utilise neuf essais par version. Le score simulé 70/30 combine résolution et coût aux tarifs du classement, normalisés sur les mêmes 25 harnais publics.
 
