@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="799" viewBox="0 0 1056 799" role="img" aria-labelledby="title details" lang="fr">
+<title id="title">Contrôles sans modèle</title>
+<desc id="details">Scénarios de développement à périmètre fixe pour chaque paire de versions. Plusieurs scénarios peuvent porter sur la même erreur connue. Ces tests vérifient des mécanismes précis. Ils ne mesurent aucun gain sur des tâches inédites. Édition et validation, #27 21/48. Édition et validation, #28 48/48. Lecture des tests, #28 8/18. Lecture des tests, #29 18/18. Livraison Git, #29 8/34. Livraison Git, #30 34/34. Version livrée, #30 21/66. Version livrée, #31 66/66.</desc>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#F3F6FB"/>
+<text x="32" y="49" text-anchor="start" font-size="34" fill="#12233A" font-weight="700">Contrôles sans modèle</text>
+<text x="32" y="83" text-anchor="start" font-size="19" fill="#475D73" font-weight="400">Scénarios de développement à périmètre fixe pour chaque paire de versions.</text>
+<rect x="24" y="108" width="494" height="284" rx="14" fill="#FFFFFF" stroke="#D8E0EB"/>
+<text x="45" y="145" text-anchor="start" font-size="23" fill="#12233A" font-weight="700">Édition et validation</text>
+<text x="45" y="172" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">48 cas de modification et de test</text>
+<text x="496" y="145" text-anchor="end" font-size="19" fill="#1958AB" font-weight="700">+27 / 48</text>
+<text x="93" y="342" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">0 %</text>
+<line x1="104" y1="337" x2="485" y2="337" stroke="#D5DFEC" stroke-width="1"/>
+<text x="93" y="292" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">50 %</text>
+<line x1="104" y1="287" x2="485" y2="287" stroke="#D5DFEC" stroke-width="1"/>
+<text x="93" y="242" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">100 %</text>
+<line x1="104" y1="237" x2="485" y2="237" stroke="#D5DFEC" stroke-width="1"/>
+<circle cx="136" cy="293.25" r="7" stroke="white" stroke-width="2" fill="#1958AB"/>
+<rect x="101" y="261.25" width="70" height="20" rx="3" fill="white"/>
+<text x="136" y="278.25" text-anchor="middle" font-size="19" fill="#1958AB" font-weight="700">21/48</text>
+<text x="136" y="370" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#27</text>
+<line x1="136" y1="293.25" x2="454" y2="237.0" stroke="#1958AB" stroke-width="3.5"/>
+<circle cx="454" cy="237.0" r="7" stroke="white" stroke-width="2" fill="#1958AB"/>
+<rect x="419" y="205.0" width="70" height="20" rx="3" fill="white"/>
+<text x="454" y="222.0" text-anchor="middle" font-size="19" fill="#1958AB" font-weight="700">48/48</text>
+<text x="454" y="370" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#28</text>
+<rect x="538" y="108" width="494" height="284" rx="14" fill="#FFFFFF" stroke="#D8E0EB"/>
+<text x="559" y="145" text-anchor="start" font-size="23" fill="#12233A" font-weight="700">Lecture des tests</text>
+<text x="559" y="172" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">18 sorties de suites de tests</text>
+<text x="1010" y="145" text-anchor="end" font-size="19" fill="#1958AB" font-weight="700">+10 / 18</text>
+<text x="607" y="342" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">0 %</text>
+<line x1="618" y1="337" x2="999" y2="337" stroke="#D5DFEC" stroke-width="1"/>
+<text x="607" y="292" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">50 %</text>
+<line x1="618" y1="287" x2="999" y2="287" stroke="#D5DFEC" stroke-width="1"/>
+<text x="607" y="242" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">100 %</text>
+<line x1="618" y1="237" x2="999" y2="237" stroke="#D5DFEC" stroke-width="1"/>
+<circle cx="650" cy="292.56" r="7" stroke="white" stroke-width="2" fill="#1958AB"/>
+<rect x="615" y="260.56" width="70" height="20" rx="3" fill="white"/>
+<text x="650" y="277.56" text-anchor="middle" font-size="19" fill="#1958AB" font-weight="700">8/18</text>
+<text x="650" y="370" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#28</text>
+<line x1="650" y1="292.56" x2="968" y2="237.0" stroke="#1958AB" stroke-width="3.5"/>
+<circle cx="968" cy="237.0" r="7" stroke="white" stroke-width="2" fill="#1958AB"/>
+<rect x="933" y="205.0" width="70" height="20" rx="3" fill="white"/>
+<text x="968" y="222.0" text-anchor="middle" font-size="19" fill="#1958AB" font-weight="700">18/18</text>
+<text x="968" y="370" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#29</text>
+<rect x="24" y="412" width="494" height="284" rx="14" fill="#FFFFFF" stroke="#D8E0EB"/>
+<text x="45" y="449" text-anchor="start" font-size="23" fill="#12233A" font-weight="700">Livraison Git</text>
+<text x="45" y="476" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">34 scénarios avec un dépôt temporaire</text>
+<text x="496" y="449" text-anchor="end" font-size="19" fill="#006D62" font-weight="700">+26 / 34</text>
+<text x="93" y="646" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">0 %</text>
+<line x1="104" y1="641" x2="485" y2="641" stroke="#D5DFEC" stroke-width="1"/>
+<text x="93" y="596" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">50 %</text>
+<line x1="104" y1="591" x2="485" y2="591" stroke="#D5DFEC" stroke-width="1"/>
+<text x="93" y="546" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">100 %</text>
+<line x1="104" y1="541" x2="485" y2="541" stroke="#D5DFEC" stroke-width="1"/>
+<circle cx="136" cy="617.47" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="101" y="585.47" width="70" height="20" rx="3" fill="white"/>
+<text x="136" y="602.47" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">8/34</text>
+<text x="136" y="674" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#29</text>
+<line x1="136" y1="617.47" x2="454" y2="541.0" stroke="#006D62" stroke-width="3.5"/>
+<circle cx="454" cy="541.0" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="419" y="509.0" width="70" height="20" rx="3" fill="white"/>
+<text x="454" y="526.0" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">34/34</text>
+<text x="454" y="674" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#30</text>
+<rect x="538" y="412" width="494" height="284" rx="14" fill="#FFFFFF" stroke="#D8E0EB"/>
+<text x="559" y="449" text-anchor="start" font-size="23" fill="#12233A" font-weight="700">Version livrée</text>
+<text x="559" y="476" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">66 contrôles sur la portée des tests</text>
+<text x="1010" y="449" text-anchor="end" font-size="19" fill="#006D62" font-weight="700">+45 / 66</text>
+<text x="607" y="646" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">0 %</text>
+<line x1="618" y1="641" x2="999" y2="641" stroke="#D5DFEC" stroke-width="1"/>
+<text x="607" y="596" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">50 %</text>
+<line x1="618" y1="591" x2="999" y2="591" stroke="#D5DFEC" stroke-width="1"/>
+<text x="607" y="546" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">100 %</text>
+<line x1="618" y1="541" x2="999" y2="541" stroke="#D5DFEC" stroke-width="1"/>
+<circle cx="650" cy="609.18" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="615" y="577.18" width="70" height="20" rx="3" fill="white"/>
+<text x="650" y="594.18" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">21/66</text>
+<text x="650" y="674" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#30</text>
+<line x1="650" y1="609.18" x2="968" y2="541.0" stroke="#006D62" stroke-width="3.5"/>
+<circle cx="968" cy="541.0" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="933" y="509.0" width="70" height="20" rx="3" fill="white"/>
+<text x="968" y="526.0" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">66/66</text>
+<text x="968" y="674" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#31</text>
+<text x="32" y="738" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">En haut à droite de chaque cadre, variation du nombre de réussites entre les deux derniers points.</text>
+<text x="32" y="763" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">Plusieurs scénarios peuvent porter sur la même erreur connue.</text>
+<text x="32" y="787" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">Ces tests vérifient des mécanismes précis. Ils ne mesurent aucun gain sur des tâches inédites.</text>
+</g>
+</svg>

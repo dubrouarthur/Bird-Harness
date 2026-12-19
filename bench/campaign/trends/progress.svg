@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="1103" viewBox="0 0 1056 1103" role="img" aria-labelledby="title details" lang="fr">
+<title id="title">Qwen4-35B-A3B · résultats locaux</title>
+<desc id="details">Pearl Research · Effort élevé · Trois essais par tâche et par version. Le catalogue annonce FP8 dès la série 32. Pour les séries 26 et 27, la précision reste inconnue. Le contrôle PDF porte sur le rendu. Les résultats locaux ne donnent aucun rang Harness Hub. Code · 4 tâches, #26 9/12. Code · 4 tâches, #27 10/12. Code · 4 tâches, #32 11/12. Code · 4 tâches, #33 9/12. Code · 6 tâches, #32 17/18. Code · 6 tâches, #33 15/18. PowerPoint, Base 8/12. PowerPoint, #20 7/12. PowerPoint, #21 5/12. PowerPoint, #22 8/12. Word, Base 6/12. Word, #20 6/12. Word, #21 7/12. Word, #22 6/12. Documents modifiables, Base 14/24. Documents modifiables, #20 13/24. Documents modifiables, #21 12/24. Documents modifiables, #22 14/24. Rendu PDF, Base 24/24. Rendu PDF, #20 24/24. Rendu PDF, #21 22/24. Rendu PDF, #22 24/24.</desc>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#F3F6FB"/>
+<text x="32" y="49" text-anchor="start" font-size="34" fill="#12233A" font-weight="700">Qwen4-35B-A3B · résultats locaux</text>
+<text x="32" y="83" text-anchor="start" font-size="19" fill="#475D73" font-weight="400">Pearl Research · Effort élevé · Trois essais par tâche et par version.</text>
+<rect x="24" y="108" width="494" height="284" rx="14" fill="#FFFFFF" stroke="#D8E0EB"/>
+<text x="45" y="145" text-anchor="start" font-size="23" fill="#12233A" font-weight="700">Code · 4 tâches</text>
+<text x="45" y="172" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">Terminal-Bench 2.1  /  12 essais</text>
+<text x="496" y="145" text-anchor="end" font-size="19" fill="#1958AB" font-weight="700">−2 / 12</text>
+<text x="93" y="342" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">0 %</text>
+<line x1="104" y1="337" x2="485" y2="337" stroke="#D5DFEC" stroke-width="1"/>
+<text x="93" y="292" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">50 %</text>
+<line x1="104" y1="287" x2="485" y2="287" stroke="#D5DFEC" stroke-width="1"/>
+<text x="93" y="242" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">100 %</text>
+<line x1="104" y1="237" x2="485" y2="237" stroke="#D5DFEC" stroke-width="1"/>
+<circle cx="136" cy="262.0" r="7" stroke="white" stroke-width="2" fill="#1958AB"/>
+<rect x="101" y="230.0" width="70" height="20" rx="3" fill="white"/>
+<text x="136" y="247.0" text-anchor="middle" font-size="19" fill="#1958AB" font-weight="700">9/12</text>
+<text x="136" y="370" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#26</text>
+<line x1="136" y1="262.0" x2="242" y2="253.67" stroke="#1958AB" stroke-width="3.5"/>
+<circle cx="242" cy="253.67" r="7" stroke="white" stroke-width="2" fill="#1958AB"/>
+<rect x="207" y="221.67" width="70" height="20" rx="3" fill="white"/>
+<text x="242" y="238.67" text-anchor="middle" font-size="19" fill="#1958AB" font-weight="700">10/12</text>
+<text x="242" y="370" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#27</text>
+<circle cx="348" cy="245.33" r="7" stroke="white" stroke-width="2" fill="#1958AB"/>
+<rect x="313" y="213.33" width="70" height="20" rx="3" fill="white"/>
+<text x="348" y="230.33" text-anchor="middle" font-size="19" fill="#1958AB" font-weight="700">11/12</text>
+<text x="348" y="370" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#32</text>
+<line x1="348" y1="245.33" x2="454" y2="262.0" stroke="#1958AB" stroke-width="3.5"/>
+<circle cx="454" cy="262.0" r="7" stroke="white" stroke-width="2" fill="#1958AB"/>
+<rect x="419" y="230.0" width="70" height="20" rx="3" fill="white"/>
+<text x="454" y="247.0" text-anchor="middle" font-size="19" fill="#1958AB" font-weight="700">9/12</text>
+<text x="454" y="370" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#33</text>
+<rect x="538" y="108" width="494" height="284" rx="14" fill="#FFFFFF" stroke="#D8E0EB"/>
+<text x="559" y="145" text-anchor="start" font-size="23" fill="#12233A" font-weight="700">Code · 6 tâches</text>
+<text x="559" y="172" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">Les 4 mêmes et 2 ajouts  /  18 essais</text>
+<text x="1010" y="145" text-anchor="end" font-size="19" fill="#1958AB" font-weight="700">−2 / 18</text>
+<text x="607" y="342" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">0 %</text>
+<line x1="618" y1="337" x2="999" y2="337" stroke="#D5DFEC" stroke-width="1"/>
+<text x="607" y="292" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">50 %</text>
+<line x1="618" y1="287" x2="999" y2="287" stroke="#D5DFEC" stroke-width="1"/>
+<text x="607" y="242" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">100 %</text>
+<line x1="618" y1="237" x2="999" y2="237" stroke="#D5DFEC" stroke-width="1"/>
+<circle cx="650" cy="242.56" r="7" stroke="white" stroke-width="2" fill="#1958AB"/>
+<rect x="615" y="210.56" width="70" height="20" rx="3" fill="white"/>
+<text x="650" y="227.56" text-anchor="middle" font-size="19" fill="#1958AB" font-weight="700">17/18</text>
+<text x="650" y="370" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#32</text>
+<line x1="650" y1="242.56" x2="968" y2="253.67" stroke="#1958AB" stroke-width="3.5"/>
+<circle cx="968" cy="253.67" r="7" stroke="white" stroke-width="2" fill="#1958AB"/>
+<rect x="933" y="221.67" width="70" height="20" rx="3" fill="white"/>
+<text x="968" y="238.67" text-anchor="middle" font-size="19" fill="#1958AB" font-weight="700">15/18</text>
+<text x="968" y="370" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#33</text>
+<rect x="24" y="412" width="494" height="284" rx="14" fill="#FFFFFF" stroke="#D8E0EB"/>
+<text x="45" y="449" text-anchor="start" font-size="23" fill="#12233A" font-weight="700">PowerPoint</text>
+<text x="45" y="476" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">Fichiers PPTX  /  4 demandes</text>
+<text x="496" y="449" text-anchor="end" font-size="19" fill="#006D62" font-weight="700">+3 / 12</text>
+<text x="93" y="646" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">0 %</text>
+<line x1="104" y1="641" x2="485" y2="641" stroke="#D5DFEC" stroke-width="1"/>
+<text x="93" y="596" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">50 %</text>
+<line x1="104" y1="591" x2="485" y2="591" stroke="#D5DFEC" stroke-width="1"/>
+<text x="93" y="546" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">100 %</text>
+<line x1="104" y1="541" x2="485" y2="541" stroke="#D5DFEC" stroke-width="1"/>
+<circle cx="136" cy="574.33" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="101" y="542.33" width="70" height="20" rx="3" fill="white"/>
+<text x="136" y="559.33" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">8/12</text>
+<text x="136" y="674" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">Base</text>
+<line x1="136" y1="574.33" x2="242" y2="582.67" stroke="#006D62" stroke-width="3.5"/>
+<circle cx="242" cy="582.67" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="207" y="550.67" width="70" height="20" rx="3" fill="white"/>
+<text x="242" y="567.67" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">7/12</text>
+<text x="242" y="674" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#20</text>
+<line x1="242" y1="582.67" x2="348" y2="599.33" stroke="#006D62" stroke-width="3.5"/>
+<circle cx="348" cy="599.33" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="313" y="567.33" width="70" height="20" rx="3" fill="white"/>
+<text x="348" y="584.33" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">5/12</text>
+<text x="348" y="674" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#21</text>
+<line x1="348" y1="599.33" x2="454" y2="574.33" stroke="#006D62" stroke-width="3.5"/>
+<circle cx="454" cy="574.33" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="419" y="542.33" width="70" height="20" rx="3" fill="white"/>
+<text x="454" y="559.33" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">8/12</text>
+<text x="454" y="674" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#22</text>
+<rect x="538" y="412" width="494" height="284" rx="14" fill="#FFFFFF" stroke="#D8E0EB"/>
+<text x="559" y="449" text-anchor="start" font-size="23" fill="#12233A" font-weight="700">Word</text>
+<text x="559" y="476" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">Fichiers DOCX  /  4 demandes</text>
+<text x="1010" y="449" text-anchor="end" font-size="19" fill="#006D62" font-weight="700">−1 / 12</text>
+<text x="607" y="646" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">0 %</text>
+<line x1="618" y1="641" x2="999" y2="641" stroke="#D5DFEC" stroke-width="1"/>
+<text x="607" y="596" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">50 %</text>
+<line x1="618" y1="591" x2="999" y2="591" stroke="#D5DFEC" stroke-width="1"/>
+<text x="607" y="546" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">100 %</text>
+<line x1="618" y1="541" x2="999" y2="541" stroke="#D5DFEC" stroke-width="1"/>
+<circle cx="650" cy="591.0" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="615" y="559.0" width="70" height="20" rx="3" fill="white"/>
+<text x="650" y="576.0" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">6/12</text>
+<text x="650" y="674" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">Base</text>
+<line x1="650" y1="591.0" x2="756" y2="591.0" stroke="#006D62" stroke-width="3.5"/>
+<circle cx="756" cy="591.0" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="721" y="559.0" width="70" height="20" rx="3" fill="white"/>
+<text x="756" y="576.0" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">6/12</text>
+<text x="756" y="674" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#20</text>
+<line x1="756" y1="591.0" x2="862" y2="582.67" stroke="#006D62" stroke-width="3.5"/>
+<circle cx="862" cy="582.67" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="827" y="550.67" width="70" height="20" rx="3" fill="white"/>
+<text x="862" y="567.67" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">7/12</text>
+<text x="862" y="674" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#21</text>
+<line x1="862" y1="582.67" x2="968" y2="591.0" stroke="#006D62" stroke-width="3.5"/>
+<circle cx="968" cy="591.0" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="933" y="559.0" width="70" height="20" rx="3" fill="white"/>
+<text x="968" y="576.0" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">6/12</text>
+<text x="968" y="674" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#22</text>
+<rect x="24" y="716" width="494" height="284" rx="14" fill="#FFFFFF" stroke="#D8E0EB"/>
+<text x="45" y="753" text-anchor="start" font-size="23" fill="#12233A" font-weight="700">Documents modifiables</text>
+<text x="45" y="780" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">PowerPoint et Word  /  8 demandes</text>
+<text x="496" y="753" text-anchor="end" font-size="19" fill="#006D62" font-weight="700">+2 / 24</text>
+<text x="93" y="950" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">0 %</text>
+<line x1="104" y1="945" x2="485" y2="945" stroke="#D5DFEC" stroke-width="1"/>
+<text x="93" y="900" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">50 %</text>
+<line x1="104" y1="895" x2="485" y2="895" stroke="#D5DFEC" stroke-width="1"/>
+<text x="93" y="850" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">100 %</text>
+<line x1="104" y1="845" x2="485" y2="845" stroke="#D5DFEC" stroke-width="1"/>
+<circle cx="136" cy="886.67" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="101" y="854.67" width="70" height="20" rx="3" fill="white"/>
+<text x="136" y="871.67" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">14/24</text>
+<text x="136" y="978" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">Base</text>
+<line x1="136" y1="886.67" x2="242" y2="890.83" stroke="#006D62" stroke-width="3.5"/>
+<circle cx="242" cy="890.83" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="207" y="858.83" width="70" height="20" rx="3" fill="white"/>
+<text x="242" y="875.83" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">13/24</text>
+<text x="242" y="978" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#20</text>
+<line x1="242" y1="890.83" x2="348" y2="895.0" stroke="#006D62" stroke-width="3.5"/>
+<circle cx="348" cy="895.0" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="313" y="863.0" width="70" height="20" rx="3" fill="white"/>
+<text x="348" y="880.0" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">12/24</text>
+<text x="348" y="978" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#21</text>
+<line x1="348" y1="895.0" x2="454" y2="886.67" stroke="#006D62" stroke-width="3.5"/>
+<circle cx="454" cy="886.67" r="7" stroke="white" stroke-width="2" fill="#006D62"/>
+<rect x="419" y="854.67" width="70" height="20" rx="3" fill="white"/>
+<text x="454" y="871.67" text-anchor="middle" font-size="19" fill="#006D62" font-weight="700">14/24</text>
+<text x="454" y="978" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#22</text>
+<rect x="538" y="716" width="494" height="284" rx="14" fill="#FFFFFF" stroke="#D8E0EB"/>
+<text x="559" y="753" text-anchor="start" font-size="23" fill="#12233A" font-weight="700">Rendu PDF</text>
+<text x="559" y="780" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">4 contrôles sur les mêmes documents</text>
+<text x="1010" y="753" text-anchor="end" font-size="19" fill="#6F4299" font-weight="700">+2 / 24</text>
+<text x="607" y="950" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">0 %</text>
+<line x1="618" y1="945" x2="999" y2="945" stroke="#D5DFEC" stroke-width="1"/>
+<text x="607" y="900" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">50 %</text>
+<line x1="618" y1="895" x2="999" y2="895" stroke="#D5DFEC" stroke-width="1"/>
+<text x="607" y="850" text-anchor="end" font-size="15" fill="#475D73" font-weight="400">100 %</text>
+<line x1="618" y1="845" x2="999" y2="845" stroke="#D5DFEC" stroke-width="1"/>
+<circle cx="650" cy="845.0" r="7" stroke="white" stroke-width="2" fill="#6F4299"/>
+<rect x="615" y="813.0" width="70" height="20" rx="3" fill="white"/>
+<text x="650" y="830.0" text-anchor="middle" font-size="19" fill="#6F4299" font-weight="700">24/24</text>
+<text x="650" y="978" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">Base</text>
+<line x1="650" y1="845.0" x2="756" y2="845.0" stroke="#6F4299" stroke-width="3.5"/>
+<circle cx="756" cy="845.0" r="7" stroke="white" stroke-width="2" fill="#6F4299"/>
+<rect x="721" y="813.0" width="70" height="20" rx="3" fill="white"/>
+<text x="756" y="830.0" text-anchor="middle" font-size="19" fill="#6F4299" font-weight="700">24/24</text>
+<text x="756" y="978" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#20</text>
+<line x1="756" y1="845.0" x2="862" y2="853.33" stroke="#6F4299" stroke-width="3.5"/>
+<circle cx="862" cy="853.33" r="7" stroke="white" stroke-width="2" fill="#6F4299"/>
+<rect x="827" y="821.33" width="70" height="20" rx="3" fill="white"/>
+<text x="862" y="838.33" text-anchor="middle" font-size="19" fill="#6F4299" font-weight="700">22/24</text>
+<text x="862" y="978" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#21</text>
+<line x1="862" y1="853.33" x2="968" y2="845.0" stroke="#6F4299" stroke-width="3.5"/>
+<circle cx="968" cy="845.0" r="7" stroke="white" stroke-width="2" fill="#6F4299"/>
+<rect x="933" y="813.0" width="70" height="20" rx="3" fill="white"/>
+<text x="968" y="830.0" text-anchor="middle" font-size="19" fill="#6F4299" font-weight="700">24/24</text>
+<text x="968" y="978" text-anchor="middle" font-size="17" fill="#475D73" font-weight="700">#22</text>
+<text x="32" y="1042" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">En haut à droite de chaque cadre, variation du nombre de réussites entre les deux derniers points.</text>
+<text x="32" y="1067" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">Le catalogue annonce FP8 dès la série 32. Pour les séries 26 et 27, la précision reste inconnue.</text>
+<text x="32" y="1091" text-anchor="start" font-size="17" fill="#475D73" font-weight="400">Le contrôle PDF porte sur le rendu. Les résultats locaux ne donnent aucun rang Harness Hub.</text>
+</g>
+</svg>
