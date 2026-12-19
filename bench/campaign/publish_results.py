@@ -11,6 +11,7 @@ from pathlib import Path
 from evolution import ROOT, matrix, paired, read
 from expansion import audit
 import repetitions
+from six_tasks import summary as panel32
 
 REPO = ROOT.parents[1]
 QUALITY = ROOT.parent / "quality"
@@ -152,10 +153,25 @@ def run():
         outcome = (f"Qwen4-35B-A3B · 4 tasks × 3 attempts per version. {ratio} after correcting the verifier setup. Total cost {costs}. No official rank."
                    if en else f"Qwen4-35B-A3B · 4 tâches × 3 tentatives par version. {ratio} après correction du vérificateur. Coût total {costs}. Aucun rang officiel.")
         links = (("Costs and method", "Long runs") if en else ("Coûts et méthode", "Essais longs"))
-        text = [f"## {comparison} · #26 → #27", "", outcome, "",
+        _, before, same, extra, total = panel32.results()
+        label32 = "Six local tasks" if en else "Six tâches en local"
+        overview = (f"Four repeated tasks with Qwen4-35B-A3B, high effort. {before['wins']}/12 → {same['wins']}/12. "
+                    f"The cost rose from {before['cost']:.5f} to {same['cost']:.5f} USD. "
+                    f"Two easier additions yielded {extra['wins']}/6, giving {total['wins']}/18 overall. "
+                    "Local 70/30 index 93.64 → 84.29. The experimental candidate was held back. No official rank."
+                    if en else f"Sur quatre tâches communes avec Qwen4-35B-A3B en effort élevé, "
+                    f"Bird passe de {before['wins']}/12 à {same['wins']}/12. Le coût augmente de {before['cost']:.5f} "
+                    f"à {same['cost']:.5f} USD. Deux tâches plus faciles ajoutent {extra['wins']}/6, soit {total['wins']}/18 au total. "
+                    "Indice local 70/30 de 93,64 à 84,29. Candidat gardé en évaluation. Aucun rang officiel.")
+        control = ("Selection warnings in pytest, 8/36 → 36/36" if en else
+                   "Avertissements de sélection dans pytest, 8/36 → 36/36")
+        text = [f"## Terminal-Bench 2.1 · {label32} · #27 → #32", "", overview, "",
+                f"[{links[0]}]({link}/six_tasks/README.md) · [CSV 32]({link}/six_tasks/trials.csv) · "
+                f"[{control}]({link}/six_tasks/selection/README.md) · [6 → 12 → 195]({link}/doubling.md)", ""]
+        if path in {"README.md", "docs/fr.md", "bench/campaign/README.md"}:
+            text += [f"![{label32} · Qwen4-35B-A3B]({link}/six_tasks/progress.svg)", ""]
+        text += [f"### {comparison} · #26 → #27", "", outcome, "",
                 f"[{links[0]}]({link}/repetitions.md) · [CSV 26]({link}/three26.csv) · [CSV 27]({link}/three27.csv) · [{links[1]}]({link}/long-runs.md)", ""]
-        if path in {"README.md", "bench/campaign/README.md", "docs/fr.md"}:
-            text += [f"![{comparison}]({link}/repetitions.svg)", ""]
         scope_label = "Verifying the delivered revision" if en else "Vérification de la version livrée"
         scope_text = ("21/66 → 66/66 on 22 scripts run with pytest, unittest and Node.js. "
                       "Missed unresolved cases fell from 30 to 0. Both versions accepted all 21 valid outcomes. "

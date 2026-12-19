@@ -1,13 +1,19 @@
 ![Bird Harness. Exécuter le code en environnement isolé et examiner chaque modification.](banner.svg)
 
 <!-- bird-progress -->
-## Terminal-Bench 2.1 · comparaison locale · #26 → #27
+## Terminal-Bench 2.1 · Six tâches en local · #27 → #32
+
+Sur quatre tâches communes avec Qwen4-35B-A3B en effort élevé, Bird passe de 10/12 à 11/12. Le coût augmente de 0.10283 à 0.21588 USD. Deux tâches plus faciles ajoutent 6/6, soit 17/18 au total. Indice local 70/30 de 93,64 à 84,29. Candidat gardé en évaluation. Aucun rang officiel.
+
+[Coûts et méthode](../bench/campaign/six_tasks/README.md) · [CSV 32](../bench/campaign/six_tasks/trials.csv) · [Avertissements de sélection dans pytest, 8/36 → 36/36](../bench/campaign/six_tasks/selection/README.md) · [6 → 12 → 195](../bench/campaign/doubling.md)
+
+![Six tâches en local · Qwen4-35B-A3B](../bench/campaign/six_tasks/progress.svg)
+
+### Terminal-Bench 2.1 · comparaison locale · #26 → #27
 
 Qwen4-35B-A3B · 4 tâches × 3 tentatives par version. 9/12 → 10/12 après correction du vérificateur. Coût total 0.14005 → 0.10283 USD. Aucun rang officiel.
 
 [Coûts et méthode](../bench/campaign/repetitions.md) · [CSV 26](../bench/campaign/three26.csv) · [CSV 27](../bench/campaign/three27.csv) · [Essais longs](../bench/campaign/long-runs.md)
-
-![Terminal-Bench 2.1 · comparaison locale](../bench/campaign/repetitions.svg)
 
 ### Vérification de la version livrée · #30 → #31
 

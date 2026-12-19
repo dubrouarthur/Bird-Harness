@@ -1,13 +1,19 @@
 ![Bird Harness. Run code in isolation. Review every change.](docs/banner.svg)
 
 <!-- bird-progress -->
-## Terminal-Bench 2.1 · paired pilot · #26 → #27
+## Terminal-Bench 2.1 · Six local tasks · #27 → #32
+
+Four repeated tasks with Qwen4-35B-A3B, high effort. 10/12 → 11/12. The cost rose from 0.10283 to 0.21588 USD. Two easier additions yielded 6/6, giving 17/18 overall. Local 70/30 index 93.64 → 84.29. The experimental candidate was held back. No official rank.
+
+[Costs and method](bench/campaign/six_tasks/README.md) · [CSV 32](bench/campaign/six_tasks/trials.csv) · [Selection warnings in pytest, 8/36 → 36/36](bench/campaign/six_tasks/selection/README.md) · [6 → 12 → 195](bench/campaign/doubling.md)
+
+![Six local tasks · Qwen4-35B-A3B](bench/campaign/six_tasks/progress.svg)
+
+### Terminal-Bench 2.1 · paired pilot · #26 → #27
 
 Qwen4-35B-A3B · 4 tasks × 3 attempts per version. 9/12 → 10/12 after correcting the verifier setup. Total cost 0.14005 → 0.10283 USD. No official rank.
 
 [Costs and method](bench/campaign/repetitions.md) · [CSV 26](bench/campaign/three26.csv) · [CSV 27](bench/campaign/three27.csv) · [Long runs](bench/campaign/long-runs.md)
-
-![Terminal-Bench 2.1 · paired pilot](bench/campaign/repetitions.svg)
 
 ### Verifying the delivered revision · #30 → #31
 

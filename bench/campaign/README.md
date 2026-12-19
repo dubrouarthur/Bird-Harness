@@ -1,13 +1,19 @@
 # Couverture de Bird sur Qwen4‑35B‑A3B
 
 <!-- bird-progress -->
-## Terminal-Bench 2.1 · comparaison locale · #26 → #27
+## Terminal-Bench 2.1 · Six tâches en local · #27 → #32
+
+Sur quatre tâches communes avec Qwen4-35B-A3B en effort élevé, Bird passe de 10/12 à 11/12. Le coût augmente de 0.10283 à 0.21588 USD. Deux tâches plus faciles ajoutent 6/6, soit 17/18 au total. Indice local 70/30 de 93,64 à 84,29. Candidat gardé en évaluation. Aucun rang officiel.
+
+[Coûts et méthode](./six_tasks/README.md) · [CSV 32](./six_tasks/trials.csv) · [Avertissements de sélection dans pytest, 8/36 → 36/36](./six_tasks/selection/README.md) · [6 → 12 → 195](./doubling.md)
+
+![Six tâches en local · Qwen4-35B-A3B](./six_tasks/progress.svg)
+
+### Terminal-Bench 2.1 · comparaison locale · #26 → #27
 
 Qwen4-35B-A3B · 4 tâches × 3 tentatives par version. 9/12 → 10/12 après correction du vérificateur. Coût total 0.14005 → 0.10283 USD. Aucun rang officiel.
 
 [Coûts et méthode](./repetitions.md) · [CSV 26](./three26.csv) · [CSV 27](./three27.csv) · [Essais longs](./long-runs.md)
-
-![Terminal-Bench 2.1 · comparaison locale](./repetitions.svg)
 
 ### Vérification de la version livrée · #30 → #31
 
@@ -102,6 +108,8 @@ Recalculer le suivi avec `python -B publish_results.py` depuis ce dossier.
 Une tâche correspond à une demande distincte. Un essai correspond à une exécution sur cette demande. Les redémarrages et les appels au modèle restent dans le même essai. Bird n’a pas de rang dans Harness Leaderboard 0.1.19.
 
 ## Versions évaluées et version distribuée
+
+La [série 31](scope/README.md) reste distribuée à l’issue du [test de la série 32](six_tasks/README.md). Le nouveau candidat gagne un essai sur douze, mais sa consommation augmente et l’indice relatif baisse. Ses corrections de vérification ont été isolées et restent en évaluation. Le [plan de doublement](doubling.md) conserve un historique séparé des essais à trois répétitions.
 
 La révision [5933523](https://github.com/dubrouarthur/Bird-Harness/tree/5933523e80c1addb174253170b4f7cbaa39570e2) ajoute le contrôle de progression sous supervision externe. Voir la [comparaison avec la version précédente](repetitions.md). Le client web garde ses protections habituelles. Les numéros de ligne sont produits dans les deux éditions depuis la série 26.
 

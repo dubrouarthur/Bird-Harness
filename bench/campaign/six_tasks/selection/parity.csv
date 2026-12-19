@@ -1,0 +1,161 @@
+case,cli_unchanged,cli_turns_31,cli_turns_32p,cli_commands_31,cli_commands_32p,atelier_unchanged,atelier_commands_31,atelier_commands_32p,atelier_open_31,atelier_open_32p
+sequence/pytest -q/clean,1,3,3,2,2,1,2,2,0,0
+sequence/pytest -q/error,1,4,4,2,2,1,2,2,1,1
+exact_repair/pytest -q/error,1,4,4,3,3,1,3,3,0,0
+sequence/pytest -q/conflict,1,4,4,2,2,1,2,2,1,1
+exact_repair/pytest -q/conflict,1,4,4,3,3,1,3,3,0,0
+sequence/pytest -q/ignored,1,4,4,2,2,1,2,2,1,1
+exact_repair/pytest -q/ignored,1,4,4,3,3,1,3,3,0,0
+sequence/python -m unittest/clean,1,3,3,2,2,1,2,2,0,0
+sequence/python -m unittest/error,1,4,4,2,2,1,2,2,1,1
+exact_repair/python -m unittest/error,1,4,4,3,3,1,3,3,0,0
+sequence/python -m unittest/conflict,1,4,4,2,2,1,2,2,1,1
+exact_repair/python -m unittest/conflict,1,4,4,3,3,1,3,3,0,0
+sequence/python -m unittest/ignored,1,4,4,2,2,1,2,2,1,1
+exact_repair/python -m unittest/ignored,1,4,4,3,3,1,3,3,0,0
+foreign_log/python -m unittest,1,3,3,2,2,1,2,2,0,0
+sequence/node --test/clean,1,3,3,2,2,1,2,2,0,0
+sequence/node --test/error,1,4,4,2,2,1,2,2,1,1
+exact_repair/node --test/error,1,4,4,3,3,1,3,3,0,0
+sequence/node --test/conflict,1,4,4,2,2,1,2,2,1,1
+exact_repair/node --test/conflict,1,4,4,3,3,1,3,3,0,0
+sequence/node --test/ignored,1,4,4,2,2,1,2,2,1,1
+exact_repair/node --test/ignored,1,4,4,3,3,1,3,3,0,0
+foreign_log/node --test,1,3,3,2,2,1,2,2,0,0
+sequence/go test ./.../clean,1,3,3,2,2,1,2,2,0,0
+sequence/go test ./.../error,1,4,4,2,2,1,2,2,1,1
+exact_repair/go test ./.../error,1,4,4,3,3,1,3,3,0,0
+sequence/go test ./.../conflict,1,3,3,2,2,1,2,2,0,0
+exact_repair/go test ./.../conflict,1,4,4,3,3,1,3,3,0,0
+sequence/go test ./.../ignored,1,3,3,2,2,1,2,2,0,0
+exact_repair/go test ./.../ignored,1,4,4,3,3,1,3,3,0,0
+foreign_log/go test ./...,1,3,3,2,2,1,2,2,0,0
+sequence/cargo test/clean,1,3,3,2,2,1,2,2,0,0
+sequence/cargo test/error,1,4,4,2,2,1,2,2,1,1
+exact_repair/cargo test/error,1,4,4,3,3,1,3,3,0,0
+sequence/cargo test/conflict,1,3,3,2,2,1,2,2,0,0
+exact_repair/cargo test/conflict,1,4,4,3,3,1,3,3,0,0
+sequence/cargo test/ignored,1,3,3,2,2,1,2,2,0,0
+exact_repair/cargo test/ignored,1,4,4,3,3,1,3,3,0,0
+foreign_log/cargo test,1,3,3,2,2,1,2,2,0,0
+ordinary/pytest -q tests/test_add.py/green,1,3,3,2,2,1,2,2,0,0
+ordinary/pytest -q tests/test_add.py/empty,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -q tests/test_add.py/skip,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -q tests/test_add.py/fail,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -q tests/test_add.py/conflict,1,4,4,2,2,1,2,2,1,1
+noninterference/pytest -q tests/test_add.py,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -k adds/green,1,3,3,2,2,1,2,2,0,0
+ordinary/pytest -k adds/empty,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -k adds/skip,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -k adds/fail,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -k adds/conflict,1,4,4,2,2,1,2,2,1,1
+noninterference/pytest -k adds,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -m slow/green,1,3,3,2,2,1,2,2,0,0
+ordinary/pytest -m slow/empty,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -m slow/skip,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -m slow/fail,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -m slow/conflict,1,4,4,2,2,1,2,2,1,1
+noninterference/pytest -m slow,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest --ignore=tests/unit/green,1,3,3,2,2,1,2,2,0,0
+ordinary/pytest --ignore=tests/unit/empty,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest --ignore=tests/unit/skip,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest --ignore=tests/unit/fail,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest --ignore=tests/unit/conflict,1,4,4,2,2,1,2,2,1,1
+noninterference/pytest --ignore=tests/unit,1,4,4,2,2,1,2,2,1,1
+ordinary/env MODE=ci pytest -q/green,1,3,3,2,2,1,2,2,0,0
+ordinary/env MODE=ci pytest -q/empty,1,4,4,2,2,1,2,2,1,1
+ordinary/env MODE=ci pytest -q/skip,1,4,4,2,2,0,2,2,0,1
+ordinary/env MODE=ci pytest -q/fail,1,4,4,2,2,1,2,2,1,1
+ordinary/env MODE=ci pytest -q/conflict,1,4,4,2,2,0,2,2,0,1
+noninterference/env MODE=ci pytest -q,1,4,4,2,2,1,2,2,1,1
+ordinary/PYTHONPATH=src pytest/green,1,3,3,2,2,1,2,2,0,0
+ordinary/PYTHONPATH=src pytest/empty,1,4,4,2,2,1,2,2,1,1
+ordinary/PYTHONPATH=src pytest/skip,1,4,4,2,2,0,2,2,0,1
+ordinary/PYTHONPATH=src pytest/fail,1,4,4,2,2,1,2,2,1,1
+ordinary/PYTHONPATH=src pytest/conflict,1,4,4,2,2,0,2,2,0,1
+noninterference/PYTHONPATH=src pytest,1,4,4,2,2,1,2,2,1,1
+ordinary/cd lib && pytest/green,1,3,3,2,2,1,2,2,0,0
+ordinary/cd lib && pytest/empty,1,4,4,2,2,1,2,2,1,1
+ordinary/cd lib && pytest/skip,1,4,4,2,2,1,2,2,1,1
+ordinary/cd lib && pytest/fail,1,4,4,2,2,1,2,2,1,1
+ordinary/cd lib && pytest/conflict,1,4,4,2,2,1,2,2,1,1
+noninterference/cd lib && pytest,1,4,4,2,2,1,2,2,1,1
+ordinary/cd lib && CI=1 python -m pytest/green,1,3,3,2,2,1,2,2,0,0
+ordinary/cd lib && CI=1 python -m pytest/empty,1,4,4,2,2,1,2,2,1,1
+ordinary/cd lib && CI=1 python -m pytest/skip,1,4,4,2,2,0,2,2,0,1
+ordinary/cd lib && CI=1 python -m pytest/fail,1,4,4,2,2,1,2,2,1,1
+ordinary/cd lib && CI=1 python -m pytest/conflict,1,4,4,2,2,0,2,2,0,1
+noninterference/cd lib && CI=1 python -m pytest,1,4,4,2,2,1,2,2,1,1
+ordinary/python3 -m pytest -v/green,1,3,3,2,2,1,2,2,0,0
+ordinary/python3 -m pytest -v/empty,1,4,4,2,2,1,2,2,1,1
+ordinary/python3 -m pytest -v/skip,1,4,4,2,2,1,2,2,1,1
+ordinary/python3 -m pytest -v/fail,1,4,4,2,2,1,2,2,1,1
+ordinary/python3 -m pytest -v/conflict,1,4,4,2,2,1,2,2,1,1
+noninterference/python3 -m pytest -v,1,3,3,2,2,1,2,2,0,0
+ordinary/pytest --disable-warnings/green,1,3,3,2,2,1,2,2,0,0
+ordinary/pytest --disable-warnings/empty,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest --disable-warnings/skip,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest --disable-warnings/fail,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest --disable-warnings/conflict,1,4,4,2,2,1,2,2,1,1
+noninterference/pytest --disable-warnings,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -x/green,1,3,3,2,2,1,2,2,0,0
+ordinary/pytest -x/empty,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -x/skip,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -x/fail,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -x/conflict,1,4,4,2,2,1,2,2,1,1
+noninterference/pytest -x,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest --color=no/green,1,3,3,2,2,1,2,2,0,0
+ordinary/pytest --color=no/empty,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest --color=no/skip,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest --color=no/fail,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest --color=no/conflict,1,4,4,2,2,1,2,2,1,1
+noninterference/pytest --color=no,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -q --maxfail=1/green,1,3,3,2,2,1,2,2,0,0
+ordinary/pytest -q --maxfail=1/empty,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -q --maxfail=1/skip,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -q --maxfail=1/fail,1,4,4,2,2,1,2,2,1,1
+ordinary/pytest -q --maxfail=1/conflict,1,4,4,2,2,1,2,2,1,1
+noninterference/pytest -q --maxfail=1,1,4,4,2,2,1,2,2,1,1
+footers/test_captured,1,2,2,1,1,1,1,1,0,0
+footers/nested,1,2,2,1,1,1,1,1,0,0
+footers/midline,1,2,2,1,1,1,1,1,0,0
+footers/printed_header,1,2,2,1,1,1,1,1,0,0
+footers/ansi,1,2,2,1,1,1,1,1,0,0
+footers/padded,1,2,2,1,1,1,1,1,0,0
+footers/warnings,1,2,2,1,1,1,1,1,0,0
+footers/quiet,1,2,2,1,1,1,1,1,0,0
+other/pytest --collect-only,1,3,3,2,2,1,2,2,0,0
+other/pytest --version,1,3,3,2,2,1,2,2,0,0
+other/python -m pytest --help,1,3,3,2,2,1,2,2,0,0
+other/echo pytest,1,3,3,2,2,1,2,2,0,0
+other/pytest -q || true,1,4,4,2,2,1,2,2,1,1
+wrappers/env MODE=ci pytest -q/green,1,2,2,1,1,1,1,1,0,0
+wrappers/env MODE=ci pytest -q/skip,1,3,3,1,1,0,1,1,0,1
+wrappers/env MODE=ci pytest -q/conflict,1,3,3,1,1,0,1,1,0,1
+wrappers/env MODE=ci pytest -q/empty,1,3,3,1,1,0,1,1,0,1
+wrappers/env MODE=ci pytest -q/quiet,1,2,2,1,1,1,1,1,0,0
+wrappers/PYTHONPATH=src pytest/green,1,2,2,1,1,1,1,1,0,0
+wrappers/PYTHONPATH=src pytest/skip,1,3,3,1,1,0,1,1,0,1
+wrappers/PYTHONPATH=src pytest/conflict,1,3,3,1,1,0,1,1,0,1
+wrappers/PYTHONPATH=src pytest/empty,1,3,3,1,1,0,1,1,0,1
+wrappers/PYTHONPATH=src pytest/quiet,1,2,2,1,1,1,1,1,0,0
+wrappers/cd lib && CI=1 python -m pytest/green,1,2,2,1,1,1,1,1,0,0
+wrappers/cd lib && CI=1 python -m pytest/skip,1,3,3,1,1,0,1,1,0,1
+wrappers/cd lib && CI=1 python -m pytest/conflict,1,3,3,1,1,0,1,1,0,1
+wrappers/cd lib && CI=1 python -m pytest/empty,1,3,3,1,1,0,1,1,0,1
+wrappers/cd lib && CI=1 python -m pytest/quiet,1,2,2,1,1,1,1,1,0,0
+wrappers/cd lib && pytest -q/green,1,2,2,1,1,1,1,1,0,0
+wrappers/cd lib && pytest -q/skip,1,3,3,1,1,1,1,1,1,1
+wrappers/cd lib && pytest -q/conflict,1,3,3,1,1,1,1,1,1,1
+wrappers/cd lib && pytest -q/empty,1,3,3,1,1,1,1,1,1,1
+wrappers/cd lib && pytest -q/quiet,1,2,2,1,1,1,1,1,0,0
+wrappers/CI=1 python -m pytest --disable-warnings/green,1,2,2,1,1,1,1,1,0,0
+wrappers/CI=1 python -m pytest --disable-warnings/skip,1,3,3,1,1,0,1,1,0,1
+wrappers/CI=1 python -m pytest --disable-warnings/conflict,1,3,3,1,1,0,1,1,0,1
+wrappers/CI=1 python -m pytest --disable-warnings/empty,1,3,3,1,1,0,1,1,0,1
+wrappers/CI=1 python -m pytest --disable-warnings/quiet,1,2,2,1,1,1,1,1,0,0
+wrappers/python -m pytest -q/green,1,2,2,1,1,1,1,1,0,0
+wrappers/python -m pytest -q/skip,1,3,3,1,1,1,1,1,1,1
+wrappers/python -m pytest -q/conflict,1,3,3,1,1,1,1,1,1,1
+wrappers/python -m pytest -q/empty,1,3,3,1,1,1,1,1,1,1
+wrappers/python -m pytest -q/quiet,1,2,2,1,1,1,1,1,0,0
