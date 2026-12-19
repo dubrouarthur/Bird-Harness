@@ -1,0 +1,1155 @@
+{
+  "source": "after",
+  "hashes": {
+    "birds.standalone": "94c5d2cf9866151f7b94e0b6d08ca43d09fa249e1703d8d66ddd96d64b80eeca",
+    "birds.canvas.work": "5fdf33f1b745e1b1f1ae63efa68a6a394943b83e6b5d3465ffdb359274365708",
+    "birds.canvas.work_evidence": "759d5228a00b2fa9ea400322d500fe2c33647bf4992a4b7a6d03e774ad80b9a0"
+  },
+  "fixture": {
+    "git": "git version 2.47.3",
+    "pytest": "pytest 9.2.0",
+    "max_generations": 12,
+    "seconds_per_session": 150,
+    "paid_calls": 0,
+    "euros": 0
+  },
+  "rows": [
+    {
+      "case": "healthy/status",
+      "seconds": 3.17,
+      "generations": 4,
+      "notice": 0,
+      "after": [],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "2 passed in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git status",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "healthy/diff",
+      "seconds": 1.082,
+      "generations": 4,
+      "notice": 0,
+      "after": [],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "2 passed in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git diff --stat",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "healthy/cat",
+      "seconds": 1.398,
+      "generations": 4,
+      "notice": 0,
+      "after": [],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "2 passed in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "cat counter.py",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "healthy/chain",
+      "seconds": 1.701,
+      "generations": 6,
+      "notice": 0,
+      "after": [],
+      "tools": 5,
+      "n_run": 4,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "2 passed in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git status",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git diff --stat",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "cat counter.py",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "control/no-inspection",
+      "seconds": 1.104,
+      "generations": 3,
+      "notice": 0,
+      "after": [],
+      "tools": 2,
+      "n_run": 1,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "2 passed in <time>"
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "control/filter-key",
+      "seconds": 1.536,
+      "generations": 5,
+      "notice": 1,
+      "after": [
+        "independent"
+      ],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q -k start",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "1 passed, 1 deselected in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git status",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "control/filter-mark",
+      "seconds": 2.186,
+      "generations": 5,
+      "notice": 1,
+      "after": [
+        "independent"
+      ],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q -m local",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "1 passed, 1 deselected in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git diff --stat",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "control/target",
+      "seconds": 1.29,
+      "generations": 5,
+      "notice": 1,
+      "after": [
+        "independent"
+      ],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q test_counter.py",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "1 passed in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "cat counter.py",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "control/subdirectory",
+      "seconds": 1.303,
+      "generations": 5,
+      "notice": 1,
+      "after": [
+        "independent"
+      ],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "checks",
+          "exit": 0,
+          "timeout": false,
+          "footer": "1 passed in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git status",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "control/none-collected",
+      "seconds": 1.374,
+      "generations": 5,
+      "notice": 0,
+      "after": [
+        "other-reminder"
+      ],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "no_tests",
+          "exit": 5,
+          "timeout": false,
+          "footer": "no tests ran in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git status",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        }
+      ],
+      "outstanding": "Tests to verify — pytest (failed).",
+      "stop": "answer"
+    },
+    {
+      "case": "control/failed",
+      "seconds": 1.411,
+      "generations": 5,
+      "notice": 0,
+      "after": [
+        "other-reminder"
+      ],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 1,
+          "timeout": false,
+          "footer": "2 failed in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git status",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        }
+      ],
+      "outstanding": "Tests to verify — pytest (failed).",
+      "stop": "answer"
+    },
+    {
+      "case": "control/no-tests",
+      "seconds": 0.438,
+      "generations": 4,
+      "notice": 1,
+      "after": [
+        "independent"
+      ],
+      "tools": 2,
+      "n_run": 1,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git status",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "control/past-green",
+      "seconds": 2.258,
+      "generations": 7,
+      "notice": 0,
+      "after": [
+        "after-auto",
+        "other-reminder"
+      ],
+      "tools": 5,
+      "n_run": 3,
+      "auto_run": 1,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "2 passed in <time>"
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git diff --stat",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 1,
+          "timeout": false,
+          "footer": "2 failed in <time>"
+        }
+      ],
+      "outstanding": "Tests to verify — pytest (failed).",
+      "stop": "answer"
+    },
+    {
+      "case": "control/past-green-no-probe",
+      "seconds": 2.435,
+      "generations": 6,
+      "notice": 0,
+      "after": [
+        "after-auto",
+        "other-reminder"
+      ],
+      "tools": 4,
+      "n_run": 2,
+      "auto_run": 1,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "2 passed in <time>"
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 1,
+          "timeout": false,
+          "footer": "2 failed in <time>"
+        }
+      ],
+      "outstanding": "Tests to verify — pytest (failed).",
+      "stop": "answer"
+    },
+    {
+      "case": "control/failure-then-target",
+      "seconds": 4.427,
+      "generations": 7,
+      "notice": 0,
+      "after": [
+        "after-auto"
+      ],
+      "tools": 6,
+      "n_run": 4,
+      "auto_run": 1,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 1,
+          "timeout": false,
+          "footer": "2 failed in <time>"
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q test_counter.py",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "1 passed in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "cat counter.py",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "2 passed in <time>"
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "control/pending-other-suite",
+      "seconds": 2.81,
+      "generations": 7,
+      "notice": 0,
+      "after": [
+        "after-auto"
+      ],
+      "tools": 6,
+      "n_run": 4,
+      "auto_run": 1,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q test_counter.py",
+          "directory": "",
+          "exit": 1,
+          "timeout": false,
+          "footer": "1 failed in <time>"
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "2 passed in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git status",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q test_counter.py",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "1 passed in <time>"
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "control/change-via-shell",
+      "seconds": 2.098,
+      "generations": 6,
+      "notice": 0,
+      "after": [
+        "after-auto"
+      ],
+      "tools": 5,
+      "n_run": 4,
+      "auto_run": 1,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "2 passed in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": true,
+          "command": "printf x > report.txt",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git status",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "2 passed in <time>"
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "control/failed-probe",
+      "seconds": 1.591,
+      "generations": 6,
+      "notice": 0,
+      "after": [
+        "other-reminder",
+        "other-reminder"
+      ],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "2 passed in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "cat absent.py",
+          "directory": "",
+          "exit": 1,
+          "timeout": false
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "control/empty-stdout",
+      "seconds": 1.377,
+      "generations": 5,
+      "notice": 1,
+      "after": [
+        "independent"
+      ],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -qq",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "..                                                                       [100%]"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git status",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "control/skipped",
+      "seconds": 1.592,
+      "generations": 5,
+      "notice": 0,
+      "after": [
+        "other-reminder"
+      ],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "2 skipped in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "cat counter.py",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        }
+      ],
+      "outstanding": "Tests to verify — pytest (all tests were skipped).",
+      "stop": "answer"
+    },
+    {
+      "case": "control/configured-filter",
+      "seconds": 1.781,
+      "generations": 5,
+      "notice": 1,
+      "after": [
+        "independent"
+      ],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q",
+          "directory": "",
+          "exit": 0,
+          "timeout": false,
+          "footer": "1 passed, 1 deselected in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "git diff --stat",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        },
+        {
+          "tool": "head",
+          "changed": false
+        }
+      ],
+      "outstanding": "",
+      "stop": "answer"
+    },
+    {
+      "case": "control/all-deselected",
+      "seconds": 1.649,
+      "generations": 5,
+      "notice": 0,
+      "after": [
+        "other-reminder"
+      ],
+      "tools": 3,
+      "n_run": 2,
+      "auto_run": 0,
+      "receipts": [
+        {
+          "tool": "head",
+          "changed": false
+        },
+        {
+          "tool": "project_read",
+          "changed": false
+        },
+        {
+          "tool": "project_write",
+          "changed": true
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "pytest -q -k nothingmatches",
+          "directory": "",
+          "exit": 5,
+          "timeout": false,
+          "footer": "2 deselected in <time>"
+        },
+        {
+          "tool": "project_run",
+          "changed": false,
+          "command": "cat counter.py",
+          "directory": "",
+          "exit": 0,
+          "timeout": false
+        }
+      ],
+      "outstanding": "Tests to verify — pytest (failed).",
+      "stop": "answer"
+    }
+  ]
+}
