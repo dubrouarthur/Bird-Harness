@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="name">
+  <title id="name">Bird</title>
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="#102442"/>
+  <path d="M7 46 27 35 13 14C28 19 34 24 37 32L42 25Q45 21 50 24L57 29 49 30Q44 43 26 45Z" fill="#fff"/>
+  <path d="M12 19 26 35 8 44 31 39 40 14C33 18 29 21 27 26Z" fill="#5997ff"/>
+  <circle cx="47" cy="27" r="1.25" fill="#102442"/>
+</svg>
