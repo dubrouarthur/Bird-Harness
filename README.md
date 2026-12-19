@@ -10,6 +10,8 @@ Code #21 covers 34/195 tasks. A dash means no comparable score. The chart keeps 
 [Trials, cost and changes](bench/campaign/README.md) · [Code CSV](bench/campaign/round21.csv) · [Office](bench/campaign/../quality/round22/README.md)
 
 [Document grading audit](bench/campaign/../quality/audit/README.md)
+
+[Round 26 · numbered edit feedback](bench/campaign/edits/README.md)
 <!-- /bird-progress -->
 
 **[Français](docs/fr.md) · [Terminal & VS Code](docs/terminal.md) · [Pilot results](bench/pilot.md) · [Evaluation protocol](bench/README.md)**

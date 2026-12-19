@@ -53,11 +53,15 @@ Panel incomplet. Tâches exclues des deux côtés pour incident technique, large
 Recalculer le suivi avec `python -B publish_results.py` depuis ce dossier.
 
 [Audit du barème documentaire](./../quality/audit/README.md)
+
+[Itération 26 · retour des lignes modifiées](./edits/README.md)
 <!-- /bird-progress -->
 
 Une tâche correspond à une demande distincte. Un essai correspond à une exécution sur cette demande. Les redémarrages et les appels au modèle restent dans le même essai. Bird n’a pas de rang dans Harness Leaderboard 0.1.19.
 
 ## Versions évaluées et version distribuée
+
+La révision [a22fd01](https://github.com/dubrouarthur/Bird-Harness/tree/a22fd017ac142fec4192d1ac3a0389e3611f6b77) isole le [retour d’édition](edits/README.md) du candidat 23 sans ajouter sa règle d’inférence Git. Les effets sur le classement ne sont pas établis.
 
 La révision [4d6ab47](https://github.com/dubrouarthur/Bird-Harness/tree/4d6ab47f3f70affaa8507d8c44094a288bf68ee5) conserve les consignes et les outils de 1da7f30. Elle reprend la durée déclarée de l’itération 22 et l’option de vérification Git explicite. Les candidats 20 et [21](https://github.com/dubrouarthur/Bird-Harness/tree/2aa1d6956af362ad4e7b0d86b20b6e64d6e7781b) sont des expériences. Leurs mesures sont conservées même quand les résultats reculent.
 

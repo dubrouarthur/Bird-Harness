@@ -154,6 +154,8 @@ def run():
             text += [f'[{more}]({link}/README.md) · [Code CSV]({link}/{versions[-1].name}) · [Office]({link}/../quality/round{last[0][1:]}/README.md)']
         audit_label = "Document grading audit" if en else "Audit du barème documentaire"
         text += ["", f"[{audit_label}]({link}/../quality/audit/README.md)"]
+        edits_label = "Round 26 · numbered edit feedback" if en else "Itération 26 · retour des lignes modifiées"
+        text += ["", f"[{edits_label}]({link}/edits/README.md)"]
         update(target, "\n".join(text))
 
 

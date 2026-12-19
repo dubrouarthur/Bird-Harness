@@ -10,6 +10,8 @@ Le panel de code #21 couvre 34/195 tâches. Un tiret indique une mesure non comp
 [Essais, coûts et évolution](campaign/README.md) · [Code CSV](campaign/round21.csv) · [Office](campaign/../quality/round22/README.md)
 
 [Audit du barème documentaire](campaign/../quality/audit/README.md)
+
+[Itération 26 · retour des lignes modifiées](campaign/edits/README.md)
 <!-- /bird-progress -->
 
 ## Première extension à 20 tâches distinctes

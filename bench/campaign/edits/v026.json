@@ -1,0 +1,44 @@
+[
+  {
+    "case": "multiline",
+    "file_correct": true,
+    "location_or_clip": true,
+    "unrelated_text_echoed": false,
+    "output_chars": 80
+  },
+  {
+    "case": "inline",
+    "file_correct": true,
+    "location_or_clip": true,
+    "unrelated_text_echoed": false,
+    "output_chars": 63
+  },
+  {
+    "case": "delete",
+    "file_correct": true,
+    "location_or_clip": true,
+    "unrelated_text_echoed": false,
+    "output_chars": 78
+  },
+  {
+    "case": "long",
+    "file_correct": true,
+    "location_or_clip": true,
+    "unrelated_text_echoed": false,
+    "output_chars": 251
+  },
+  {
+    "case": "ambiguous",
+    "file_correct": true,
+    "location_or_clip": true,
+    "unrelated_text_echoed": false,
+    "output_chars": 118
+  },
+  {
+    "case": "bad_batch",
+    "file_correct": true,
+    "location_or_clip": true,
+    "unrelated_text_echoed": false,
+    "output_chars": 87
+  }
+]

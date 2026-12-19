@@ -10,6 +10,8 @@ Code #21 covers 34/195 tasks. A dash means no comparable score. The chart keeps 
 [Trials, cost and changes](campaign/README.md) · [Code CSV](campaign/round21.csv) · [Office](campaign/../quality/round22/README.md)
 
 [Document grading audit](campaign/../quality/audit/README.md)
+
+[Round 26 · numbered edit feedback](campaign/edits/README.md)
 <!-- /bird-progress -->
 
 [Results and costs in French](resultats.md) · [Second Office series and native checks](quality/README.md) · [OfficeRL editing inputs](quality/officerl.md)
