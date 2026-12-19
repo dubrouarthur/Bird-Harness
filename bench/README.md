@@ -1,6 +1,31 @@
 # Bird benchmark kit
 
 <!-- bird-progress -->
+## Qwen4‑35B‑A3B · Leaderboard and results
+
+**Bird #33 · 24/36 locally (66.7%).** Copilot CLI, mini-swe-agent each scored 29/36 on the same 12 Terminal-Bench tasks under Harbor. Bird recorded 5 fewer passes. Different environments and stop rules. **No official Bird rank.**
+
+| Harness Hub · 195 tasks | Best observed value | Harness |
+|---|---:|---|
+| Resolution | 61.86 % | Claude Code |
+| Overall 70/30 | 93.08 | mini-swe-agent |
+| Cost per trial | 0.01945 USD | pi |
+
+High effort · 585 trials per harness · 18 harnesses tied in the first resolution group · 0.1.19.
+
+| Bird · local trials | Passed | Total USD | Seconds/trial |
+|---|---:|---:|---:|
+| #32 · original six | 17/18 | 0.23658 | 191.5 |
+| #33 · same six | 15/18 | 0.20111 | 151.7 |
+| #33 · six additions | 9/18 | 0.57675 | 396.3 |
+| **#33 · all twelve** | 24/36 | 0.77786 | 274.0 |
+
+Candidate #33 lost ground on the original six tasks. The distributed code keeps #31 with an independently tested Git fix.
+
+[25 harnesses and task scores](campaign/twelve/leaderboard.md) · [Trends by benchmark](campaign/trends/README.md) · [Costs and method](campaign/twelve/README.md) · [36 attempts](campaign/twelve/trials.csv) · [Git fix](campaign/git-review/README.md) · [History and Office](campaign/README.md)
+
+<details><summary>Earlier measurements and diagnostics</summary>
+
 ## Terminal-Bench 2.1 · Six local tasks · #27 → #32
 
 Four repeated tasks with Qwen4-35B-A3B, high effort. 10/12 → 11/12. The cost rose from 0.10283 to 0.21588 USD. Two easier additions yielded 6/6, giving 17/18 overall. Local 70/30 index 93.64 → 84.29. The experimental candidate was held back. No official rank.
@@ -48,6 +73,8 @@ Code #21 covers 34/195 tasks. A dash means no comparable score. The chart keeps 
 [Document grading audit](campaign/../quality/audit/README.md)
 
 [Round 26 · numbered edit feedback](campaign/edits/README.md)
+
+</details>
 <!-- /bird-progress -->
 
 [Results and costs in French](resultats.md) · [Second Office series and native checks](quality/README.md) · [OfficeRL editing inputs](quality/officerl.md)

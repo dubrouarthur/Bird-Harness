@@ -12,6 +12,7 @@ from evolution import ROOT, matrix, paired, read
 from expansion import audit
 import repetitions
 from six_tasks import summary as panel32
+from twelve import summary as panel33, leaderboard
 
 REPO = ROOT.parents[1]
 QUALITY = ROOT.parent / "quality"
@@ -133,6 +134,17 @@ def run():
     repetitions.visual(prev_run, cur_run)
     ratio = f'{prev_run["wins"]}/12 → {cur_run["wins"]}/12'
     costs = f'{prev_run["cost"]:.5f} → {cur_run["cost"]:.5f} USD'
+    prior = panel33.read(panel33.baseline_path())
+    trial = panel33.read(panel33.HERE / "trials.csv")
+    generated = panel33.results(prior, trial)
+    for name, body in generated.items():
+        if (panel33.HERE / name).read_bytes() != body.encode():
+            raise ValueError(f"Stale panel output {name}")
+    v32, v33, new33, total33 = panel33.compare(prior, trial)
+    for artifact in ("README.md", "references/resources.md", "trials.csv", "progress.svg"):
+        if not (panel33.HERE / artifact).is_file():
+            raise ValueError(f"Missing series 33 file {artifact}")
+    (panel33.HERE / "leaderboard.md").write_text(leaderboard.detailed(trial))
     for path in ("README.md", "docs/fr.md", "bench/README.md", "bench/resultats.md",
                  "bench/quality/README.md", "bench/campaign/README.md"):
         target = REPO / path
@@ -165,7 +177,18 @@ def run():
                     "Indice local 70/30 de 93,64 à 84,29. Candidat gardé en évaluation. Aucun rang officiel.")
         control = ("Selection warnings in pytest, 8/36 → 36/36" if en else
                    "Avertissements de sélection dans pytest, 8/36 → 36/36")
-        text = [f"## Terminal-Bench 2.1 · {label32} · #27 → #32", "", overview, "",
+        text = leaderboard.short(en, link, v32, v33, new33, total33)
+        if path in ("README.md", "docs/fr.md"):
+            update(target, "\n".join(text).rstrip())
+            continue
+        if path == "bench/campaign/README.md":
+            text += ["![Qwen4-35B-A3B · 32 → 33](twelve/progress.svg)", "",
+                     "L’indice local 70/30 est renormalisé sur chaque paire, avec les tâches communes uniquement. "
+                     "Les valeurs de deux paires différentes ne se comparent pas directement.", ""]
+        else:
+            timeline = "Earlier measurements and diagnostics" if en else "Mesures et diagnostics précédents"
+            text += [f"<details><summary>{timeline}</summary>", ""]
+        text += [f"## Terminal-Bench 2.1 · {label32} · #27 → #32", "", overview, "",
                 f"[{links[0]}]({link}/six_tasks/README.md) · [CSV 32]({link}/six_tasks/trials.csv) · "
                 f"[{control}]({link}/six_tasks/selection/README.md) · [6 → 12 → 195]({link}/doubling.md)", ""]
         if path in {"README.md", "docs/fr.md", "bench/campaign/README.md"}:
@@ -232,6 +255,8 @@ def run():
         text += ["", f"[{audit_label}]({link}/../quality/audit/README.md)"]
         edits_label = "Round 26 · numbered edit feedback" if en else "Itération 26 · retour des lignes modifiées"
         text += ["", f"[{edits_label}]({link}/edits/README.md)"]
+        if target != ROOT / "README.md":
+            text += ["", "</details>"]
         update(target, "\n".join(text))
 
 

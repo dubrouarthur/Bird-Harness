@@ -1,6 +1,31 @@
 # Bird · création de documents, deuxième série
 
 <!-- bird-progress -->
+## Qwen4‑35B‑A3B · Classement et résultats
+
+**Bird 33 · 24/36 en local (66,7 %).** Copilot CLI, mini-swe-agent obtiennent chacun 29/36 sur les mêmes 12 tâches Terminal-Bench sous Harbor. Bird totalise 5 réussites de moins. Les environnements et les règles d’arrêt diffèrent. **Bird reste hors classement officiel.**
+
+| Harness Hub · 195 tâches | Meilleure valeur observée | Harnais |
+|---|---:|---|
+| Résolution | 61,86 % | Claude Code |
+| Global 70/30 | 93,08 | mini-swe-agent |
+| Coût par essai | 0,01945 USD | pi |
+
+Effort élevé · 585 essais par harnais · 18 ex æquo dans le premier groupe de résolution · 0.1.19.
+
+| Bird · essais locaux | Réussis | Total USD | Secondes/essai |
+|---|---:|---:|---:|
+| 32 · six communes | 17/18 | 0,23658 | 191,5 |
+| 33 · six communes | 15/18 | 0,20111 | 151,7 |
+| 33 · six ajouts | 9/18 | 0,57675 | 396,3 |
+| **33 · douze tâches** | 24/36 | 0,77786 | 274,0 |
+
+Le candidat 33 recule sur les six tâches communes. La version distribuée conserve la série 31 avec une correction Git testée séparément.
+
+[25 harnais et scores par tâche](../campaign/twelve/leaderboard.md) · [Courbes par benchmark](../campaign/trends/README.md) · [Coûts et méthode](../campaign/twelve/README.md) · [36 essais](../campaign/twelve/trials.csv) · [Correction Git](../campaign/git-review/README.md) · [Historique et bureautique](../campaign/README.md)
+
+<details><summary>Mesures et diagnostics précédents</summary>
+
 ## Terminal-Bench 2.1 · Six tâches en local · #27 → #32
 
 Sur quatre tâches communes avec Qwen4-35B-A3B en effort élevé, Bird passe de 10/12 à 11/12. Le coût augmente de 0.10283 à 0.21588 USD. Deux tâches plus faciles ajoutent 6/6, soit 17/18 au total. Indice local 70/30 de 93,64 à 84,29. Candidat gardé en évaluation. Aucun rang officiel.
@@ -48,6 +73,8 @@ Le panel de code #21 couvre 34/195 tâches. Un tiret indique une mesure non comp
 [Audit du barème documentaire](../campaign/../quality/audit/README.md)
 
 [Itération 26 · retour des lignes modifiées](../campaign/edits/README.md)
+
+</details>
 <!-- /bird-progress -->
 
 Huit briefs en français et anglais, trois essais indépendants par brief et par configuration. Les 48 fichiers ont été rouverts et convertis par LibreOffice, puis contrôlés avec pdftotext. Ils passent les contrôles de pagination attendue, de repères textuels et de limites de page. Ces mesures ne garantissent ni l’esthétique ni la compatibilité avec Microsoft Office. Les erreurs des fichiers natifs sont comptées même quand le PDF semble correct.

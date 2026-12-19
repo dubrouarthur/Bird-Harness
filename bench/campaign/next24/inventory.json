@@ -1,0 +1,386 @@
+{
+  "harness_hub": "https://huggingface.co/spaces/harness-hub/harness-leaderboard/raw/b440a1d965b6a02f991521321de96a6c56d5c76d/hlb/data/benchmarks.json",
+  "harness_hub_sha256": "e831d42e76e37a506683b833cb35b9a34341e9306c9d0caa955eb0bbbffde612",
+  "source_panel_sha256": "3f6d47018c9b62fa9542441d32091e75e2fa5ed74805022688b0f614c5ef836e",
+  "selection_sha256": "f9e192766c4975ab8adfe3e33d9251528fff8d0050f02306ad4dc27c0902e11e",
+  "benchmark_commit": "0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea",
+  "tasks_tree": "97b9dcec31f508557e81b2e69f7a5467f30ac473",
+  "network": "no-network",
+  "verifier": "separate",
+  "unique_compressed_layer_bytes": 3124047967,
+  "summed_compressed_layer_bytes": 11382724261,
+  "tasks": [
+    {
+      "task": "tomlkit-toml-table-converters",
+      "language": "python",
+      "prior_development": true,
+      "repository": "https://github.com/python-poetry/tomlkit",
+      "base": "dd05eebc8ed9e30fc6c223088a5a450cb54c1cab",
+      "task_tree": "4e6e9f70eae0a5172dac5ccf176afa114bdf1c65",
+      "task_sha256": "32faea943936aa014220ae1c98144cc0a88b29c45a9a1b53c02345b10b783c41",
+      "instruction_blob": "db0505449098d882ca8139ee211de69e1b1fc8e4",
+      "environment_tree": "43205bed1b994662e30b5849a92d369ac1c16e2b",
+      "dockerfile_blob": "4e4cd1a40459b4b43ae3f6fbe2cbb0ed4869fac1",
+      "verifier_tree": "35f9897d18414ebfbca37c0ff008cfb3688b6872",
+      "agent_s": 10800.0,
+      "collect_s": 300.0,
+      "verifier_s": 1800.0,
+      "agent_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "verifier_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "image": "public.ecr.aws/d3j8x8q7/swe-bench-202605:kh7ezsk4ze1jyjta967ypwnxhh83etpm-v1.1",
+      "digest": "sha256:0785d2c9caa62130352713828a2a98f85b991f87fa853bad7252546df9ff0eec",
+      "compressed_bytes": 838087746
+    },
+    {
+      "task": "mobly-grouped-test-barriers",
+      "language": "python",
+      "prior_development": true,
+      "repository": "https://github.com/google/mobly",
+      "base": "ec052921917ef201e73cc8e275dc91c5706b345f",
+      "task_tree": "628cfcc4f65b21f10119a40884a9851c0fb2c60f",
+      "task_sha256": "872d09f2629bd0cb136f1e5e85191559641266f88477e48cb7c5c96af862545a",
+      "instruction_blob": "64b3c918b68c4b983db7773a965a6ed175a7fb9e",
+      "environment_tree": "06e36f1ea947c46f5bb0d294953f900b912423e5",
+      "dockerfile_blob": "0f55cc2ad021822afc413d9ae527095404887980",
+      "verifier_tree": "ccaa539a034ec9e5aaa967ba61e3bfbfc61818cf",
+      "agent_s": 10800.0,
+      "collect_s": 300.0,
+      "verifier_s": 1800.0,
+      "agent_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "verifier_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "image": "public.ecr.aws/d3j8x8q7/swe-bench-202605:kh74b2m0tjfn59vq8btqrj774s821570-v1.1",
+      "digest": "sha256:e7f48723e4bf9244cbe5206fdcb204456383c31f43c5a16da98efadda057998f",
+      "compressed_bytes": 757488450
+    },
+    {
+      "task": "koota-deferred-mutation-buffer",
+      "language": "typescript",
+      "prior_development": false,
+      "repository": "https://github.com/pmndrs/koota",
+      "base": "31cbe9a1a26b3822a6c82ad50132508087cd24bc",
+      "task_tree": "54032e13108bce00de0467e8d13fceec418be21f",
+      "task_sha256": "0400378a79973f9cce02965ecdf35124fbbbc9a74fca1091d5993c0fe1e06aaa",
+      "instruction_blob": "cd1998ccd3292d7f4a4ffe6cd201e693cdcb44e8",
+      "environment_tree": "a2cbf620000344485516e5e9b6a2d747a9b8d0b3",
+      "dockerfile_blob": "b995336bc9e5f266473e7a7f8c558bcea2f68d8d",
+      "verifier_tree": "250bf25528c98368239183bf53418d6aeaf5c328",
+      "agent_s": 10800.0,
+      "collect_s": 300.0,
+      "verifier_s": 1800.0,
+      "agent_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "verifier_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "image": "public.ecr.aws/d3j8x8q7/swe-bench-202605:kh7evrvtwkk64hraqvefgx9ndd821j43-v1.1",
+      "digest": "sha256:8d481c02e44de36544646a2bbf154b8dc18fb823cc4f56901efef71d86e13fc4",
+      "compressed_bytes": 881967232
+    },
+    {
+      "task": "anko-typed-variable-bindings",
+      "language": "go",
+      "prior_development": false,
+      "repository": "https://github.com/mattn/anko",
+      "base": "3f269a72ff69398b1250c584171f32d12c0d8085",
+      "task_tree": "c98f91a9e65d5080829cc0d49eaf3c80314a12c9",
+      "task_sha256": "10e666616cddb0b75d2db407c5c89ea4b17a3284b5ad7c499a3305cc9483bcd1",
+      "instruction_blob": "f6da0dd773985b9b9f1aa5d8a785274f3e154f8c",
+      "environment_tree": "ccacac528a29a15052ee757020f1e350f3d0c842",
+      "dockerfile_blob": "d408574feaa18011e515bc4a9f17458b8fea5751",
+      "verifier_tree": "c535c050e638f375a7df2aa6009c2145ed645425",
+      "agent_s": 10800.0,
+      "collect_s": 300.0,
+      "verifier_s": 1800.0,
+      "agent_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "verifier_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "image": "public.ecr.aws/d3j8x8q7/swe-bench-202605:kh79betfed7ets4an20cr4j57182y9wt-v1.1",
+      "digest": "sha256:4fb704fd8dff600f6d028c20ae4aca5e1261968bb615bb41c01a111dd371255b",
+      "compressed_bytes": 785931047
+    },
+    {
+      "task": "true-myth-iterable-collection-combinators",
+      "language": "typescript",
+      "prior_development": false,
+      "repository": "https://github.com/true-myth/true-myth",
+      "base": "d8fbebc75de4991a32354518beff1abf628d0b07",
+      "task_tree": "1b5eaaef67be688edaa10e745c8999e2f79647cd",
+      "task_sha256": "6f14fd46d024f75ce87f34e91bbdf3cfede2fb96c4dce8948f5ab72698342b8e",
+      "instruction_blob": "d3a360be16eb133f1e630d9ccedf49b7e575ba9a",
+      "environment_tree": "0676d62a5c9144e7485ed7c6b73af4055868f6a0",
+      "dockerfile_blob": "1a1b0e4938aa62f1c64984aee235e912de564660",
+      "verifier_tree": "aa5a2a26f4da2eb458144e5675f3369b6eae01d9",
+      "agent_s": 10800.0,
+      "collect_s": 300.0,
+      "verifier_s": 1800.0,
+      "agent_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "verifier_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "image": "public.ecr.aws/d3j8x8q7/swe-bench-202605:kh74r2t7kdnt7h2efdk0hf5asx82zr0s-v1.1",
+      "digest": "sha256:7bdf0b71ad1b632b8be3f8befe0a5a584d2f185c154ba4fe7d3bbf2a6871d72b",
+      "compressed_bytes": 867427760
+    },
+    {
+      "task": "anko-default-function-arguments",
+      "language": "go",
+      "prior_development": false,
+      "repository": "https://github.com/mattn/anko",
+      "base": "9d2d84bb1564e9513287998c56ccf16c01c19008",
+      "task_tree": "97ee8faf04939427f56741694b02b5b1201d7f84",
+      "task_sha256": "aabbd5deb2aad2e820ba7592883cc9ccbe7a7f73c87e03eac903164fe3d03bd0",
+      "instruction_blob": "7a8969d0666c42b8db4ade36f021a08fb6a855c5",
+      "environment_tree": "44bcd6bf81ada6cec6a57661e63e4b7bc025287c",
+      "dockerfile_blob": "352c92327bcc112136dd1430f6317f4821c0494d",
+      "verifier_tree": "d8a6a75b2e1ff4e172ead283273e0bd56573705a",
+      "agent_s": 10800.0,
+      "collect_s": 300.0,
+      "verifier_s": 1800.0,
+      "agent_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "verifier_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "image": "public.ecr.aws/d3j8x8q7/swe-bench-202605:kh7fj3hc92zehtc8azrm32xzb182w9dr-v1.1",
+      "digest": "sha256:31c8dce39317314800d1200610475ba27b98c71350d524d25e7df71d80c5752a",
+      "compressed_bytes": 769437731
+    },
+    {
+      "task": "fd-deterministic-multi-key-sorting",
+      "language": "rust",
+      "prior_development": false,
+      "repository": "https://github.com/sharkdp/fd",
+      "base": "227883606023d62275fb48701aeac90f2b604143",
+      "task_tree": "11d2597a1f50bc94b9c47d4725f3bb22d6fef5a1",
+      "task_sha256": "85ed92e88c27e6b9d789cd35d05a17ba92c1cefbd93cea6800e256889fdf0714",
+      "instruction_blob": "693a4b00652c2d748626f1dc40047db7500038eb",
+      "environment_tree": "8a63a3c85a17c9a4460352c7e596f8a9a81c427d",
+      "dockerfile_blob": "9345a351ac3104bce6b5006fc8174d28d2a92927",
+      "verifier_tree": "b32b1847f0bc435179435163808bae6b50dd6561",
+      "agent_s": 10800.0,
+      "collect_s": 300.0,
+      "verifier_s": 1800.0,
+      "agent_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "verifier_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "image": "public.ecr.aws/d3j8x8q7/swe-bench-202605:kh79s1ny2ab454f8caet44rv5n82za06-v1.1",
+      "digest": "sha256:31c4201bbe4b79457ab34494b84767d417926e1cf9e8e24ac7d44d9a8e4bc538",
+      "compressed_bytes": 1013312119
+    },
+    {
+      "task": "kea-atomic-signal-selectors",
+      "language": "typescript",
+      "prior_development": false,
+      "repository": "https://github.com/keajs/kea.git",
+      "base": "6c7ebba57821989733a11d6f3888816658584d97",
+      "task_tree": "04e28b134e42de3fc10327cede7a60ee477e85dc",
+      "task_sha256": "e348f26d469643cf8bfd535e9d9f86c8c20f7e7169aeda515223874a9dea271c",
+      "instruction_blob": "645f76cec221d10416c0232feb21443655ffcb3c",
+      "environment_tree": "64d27daf4b9eca2b6a72c913a2717471109f0da5",
+      "dockerfile_blob": "13bde6f047c8dff40e1fa962e4029f39bcc2c84f",
+      "verifier_tree": "97dd191c7e42b567f47fe7063dbd507c467fe613",
+      "agent_s": 10800.0,
+      "collect_s": 300.0,
+      "verifier_s": 1800.0,
+      "agent_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "verifier_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "image": "public.ecr.aws/d3j8x8q7/swe-bench-202605:kh7anwezzyc0zgk160c9peh13n82r12z-v1.1",
+      "digest": "sha256:2a3e673e71b0516d27fa3a93f094633d606f5aa6fdcb01521334cafaacd47f24",
+      "compressed_bytes": 818797830
+    },
+    {
+      "task": "opa-rego-rule-profiling",
+      "language": "go",
+      "prior_development": false,
+      "repository": "https://github.com/open-policy-agent/opa",
+      "base": "1ac64ef1a57a531c2723c59848890b88e816d777",
+      "task_tree": "8b2404d7a077a1a3323cf82086af57d9edd93029",
+      "task_sha256": "1584034120b0c598b342c56f1a88c95ca2d7d16be64e2e790ce229a6055a2c28",
+      "instruction_blob": "97f590fddf887e7477c684c608aec55e98d921c1",
+      "environment_tree": "891792185a44a51ba42e86f8a7fb3a881659dc52",
+      "dockerfile_blob": "20427fb9ed0c3dc8b615d84d1b901a73084474a5",
+      "verifier_tree": "8f45ed48142c9e013ea28255734ea72bb5a3c9fe",
+      "agent_s": 10800.0,
+      "collect_s": 300.0,
+      "verifier_s": 1800.0,
+      "agent_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "verifier_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "image": "public.ecr.aws/d3j8x8q7/swe-bench-202605:kh78zjag0xnxppgym5v4sshav982y8s4-v1.1",
+      "digest": "sha256:997efc73fe63e1d5e9ba2124b56c7320d30124eb7b4fe5eb2b8995825823457f",
+      "compressed_bytes": 2092627585
+    },
+    {
+      "task": "adaptix-name-mapping-aliases",
+      "language": "python",
+      "prior_development": false,
+      "repository": "https://github.com/reagento/adaptix",
+      "base": "a691069fcadf9131e5f7a5a130a022dc678f3e1d",
+      "task_tree": "89b4649c05577494857b71143e3bd63fcd624f98",
+      "task_sha256": "ec03c8bc5fd8ba4d86188d4b92681c4454bb90376ac4af1fdfda6353f9201b3f",
+      "instruction_blob": "306d029f690191a27613f78700bbdf8915463dce",
+      "environment_tree": "7b0b32faa2f4285712f3872068d4e597ccb71337",
+      "dockerfile_blob": "100241754b4782c831f1c7623506222948389a7e",
+      "verifier_tree": "b76023e088cb6e3096b01c52b40fa297afa7c477",
+      "agent_s": 10800.0,
+      "collect_s": 300.0,
+      "verifier_s": 1800.0,
+      "agent_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "verifier_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "image": "public.ecr.aws/d3j8x8q7/swe-bench-202605:kh73dq4n55jdxasppe6jjmth4183d47n-v1.1",
+      "digest": "sha256:528654670f3c591e6491fc6fa01a0b8905bc8dee1b0557c5e76231bcc206f8fe",
+      "compressed_bytes": 788210390
+    },
+    {
+      "task": "valibot-recursive-schema-composition",
+      "language": "typescript",
+      "prior_development": false,
+      "repository": "https://github.com/open-circle/valibot",
+      "base": "50016c77c808f9ca80391cf1abc96cc5416cf57d",
+      "task_tree": "e4c88cc23dfcce78c547d94b309a285b65f1f716",
+      "task_sha256": "27352c4acdc59454a2f791e5c46c063d6a75195bb7bfd0f999883adb38c5fe4f",
+      "instruction_blob": "16b5f00c03d80def811f985c42d2423f0946793a",
+      "environment_tree": "6ac4c3642acc753563db974acd92c41bb1a8bd69",
+      "dockerfile_blob": "1c678899ec20c63e7cebdb0eeb164f7b8df56e5c",
+      "verifier_tree": "e9237e7b94deaccb78cbbde1deeffc45383a00a5",
+      "agent_s": 10800.0,
+      "collect_s": 300.0,
+      "verifier_s": 1800.0,
+      "agent_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "verifier_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "image": "public.ecr.aws/d3j8x8q7/swe-bench-202605:kh77krxpg096a66tm8s8ztcarn82zzyv-v1.1",
+      "digest": "sha256:a52ea332702ee2470bf584a9d07be8064466c110f16230242ba6863b62c7154d",
+      "compressed_bytes": 982450218
+    },
+    {
+      "task": "scriggo-method-declarations",
+      "language": "go",
+      "prior_development": false,
+      "repository": "https://github.com/open2b/scriggo",
+      "base": "11703bb5e02cca28d08fe83ac9a4bdd2e087235e",
+      "task_tree": "29e3949603c67633628164a66b3cbf914fd7d963",
+      "task_sha256": "7f71f38eb753f72a55b6c3d89d4b0ba6612fbc3873f936009276248f2c53766e",
+      "instruction_blob": "7f7e25bb433c515f57db145f73159de00db3644f",
+      "environment_tree": "3264378f635601b12ca808e93f717efc7c0c7871",
+      "dockerfile_blob": "90e70c052114af83861889d5416952a97c28779b",
+      "verifier_tree": "7ae254451e7ec47dc9807b0b95151ae92eb619da",
+      "agent_s": 10800.0,
+      "collect_s": 300.0,
+      "verifier_s": 1800.0,
+      "agent_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "verifier_environment": {
+        "cpus": 2,
+        "memory_mb": 8192,
+        "storage_mb": 20480,
+        "build_timeout_sec": 1800.0
+      },
+      "image": "public.ecr.aws/d3j8x8q7/swe-bench-202605:kh7adk413brr6nnvzntz1qvb51833me1-v1.1",
+      "digest": "sha256:9f1218d6e40fbebdf618e96a6422090142cedee3236b99d892e0cec694077d02",
+      "compressed_bytes": 786986153
+    }
+  ]
+}

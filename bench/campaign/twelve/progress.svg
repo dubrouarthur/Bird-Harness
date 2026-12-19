@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="676" viewBox="0 0 960 676" role="img" aria-labelledby="title description">
+<title id="title">Bird sur Terminal-Bench 2.1 · Qwen4-35B-A3B</title>
+<desc id="description">Sur les six tâches communes, Bird passe de 17 à 15 réussites sur 18. Le coût par réussite passe de 0,01392 à 0,01341 USD. La série 33 réussit 9 essais sur les 18 ajoutés, soit 24 sur 36 au total.</desc>
+<g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="960" height="676" rx="18" fill="#F2F6FA"/>
+<text x="30" y="39" font-size="25" fill="#132D45" font-weight="bold" text-anchor="start">Terminal-Bench 2.1</text>
+<text x="930" y="37" font-size="16" fill="#456076" font-weight="normal" text-anchor="end">Qwen4-35B-A3B   /   Effort élevé</text>
+<text x="30" y="69" font-size="16" fill="#456076" font-weight="normal" text-anchor="start">Six tâches communes aux séries 32 et 33, trois essais par tâche</text>
+<rect x="18" y="88" width="924" height="188" rx="14" fill="#FFFFFF"/>
+<text x="35" y="117" font-size="14" fill="#456076" font-weight="bold" text-anchor="start">Série</text>
+<text x="116" y="117" font-size="14" fill="#456076" font-weight="bold" text-anchor="start">Essais réussis</text>
+<text x="681" y="117" font-size="14" fill="#456076" font-weight="bold" text-anchor="end">USD par réussite</text>
+<text x="805" y="117" font-size="14" fill="#456076" font-weight="bold" text-anchor="end">Appels</text>
+<text x="920" y="117" font-size="14" fill="#456076" font-weight="bold" text-anchor="end">s / essai</text>
+<text x="35" y="157" font-size="18" fill="#345BA3" font-weight="bold" text-anchor="start">#32</text>
+<rect x="116" y="141" width="236" height="18" rx="5" fill="#E4EBF3"/>
+<rect x="116" y="141" width="222.89" height="18" rx="5" fill="#345BA3"/>
+<text x="369" y="157" font-size="17" fill="#345BA3" font-weight="bold" text-anchor="start">17/18</text>
+<text x="524" y="157" font-size="16" fill="#132D45" font-weight="normal" text-anchor="end">94,4 %</text>
+<text x="681" y="157" font-size="17" fill="#132D45" font-weight="normal" text-anchor="end">0,01392</text>
+<text x="805" y="157" font-size="17" fill="#132D45" font-weight="normal" text-anchor="end">615</text>
+<text x="920" y="157" font-size="17" fill="#132D45" font-weight="normal" text-anchor="end">191,5</text>
+<text x="35" y="201" font-size="18" fill="#006A59" font-weight="bold" text-anchor="start">#33</text>
+<rect x="116" y="185" width="236" height="18" rx="5" fill="#E4EBF3"/>
+<rect x="116" y="185" width="196.67" height="18" rx="5" fill="#006A59"/>
+<text x="369" y="201" font-size="17" fill="#006A59" font-weight="bold" text-anchor="start">15/18</text>
+<text x="524" y="201" font-size="16" fill="#132D45" font-weight="normal" text-anchor="end">83,3 %</text>
+<text x="681" y="201" font-size="17" fill="#132D45" font-weight="normal" text-anchor="end">0,01341</text>
+<text x="805" y="201" font-size="17" fill="#132D45" font-weight="normal" text-anchor="end">363</text>
+<text x="920" y="201" font-size="17" fill="#132D45" font-weight="normal" text-anchor="end">151,7</text>
+<rect x="35" y="223" width="885" height="1" rx="0" fill="#CEDBE6"/>
+<text x="35" y="254" font-size="16" fill="#132D45" font-weight="bold" text-anchor="start">Écart de réussite  −11,1 points</text>
+<text x="920" y="254" font-size="15" fill="#456076" font-weight="normal" text-anchor="end">Intervalle descriptif à 95 %   −33,3 à 0,0 points</text>
+<rect x="18" y="290" width="455" height="266" rx="14" fill="#FFFFFF"/>
+<rect x="487" y="290" width="455" height="266" rx="14" fill="#FFFFFF"/>
+<text x="35" y="324" font-size="17" fill="#132D45" font-weight="bold" text-anchor="start">Six tâches communes</text>
+<text x="303" y="324" font-size="15" fill="#345BA3" font-weight="bold" text-anchor="middle">#32</text>
+<text x="418" y="324" font-size="15" fill="#006A59" font-weight="bold" text-anchor="middle">#33</text>
+<text x="505" y="324" font-size="17" fill="#132D45" font-weight="bold" text-anchor="start">Six tâches ajoutées</text>
+<text x="888" y="324" font-size="15" fill="#006A59" font-weight="bold" text-anchor="middle">#33</text>
+<text x="35" y="363" font-size="15" fill="#132D45" font-weight="normal" text-anchor="start">Annulation asynchrone</text>
+<rect x="271" y="349" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="294" y="349" width="19" height="18" rx="4" fill="#E4EBF3"/>
+<text x="303.5" y="363" font-size="15" fill="#132D45" font-weight="bold" text-anchor="middle">×</text>
+<rect x="317" y="349" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="386" y="349" width="19" height="18" rx="4" fill="#E4EBF3"/>
+<text x="395.5" y="363" font-size="15" fill="#132D45" font-weight="bold" text-anchor="middle">×</text>
+<rect x="409" y="349" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="432" y="349" width="19" height="18" rx="4" fill="#006A59"/>
+<text x="505" y="363" font-size="15" fill="#132D45" font-weight="normal" text-anchor="start">Ajustement de spectres</text>
+<rect x="856" y="349" width="19" height="18" rx="4" fill="#E4EBF3"/>
+<text x="865.5" y="363" font-size="15" fill="#132D45" font-weight="bold" text-anchor="middle">×</text>
+<rect x="879" y="349" width="19" height="18" rx="4" fill="#E4EBF3"/>
+<text x="888.5" y="363" font-size="15" fill="#132D45" font-weight="bold" text-anchor="middle">×</text>
+<rect x="902" y="349" width="19" height="18" rx="4" fill="#E4EBF3"/>
+<text x="911.5" y="363" font-size="15" fill="#132D45" font-weight="bold" text-anchor="middle">×</text>
+<text x="35" y="397" font-size="15" fill="#132D45" font-weight="normal" text-anchor="start">Planning sous contraintes</text>
+<rect x="271" y="383" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="294" y="383" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="317" y="383" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="386" y="383" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="409" y="383" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="432" y="383" width="19" height="18" rx="4" fill="#006A59"/>
+<text x="505" y="397" font-size="15" fill="#132D45" font-weight="normal" text-anchor="start">Fusion de modifications</text>
+<rect x="856" y="383" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="879" y="383" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="902" y="383" width="19" height="18" rx="4" fill="#006A59"/>
+<text x="35" y="431" font-size="15" fill="#132D45" font-weight="normal" text-anchor="start">Requête SPARQL</text>
+<rect x="271" y="417" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="294" y="417" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="317" y="417" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="386" y="417" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="409" y="417" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="432" y="417" width="19" height="18" rx="4" fill="#006A59"/>
+<text x="505" y="431" font-size="15" fill="#132D45" font-weight="normal" text-anchor="start">Échecs et expressions régulières</text>
+<rect x="856" y="417" width="19" height="18" rx="4" fill="#E4EBF3"/>
+<text x="865.5" y="431" font-size="15" fill="#132D45" font-weight="bold" text-anchor="middle">×</text>
+<rect x="879" y="417" width="19" height="18" rx="4" fill="#E4EBF3"/>
+<text x="888.5" y="431" font-size="15" fill="#132D45" font-weight="bold" text-anchor="middle">×</text>
+<rect x="902" y="417" width="19" height="18" rx="4" fill="#E4EBF3"/>
+<text x="911.5" y="431" font-size="15" fill="#132D45" font-weight="bold" text-anchor="middle">×</text>
+<text x="35" y="465" font-size="15" fill="#132D45" font-weight="normal" text-anchor="start">Base SQLite tronquée</text>
+<rect x="271" y="451" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="294" y="451" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="317" y="451" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="386" y="451" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="409" y="451" width="19" height="18" rx="4" fill="#E4EBF3"/>
+<text x="418.5" y="465" font-size="15" fill="#132D45" font-weight="bold" text-anchor="middle">×</text>
+<rect x="432" y="451" width="19" height="18" rx="4" fill="#E4EBF3"/>
+<text x="441.5" y="465" font-size="15" fill="#132D45" font-weight="bold" text-anchor="middle">×</text>
+<text x="505" y="465" font-size="15" fill="#132D45" font-weight="normal" text-anchor="start">Composition LaTeX</text>
+<rect x="856" y="451" width="19" height="18" rx="4" fill="#E4EBF3"/>
+<text x="865.5" y="465" font-size="15" fill="#132D45" font-weight="bold" text-anchor="middle">×</text>
+<rect x="879" y="451" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="902" y="451" width="19" height="18" rx="4" fill="#E4EBF3"/>
+<text x="911.5" y="465" font-size="15" fill="#132D45" font-weight="bold" text-anchor="middle">×</text>
+<text x="35" y="499" font-size="15" fill="#132D45" font-weight="normal" text-anchor="start">Filtrage de journaux</text>
+<rect x="271" y="485" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="294" y="485" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="317" y="485" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="386" y="485" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="409" y="485" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="432" y="485" width="19" height="18" rx="4" fill="#006A59"/>
+<text x="505" y="499" font-size="15" fill="#132D45" font-weight="normal" text-anchor="start">Valeur propre maximale</text>
+<rect x="856" y="485" width="19" height="18" rx="4" fill="#E4EBF3"/>
+<text x="865.5" y="499" font-size="15" fill="#132D45" font-weight="bold" text-anchor="middle">×</text>
+<rect x="879" y="485" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="902" y="485" width="19" height="18" rx="4" fill="#006A59"/>
+<text x="35" y="533" font-size="15" fill="#132D45" font-weight="normal" text-anchor="start">Synthèse par date</text>
+<rect x="271" y="519" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="294" y="519" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="317" y="519" width="19" height="18" rx="4" fill="#345BA3"/>
+<rect x="386" y="519" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="409" y="519" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="432" y="519" width="19" height="18" rx="4" fill="#006A59"/>
+<text x="505" y="533" font-size="15" fill="#132D45" font-weight="normal" text-anchor="start">Programme C et Python</text>
+<rect x="856" y="519" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="879" y="519" width="19" height="18" rx="4" fill="#006A59"/>
+<rect x="902" y="519" width="19" height="18" rx="4" fill="#006A59"/>
+<text x="30" y="580" font-size="14" fill="#456076" font-weight="normal" text-anchor="start">Une case par essai, dans l’ordre des tentatives. Une croix indique un échec.</text>
+<rect x="18" y="597" width="924" height="61" rx="11" fill="#132D45"/>
+<text x="35" y="634" font-size="17" fill="#FFFFFF" font-weight="bold" text-anchor="start">Série 33   ·   9/18 sur les ajouts   ·   24/36 au total</text>
+<text x="923" y="634" font-size="14" fill="#DDEAF6" font-weight="normal" text-anchor="end">Mesures locales sans classement officiel</text>
+</g></svg>

@@ -34,7 +34,7 @@ L’indice relatif local donne **93,64 en série 27 et 84,29 en série 32**. Le 
 
 La série 32 gagne un essai SPARQL. Le coût augmente de 0,11305 USD sur les quatre tâches communes. L’annulation asynchrone absorbe à elle seule 272 des 576 appels et 0,10310 USD. Son deuxième essai atteint la limite de 900 s après 109 appels. La sortie du minuteur est enregistrée à 900,014 s. Les fichiers disponibles échouent aux tests. L’essai et son coût restent dans le calcul, sans relance. Les 17 autres essais terminent par une réponse et réussissent les contrôles.
 
-La baisse de l’indice coût et qualité empêche de promouvoir le candidat tel quel. L’essai suivant doit conserver la capacité de travailler longtemps sur une correction utile tout en réduisant les vérifications répétitives. Le [plan des prochains panels](../doubling.md) fixe les six ajouts avant les nouveaux essais. Le client distribué reste en série 31.
+La baisse de l’indice coût et qualité empêche de promouvoir le candidat tel quel. L’essai suivant doit conserver la capacité de travailler longtemps sur une correction utile tout en réduisant les vérifications répétitives. Le [plan des prochains panels](../doubling.md) fixe les six ajouts avant les nouveaux essais. Au terme de la série 32, le client distribué restait en série 31.
 
 ## Ce que mesure le test
 

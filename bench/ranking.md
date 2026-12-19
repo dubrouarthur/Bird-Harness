@@ -2,7 +2,7 @@
 
 This audit uses the [Harness Leaderboard](https://huggingface.co/spaces/harness-hub/harness-leaderboard) by Joel Niklaus and Younes Belkada, release **0.1.19**, published 18 December 2026. All scores below are public reference measurements by the leaderboard authors. Bird has no entry in this release.
 
-The accompanying [CSV](harness-hub-0.1.19.csv) contains 25 harnesses for each of seven model and reasoning settings, plus 25 rows for the published aggregate. Its source is the [public API](https://harness-hub-harness-leaderboard.hf.space/api/index), generated 19 December 2026 at 13:35:22 UTC. The [frozen results](https://huggingface.co/buckets/harness-hub/harness-leaderboard/tree/releases/v0.1.19/20261218T151346Z) retain the individual reference verdicts. The [implementation](https://huggingface.co/spaces/harness-hub/harness-leaderboard/tree/b440a1d965b6a02f991521321de96a6c56d5c76d) is pinned at b440a1d965b6a02f991521321de96a6c56d5c76d.
+The accompanying [CSV](harness-hub-0.1.19.csv) contains 25 harnesses for each of seven model and reasoning settings, plus 25 rows for the published aggregate. Its source is the [public API](https://harness-hub-harness-leaderboard.hf.space/api/index), generated 19 December 2026 at 20:37:54 UTC. The [Qwen table](campaign/twelve/leaderboard.md) separates the full ranking from the 12-task comparison. The [frozen results](https://huggingface.co/buckets/harness-hub/harness-leaderboard/tree/releases/v0.1.19/20261218T151346Z) retain the individual reference verdicts. The [implementation](https://huggingface.co/spaces/harness-hub/harness-leaderboard/tree/b440a1d965b6a02f991521321de96a6c56d5c76d) is pinned at b440a1d965b6a02f991521321de96a6c56d5c76d.
 
 ## Targets for a controlled replication
 

@@ -1,0 +1,4 @@
+panel,tasks,harnesses,trials_per_harness,passes,trials,mean_pct,median_passes,minimum,maximum,leaders,claude_code
+original_6,6,25,18,387,450,86.000000,15,12,18,copilot-cli|mini-swe-agent|zcode,15
+additional_6,6,25,18,229,450,50.888889,9,6,12,bionic|codex|fx,7
+all_12,12,25,36,616,900,68.444444,25,18,29,copilot-cli|mini-swe-agent,22

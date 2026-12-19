@@ -1,0 +1,13 @@
+first_panel_size,benchmark,stratum,task
+24,deep-swe,python,tomlkit-toml-table-converters
+24,deep-swe,python,mobly-grouped-test-barriers
+24,deep-swe,typescript,koota-deferred-mutation-buffer
+24,deep-swe,go,anko-typed-variable-bindings
+24,deep-swe,typescript,true-myth-iterable-collection-combinators
+24,deep-swe,go,anko-default-function-arguments
+24,deep-swe,rust,fd-deterministic-multi-key-sorting
+24,deep-swe,typescript,kea-atomic-signal-selectors
+24,deep-swe,go,opa-rego-rule-profiling
+24,deep-swe,python,adaptix-name-mapping-aliases
+24,deep-swe,typescript,valibot-recursive-schema-composition
+24,deep-swe,go,scriggo-method-declarations

@@ -1,0 +1,9 @@
+task,cli_exit,pages,original_passed,original_total,original_failed,pdf_passed,pdf_total,pptx_v2_passed,pptx_v2_total
+slides-lighthouse,0,1,16,16,,4,4,17,17
+slides-repairs,0,1,20,20,,4,4,22,22
+slides-reuse,0,3,18,18,,4,4,19,19
+slides-briefing,0,2,7,8,title_scale,4,4,12,12
+word-briefing,0,2,8,8,,4,4,,
+word-minutes,0,1,10,10,,4,4,,
+word-policy,0,3,10,10,,4,4,,
+word-sourcing,0,1,10,10,,4,4,,
