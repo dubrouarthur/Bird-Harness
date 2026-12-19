@@ -32,6 +32,10 @@ Recalculer le suivi avec `python -B publish_results.py` depuis ce dossier.
 
 Une tâche correspond à une demande distincte. Un essai correspond à une exécution sur cette demande. Les redémarrages et les appels au modèle restent dans le même essai. Bird n’a pas de rang dans Harness Leaderboard 0.1.19.
 
+## Versions évaluées et version distribuée
+
+La branche principale conserve le moteur de 1da7f30. Les candidats 20 et [21](https://github.com/dubrouarthur/Bird-Harness/tree/2aa1d6956af362ad4e7b0d86b20b6e64d6e7781b) sont des expériences. Leurs mesures sont conservées même quand les résultats reculent.
+
 ## Ce que les essais ont changé
 
 Le [candidat 20](https://github.com/dubrouarthur/Bird-Harness/tree/34121b67c39f3e5243f89580ce9c8f3da416a1d4) a ajouté un rappel sur les dernières commandes disponibles et une tentative supplémentaire après deux sorties vides à la limite du modèle. La troisième tentative échoue sur les trois cas concernés. Elle est retirée du candidat suivant. La baisse sur le panel fixe provient de `largest-eigenval`. Une exécution par tâche ne permet pas de l’attribuer à un changement précis.
