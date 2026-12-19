@@ -1,13 +1,13 @@
 # Bird Harness · résultats du 19 décembre 2026
 
 <!-- bird-progress -->
-## Résultats locaux · Qwen4-35B-A3B · #20
+## Résultats locaux · Qwen4-35B-A3B · #21
 
-![Périmètres fixes · Code 7/18 · Office 13/24](campaign/progress.svg)
+![Périmètres fixes · Code #20 7/18 · Office #21 12/24](campaign/progress.svg)
 
-21/195 tâches de code abordées dans cette série. Le graphique conserve les 18 mêmes tâches de terminal et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.
+Le panel de code #20 couvre 35/195 tâches. Un tiret indique une mesure non comparable ou en attente. Le graphique conserve les 18 mêmes tâches de terminal et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.
 
-[Essais, coûts et évolution](campaign/README.md) · [CSV](campaign/round20.csv)
+[Essais, coûts et évolution](campaign/README.md) · [Code CSV](campaign/round20.csv) · [Office](campaign/../quality/round21/README.md)
 <!-- /bird-progress -->
 
 ## Première extension à 20 tâches distinctes

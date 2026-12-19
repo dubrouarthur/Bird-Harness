@@ -1,16 +1,17 @@
 # Couverture de Bird sur Qwen4‑35B‑A3B
 
 <!-- bird-progress -->
-## Résultats locaux · Qwen4-35B-A3B · #20
+## Résultats locaux · Qwen4-35B-A3B · #21
 
-![Périmètres fixes · Code 7/18 · Office 13/24](./progress.svg)
+![Périmètres fixes · Code #20 7/18 · Office #21 12/24](./progress.svg)
 
-21/195 tâches de code abordées dans cette série. Le graphique conserve les 18 mêmes tâches de terminal et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.
+Le panel de code #20 couvre 35/195 tâches. Un tiret indique une mesure non comparable ou en attente. Le graphique conserve les 18 mêmes tâches de terminal et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.
 
 | Série | Code | PPTX | Word | Office | USD / fichier tenté | Office 70/30 |
 |---|---:|---:|---:|---:|---:|---:|
-| Base | 8/18 | 8/12 | 6/12 | 14/24 | 0.002398 | 100.00 |
-| #20 | 7/18 | 7/12 | 6/12 | 13/24 | 0.002705 | 91.60 |
+| Base | 8/18 | 8/12 | 6/12 | 14/24 | 0.002398 | 96.95 |
+| #20 | 7/18 | 7/12 | 6/12 | 13/24 | 0.002705 | 88.90 |
+| #21 | — | 5/12 | 7/12 | 12/24 | 0.002154 | 90.00 |
 
 La référence du code est 67378cc et celle des documents est la série 2 standard. L’indice Office relatif additionne 70 × taux de réussite / meilleur taux et 30 × coût minimal / coût par essai. Il varie avec les séries incluses. Les contrôles natifs déterminent le score. Les PDF sont vérifiés séparément. Le temps local varie avec la charge. Une seule exécution de code par tâche ne permet pas de conclure à un gain général.
 
@@ -18,7 +19,7 @@ La référence du code est 67378cc et celle des documents est la série 2 standa
 
 [Essais de code](round20.csv) · [Fichiers Office](../quality/round20/README.md)
 
-21/195 tâches abordées. 8/21 essais de code réussis avec vérification locale, 0 diagnostics hors score et 0 incidents techniques. Coût des deux séries publiées, réserves incluses, 0.34350 USD. Tests annexes exclus.
+35/195 tâches abordées. 11/26 essais de code réussis avec vérification locale, 11 diagnostics hors score et 1 incidents techniques. Coût des deux séries publiées, réserves incluses, 0.62064 USD. Tests annexes exclus.
 
 | Version | Réussites | Taux | Sorties vides | USD / essai | USD / réussite | s / essai | Appels / essai | Jetons / essai |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -26,6 +27,10 @@ La référence du code est 67378cc et celle des documents est la série 2 standa
 | #20 | 7/18 | 38,9 % | 5 | 0,01439 | 0,03700 | 248,2 | 24,4 | 274 477 |
 
 Évolution sur les 18 tâches fixes de code, -5.6 points. Gains sur aucune tâche. Reculs sur largest-eigenval. Test exact de McNemar bilatéral, p = 1.000.
+
+### Itération 21 · Office
+
+[Essais, coût et limites](../quality/round21/README.md). Aucune note sur les 18 tâches fixes dans cette ligne.
 
 Recalculer le suivi avec `python -B publish_results.py` depuis ce dossier.
 <!-- /bird-progress -->
@@ -36,11 +41,27 @@ Une tâche correspond à une demande distincte. Un essai correspond à une exéc
 
 La branche principale conserve le moteur de 1da7f30. Les candidats 20 et [21](https://github.com/dubrouarthur/Bird-Harness/tree/2aa1d6956af362ad4e7b0d86b20b6e64d6e7781b) sont des expériences. Leurs mesures sont conservées même quand les résultats reculent.
 
+[Limites observées chez les meilleurs harnais, 2 340 essais publics et test de sorties longues](limits.md)
+
 ## Ce que les essais ont changé
 
 Le [candidat 20](https://github.com/dubrouarthur/Bird-Harness/tree/34121b67c39f3e5243f89580ce9c8f3da416a1d4) a ajouté un rappel sur les dernières commandes disponibles et une tentative supplémentaire après deux sorties vides à la limite du modèle. La troisième tentative échoue sur les trois cas concernés. Elle est retirée du candidat suivant. La baisse sur le panel fixe provient de `largest-eigenval`. Une exécution par tâche ne permet pas de l’attribuer à un changement précis.
 
 Les extensions utilisent les mêmes limites. Les tests publics s’exécutent contre un instantané figé dans des conteneurs adaptés au mode hors ligne. Les images diffèrent des images officielles. La compilation de pMARS utilise des sources déjà présentes dans le conteneur. Les différences de dépendances peuvent influer sur les résultats. Les demandes DeepSWE servent uniquement à vérifier le transfert de changements Git. Leurs tests de base et nos sondes fonctionnelles ne donnent aucun point de classement.
+
+## Comment comparer les modifications séparément
+
+| Mesure locale | Avant | Candidat | Portée du test |
+|---|---:|---:|---|
+| Contenu et chemin du commit | 15/17 | 17/17 | Chemin et texte à vérifier fournis explicitement |
+| Position ou indication de troncature après édition | 2/6 | 6/6 | Fragments numérotés et plafonnés à 800 caractères |
+| Retour de texte voisin sur ces six cas | 2 | 0 | Deux refus d’édition |
+| Exactitude du fichier après édition | 6/6 | 6/6 | Comparaison du contenu final |
+| Commande de 60 s admissible dans les cas simulés | 0/4 | 4/4 | Tour de 420 s, démarrage après 144,6 à 275 s |
+
+Le test Git avec contrat donne au contrôleur une contrainte structurée. Sans celle-ci, 2 faux positifs persistent et le résultat est 15/17. Le scénario de branche divergente utilise un message de commit distinct pour éviter deux commits identiques dans la même seconde. Les essais de temps simulent une horloge et ne mesurent pas la latence du modèle. La durée réservée passe de 310 à 70 secondes pour la commande par défaut, marge incluse. Les délais explicitement demandés et les autres exécuteurs restent inchangés.
+
+Ces mesures portent sur les outils. Une amélioration sur une de ces lignes ne vaut pas une tâche de programmation résolue. Les changements de consigne Office et de reprise sont évalués séparément. Les données de ces essais ne constituent pas une annonce de mise en production.
 
 ## Référence historique du 19 décembre 2026
 

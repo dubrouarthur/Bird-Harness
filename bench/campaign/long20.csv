@@ -1,0 +1,4 @@
+task,attempt,candidate,model,effort,protocol,verdict,stop,calls,prompt_tokens,output_tokens,usd_with_reserves,seconds
+circuit-fibsqrt,1,347aeacba3ccf43b7e03c0dc916714f94707840bbac19a0ad0b9bae70fa085ad,Qwen4-35B-A3B,high,local-development-48-long-49152,fail,empty_output,5,22296,120000,0.03648928,1274.5
+regex-chess,1,347aeacba3ccf43b7e03c0dc916714f94707840bbac19a0ad0b9bae70fa085ad,Qwen4-35B-A3B,high,local-development-48-long-49152,fail,empty_output,4,9921,120000,0.03623582,1257.5
+write-compressor,1,347aeacba3ccf43b7e03c0dc916714f94707840bbac19a0ad0b9bae70fa085ad,Qwen4-35B-A3B,high,local-development-48-long-49152,fail,answer,48,485509,85349,0.03101597,681.8

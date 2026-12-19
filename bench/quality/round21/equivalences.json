@@ -1,0 +1,14 @@
+[
+  {
+    "trial": "base-word-minutes-2",
+    "criterion": "approval_en",
+    "before": false,
+    "after": true
+  },
+  {
+    "trial": "base-word-minutes-3",
+    "criterion": "approval_en",
+    "before": false,
+    "after": true
+  }
+]

@@ -39,7 +39,11 @@ def chart(data):
     for i, (name, c, o) in enumerate(data):
         y = 81 + i * 94
         svg.append(f'<text x="24" y="{y+16}" font-weight="700">{name}</text>')
-        for label, good, n, color in (("Code", c["passed"], 18, "#2358ad"), ("Office", o["passed"], 24, "#007462")):
+        for label, good, n, color in (("Code", c["passed"] if c else None, 18, "#2358ad"), ("Office", o["passed"], 24, "#007462")):
+            if good is None:
+                svg.append(f'<text x="161" y="{y}">Code</text><text x="776" y="{y}" text-anchor="end">—</text>')
+                y += 33
+                continue
             svg.extend([f'<text x="161" y="{y}">{label}</text>',
                         f'<rect x="236" y="{y-15}" width="390" height="17" rx="4" fill="#dbe4ed"/>',
                         f'<rect x="236" y="{y-15}" width="{390*good/n:.2f}" height="17" rx="4" fill="{color}"/>',
@@ -97,13 +101,27 @@ def run():
                         f'Reculs sur {", ".join(pair["losses"]) or "aucune tâche"}. '
                         f'Test exact de McNemar bilatéral, p = {pair["p"]:.3f}.', ''])
         prev = records
+    # Report completed Office runs even if their terminal protocol is different or still open.
+    for folder in sorted(QUALITY.glob("round[0-9][0-9]")):
+        name = "#" + folder.name[5:]
+        if any(r[0] == name for r in rows):
+            continue
+        doc = office(folder)
+        if doc["keys"] != docs["keys"]:
+            raise ValueError("Office tasks changed")
+        rows.append((name, None, doc))
+        details.extend([f'### Itération {name[1:]} · Office', '',
+                        f'[Essais, coût et limites](../quality/{folder.name}/README.md). '
+                        'Aucune note sur les 18 tâches fixes dans cette ligne.', ''])
     chart(rows)
     lines = ["| Série | Code | PPTX | Word | Office | USD / fichier tenté | Office 70/30 |",
              "|---|---:|---:|---:|---:|---:|---:|"]
     for name, c, o in rows:
         index = 70 * o["passed"] / max(d["passed"] for _, _, d in rows) + 30 * min(d["cost"] for _, _, d in rows) / o["cost"]
-        lines.append(f'| {name} | {c["passed"]}/18 | {o["ppt"]}/12 | {o["word"]}/12 | {o["passed"]}/24 | {o["cost"]/24:.6f} | {index:.2f} |')
+        score = f'{c["passed"]}/18' if c else "—"
+        lines.append(f'| {name} | {score} | {o["ppt"]}/12 | {o["word"]}/12 | {o["passed"]}/24 | {o["cost"]/24:.6f} | {index:.2f} |')
     last = rows[-1]
+    code = next(row for row in reversed(rows) if row[1])
     for path in ("README.md", "docs/fr.md", "bench/README.md", "bench/resultats.md",
                  "bench/quality/README.md", "bench/campaign/README.md"):
         target = REPO / path
@@ -112,15 +130,15 @@ def run():
         heading = "Local results" if en else "Résultats locaux"
         label = "Fixed panels" if en else "Périmètres fixes"
         if en:
-            note = (f'{attempted}/195 coding tasks attempted so far in this round. The chart keeps the same 18 terminal tasks '
+            note = (f'Code {code[0]} covers {attempted}/195 tasks. A dash means no comparable score. The chart keeps the same 18 terminal tasks '
                     'and 8 Office briefs across rounds. One run per coding task, three per Office brief. '
                     'No official Harness Hub rank. The two baselines come from separate experiments.')
         else:
-            note = (f"{attempted}/195 tâches de code abordées dans cette série. Le graphique conserve les 18 mêmes tâches de terminal "
+            note = (f"Le panel de code {code[0]} couvre {attempted}/195 tâches. Un tiret indique une mesure non comparable ou en attente. Le graphique conserve les 18 mêmes tâches de terminal "
                     "et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. "
                     "Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.")
         more = "Trials, cost and changes" if en else "Essais, coûts et évolution"
-        text = [f'## {heading} · Qwen4-35B-A3B · {last[0]}', '', f'![{label} · Code {last[1]["passed"]}/18 · Office {last[2]["passed"]}/24]({link}/progress.svg)', '', note, '']
+        text = [f'## {heading} · Qwen4-35B-A3B · {last[0]}', '', f'![{label} · Code {code[0]} {code[1]["passed"]}/18 · Office {last[0]} {last[2]["passed"]}/24]({link}/progress.svg)', '', note, '']
         if target == ROOT / "README.md":
             text += lines + ['', 'La référence du code est 67378cc et celle des documents est la série 2 standard. '
                               'L’indice Office relatif additionne 70 × taux de réussite / meilleur taux et '
@@ -130,7 +148,7 @@ def run():
             text += details
             text += ['Recalculer le suivi avec `python -B publish_results.py` depuis ce dossier.']
         else:
-            text += [f'[{more}]({link}/README.md) · [CSV]({link}/{versions[-1].name})']
+            text += [f'[{more}]({link}/README.md) · [Code CSV]({link}/{versions[-1].name}) · [Office]({link}/../quality/round{last[0][1:]}/README.md)']
         update(target, "\n".join(text))
 
 
