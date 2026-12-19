@@ -3,6 +3,37 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
+### Bird 35 · évaluation aléatoire
+
+| Banc | Tirage | Tâches couvertes | Essais notés | Réussis | Score |
+|---|---:|---:|---:|---:|---:|
+| Terminal-Bench 2.1 | 9/87 · 10,34 % | 0/87 · 0,00 % | 4/27 | 1 | 25,00 % |
+| DeepSWE 1.1 | 11/108 · 10,19 % | 0/108 · 0,00 % | 3/33 | 0 | 0,00 % |
+| **Ensemble** | 20/195 · 10,26 % | 0/195 · 0,00 % | 7/60 | 1 | — |
+
+Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. Incidents techniques exclus à cette étape · 0.
+
+[Comparaison](./random20/scores.md) · [Tirage figé](./random20/) · [Essais Bird 35](./random20/trials35.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
+
+### Pilote de développement · mêmes tâches pour les deux versions
+
+| Bird | Part du terminal | Part du total | Réussis | Score | Appels | Inférence USD |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.1.3 | 4/87 · 4,60 % | 4/195 · 2,05 % | 8/12 | 66,7 % | 421 | 0,20114 |
+| 0.1.4 | 4/87 · 4,60 % | 4/195 · 2,05 % | 10/12 | 83,3 % | 264 | 0,13049 |
+
+[Détails et positions](./round35/report.md) · Trois essais par tâche. Le pilote et le tirage aléatoire sont distincts.
+
+### Évolution sur trois tâches communes
+
+![Scores et positions](./trends/score-fr.svg)
+
+Neuf essais locaux par point. La sélection reprend les trois tâches communes aux séries représentées. L’indice 70/30 utilise les mêmes 25 références publiques. Les limites de sortie ont changé en série 34. Les indices manquants restent vides.
+
+[Toutes les itérations](./trends/history.md) · [Données](./trends/fixed_score.csv) · [Résultats Office](./trends/README.md) · [Comparaison Harness Hub](./twelve/leaderboard.md)
+
+<details><summary>Pilote sur quatre tâches et anciens classements</summary>
+
 **Stable → Bird 35 · 8/12 → 10/12.** Quatre tâches × trois essais par version. 421 → 264 appels, 0,2011 → 0,1305 USD au total par version. [Pilote et positions](./round35/report.md).
 
 | Pilote local · 4 tâches | Stable | Position | Bird 35 | Position | Meilleur résultat public |
@@ -65,6 +96,9 @@ Effort élevé · 585 essais par harnais · 18 ex æquo dans le premier groupe d
 La version 0.1.4 intègre les changements testés en série 35. La série 34 complète et les nouvelles expériences Git restent à l’étude.
 
 [25 harnais et scores par tâche](./twelve/leaderboard.md) · [Courbes par benchmark](./trends/README.md) · [24 tâches et 25 harnais](./next24/comparison.md) · [Itération 34](./diagnostics34/README.md) · [Coûts et méthode](./twelve/README.md) · [36 essais](./twelve/trials.csv) · [Correction Git](./git-review/README.md) · [Historique et bureautique](./README.md)
+
+
+</details>
 
 ![Qwen4-35B-A3B · 32 → 33](twelve/progress.svg)
 

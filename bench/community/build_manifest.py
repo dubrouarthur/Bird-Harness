@@ -227,6 +227,9 @@ def main():
     args = parser.parse_args()
     if args.out.name != "bird":
         parser.error("--out must end in bird")
+    # Only the source repository packages releases. A consumer archive need not contain the benchmark data.
+    import subprocess
+    subprocess.run([sys.executable, "-B", str(ROOT / "bench/campaign/release_check.py")], check=True)
     recipe = manifest(archive_digest(args.archive), args.homepage, args.release_url)
     args.out.mkdir(parents=True, exist_ok=True)
     if LOGO.resolve() != (args.out / LOGO.name).resolve():

@@ -56,5 +56,7 @@ class Campaign(unittest.TestCase):
         for file, en, parent in [("README.md", True, ""), ("docs/fr.md", False, "../")]:
             page = (summary.HERE.parents[2] / file).read_text()
             generated = leaderboard.short(en, parent + "bench/campaign", *parts)
-            self.assertIn("\n".join(generated).rstrip(), page)
+            # The fixed history is now collapsible below the live scorecard.
+            self.assertIn("\n".join(generated[:2]).rstrip(), page)
+            self.assertIn("\n".join(generated[2:]).rstrip(), page)
             self.assertNotIn("10/27", page)

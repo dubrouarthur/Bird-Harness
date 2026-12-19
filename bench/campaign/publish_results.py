@@ -11,6 +11,7 @@ from pathlib import Path
 from evolution import ROOT, matrix, paired, read
 from expansion import audit
 import repetitions
+import dashboard
 from six_tasks import summary as panel32
 from twelve import summary as panel33, leaderboard
 
@@ -73,6 +74,8 @@ def update(target, new):
 
 
 def run():
+    for relative, content in dashboard.generate().items():
+        (ROOT / relative).write_bytes(content.encode("utf-8"))
     base = read("trials.csv")
     docs = office(QUALITY)
     rows = [("Base", paired(base, base)["after"], docs)]
@@ -178,6 +181,8 @@ def run():
         control = ("Selection warnings in pytest, 8/36 → 36/36" if en else
                    "Avertissements de sélection dans pytest, 8/36 → 36/36")
         text = leaderboard.short(en, link, v32, v33, new33, total33)
+        title = "Four-task pilot and earlier reference tables" if en else "Pilote sur quatre tâches et anciens classements"
+        text = [*text[:2], *dashboard.dashboard(en, link), f"<details><summary>{title}</summary>", "", *text[2:], "", "</details>", ""]
         if path in ("README.md", "docs/fr.md"):
             update(target, "\n".join(text).rstrip())
             continue

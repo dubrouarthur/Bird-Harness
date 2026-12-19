@@ -7,6 +7,37 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
 
+### Bird 35 · random evaluation
+
+| Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |
+|---|---:|---:|---:|---:|---:|
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 0/87 · 0.00 % | 4/27 | 1 | 25.00 % |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 0/108 · 0.00 % | 3/33 | 0 | 0.00 % |
+| **Overall** | 20/195 · 10.26 % | 0/195 · 0.00 % | 7/60 | 1 | — |
+
+Three grades complete a task. Scores are provisional until all 60 trials are graded. The final score weights both suites equally. This snapshot excludes 0 infrastructure incidents.
+
+[Comparison](bench/campaign/random20/scores.md) · [Frozen draw](bench/campaign/random20/) · [Bird 35 receipts](bench/campaign/random20/trials35.csv) · Independent runs on Hugging Face. No official rank.
+
+### Development pilot · same tasks for both versions
+
+| Bird | Terminal coverage | Full coverage | Passed | Score | Calls | Inference USD |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.1.3 | 4/87 · 4.60 % | 4/195 · 2.05 % | 8/12 | 66.7 % | 421 | 0.20114 |
+| 0.1.4 | 4/87 · 4.60 % | 4/195 · 2.05 % | 10/12 | 83.3 % | 264 | 0.13049 |
+
+[Task scores and positions](bench/campaign/round35/report.md) · Three attempts per task. The pilot and random draw are separate.
+
+### Evolution on three shared tasks
+
+![Scores and positions](bench/campaign/trends/score-en.svg)
+
+Nine local trials per point. We selected the three tasks common to every series shown. The 70/30 index uses the same 25 public controls. Output limits changed in #34. Missing scores stay blank.
+
+[All iterations](bench/campaign/trends/history.md) · [Data](bench/campaign/trends/fixed_score.csv) · [Office results](bench/campaign/trends/README.md) · [Harness Hub comparison](bench/campaign/twelve/leaderboard.md)
+
+<details><summary>Four-task pilot and earlier reference tables</summary>
+
 **Stable → Bird 35 · 8/12 → 10/12.** Four tasks × three attempts per version. 421 → 264 calls, 0.2011 → 0.1305 USD in total per arm. [Local pilot and positions](bench/campaign/round35/report.md).
 
 | Local pilot · 4 tasks | Stable | Position | Bird 35 | Position | Best public result |
@@ -69,6 +100,9 @@ High effort · 585 trials per harness · 18 harnesses tied in the first resoluti
 Version 0.1.4 ships the changes tested in #35. The full #34 bundle and the newer Git experiments remain out of the release.
 
 [25 harnesses and task scores](bench/campaign/twelve/leaderboard.md) · [Trends by benchmark](bench/campaign/trends/README.md) · [24 tasks and 25 harnesses](bench/campaign/next24/comparison.md) · [Iteration 34](bench/campaign/diagnostics34/README.md) · [Costs and method](bench/campaign/twelve/README.md) · [36 attempts](bench/campaign/twelve/trials.csv) · [Git fix](bench/campaign/git-review/README.md) · [History and Office](bench/campaign/README.md)
+
+
+</details>
 <!-- /bird-progress -->
 
 ## Get started

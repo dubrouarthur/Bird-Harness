@@ -32,3 +32,14 @@ The board maintainers review the release. If accepted, a [community evaluation](
 The manifest uses `--external-limits` in a disposable, independently timed and metered Harbor sandbox. The benchmark supplies the task deadline and the route's actual context window and per-reply limit. The agent still respects remaining context, checks for repetitions, detects nonprogress, and times out individual shell operations. The option requires an isolated task, a task file and a trajectory destination. The ordinary Docker launcher retains its finite trial limits. The earlier, capped pilots were conducted before this change. A successful dry run validates wiring only.
 
 The 200-character board caption uses symbolic names for the supervisor's meter, model limits and trajectory destination. The executable command is the manifest's `run` field, rendered from actual plan values by the leaderboard worker.
+
+## Update the release results
+
+Before packaging, register each new iteration in `bench/campaign/random20/versions.csv` with its exact code revision. Store the corresponding independent grades in `random20/trials<SERIES>.csv` with the same header as `trials35.csv`. Keep all failures. Give infrastructure errors their own status and omit pending slots. Keep synthetic tests out of these files. All 20 tasks and 60 attempts are required for an overall score.
+
+From the repository root, run the following commands. The first refreshes the six result pages, both README charts and their source CSV. The second runs the same consistency check enforced by the community release builder. The builder refuses stale results. A candidate missing any of the three historical tasks cannot extend that historical curve.
+
+```sh
+python3 -B bench/campaign/publish_results.py
+python3 -B bench/campaign/release_check.py
+```

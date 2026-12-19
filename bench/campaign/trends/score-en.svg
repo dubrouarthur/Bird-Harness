@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="604" viewBox="0 0 720 604" role="img" aria-labelledby="title details" lang="en">
+<title id="title">Bird on three shared tasks · Qwen4-35B-A3B</title>
+<desc id="details">Three attempts per task. 25 public controls. No official rank.. 70/30 · OpenHands SDK 91.55. 9/9 · Copilot CLI, OpenCode, Qwen Code, ZCode, mini-swe-agent. 26 · 70/30 Cost not comparable · 7/9 (=12/26). 27 · 70/30 Cost not comparable · 7/9 (=12/26). 32 · 70/30 69.32 (21/26) · 8/9 (=6/26). 33 · 70/30 82.09 (8/26) · 8/9 (=6/26). 34 · 70/30 64.64 (24/26) · 7/9 (=12/26). Ref. 35 · 70/30 58.37 (26/26) · 6/9 (=22/26). 35 · 70/30 75.16 (17/26) · 7/9 (=12/26)</desc>
+<rect width="100%" height="100%" rx="18" fill="#ffffff"/>
+<rect x=".75" y=".75" width="718.5" height="602.5" rx="18" fill="none" stroke="#d9e3ee" stroke-width="1.5"/>
+<g font-family="system-ui, sans-serif" font-variant-numeric="tabular-nums">
+<text x="24" y="39" text-anchor="start" font-size="27" font-weight="750" fill="#102444">Bird · Qwen4-35B-A3B</text>
+<text x="696" y="38" text-anchor="end" font-size="22" font-weight="600" fill="#455d79">Terminal-Bench 2.1</text>
+<text x="24" y="70" text-anchor="start" font-size="20" font-weight="500" fill="#455d79">3 shared tasks × 3 attempts</text>
+<text x="696" y="70" text-anchor="end" font-size="20" font-weight="500" fill="#455d79">25 public controls</text>
+<g transform="translate(0 88)">
+<path d="M24 0L696 0" stroke="#d9e3ee" stroke-width="1.5"/>
+<text x="108" y="36" text-anchor="middle" font-size="21" font-weight="750" fill="#102444">26</text>
+<text x="199" y="36" text-anchor="middle" font-size="21" font-weight="750" fill="#102444">27</text>
+<path d="M244 13L244 42" stroke="#b1c2d7" stroke-width="2"/>
+<text x="289" y="36" text-anchor="middle" font-size="21" font-weight="750" fill="#102444">32</text>
+<text x="380" y="36" text-anchor="middle" font-size="21" font-weight="750" fill="#102444">33</text>
+<text x="471" y="36" text-anchor="middle" font-size="21" font-weight="750" fill="#102444">34</text>
+<rect x="518" y="10" width="177" height="444" rx="12" fill="#edf5ff"/>
+<path d="M516 13L516 42" stroke="#b1c2d7" stroke-width="2"/>
+<text x="561" y="36" text-anchor="middle" font-size="21" font-weight="750" fill="#102444">Ref. 35</text>
+<text x="652" y="36" text-anchor="middle" font-size="21" font-weight="750" fill="#102444">35</text>
+<text x="24" y="36" text-anchor="start" font-size="19" font-weight="600" fill="#455d79">Bird</text>
+<text x="24" y="74" text-anchor="start" font-size="22" font-weight="750" fill="#194fc4">Simulated 70/30</text>
+<text x="690" y="74" text-anchor="end" font-size="20" font-weight="650" fill="#965009">OpenHands SDK · 91.55</text>
+<text x="58" y="126" text-anchor="end" font-size="18" font-weight="600" fill="#965009">Best</text>
+<path d="M78 120L683 120" stroke="#965009" stroke-width="2" stroke-dasharray="7 6"/>
+<path d="M78 206L683 206" stroke="#d9e3ee" stroke-width="1.5"/>
+<text x="58" y="212" text-anchor="end" font-size="18" font-weight="500" fill="#455d79">50</text>
+<text x="108" y="163" text-anchor="middle" font-size="23" font-weight="500" fill="#455d79">—</text>
+<text x="199" y="163" text-anchor="middle" font-size="23" font-weight="500" fill="#455d79">—</text>
+<path d="M289 166L380 139" stroke="#194fc4" stroke-width="4"/>
+<path d="M380 139L471 176" stroke="#194fc4" stroke-width="4"/>
+<path d="M561 189L652 154" stroke="#194fc4" stroke-width="4"/>
+<circle cx="289" cy="166" r="7" stroke="white" stroke-width="2.5" fill="#194fc4"/>
+<g paint-order="stroke" stroke="white" stroke-width="4" stroke-linejoin="round">
+<text x="289" y="197" text-anchor="middle" font-size="21" font-weight="750" fill="#194fc4">69.32</text>
+</g>
+<circle cx="380" cy="139" r="7" stroke="white" stroke-width="2.5" fill="#194fc4"/>
+<g paint-order="stroke" stroke="white" stroke-width="4" stroke-linejoin="round">
+<text x="380" y="170" text-anchor="middle" font-size="21" font-weight="750" fill="#194fc4">82.09</text>
+</g>
+<circle cx="471" cy="176" r="7" stroke="white" stroke-width="2.5" fill="#194fc4"/>
+<g paint-order="stroke" stroke="white" stroke-width="4" stroke-linejoin="round">
+<text x="471" y="158" text-anchor="middle" font-size="21" font-weight="750" fill="#194fc4">64.64</text>
+</g>
+<circle cx="561" cy="189" r="7" stroke="white" stroke-width="2.5" fill="#194fc4"/>
+<g paint-order="stroke" stroke="#edf5ff" stroke-width="4" stroke-linejoin="round">
+<text x="561" y="171" text-anchor="middle" font-size="21" font-weight="750" fill="#194fc4">58.37</text>
+</g>
+<circle cx="652" cy="154" r="7" stroke="white" stroke-width="2.5" fill="#194fc4"/>
+<g paint-order="stroke" stroke="#edf5ff" stroke-width="4" stroke-linejoin="round">
+<text x="652" y="185" text-anchor="middle" font-size="21" font-weight="750" fill="#194fc4">75.16</text>
+</g>
+<text x="24" y="239" text-anchor="start" font-size="18" font-weight="600" fill="#455d79">Rank</text>
+<text x="108" y="239" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">—</text>
+<text x="199" y="239" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">—</text>
+<text x="289" y="239" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">21/26</text>
+<text x="380" y="239" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">8/26</text>
+<text x="471" y="239" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">24/26</text>
+<text x="561" y="239" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">26/26</text>
+<text x="652" y="239" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">17/26</text>
+<text x="24" y="282" text-anchor="start" font-size="22" font-weight="750" fill="#006e61">Passes</text>
+<text x="690" y="282" text-anchor="end" font-size="20" font-weight="650" fill="#965009">5 harnesses · 9/9</text>
+<text x="58" y="316" text-anchor="end" font-size="18" font-weight="600" fill="#965009">Best</text>
+<path d="M78 310L683 310" stroke="#965009" stroke-width="2" stroke-dasharray="7 6"/>
+<path d="M78 414L683 414" stroke="#d9e3ee" stroke-width="1.5"/>
+<text x="58" y="420" text-anchor="end" font-size="18" font-weight="500" fill="#455d79">5</text>
+<path d="M108 362L199 362" stroke="#006e61" stroke-width="4"/>
+<path d="M289 336L380 336" stroke="#006e61" stroke-width="4"/>
+<path d="M380 336L471 362" stroke="#006e61" stroke-width="4"/>
+<path d="M561 388L652 362" stroke="#006e61" stroke-width="4"/>
+<rect x="101" y="355" width="14" height="14" rx="2" fill="#006e61" stroke="white" stroke-width="2"/>
+<g paint-order="stroke" stroke="white" stroke-width="4" stroke-linejoin="round">
+<text x="108" y="393" text-anchor="middle" font-size="21" font-weight="750" fill="#006e61">7/9</text>
+</g>
+<rect x="192" y="355" width="14" height="14" rx="2" fill="#006e61" stroke="white" stroke-width="2"/>
+<g paint-order="stroke" stroke="white" stroke-width="4" stroke-linejoin="round">
+<text x="199" y="393" text-anchor="middle" font-size="21" font-weight="750" fill="#006e61">7/9</text>
+</g>
+<rect x="282" y="329" width="14" height="14" rx="2" fill="#006e61" stroke="white" stroke-width="2"/>
+<g paint-order="stroke" stroke="white" stroke-width="4" stroke-linejoin="round">
+<text x="289" y="367" text-anchor="middle" font-size="21" font-weight="750" fill="#006e61">8/9</text>
+</g>
+<rect x="373" y="329" width="14" height="14" rx="2" fill="#006e61" stroke="white" stroke-width="2"/>
+<g paint-order="stroke" stroke="white" stroke-width="4" stroke-linejoin="round">
+<text x="380" y="367" text-anchor="middle" font-size="21" font-weight="750" fill="#006e61">8/9</text>
+</g>
+<rect x="464" y="355" width="14" height="14" rx="2" fill="#006e61" stroke="white" stroke-width="2"/>
+<g paint-order="stroke" stroke="white" stroke-width="4" stroke-linejoin="round">
+<text x="471" y="393" text-anchor="middle" font-size="21" font-weight="750" fill="#006e61">7/9</text>
+</g>
+<rect x="554" y="381" width="14" height="14" rx="2" fill="#006e61" stroke="white" stroke-width="2"/>
+<g paint-order="stroke" stroke="#edf5ff" stroke-width="4" stroke-linejoin="round">
+<text x="561" y="370" text-anchor="middle" font-size="21" font-weight="750" fill="#006e61">6/9</text>
+</g>
+<rect x="645" y="355" width="14" height="14" rx="2" fill="#006e61" stroke="white" stroke-width="2"/>
+<g paint-order="stroke" stroke="#edf5ff" stroke-width="4" stroke-linejoin="round">
+<text x="652" y="393" text-anchor="middle" font-size="21" font-weight="750" fill="#006e61">7/9</text>
+</g>
+<text x="24" y="447" text-anchor="start" font-size="18" font-weight="600" fill="#455d79">Rank</text>
+<text x="108" y="447" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">=12/26</text>
+<text x="199" y="447" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">=12/26</text>
+<text x="289" y="447" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">=6/26</text>
+<text x="380" y="447" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">=6/26</text>
+<text x="471" y="447" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">=12/26</text>
+<text x="561" y="447" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">=22/26</text>
+<text x="652" y="447" text-anchor="middle" font-size="19" font-weight="600" fill="#455d79">=12/26</text>
+</g>
+<path d="M24 556L696 556" stroke="#d9e3ee" stroke-width="1.5"/>
+<text x="24" y="587" text-anchor="start" font-size="19" font-weight="500" fill="#455d79">—  Cost not comparable</text>
+<text x="358" y="587" text-anchor="middle" font-size="19" font-weight="500" fill="#455d79">= tie</text>
+<text x="696" y="587" text-anchor="end" font-size="19" font-weight="650" fill="#102444">Local ranks only</text>
+</g>
+</svg>

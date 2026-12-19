@@ -1,0 +1,145 @@
+"""Public score snapshots. Count coverage only after all three independent grades."""
+import csv
+import re
+from collections import Counter, defaultdict
+from decimal import Decimal as D
+from pathlib import Path
+
+from random20 import draw
+
+HERE = Path(__file__).parent
+FIELDS = "slot benchmark task attempt revision status calls usd seconds".split()
+
+
+def read(path):
+    with path.open(newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames != FIELDS:
+            raise ValueError("Unexpected public fields")
+        return list(reader)
+
+
+def summarize(rows, revision):
+    draw.check()
+    with (HERE / "schedule.csv").open() as f:
+        planned = {r["slot"]: r for r in csv.DictReader(f)}
+    seen = set()
+    grouped = defaultdict(list)
+    if not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("Invalid snapshot")
+    for row in rows:
+        key = row["slot"]
+        if (key in seen or key not in planned or any(row[k] != v for k, v in planned[key].items())
+                or row["revision"] != revision or row["status"] not in {"pass", "fail", "infra"}):
+            raise ValueError("Wrong task, duplicate, unmatched code or invalid result")
+        seen.add(key)
+        for k in ("calls", "usd", "seconds"):
+            if not re.fullmatch(r"[0-9]{1,10}(?:\.[0-9]{1,9})?", row[k]) or (k == "calls" and "." in row[k]):
+                raise ValueError("Invalid receipt")
+            if row["status"] != "infra" and D(row[k]) <= 0:
+                raise ValueError("No receipt for model trial")
+        grouped[row["benchmark"]].append(row)
+    result = {}
+    for bench, (size, target) in draw.SIZES.items():
+        valid = [r for r in grouped[bench] if r["status"] != "infra"]
+        complete = {name for name, n in Counter(r["task"] for r in valid).items() if n == 3}
+        wins = sum(r["status"] == "pass" for r in valid)
+        result[bench] = dict(size=size, target=target, covered=len(complete), graded=len(valid), wins=wins,
+                             infra=len(grouped[bench]) - len(valid), rate=D(wins)/len(valid) if valid else None)
+    all_done = all(r["covered"] == r["target"] for r in result.values())
+    merged = {k: sum(r[k] for r in result.values()) for k in ("size", "target", "covered", "graded", "wins", "infra")}
+    merged["rate"] = sum(r["rate"] for r in result.values()) / 2 if all_done else None
+    result["overall"] = merged
+    return result
+
+
+def entries():
+    with (HERE / "versions.csv").open() as f:
+        records = list(csv.DictReader(f))
+    if not records or len({r["series"] for r in records}) != len(records):
+        raise ValueError("Missing or repeated version")
+    for item in records:
+        if not re.fullmatch(r"[1-9][0-9]{0,4}", item["series"]):
+            raise ValueError("Invalid series")
+        yield item["series"], summarize(read(HERE / f'trials{item["series"]}.csv'), item["revision"])
+
+
+def table(en, link):
+    tr = lambda a, b: a if en else b
+    def pct(number):
+        s = f"{100 * number:.2f}"
+        return (s if en else s.replace(".", ",")) + " %"
+    results = list(entries())
+    series, current = results[-1]
+    names = ["Terminal-Bench 2.1", "DeepSWE 1.1", tr("**Overall**", "**Ensemble**")]
+    lines = [tr(f"### Bird {series} · random evaluation", f"### Bird {series} · évaluation aléatoire"), "",
+             tr("| Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |",
+                "| Banc | Tirage | Tâches couvertes | Essais notés | Réussis | Score |"),
+             "|---|---:|---:|---:|---:|---:|"]
+    for name, r in zip(names, current.values(), strict=True):
+        score = pct(r["rate"]) if r["rate"] is not None else "—"
+        lines.append(f"| {name} | {r['target']}/{r['size']} · {pct(D(r['target'])/r['size'])} | "
+                     f"{r['covered']}/{r['size']} · {pct(D(r['covered'])/r['size'])} | "
+                     f"{r['graded']}/{r['target']*3} | {r['wins'] if r['graded'] else '—'} | {score} |")
+    infra = current["overall"]["infra"]
+    lines += ["", tr(f"Three grades complete a task. Scores are provisional until all 60 trials are graded. The final score weights both suites equally. This snapshot excludes {infra} infrastructure incidents.",
+                     f"Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. Incidents techniques exclus à cette étape · {infra}."),
+              "", tr(f"[Comparison]({link}/random20/scores.md) · [Frozen draw]({link}/random20/) · [Bird {series} receipts]({link}/random20/trials{series}.csv) · Independent runs on Hugging Face. No official rank.",
+                     f"[Comparaison]({link}/random20/scores.md) · [Tirage figé]({link}/random20/) · [Essais Bird {series}]({link}/random20/trials{series}.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel."), ""]
+    return lines
+
+
+def reference():
+    from twelve.leaderboard import DISPLAY
+
+    selection = draw.draw(draw.inventory())
+    scores = {}
+    for bench, (size, count) in draw.SIZES.items():
+        with (HERE.parent / f"qwen-{bench}.csv").open() as f:
+            data = list(csv.DictReader(f))
+        if (len(data) != size or len({r["task"] for r in data}) != size
+                or set(data[0]) != {"task", *DISPLAY}):
+            raise ValueError("Wrong set of public controls")
+        items = [r for r in data if (bench, r["task"]) in selection]
+        if len(items) != count:
+            raise ValueError("Missing selected task")
+        for r in items:
+            if any(r[h] not in {"0", "1", "2", "3"} for h in DISPLAY):
+                raise ValueError("Incomplete public control")
+        scores[bench] = {h: D(sum(int(r[h]) for r in items)) / (count*3) for h in DISPLAY}
+    scores["overall"] = {h: sum(pool[h] for pool in scores.values()) / 2 for h in DISPLAY}
+    return scores
+
+
+def report():
+    from twelve.leaderboard import DISPLAY
+
+    controls = reference()
+    out = ["# Résultats du tirage fixe de 20 tâches", "",
+           "Chaque version conserve les mêmes 9 tâches de terminal et 11 tâches de dépôt, trois fois chacune. "
+           "Le taux provisoire utilise les essais notés, échecs compris. Le tableau comparatif attend trois verdicts par tâche. "
+           "Les points manquants ne valent jamais zéro.", "",
+           "| Série | Banc | Couverture | Réussis / notés | Taux | Position indicative | Meilleur score public sur le tirage |",
+           "|---|---|---:|---:|---:|---:|---|"]
+    def fmt(x):
+        return f"{100*x:.2f} %".replace(".", ",") if x is not None else "—"
+    for series, summary in entries():
+        for name, row in summary.items():
+            ref = controls[name]
+            best = max(ref.values())
+            winner = ", ".join(sorted(DISPLAY[h] for h in ref if ref[h] == best))
+            rank = "—"
+            rate = row["rate"]
+            if row["covered"] == row["target"]:
+                rank = ("=" if rate in ref.values() else "") + str(1 + sum(r > rate for r in ref.values())) + "/26"
+            value = f"{row['wins']}/{row['graded']}" if row["graded"] else "—"
+            if name == "overall":
+                name, value = "Macro", "—"
+            out.append(f"| [Bird {series}](trials{series}.csv) | {name} | {row['covered']}/{row['size']} · "
+                       f"{fmt(D(row['covered'])/row['size'])} | {value} | {fmt(rate)} | {rank} | {fmt(best)} · {winner} |")
+    out += ["", "Chaque position insère Bird parmi 25 harnais sur les mêmes tâches, avant arrondi. Le signe = indique "
+            "une égalité. La macro fait la moyenne des deux taux. Les résultats publics proviennent des archives "
+            "[Terminal-Bench](../qwen-terminal-bench-2.1.csv) et [DeepSWE](../qwen-deep-swe.csv) de Harness Hub 0.1.19. "
+            "Les essais de Bird passent par Pearl Research et les sandboxes Hugging Face, avec un contrôleur indépendant. "
+            "Les mesures ne constituent pas un classement officiel.", "", "[Méthode](README.md) · [Calendrier](schedule.csv)", ""]
+    return "\n".join(out)
