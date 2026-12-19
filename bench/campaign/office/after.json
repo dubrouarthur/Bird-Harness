@@ -1,0 +1,365 @@
+{
+  "summary": {
+    "contract": {
+      "matched": 34,
+      "cases": 34
+    },
+    "readiness": {
+      "matched": 5,
+      "cases": 5
+    }
+  },
+  "results": [
+    {
+      "format": "pptx",
+      "case": "blank",
+      "scope": "contract",
+      "options": "",
+      "expected_ok": false,
+      "observed": "empty",
+      "matched": true
+    },
+    {
+      "format": "pptx",
+      "case": "notes",
+      "scope": "contract",
+      "options": "",
+      "expected_ok": false,
+      "observed": "empty",
+      "matched": true
+    },
+    {
+      "format": "pptx",
+      "case": "spaces",
+      "scope": "contract",
+      "options": "",
+      "expected_ok": false,
+      "observed": "empty",
+      "matched": true
+    },
+    {
+      "format": "pptx",
+      "case": "title",
+      "scope": "contract",
+      "options": "--slides 2",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "pptx",
+      "case": "missing",
+      "scope": "contract",
+      "options": "--charts 1",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "pptx",
+      "case": "column",
+      "scope": "contract",
+      "options": "--slides 1 --charts 1",
+      "expected_ok": true,
+      "observed": "ok",
+      "matched": true
+    },
+    {
+      "format": "pptx",
+      "case": "group",
+      "scope": "contract",
+      "options": "--charts 1",
+      "expected_ok": true,
+      "observed": "ok",
+      "matched": true
+    },
+    {
+      "format": "pptx",
+      "case": "two",
+      "scope": "contract",
+      "options": "--slides 2 --charts 2",
+      "expected_ok": true,
+      "observed": "ok",
+      "matched": true
+    },
+    {
+      "format": "pptx",
+      "case": "scatter",
+      "scope": "contract",
+      "options": "--charts 1",
+      "expected_ok": true,
+      "observed": "ok",
+      "matched": true
+    },
+    {
+      "format": "pptx",
+      "case": "empty",
+      "scope": "contract",
+      "options": "--charts 1",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "pptx",
+      "case": "partial",
+      "scope": "contract",
+      "options": "--charts 1",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "pptx",
+      "case": "nan",
+      "scope": "contract",
+      "options": "--charts 1",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "docx",
+      "case": "blank",
+      "scope": "contract",
+      "options": "",
+      "expected_ok": false,
+      "observed": "empty",
+      "matched": true
+    },
+    {
+      "format": "docx",
+      "case": "spaces",
+      "scope": "contract",
+      "options": "",
+      "expected_ok": false,
+      "observed": "empty",
+      "matched": true
+    },
+    {
+      "format": "docx",
+      "case": "plain",
+      "scope": "contract",
+      "options": "",
+      "expected_ok": true,
+      "observed": "ok",
+      "matched": true
+    },
+    {
+      "format": "docx",
+      "case": "header",
+      "scope": "contract",
+      "options": "",
+      "expected_ok": false,
+      "observed": "empty",
+      "matched": true
+    },
+    {
+      "format": "docx",
+      "case": "footer",
+      "scope": "contract",
+      "options": "--tables 1",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "docx",
+      "case": "tabs",
+      "scope": "contract",
+      "options": "--tables 1",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "docx",
+      "case": "nested",
+      "scope": "contract",
+      "options": "--tables 1",
+      "expected_ok": true,
+      "observed": "ok",
+      "matched": true
+    },
+    {
+      "format": "docx",
+      "case": "merged",
+      "scope": "contract",
+      "options": "--tables 1",
+      "expected_ok": true,
+      "observed": "ok",
+      "matched": true
+    },
+    {
+      "format": "docx",
+      "case": "empty",
+      "scope": "contract",
+      "options": "--tables 1",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "docx",
+      "case": "two",
+      "scope": "contract",
+      "options": "--tables 2",
+      "expected_ok": true,
+      "observed": "ok",
+      "matched": true
+    },
+    {
+      "format": "docx",
+      "case": "hidden",
+      "scope": "readiness",
+      "options": "--tables 1",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "blank",
+      "scope": "contract",
+      "options": "",
+      "expected_ok": false,
+      "observed": "empty",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "format",
+      "scope": "contract",
+      "options": "",
+      "expected_ok": false,
+      "observed": "empty",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "hidden",
+      "scope": "contract",
+      "options": "",
+      "expected_ok": false,
+      "observed": "empty",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "spaces",
+      "scope": "contract",
+      "options": "",
+      "expected_ok": false,
+      "observed": "empty",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "zero",
+      "scope": "contract",
+      "options": "--sheet Résultats",
+      "expected_ok": true,
+      "observed": "ok",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "flag",
+      "scope": "contract",
+      "options": "",
+      "expected_ok": true,
+      "observed": "ok",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "formula",
+      "scope": "contract",
+      "options": "",
+      "expected_ok": true,
+      "observed": "ok",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "name",
+      "scope": "contract",
+      "options": "--sheet Résultats --sheet Other",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "label",
+      "scope": "contract",
+      "options": "--charts 1",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "empty",
+      "scope": "contract",
+      "options": "--charts 1",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "double",
+      "scope": "contract",
+      "options": "--charts 2",
+      "expected_ok": true,
+      "observed": "ok",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "single",
+      "scope": "contract",
+      "options": "--charts 1",
+      "expected_ok": true,
+      "observed": "ok",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "missing",
+      "scope": "readiness",
+      "options": "--charts 1",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "text",
+      "scope": "readiness",
+      "options": "--charts 1",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "dangling",
+      "scope": "readiness",
+      "options": "--charts 1",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    },
+    {
+      "format": "xlsx",
+      "case": "error",
+      "scope": "readiness",
+      "options": "",
+      "expected_ok": false,
+      "observed": "incomplete",
+      "matched": true
+    }
+  ]
+}

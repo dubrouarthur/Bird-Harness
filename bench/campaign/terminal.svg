@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="474" viewBox="0 0 850 474" role="img" aria-labelledby="title desc"><title id="title">Qwen4 35B · Terminal-Bench 2.1</title>
+<desc id="desc">Bird · local 8/18, Claude Code 34/54, OpenHands SDK 37/54, DeepSeek Harness 38/54, Codex 42/54, Kimi Code 42/54</desc>
+<rect width="850" height="474" rx="18" fill="#f6f7fa"/>
+<g font-family="system-ui, sans-serif" fill="#14223c">
+<text x="30" y="46" font-size="26" font-weight="700">18 tâches de code · Qwen4‑35B‑A3B</text>
+<text x="30" y="77" font-size="16">Terminal-Bench 2.1 · Réussites par essai · Effort élevé</text>
+<text x="30" y="122" font-size="17">Bird · local</text>
+<rect x="215" y="107" width="424" height="18" rx="4" fill="#dee5ed"/>
+<rect x="215" y="107" width="188.44" height="18" rx="4" fill="#214bcf"/>
+<text x="667" y="122" font-size="17">8/18</text>
+<text x="818" y="122" font-size="18" text-anchor="end" font-weight="700">44,4 %</text>
+<text x="30" y="168" font-size="17">Claude Code</text>
+<rect x="215" y="153" width="424" height="18" rx="4" fill="#dee5ed"/>
+<rect x="215" y="153" width="266.96" height="18" rx="4" fill="#557080"/>
+<text x="667" y="168" font-size="17">34/54</text>
+<text x="818" y="168" font-size="18" text-anchor="end" font-weight="700">63,0 %</text>
+<text x="30" y="214" font-size="17">OpenHands SDK</text>
+<rect x="215" y="199" width="424" height="18" rx="4" fill="#dee5ed"/>
+<rect x="215" y="199" width="290.52" height="18" rx="4" fill="#557080"/>
+<text x="667" y="214" font-size="17">37/54</text>
+<text x="818" y="214" font-size="18" text-anchor="end" font-weight="700">68,5 %</text>
+<text x="30" y="260" font-size="17">DeepSeek Harness</text>
+<rect x="215" y="245" width="424" height="18" rx="4" fill="#dee5ed"/>
+<rect x="215" y="245" width="298.37" height="18" rx="4" fill="#557080"/>
+<text x="667" y="260" font-size="17">38/54</text>
+<text x="818" y="260" font-size="18" text-anchor="end" font-weight="700">70,4 %</text>
+<text x="30" y="306" font-size="17">Codex</text>
+<rect x="215" y="291" width="424" height="18" rx="4" fill="#dee5ed"/>
+<rect x="215" y="291" width="329.78" height="18" rx="4" fill="#557080"/>
+<text x="667" y="306" font-size="17">42/54</text>
+<text x="818" y="306" font-size="18" text-anchor="end" font-weight="700">77,8 %</text>
+<text x="30" y="352" font-size="17">Kimi Code</text>
+<rect x="215" y="337" width="424" height="18" rx="4" fill="#dee5ed"/>
+<rect x="215" y="337" width="329.78" height="18" rx="4" fill="#557080"/>
+<text x="667" y="352" font-size="17">42/54</text>
+<text x="818" y="352" font-size="18" text-anchor="end" font-weight="700">77,8 %</text>
+<path d="M30 383 H820" stroke="#c4cedc"/>
+<text x="30" y="414" font-size="15">Bird · 1 essai par tâche en local. Références · 3 essais par tâche dans Harness Hub 0.1.19.</text>
+<text x="30" y="442" font-size="15">Infrastructures et limites différentes. Comparaison exploratoire, sans rang officiel.</text>
+</g></svg>

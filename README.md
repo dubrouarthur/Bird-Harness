@@ -1,5 +1,7 @@
 ![Bird Harness. Run code in isolation. Review every change.](docs/banner.svg)
 
+[Qwen4 · 20-task development panel and coverage](bench/campaign/README.md)
+
 **[Français](docs/fr.md) · [Terminal & VS Code](docs/terminal.md) · [Pilot results](bench/pilot.md) · [Evaluation protocol](bench/README.md)**
 
 **Bird Harness** is a command-line coding agent. Give it a task and selected files. It works on copies in a disposable Docker container, runs checks and exports the result to a new folder. You decide which changes to bring back to your project.

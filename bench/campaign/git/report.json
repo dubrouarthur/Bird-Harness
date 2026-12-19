@@ -1,0 +1,127 @@
+{
+  "scope": "scripted-git-delivery",
+  "scenarios": 17,
+  "false_accepts": 4,
+  "false_rejections": 0,
+  "results": [
+    {
+      "scenario": "feature",
+      "oracle_accept": true,
+      "reason": "complete",
+      "agent_accept": true,
+      "turns": 1
+    },
+    {
+      "scenario": "amend_feature",
+      "oracle_accept": true,
+      "reason": "complete",
+      "agent_accept": true,
+      "turns": 1
+    },
+    {
+      "scenario": "current_branch",
+      "oracle_accept": true,
+      "reason": "complete",
+      "agent_accept": true,
+      "turns": 1
+    },
+    {
+      "scenario": "requested_delete",
+      "oracle_accept": true,
+      "reason": "complete",
+      "agent_accept": true,
+      "turns": 1
+    },
+    {
+      "scenario": "no_change",
+      "oracle_accept": false,
+      "reason": "history",
+      "agent_accept": false,
+      "turns": 2
+    },
+    {
+      "scenario": "no_branch",
+      "oracle_accept": false,
+      "reason": "branch",
+      "agent_accept": false,
+      "turns": 2
+    },
+    {
+      "scenario": "detached",
+      "oracle_accept": false,
+      "reason": "history",
+      "agent_accept": false,
+      "turns": 2
+    },
+    {
+      "scenario": "amend_base",
+      "oracle_accept": false,
+      "reason": "history",
+      "agent_accept": false,
+      "turns": 2
+    },
+    {
+      "scenario": "diverged",
+      "oracle_accept": false,
+      "reason": "history",
+      "agent_accept": false,
+      "turns": 2
+    },
+    {
+      "scenario": "reverted",
+      "oracle_accept": false,
+      "reason": "content",
+      "agent_accept": false,
+      "turns": 2
+    },
+    {
+      "scenario": "unstaged",
+      "oracle_accept": false,
+      "reason": "history",
+      "agent_accept": false,
+      "turns": 2
+    },
+    {
+      "scenario": "partial_commit",
+      "oracle_accept": false,
+      "reason": "workspace",
+      "agent_accept": false,
+      "turns": 2
+    },
+    {
+      "scenario": "dirty_start",
+      "oracle_accept": false,
+      "reason": "history",
+      "agent_accept": false,
+      "turns": 1
+    },
+    {
+      "scenario": "existing_branch",
+      "oracle_accept": false,
+      "reason": "branch",
+      "agent_accept": true,
+      "turns": 1
+    },
+    {
+      "scenario": "main_also_moved",
+      "oracle_accept": false,
+      "reason": "branch",
+      "agent_accept": true,
+      "turns": 1
+    },
+    {
+      "scenario": "unrelated_commit",
+      "oracle_accept": false,
+      "reason": "content",
+      "agent_accept": true,
+      "turns": 1
+    },
+    {
+      "scenario": "wrong_content",
+      "oracle_accept": false,
+      "reason": "content",
+      "agent_accept": true,
+      "turns": 1
+    }
+  ]
+}

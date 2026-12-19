@@ -1,5 +1,20 @@
 # Bird Harness · résultats du 19 décembre 2026
 
+## Extension à 20 tâches distinctes
+
+[Résultats, protocole, 25 harnais et suivi des 195 tâches](campaign/README.md)
+
+| Mesure | Résultat |
+|---|---:|
+| Terminal-Bench 2.1, un essai local par tâche | 8/18 |
+| DeepSWE, deux tâches en diagnostic Git | 4 essais sans note officielle |
+| Contrôles de livraison Git conformes aux attentes | 13/17 puis 15/17 |
+| Contrôles de fichiers Office conformes aux attentes | 34/39 puis 39/39 |
+
+![Comparaison exploratoire sur 18 tâches](campaign/terminal.svg)
+
+Les contrôles Git et Office portent sur la révision fbb019d. Les essais avec Qwen portent sur 67378cc. Le premier panel de neuf tâches ci-dessous utilise davantage de répétitions sur un périmètre plus étroit.
+
 ## Code avec Qwen4‑35B‑A3B
 
 Neuf tâches de Terminal-Bench 2.1, trois essais chacune. Les valeurs des autres harnais sont extraites des essais publics de Harness Hub pour ces tâches. L’environnement Docker de Bird diffère de Harbor. Ce tableau ne donne aucun rang officiel.

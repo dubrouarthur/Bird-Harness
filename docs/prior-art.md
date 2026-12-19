@@ -20,3 +20,13 @@ Bounded output, selective history retention and source metadata already have pub
 * [DeepSeek Harness v0.2.2-rc.1](https://github.com/deepseek-ai/deepseek-harness/blob/66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db/packages/llm/llm/src/retry-policy.ts#L12-L46) treats empty provider responses as retryable. An empty response after consuming the output allowance needs a distinct recovery decision. The earlier edit may already exist.
 
 These are capabilities observed in source. Their activation during a specific trial is unconfirmed. See the [per-attempt counts](../bench/qwen-actions.csv). The nine tasks are now development tasks. A future generalization claim needs an untouched test set.
+
+## Evidence from the expanded panel
+
+The [20-task panel](../bench/campaign/README.md) suggests three priorities for the next controlled experiment.
+
+1. Four of ten Terminal-Bench misses ended with empty output. Apply the DeepSeek retry distinction to a checkpoint containing the last completed edit and the failing check. Compare a bounded retry with a change of strategy after repeated failure. Count duplicate actions and model calls.
+2. Following the OpenHands finish-hook pattern, challenge a proposed completion with an independent test of the requested behavior on a fresh checkout. Bird's [Git checks](../bench/campaign/git/README.md) caught two more branch errors but still accepted two commits with incorrect content.
+3. Use the context selection ideas from Codex, OpenCode and mini-swe-agent to preserve a failing assertion, its input revision and the most recent user constraints. Test whether Bird invalidates stale successes across compaction, including after changing a workbook or a slide.
+
+These are prospective comparisons. The public aggregates establish where to investigate, without attributing another agent's score to a particular feature.

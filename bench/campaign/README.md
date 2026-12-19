@@ -1,0 +1,84 @@
+# Couverture de Bird sur Qwen4‑35B‑A3B
+
+Une tâche correspond à une demande distincte. Un essai correspond à une exécution sur cette demande. Les redémarrages et les appels au modèle restent dans le même essai. Bird n’a pas de rang dans Harness Leaderboard 0.1.19.
+
+## Résultats de développement du 19 décembre 2026
+
+Le [candidat testé](https://github.com/dubrouarthur/Bird-Harness/tree/67378cc01e65be763d7df1c9403cbc55dd5d99c7) a abordé **20 tâches distinctes sur 195** (10,3 %), dont 14 du pilote. Sur les 22 essais, 18 ont reçu une note locale et quatre servent à diagnostiquer la livraison Git sur deux tâches DeepSWE. Les 175 autres tâches restent à essayer. Aucun essai officiel de Bird ne figure dans ces chiffres.
+
+![Sur les mêmes 18 tâches, Bird réussit 8 essais sur 18, Codex et Kimi Code 42 sur 54 chacun](terminal.svg)
+
+Sur les dix échecs de Bird, quatre essais ont fini sans sortie du modèle, un a épuisé ses étapes et cinq ont donné une réponse qui échoue aux tests. Les 18 essais représentent 432 appels. Le coût estimé de ces 18 essais atteint 0,2344 USD, et celui des 22 essais atteint 0,3186 USD, réserves comprises. Les compteurs locaux diffèrent de ceux du proxy officiel.
+
+Le fournisseur pearl-research sert Qwen4‑35B‑A3B annoncé en FP8, en effort élevé. Bird a disposé de 48 étapes, de 16 384 jetons de sortie par génération et de 1 200 secondes par essai. Les environnements Docker locaux utilisent des dépendances adaptées au mode hors ligne. Les tests Terminal-Bench sont lancés directement après gel des entrées. Les logiciels installés peuvent différer, notamment Rust et bc. Ces résultats ne permettent ni de conclure à un progrès sur la série précédente ni de classer Bird.
+
+[Essais du candidat](trials.csv) · [Empreintes des fichiers](candidate-files.json) · [Autres variantes locales](other-local.csv) · [Recréer le graphique](plot.py)
+
+Les changements ultérieurs de [fbb019d](https://github.com/dubrouarthur/Bird-Harness/commit/fbb019d) ont été testés sur les contrôles Git et Office ci-dessous. Les 22 essais avec modèle n’ont pas été rejoués sur cette révision.
+
+## Périmètre du classement
+
+| Périmètre | Terminal-Bench 2.1 | DeepSWE 1.1 | Tâches | Trajectoires par harnais et réglage |
+|---|---:|---:|---:|---:|
+| Test de démarrage | 3 | 3 | 6 | 6 |
+| Pilote | 50 | 48 | 98 | 98 |
+| Classement | 87 | 108 | 195 | 585 |
+
+Le classement complet demande trois essais par tâche. Les deux bancs pèsent chacun la moitié de la performance agrégée. On ne peut donc pas estimer le score officiel en divisant simplement les réussites par 585. Le pilote comporte 15 tâches Go, 13 Python, 16 TypeScript, 2 JavaScript et 2 Rust sur DeepSWE. Les deux premiers essais de développement sur dépôts concernent uniquement Python.
+
+[Configuration](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/b440a1d965b6a02f991521321de96a6c56d5c76d/hlb/config.py#L140) · [Manifestes](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/b440a1d965b6a02f991521321de96a6c56d5c76d/hlb/data/benchmarks.json) · [Index 0.1.19](https://huggingface.co/buckets/harness-hub/harness-leaderboard/resolve/releases/v0.1.19/20261218T151346Z/index.json)
+
+### Comparer aux 25 harnais
+
+Chaque cellule des deux CSV indique le nombre de réussites sur trois essais publics avec Qwen4‑35B‑A3B‑FP8 en effort élevé. Les 50 fichiers sources sont contrôlés par les empreintes de l’index. Ils contiennent 14 625 verdicts notés. Le modèle Bird ne reçoit ni les réponses ni ces données de référence.
+
+| Référence publique | [Terminal-Bench](qwen-terminal-bench-2.1.csv) | [DeepSWE](qwen-deep-swe.csv) | Moyenne des deux taux |
+|---|---:|---:|---:|
+| Claude Code | 165/261 | 196/324 | 61,86 % |
+| OpenHands SDK | 173/261 | 184/324 | 61,54 % |
+| DeepSeek Harness | 155/261 | 197/324 | 60,09 % |
+| Codex | 180/261 | 144/324 | 56,70 % |
+
+Les 25 harnais totalisent 4 076 réussites sur 6 525 essais Terminal-Bench et 4 211 sur 8 100 DeepSWE. Tomlkit est une tâche de développement relativement accessible aux références, avec 54/75. Elle ne représente pas les 108 tâches de DeepSWE.
+
+## Suivi de la couverture
+
+L’[inventaire](coverage.csv) reprend les tâches retenues par Harness Hub. Les étapes ci-dessous constituent notre plan interne et ne lancent aucun travail payant. Chaque étape conserve les tâches précédentes, donne la priorité aux tâches encore manquantes du pilote et réduit le déséquilibre de difficulté ou de langage. Le tri est déterministe et ne lit aucun résultat. Les tâches du premier lot sont déjà connues. Il faut figer le candidat avant toute nouvelle tâche et séparer les données de développement des contrôles inédits.
+
+| Étape interne | Terminal-Bench | DeepSWE | Couverture prévue |
+|---|---:|---:|---:|
+| development | 18 | 2 | 20/195 |
+| broader | 29 | 21 | 50/195 |
+| pilot-plus | 56 | 48 | 104/195 |
+| extended | 70 | 80 | 150/195 |
+| full | 87 | 108 | 195/195 |
+
+Le lot de 104 contient le pilote de 98 et six tâches de développement hors pilote. Depuis ce répertoire, exécuter les commandes suivantes pour lister les tâches et vérifier les résultats.
+
+```sh
+python -B expansion.py broader
+python -B expansion.py pilot-plus
+python -B expansion.py development --trials trials.csv
+python -B -m unittest -q
+```
+
+Le contrôle renvoie 1 tant que la couverture notée est incomplète. Il refuse les doublons, les candidats mélangés et les tâches étrangères au lot. Un incident technique ne compte dans aucun taux. Un diagnostic local de transfert de commit est un essai entrepris, sans note comparable. Pour la dernière étape, le contrôle attend trois verdicts par tâche. Même un fichier complet de résultats locaux ne donne aucun classement officiel.
+
+## Essais sur des dépôts réels
+
+La base de Tomlkit est `dd05eebc8ed9e30fc6c223088a5a450cb54c1cab`. La base de Mobly est `ec052921917ef201e73cc8e275dc91c5706b345f`. Les demandes viennent de [DeepSWE](https://github.com/datacurve-ai/deep-swe/tree/0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea/tasks). Les essais sont réalisés sur des clones locaux isolés. Seules les différences commitées sont transférées dans un second environnement propre. Les tests publics originaux sont restaurés. Des contrôles indépendants ont été écrits d’après la demande, sans accès aux tests de référence. Les images, le matériel et le vérificateur de Harness Hub ne sont pas reproduits. Les résultats restent hors score.
+
+| Variante | Demande | Correctif non vide | Tests publics | Meilleur résultat fonctionnel par essai |
+|---|---|---:|---:|---:|
+| Base | Tomlkit | 0/3 | 964/964 sur une base inchangée | 0/12 |
+| Contrôle Git et rappels | Tomlkit | 0/3 | 964/964 sur une base inchangée | 0/12 |
+| Sauvegarde anticipée et commandes supplémentaires | Tomlkit | 2/3 | 964/964 pour chacun | 1/12 |
+| Même variante | Mobly | 0/1 | 147/147 sur une base inchangée | 0/16 |
+
+La troisième variante permet jusqu’à 48 commandes au lieu de 25 sur les dépôts propres où l’utilisateur demande explicitement un commit. La limite globale reste de 48 étapes. Le changement combine plusieurs mécanismes. Impossible d’attribuer l’effet à un seul. L’un des deux correctifs non vides laisse également des modifications locales. Aucun des dix essais n’a passé tous les contrôles de la fonctionnalité. [Relevé des transferts](swe-local.csv)
+
+## Contrôles internes sans inférence
+
+* [17 dépôts Git](git/README.md) et deux versions du contrôle de livraison.
+* [39 fichiers Office](office/README.md) couvrant données, références, tableaux, graphiques et visibilité.
+* [48 essais de création sur huit demandes](../quality/README.md) constituent une expérience différente. Les contrôles sans modèle ne s’ajoutent jamais à ces 48 essais.

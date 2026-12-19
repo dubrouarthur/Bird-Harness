@@ -1,5 +1,7 @@
 # Bird benchmark kit
 
+[Qwen4 · 20-task development panel and coverage](campaign/README.md)
+
 [Results and costs in French](resultats.md) · [Second Office series and native checks](quality/README.md) · [OfficeRL editing inputs](quality/officerl.md)
 
 [Qwen4 35B on nine coding tasks](qwen.md) · [Document benchmark and 70/30 scoring](documents/README.md)
