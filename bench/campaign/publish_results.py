@@ -156,6 +156,18 @@ def run():
                 f"[{links[0]}]({link}/repetitions.md) · [CSV 26]({link}/three26.csv) · [CSV 27]({link}/three27.csv) · [{links[1]}]({link}/long-runs.md)", ""]
         if path in {"README.md", "bench/campaign/README.md", "docs/fr.md"}:
             text += [f"![{comparison}]({link}/repetitions.svg)", ""]
+        delivery_label = "Completing Git requests" if en else "Livraison des modifications Git"
+        delivery_text = ("Bird passed 8/34 → 34/34 scripted checks with real Git and Python. "
+                         "Requested commits went from 4/24 to 24/24. Neither version committed in the eight prohibited cases. "
+                         "Scripted turns rose from 236 to 260. All 66 earlier controls still pass. No new model run or HF spend."
+                         if en else "Bird passe de 8/34 à 34/34 sur des scénarios prédéfinis avec Git et Python réels. "
+                         "Les commits demandés passent de 4/24 à 24/24. Aucune des deux versions ne fait de commit dans les huit cas interdits. "
+                         "Le nombre de tours simulés passe de 236 à 260. Les 66 contrôles précédents restent au vert. Aucun nouvel essai du modèle ni coût HF.")
+        delivery_link = "Cases, CSVs and reproduction" if en else "Scénarios, données et reproduction"
+        text += [f"### {delivery_label} · #29 → #30", "", delivery_text, "",
+                 f"[{delivery_link}]({link}/delivery/README.md)", ""]
+        if path in {"README.md", "docs/fr.md", "bench/campaign/README.md"}:
+            text += [f"![{delivery_label} · 8/34 → 34/34]({link}/delivery/delivery.svg)", ""]
         runner_label = "Test verdicts" if en else "Verdicts sur les tests"
         runner_detail = ("The same 66 development checks went from 56 to 66 correct decisions. "
                          "The 18 additions cover eight recorded Jest and Vitest runs and ten constructed examples. "

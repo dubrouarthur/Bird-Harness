@@ -7,6 +7,12 @@ Qwen4-35B-A3B · 4 tasks × 3 attempts per version. 9/12 → 10/12 after correct
 
 [Costs and method](campaign/repetitions.md) · [CSV 26](campaign/three26.csv) · [CSV 27](campaign/three27.csv) · [Long runs](campaign/long-runs.md)
 
+### Completing Git requests · #29 → #30
+
+Bird passed 8/34 → 34/34 scripted checks with real Git and Python. Requested commits went from 4/24 to 24/24. Neither version committed in the eight prohibited cases. Scripted turns rose from 236 to 260. All 66 earlier controls still pass. No new model run or HF spend.
+
+[Cases, CSVs and reproduction](campaign/delivery/README.md)
+
 ### Test verdicts · #28 → #29
 
 The same 66 development checks went from 56 to 66 correct decisions. The 18 additions cover eight recorded Jest and Vitest runs and ten constructed examples. No new Qwen score or HF spend.

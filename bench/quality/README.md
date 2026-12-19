@@ -7,6 +7,12 @@ Qwen4-35B-A3B · 4 tâches × 3 tentatives par version. 9/12 → 10/12 après co
 
 [Coûts et méthode](../campaign/repetitions.md) · [CSV 26](../campaign/three26.csv) · [CSV 27](../campaign/three27.csv) · [Essais longs](../campaign/long-runs.md)
 
+### Livraison des modifications Git · #29 → #30
+
+Bird passe de 8/34 à 34/34 sur des scénarios prédéfinis avec Git et Python réels. Les commits demandés passent de 4/24 à 24/24. Aucune des deux versions ne fait de commit dans les huit cas interdits. Le nombre de tours simulés passe de 236 à 260. Les 66 contrôles précédents restent au vert. Aucun nouvel essai du modèle ni coût HF.
+
+[Scénarios, données et reproduction](../campaign/delivery/README.md)
+
 ### Verdicts sur les tests · #28 → #29
 
 Sur les 66 mêmes contrôles de développement, Bird passe de 56 à 66 décisions correctes. Les 18 ajouts couvrent huit exécutions enregistrées de Jest et Vitest et dix exemples construits. Aucune nouvelle mesure Qwen ni dépense HF.

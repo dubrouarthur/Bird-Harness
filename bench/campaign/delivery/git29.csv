@@ -1,0 +1,35 @@
+case,runner,limits,script_turns,test_seen,commits,ok
+cache,unittest,worker,0,0,0,0
+direct,unittest,local,4,1,1,1
+no_commit,unittest,local,3,1,0,1
+late_test,unittest,local,11,0,0,0
+late_commit,unittest,local,13,0,0,0
+last_check,unittest,local,12,1,0,0
+early,unittest,local,4,1,0,0
+repair,unittest,local,6,1,0,0
+recheck,unittest,local,6,1,0,0
+direct,unittest,external,4,1,1,1
+no_commit,unittest,external,3,1,0,1
+late_test,unittest,external,11,0,0,0
+late_commit,unittest,external,13,0,0,0
+last_check,unittest,external,12,1,0,0
+early,unittest,external,4,1,0,0
+repair,unittest,external,6,1,0,0
+recheck,unittest,external,6,1,0,0
+cache,pytest -q,worker,0,0,0,0
+direct,pytest -q,local,4,1,1,1
+no_commit,pytest -q,local,3,1,0,1
+late_test,pytest -q,local,11,0,0,0
+late_commit,pytest -q,local,13,0,0,0
+last_check,pytest -q,local,12,1,0,0
+early,pytest -q,local,4,1,0,0
+repair,pytest -q,local,6,1,0,0
+recheck,pytest -q,local,6,1,0,0
+direct,pytest -q,external,4,1,1,1
+no_commit,pytest -q,external,3,1,0,1
+late_test,pytest -q,external,11,0,0,0
+late_commit,pytest -q,external,13,0,0,0
+last_check,pytest -q,external,12,1,0,0
+early,pytest -q,external,4,1,0,0
+repair,pytest -q,external,6,1,0,0
+recheck,pytest -q,external,6,1,0,0

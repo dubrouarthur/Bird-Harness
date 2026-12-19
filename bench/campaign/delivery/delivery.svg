@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="416" viewBox="0 0 800 416" role="img" aria-labelledby="title summary">
+<title id="title">Bird Harness · Git delivery #29 → #30</title>
+<desc id="summary">One square per scenario. Real Git and Python, scripted model. #29 passed 8 of 34. #30 passed 34 of 34.</desc>
+<rect width="800" height="416" rx="14" fill="#f3f6fa"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#13243a">
+<text x="24" y="35" font-size="21" font-weight="bold">Git delivery · #29 → #30</text>
+<text x="24" y="63" font-size="15">Real Git and Python · scripted model responses · no inference</text>
+<text x="340" y="104" font-size="17" font-weight="bold">#29 · 8/34</text>
+<text x="24" y="140" font-size="16">Commit after a repair</text>
+<rect x="340" y="124" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="358" y="124" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="376" y="124" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="394" y="124" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="412" y="124" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="430" y="124" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="448" y="124" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="466" y="124" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<text x="495" y="140" font-size="16">0/8</text>
+<text x="24" y="186" font-size="16">First answer too early</text>
+<rect x="340" y="170" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="358" y="170" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="376" y="170" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="394" y="170" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<text x="495" y="186" font-size="16">0/4</text>
+<text x="24" y="232" font-size="16">Commit after 7 or 8 checks</text>
+<rect x="340" y="216" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="358" y="216" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="376" y="216" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="394" y="216" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="412" y="216" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="430" y="216" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="448" y="216" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="466" y="216" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<text x="495" y="232" font-size="16">0/8</text>
+<text x="24" y="278" font-size="16">Test after inspections</text>
+<rect x="340" y="262" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="358" y="262" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="376" y="262" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="394" y="262" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<text x="495" y="278" font-size="16">0/4</text>
+<text x="24" y="324" font-size="16">Same-size Python edits</text>
+<rect x="340" y="308" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<rect x="358" y="308" width="14" height="20" rx="3" fill="#d7dfe9"/>
+<text x="495" y="324" font-size="16">0/2</text>
+<text x="24" y="370" font-size="16">Direct and no-commit controls</text>
+<rect x="340" y="354" width="14" height="20" rx="3" fill="#627897"/>
+<rect x="358" y="354" width="14" height="20" rx="3" fill="#627897"/>
+<rect x="376" y="354" width="14" height="20" rx="3" fill="#627897"/>
+<rect x="394" y="354" width="14" height="20" rx="3" fill="#627897"/>
+<rect x="412" y="354" width="14" height="20" rx="3" fill="#627897"/>
+<rect x="430" y="354" width="14" height="20" rx="3" fill="#627897"/>
+<rect x="448" y="354" width="14" height="20" rx="3" fill="#627897"/>
+<rect x="466" y="354" width="14" height="20" rx="3" fill="#627897"/>
+<text x="495" y="370" font-size="16">8/8</text>
+<text x="565" y="104" font-size="17" font-weight="bold">#30 · 34/34</text>
+<rect x="565" y="124" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="583" y="124" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="601" y="124" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="619" y="124" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="637" y="124" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="655" y="124" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="673" y="124" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="691" y="124" width="14" height="20" rx="3" fill="#00776b"/>
+<text x="720" y="140" font-size="16">8/8</text>
+<rect x="565" y="170" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="583" y="170" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="601" y="170" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="619" y="170" width="14" height="20" rx="3" fill="#00776b"/>
+<text x="720" y="186" font-size="16">4/4</text>
+<rect x="565" y="216" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="583" y="216" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="601" y="216" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="619" y="216" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="637" y="216" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="655" y="216" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="673" y="216" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="691" y="216" width="14" height="20" rx="3" fill="#00776b"/>
+<text x="720" y="232" font-size="16">8/8</text>
+<rect x="565" y="262" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="583" y="262" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="601" y="262" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="619" y="262" width="14" height="20" rx="3" fill="#00776b"/>
+<text x="720" y="278" font-size="16">4/4</text>
+<rect x="565" y="308" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="583" y="308" width="14" height="20" rx="3" fill="#00776b"/>
+<text x="720" y="324" font-size="16">2/2</text>
+<rect x="565" y="354" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="583" y="354" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="601" y="354" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="619" y="354" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="637" y="354" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="655" y="354" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="673" y="354" width="14" height="20" rx="3" fill="#00776b"/>
+<rect x="691" y="354" width="14" height="20" rx="3" fill="#00776b"/>
+<text x="720" y="370" font-size="16">8/8</text>
+</g></svg>
