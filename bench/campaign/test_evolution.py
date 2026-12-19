@@ -27,3 +27,13 @@ class PairedResults(unittest.TestCase):
     def test_longer_generations_need_a_separate_comparison(self):
         with self.assertRaises(ValueError):
             paired(self.rows, [dict(t, protocol="long") for t in self.rows])
+
+    def test_infrastructure_must_be_named_and_excluded_on_both_sides(self):
+        rows = [dict(t, verdict="infra") if t["task"] == "largest-eigenval" else t for t in self.rows]
+        with self.assertRaises(ValueError):
+            paired(self.rows, rows)
+        result = paired(self.rows, rows, allow_infra=True)
+        self.assertEqual(result["excluded"], ["largest-eigenval"])
+        self.assertEqual(result["before"]["n"], 17)
+        self.assertEqual(result["after"]["n"], 17)
+        self.assertEqual(result["points"], 0)

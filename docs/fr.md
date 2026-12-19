@@ -1,13 +1,13 @@
 ![Bird Harness. Exécuter le code en environnement isolé et examiner chaque modification.](banner.svg)
 
 <!-- bird-progress -->
-## Résultats locaux · Qwen4-35B-A3B · #21
+## Résultats locaux · Qwen4-35B-A3B · #22
 
-![Périmètres fixes · Code #20 7/18 · Office #21 12/24](../bench/campaign/progress.svg)
+![Périmètres fixes · Code #20 7/18 · Office #22 14/24](../bench/campaign/progress.svg)
 
-Le panel de code #20 couvre 35/195 tâches. Un tiret indique une mesure non comparable ou en attente. Le graphique conserve les 18 mêmes tâches de terminal et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.
+Le panel de code #21 couvre 34/195 tâches. Un tiret indique une mesure non comparable ou en attente. Le graphique conserve les 18 mêmes tâches de terminal et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.
 
-[Essais, coûts et évolution](../bench/campaign/README.md) · [Code CSV](../bench/campaign/round20.csv) · [Office](../bench/campaign/../quality/round21/README.md)
+[Essais, coûts et évolution](../bench/campaign/README.md) · [Code CSV](../bench/campaign/round21.csv) · [Office](../bench/campaign/../quality/round22/README.md)
 <!-- /bird-progress -->
 
 **[English](../README.md) · [Guide du terminal et de VS Code](terminal.md) · [Résultats du pilote](../bench/pilot.md)**

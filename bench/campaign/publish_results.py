@@ -80,11 +80,11 @@ def run():
         n = f.stem[5:]
         records = read(f.name)
         summary = audit(records, "full")
-        pair = paired(prev, records)
+        pair = paired(prev, records, allow_infra=True)
         doc = office(QUALITY / f.stem)
         if doc["keys"] != docs["keys"]:
             raise ValueError("Office tasks changed")
-        rows.append((f"#{n}", pair["after"], doc))
+        rows.append((f"#{n}", None if pair["excluded"] else pair["after"], doc))
         scored = summary["scored_attempts"]
         attempted = summary["attempted_tasks"]
         wins = summary["verdicts"].get("pass", 0)
@@ -95,8 +95,11 @@ def run():
                         f'{attempted}/195 tâches abordées. {wins}/{scored} essais de code réussis avec vérification locale, '
                         f'{diag} diagnostics hors score et {summary["verdicts"].get("infra", 0)} incidents techniques. '
                         f'Coût des deux séries publiées, réserves incluses, {combined:.5f} USD. Tests annexes exclus.', '',
+                        ("Panel incomplet. Tâches exclues des deux côtés pour incident technique, "
+                         + ", ".join(pair["excluded"]) + ". Pas de taux sur 18 pour ce candidat."
+                         if pair["excluded"] else "Panel complet."), "",
                         matrix(pair, (rows[-2][0], rows[-1][0])), '',
-                        f'Évolution sur les 18 tâches fixes de code, {pair["points"]:+.1f} points. '
+                        f'Évolution sur les {pair["after"]["n"]} tâches communes de code, {pair["points"]:+.1f} points. '
                         f'Gains sur {", ".join(pair["gains"]) or "aucune tâche"}. '
                         f'Reculs sur {", ".join(pair["losses"]) or "aucune tâche"}. '
                         f'Test exact de McNemar bilatéral, p = {pair["p"]:.3f}.', ''])
@@ -130,11 +133,11 @@ def run():
         heading = "Local results" if en else "Résultats locaux"
         label = "Fixed panels" if en else "Périmètres fixes"
         if en:
-            note = (f'Code {code[0]} covers {attempted}/195 tasks. A dash means no comparable score. The chart keeps the same 18 terminal tasks '
+            note = (f'Code #{versions[-1].stem[5:]} covers {attempted}/195 tasks. A dash means no comparable score. The chart keeps the same 18 terminal tasks '
                     'and 8 Office briefs across rounds. One run per coding task, three per Office brief. '
                     'No official Harness Hub rank. The two baselines come from separate experiments.')
         else:
-            note = (f"Le panel de code {code[0]} couvre {attempted}/195 tâches. Un tiret indique une mesure non comparable ou en attente. Le graphique conserve les 18 mêmes tâches de terminal "
+            note = (f"Le panel de code #{versions[-1].stem[5:]} couvre {attempted}/195 tâches. Un tiret indique une mesure non comparable ou en attente. Le graphique conserve les 18 mêmes tâches de terminal "
                     "et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. "
                     "Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.")
         more = "Trials, cost and changes" if en else "Essais, coûts et évolution"

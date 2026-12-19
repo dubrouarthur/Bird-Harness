@@ -1,13 +1,13 @@
 # Bird benchmark kit
 
 <!-- bird-progress -->
-## Local results · Qwen4-35B-A3B · #21
+## Local results · Qwen4-35B-A3B · #22
 
-![Fixed panels · Code #20 7/18 · Office #21 12/24](campaign/progress.svg)
+![Fixed panels · Code #20 7/18 · Office #22 14/24](campaign/progress.svg)
 
-Code #20 covers 35/195 tasks. A dash means no comparable score. The chart keeps the same 18 terminal tasks and 8 Office briefs across rounds. One run per coding task, three per Office brief. No official Harness Hub rank. The two baselines come from separate experiments.
+Code #21 covers 34/195 tasks. A dash means no comparable score. The chart keeps the same 18 terminal tasks and 8 Office briefs across rounds. One run per coding task, three per Office brief. No official Harness Hub rank. The two baselines come from separate experiments.
 
-[Trials, cost and changes](campaign/README.md) · [Code CSV](campaign/round20.csv) · [Office](campaign/../quality/round21/README.md)
+[Trials, cost and changes](campaign/README.md) · [Code CSV](campaign/round21.csv) · [Office](campaign/../quality/round22/README.md)
 <!-- /bird-progress -->
 
 [Results and costs in French](resultats.md) · [Second Office series and native checks](quality/README.md) · [OfficeRL editing inputs](quality/officerl.md)

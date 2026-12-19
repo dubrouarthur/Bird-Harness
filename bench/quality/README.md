@@ -1,13 +1,13 @@
 # Bird · création de documents, deuxième série
 
 <!-- bird-progress -->
-## Résultats locaux · Qwen4-35B-A3B · #21
+## Résultats locaux · Qwen4-35B-A3B · #22
 
-![Périmètres fixes · Code #20 7/18 · Office #21 12/24](../campaign/progress.svg)
+![Périmètres fixes · Code #20 7/18 · Office #22 14/24](../campaign/progress.svg)
 
-Le panel de code #20 couvre 35/195 tâches. Un tiret indique une mesure non comparable ou en attente. Le graphique conserve les 18 mêmes tâches de terminal et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.
+Le panel de code #21 couvre 34/195 tâches. Un tiret indique une mesure non comparable ou en attente. Le graphique conserve les 18 mêmes tâches de terminal et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.
 
-[Essais, coûts et évolution](../campaign/README.md) · [Code CSV](../campaign/round20.csv) · [Office](../campaign/../quality/round21/README.md)
+[Essais, coûts et évolution](../campaign/README.md) · [Code CSV](../campaign/round21.csv) · [Office](../campaign/../quality/round22/README.md)
 <!-- /bird-progress -->
 
 Huit briefs en français et anglais, trois essais indépendants par brief et par configuration. Les 48 fichiers ont été rouverts et convertis par LibreOffice, puis contrôlés avec pdftotext. Ils passent les contrôles de pagination attendue, de repères textuels et de limites de page. Ces mesures ne garantissent ni l’esthétique ni la compatibilité avec Microsoft Office. Les erreurs des fichiers natifs sont comptées même quand le PDF semble correct.

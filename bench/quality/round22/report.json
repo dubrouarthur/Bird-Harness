@@ -1,0 +1,60 @@
+{
+  "scope": "external_harness_trials",
+  "setup": "qwen4-pearl-high-office2",
+  "weight": 70,
+  "eligible": false,
+  "reasons": [
+    "need_two_candidates"
+  ],
+  "candidates": {
+    "base": {
+      "n_trials": 24,
+      "n_missing": 0,
+      "n_scored": 24,
+      "n_pass": 14,
+      "n_fail": 10,
+      "n_infra": 0,
+      "n_cancelled": 0,
+      "n_unpriced": 0,
+      "n_zero_cost": 0,
+      "cost_usd": 0.057762992,
+      "cost_per_trial": 0.0024067913333333333,
+      "cost_per_solve": 0.004125928,
+      "complete": true,
+      "families": {
+        "slides": {
+          "tasks": 4,
+          "complete_tasks": 4,
+          "rate": 0.6666666666666666,
+          "pass^3": 0.5,
+          "pass@3": 0.75
+        },
+        "word": {
+          "tasks": 4,
+          "complete_tasks": 4,
+          "rate": 0.5,
+          "pass^3": 0.0,
+          "pass@3": 1.0
+        }
+      },
+      "macro": 0.5833333333333333,
+      "pass^3": 0.25,
+      "pass@3": 0.875,
+      "overall": null,
+      "overall_ci95": null,
+      "macro_ci95": null,
+      "agent_s_per_trial": 43.05301666666667,
+      "model_s_per_trial": 32.65709735524987,
+      "calls_per_trial": 9.375,
+      "input_tokens_per_trial": 37127.0,
+      "output_tokens_per_trial": 5800.833333333333,
+      "tokens_per_trial": 42927.833333333336
+    }
+  },
+  "bootstrap": {
+    "seed": 173,
+    "draws": 0,
+    "unit": "paired_tasks_within_family"
+  },
+  "comparisons": []
+}

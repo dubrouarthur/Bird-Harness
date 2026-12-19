@@ -35,7 +35,7 @@ def summarize(rows, ordered):
     return dict(n=len(selected), passed=len(wins), wins=wins, empty=empty, **totals)
 
 
-def paired(old, new):
+def paired(old, new, *, allow_infra=False):
     # The unit of comparison is the same first trial on each fixed task.
     for rows in (old, new):
         audit(rows, "full")
@@ -46,13 +46,21 @@ def paired(old, new):
              and r["benchmark"] == "terminal-bench-2.1"]
     if len(panel) != 18:
         raise ValueError("unexpected fixed panel")
+    excluded = set()
+    if allow_infra:
+        excluded = {r["task"] for r in old + new if r["task"] in panel and r["attempt"] == "1"
+                    and r["verdict"] == "infra"}
+        for rows in (old, new):
+            if not excluded <= {r["task"] for r in rows if r["attempt"] == "1"}:
+                raise ValueError("unaccounted task")
+        panel = [name for name in panel if name not in excluded]
     before, after = (summarize(rows, panel) for rows in (old, new))
     gains = sorted(set(after["wins"]) - set(before["wins"]))
     losses = sorted(set(before["wins"]) - set(after["wins"]))
     n = len(gains) + len(losses)
     # Exact two-sided McNemar test, descriptive on this exposed panel.
     p = min(1.0, 2 * sum(math.comb(n, k) for k in range(min(len(gains), len(losses)) + 1)) / 2**n)
-    return dict(before=before, after=after, gains=gains, losses=losses,
+    return dict(before=before, after=after, gains=gains, losses=losses, excluded=sorted(excluded),
                 points=100 * (len(gains) - len(losses)) / len(panel), p=p)
 
 
