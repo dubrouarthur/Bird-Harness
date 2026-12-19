@@ -2,8 +2,13 @@
 
 **Bird Harness** modifie et teste une copie de votre code dans Docker. Examinez les changements avant de les appliquer. [English](../README.md) · [Terminal et VS Code](terminal.md) · [Résultats](../bench/campaign/twelve/leaderboard.md)
 
-- Avec [uv](https://docs.astral.sh/uv/getting-started/installation/) et Git, installez Bird via `uv tool install git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4`
-- Lancez `bird` pour discuter ou `bird demo` pour essayer hors ligne, sans Docker ni clé. [Premiers pas](#installer-la-commande)
+[Installer Bird](../install.sh) sur Linux, macOS ou WSL
+
+```sh
+curl -qfsSL --proto '=https' https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/install.sh | sh
+```
+
+Essayez `bird demo` hors ligne, sans Docker ni clé. Si nécessaire, lancez `export PATH="$HOME/.local/bin:$PATH"`. Pour discuter, démarrez Docker puis tapez `bird`. L’inférence peut être facturée. [Premiers pas](#installer-la-commande)
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
@@ -11,11 +16,11 @@
 
 | Banc | Tirage | Tâches couvertes | Essais notés | Réussis | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10,34 % | 0/87 · 0,00 % | 7/27 | 3 | 42,86 % |
-| DeepSWE 1.1 | 11/108 · 10,19 % | 0/108 · 0,00 % | 6/33 | 0 | 0,00 % |
-| **Ensemble** | 20/195 · 10,26 % | 0/195 · 0,00 % | 13/60 | 3 | — |
+| Terminal-Bench 2.1 | 9/87 · 10,34 % | 1/87 · 1,15 % | 12/27 | 6 | 50,00 % |
+| DeepSWE 1.1 | 11/108 · 10,19 % | 1/108 · 0,93 % | 14/33 | 0 | 0,00 % |
+| **Ensemble** | 20/195 · 10,26 % | 2/195 · 1,03 % | 26/60 | 6 | — |
 
-Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. Incidents techniques exclus à cette étape · 0.
+Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. Incidents techniques exclus à cette étape · 12.
 
 [Comparaison](../bench/campaign/random20/scores.md) · [Tirage figé](../bench/campaign/random20/) · [Essais Bird 35](../bench/campaign/random20/trials35.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
 

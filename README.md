@@ -2,8 +2,13 @@
 
 **Bird Harness** edits and tests a copy of your code in Docker. Review each change before applying it. [Français](docs/fr.md) · [Terminal & VS Code](docs/terminal.md) · [Results](bench/campaign/twelve/leaderboard.md)
 
-- Install with [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git `uv tool install git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.4`
-- Run `bird` for a conversation or `bird demo` to try it offline without Docker or a key. [Quick start](#get-started)
+[Install Bird](install.sh) on Linux, macOS or WSL
+
+```sh
+curl -qfsSL --proto '=https' https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/install.sh | sh
+```
+
+Try `bird demo` offline without Docker or a key. If needed, run `export PATH="$HOME/.local/bin:$PATH"`. For live tasks, start Docker and run `bird`. Inference may incur charges. [Quick start](#get-started)
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
 
@@ -11,11 +16,11 @@
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10.34 % | 0/87 · 0.00 % | 7/27 | 3 | 42.86 % |
-| DeepSWE 1.1 | 11/108 · 10.19 % | 0/108 · 0.00 % | 6/33 | 0 | 0.00 % |
-| **Overall** | 20/195 · 10.26 % | 0/195 · 0.00 % | 13/60 | 3 | — |
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 1/87 · 1.15 % | 12/27 | 6 | 50.00 % |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 1/108 · 0.93 % | 14/33 | 0 | 0.00 % |
+| **Overall** | 20/195 · 10.26 % | 2/195 · 1.03 % | 26/60 | 6 | — |
 
-Three grades complete a task. Scores are provisional until all 60 trials are graded. The final score weights both suites equally. This snapshot excludes 0 infrastructure incidents.
+Three grades complete a task. Scores are provisional until all 60 trials are graded. The final score weights both suites equally. This snapshot excludes 12 infrastructure incidents.
 
 [Comparison](bench/campaign/random20/scores.md) · [Frozen draw](bench/campaign/random20/) · [Bird 35 receipts](bench/campaign/random20/trials35.csv) · Independent runs on Hugging Face. No official rank.
 

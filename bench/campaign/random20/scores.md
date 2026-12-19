@@ -8,9 +8,9 @@ Chaque version conserve les mêmes 9 tâches de terminal et 11 tâches de dépô
 
 | Série | Banc | Couverture | Réussis / notés | Taux | Position indicative | Meilleur score public sur le tirage |
 |---|---|---:|---:|---:|---:|---|
-| [Bird 35](trials35.csv) | terminal-bench-2.1 | 0/87 · 0,00 % | 3/7 | 42,86 % | — | 66,67 % · Cline, goose |
-| [Bird 35](trials35.csv) | deep-swe | 0/108 · 0,00 % | 0/6 | 0,00 % | — | 72,73 % · DeepSeek Harness |
-| [Bird 35](trials35.csv) | Macro | 0/195 · 0,00 % | — | — | — | 65,15 % · goose |
+| [Bird 35](trials35.csv) | terminal-bench-2.1 | 1/87 · 1,15 % | 6/12 | 50,00 % | — | 66,67 % · Cline, goose |
+| [Bird 35](trials35.csv) | deep-swe | 1/108 · 0,93 % | 0/14 | 0,00 % | — | 72,73 % · DeepSeek Harness |
+| [Bird 35](trials35.csv) | Macro | 2/195 · 1,03 % | — | — | — | 65,15 % · goose |
 
 Chaque position insère Bird parmi 25 harnais sur les mêmes tâches, avant arrondi. Le signe = indique une égalité. La macro fait la moyenne des deux taux. Les résultats publics proviennent des archives [Terminal-Bench](../qwen-terminal-bench-2.1.csv) et [DeepSWE](../qwen-deep-swe.csv) de Harness Hub 0.1.19. Les essais de Bird passent par Pearl Research et les sandboxes Hugging Face, avec un contrôleur indépendant. Les mesures ne constituent pas un classement officiel.
 
@@ -26,30 +26,30 @@ Chaque cellule montre le verdict puis les contrôles réussis. ✓ réussi, × �
 
 | Tâche | Essai 1 | Essai 2 | Essai 3 | Appels | USD |
 |---|---|---|---|---:|---:|
-| `bn-fit-modify` | × 6/9 | × 7/9 | — | 69 | 0,01252 |
+| `bn-fit-modify` | × 6/9 | × 7/9 | ✓ 9/9 | 99 | 0,02056 |
 | `adaptive-rejection-sampler` | ✓ 9/9 | ✓ 9/9 | — | 156 | 0,08155 |
-| `fix-ocaml-gc` | — | — | — | — | — |
-| `sqlite-with-gcov` | — | ✓ 3/3 | — | 18 | 0,00196 |
-| `configure-git-webserver` | — | × 0/1 | — | 19 | 0,00388 |
-| `query-optimize` | — | — | — | — | — |
-| `code-from-image` | — | — | — | — | — |
-| `tune-mjcf` | — | — | — | — | — |
-| `gcode-to-text` | × 1/2 · sortie vide | — | — | 89 | 0,02408 |
+| `fix-ocaml-gc` | incident | incident | — | — | — |
+| `sqlite-with-gcov` | ✓ 3/3 | ✓ 3/3 | — | 42 | 0,00461 |
+| `configure-git-webserver` | ✓ 1/1 | × 0/1 | — | 37 | 0,00726 |
+| `query-optimize` | — | incident | incident | — | — |
+| `code-from-image` | — | — | incident | — | — |
+| `tune-mjcf` | incident | incident | × 2/4 · sans progrès | 110 | 0,02704 |
+| `gcode-to-text` | × 1/2 · sortie vide | — | × 1/2 | 287 | 0,08082 |
 
 ### DeepSWE 1.1
 
 | Tâche | Essai 1 | Essai 2 | Essai 3 | Appels | USD |
 |---|---|---|---|---:|---:|
-| `boa-hierarchical-evaluation-cancellation` | — | × 0/17 · 7/7 existants · correctif vide · sans progrès | — | 315 | 0,11375 |
-| `koota-pair-relation-tracking` | × 0/38 · 172/172 existants · correctif vide · sortie vide | × 0/38 · 172/172 existants · correctif vide · sortie vide | — | 40 | 0,00484 |
-| `bandit-structured-nosec-directives` | — | — | — | — | — |
+| `boa-hierarchical-evaluation-cancellation` | incident | × 0/17 · 7/7 existants · correctif vide · sans progrès | — | 315 | 0,11375 |
+| `koota-pair-relation-tracking` | × 0/38 · 172/172 existants · correctif vide · sortie vide | × 0/38 · 172/172 existants · correctif vide · sortie vide | × 0/38 · 172/172 existants · correctif vide · sortie vide | 117 | 0,01679 |
+| `bandit-structured-nosec-directives` | × 0/69 · 282/282 existants · correctif vide · sortie vide | × 0/69 · 282/282 existants · correctif vide · sans progrès | — | 245 | 0,08162 |
 | `clack-async-autocomplete-options` | — | — | — | — | — |
-| `sqlite-utils-safe-import-checkpoints` | — | — | — | — | — |
-| `eicrud-keyset-pagination-cursor` | — | × 8/14 · 164/168 existants · sans progrès | — | 209 | 0,04217 |
-| `kgateway-consistent-hash-policy` | — | — | — | — | — |
-| `fastapi-deprecation-response-headers` | × 0/137 · 3134/3134 existants · correctif vide · sortie vide | — | — | 17 | 0,00611 |
-| `python-statemachine-state-data-scoping` | — | — | — | — | — |
-| `ofetch-per-origin-circuit-breaker` | — | — | — | — | — |
-| `task-task-graph-export` | — | — | × 0/20 · 17/17 existants · correctif vide · sortie vide | 20 | 0,00263 |
+| `sqlite-utils-safe-import-checkpoints` | — | incident | incident | — | — |
+| `eicrud-keyset-pagination-cursor` | — | × 8/14 · 164/168 existants · sans progrès | incident | 209 | 0,04217 |
+| `kgateway-consistent-hash-policy` | — | — | × 0/2 · 214/214 existants · correctif vide · sortie vide | 10 | 0,00191 |
+| `fastapi-deprecation-response-headers` | × 0/137 · 3134/3134 existants · correctif vide · sortie vide | — | × 0/137 · 3134/3134 existants · correctif vide · sans progrès | 267 | 0,06453 |
+| `python-statemachine-state-data-scoping` | — | — | × 0/72 · 1286/1286 existants · correctif vide · sortie vide | 261 | 0,06965 |
+| `ofetch-per-origin-circuit-breaker` | × 0/47 · 13/13 existants · correctif vide · sans progrès | — | × 0/47 · 13/13 existants · correctif vide · sans progrès | 419 | 0,11429 |
+| `task-task-graph-export` | incident | — | × 0/20 · 17/17 existants · correctif vide · sortie vide | 20 | 0,00263 |
 
 Appels et montant d’inférence cumulés sur les essais notés de chaque ligne, hors hébergement. Les contrôles partiels ne rapportent aucun point de résolution.

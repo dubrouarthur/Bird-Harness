@@ -7,11 +7,11 @@
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10.34 % | 0/87 · 0.00 % | 7/27 | 3 | 42.86 % |
-| DeepSWE 1.1 | 11/108 · 10.19 % | 0/108 · 0.00 % | 6/33 | 0 | 0.00 % |
-| **Overall** | 20/195 · 10.26 % | 0/195 · 0.00 % | 13/60 | 3 | — |
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 1/87 · 1.15 % | 12/27 | 6 | 50.00 % |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 1/108 · 0.93 % | 14/33 | 0 | 0.00 % |
+| **Overall** | 20/195 · 10.26 % | 2/195 · 1.03 % | 26/60 | 6 | — |
 
-Three grades complete a task. Scores are provisional until all 60 trials are graded. The final score weights both suites equally. This snapshot excludes 0 infrastructure incidents.
+Three grades complete a task. Scores are provisional until all 60 trials are graded. The final score weights both suites equally. This snapshot excludes 12 infrastructure incidents.
 
 [Comparison](campaign/random20/scores.md) · [Frozen draw](campaign/random20/) · [Bird 35 receipts](campaign/random20/trials35.csv) · Independent runs on Hugging Face. No official rank.
 

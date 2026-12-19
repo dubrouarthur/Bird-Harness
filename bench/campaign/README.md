@@ -7,11 +7,11 @@
 
 | Banc | Tirage | Tâches couvertes | Essais notés | Réussis | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10,34 % | 0/87 · 0,00 % | 7/27 | 3 | 42,86 % |
-| DeepSWE 1.1 | 11/108 · 10,19 % | 0/108 · 0,00 % | 6/33 | 0 | 0,00 % |
-| **Ensemble** | 20/195 · 10,26 % | 0/195 · 0,00 % | 13/60 | 3 | — |
+| Terminal-Bench 2.1 | 9/87 · 10,34 % | 1/87 · 1,15 % | 12/27 | 6 | 50,00 % |
+| DeepSWE 1.1 | 11/108 · 10,19 % | 1/108 · 0,93 % | 14/33 | 0 | 0,00 % |
+| **Ensemble** | 20/195 · 10,26 % | 2/195 · 1,03 % | 26/60 | 6 | — |
 
-Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. Incidents techniques exclus à cette étape · 0.
+Trois verdicts valident une tâche. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. Incidents techniques exclus à cette étape · 12.
 
 [Comparaison](./random20/scores.md) · [Tirage figé](./random20/) · [Essais Bird 35](./random20/trials35.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
 

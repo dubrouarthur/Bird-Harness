@@ -25,3 +25,9 @@ Chaque essai commence dans une sandbox Hugging Face distincte, sur l’image de 
 - **Comparaison** · On ne classe que des ensembles entièrement notés. Le rapport compare les mêmes identifiants de tâches aux résultats publics archivés. Les machines, le fournisseur et le contrôleur diffèrent de ceux de Harness Hub. Un essai diagnostique sur une autre version ne remplace jamais un échec.
 
 Pour ajouter une série, enregistrer sa révision dans `versions.csv`, les verdicts dans `trialsN.csv` et les vérifications dans `checksN.csv`, où N est le numéro de série. Exécuter `python3 -B bench/campaign/publish_results.py` puis `python3 -B bench/campaign/release_check.py`. Ces commandes fonctionnent hors ligne.
+
+### Incidents du contrôleur et reprise
+
+Le 19 décembre, une requête encore en vol à l’échéance du créneau 36 a conservé sa réserve de 0,17 USD. Le contrôleur a arrêté les autres essais actifs à leur appel suivant. Les créneaux concernés sont 3, 5, 16, 19, 25, 30, 31, 36, 50, 51, 52 et 53. Aucun n’a atteint le vérificateur. Cette interruption technique a reçu par erreur le libellé interne `budget`.
+
+Avant reprise, la règle retenue est de conserver ces incidents et leurs frais et de relancer une fois chacun des douze créneaux sans verdict, dans une nouvelle machine, à tâche, numéro d’essai, code et paramètres identiques. Aucun essai noté ne peut être repris. Une échéance normale déclenche la vérification du travail disponible. La réserve d’une requête sans reçu reste comptée indépendamment des autres essais. Les coûts affichés par essai sont les seuls montants confirmés.
