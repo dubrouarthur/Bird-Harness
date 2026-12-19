@@ -3,15 +3,33 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
-**Bird 33 · 24/36 en local (66,7 %).** Copilot CLI, mini-swe-agent obtiennent chacun 29/36 sur les mêmes 12 tâches Terminal-Bench sous Harbor. Bird totalise 5 réussites de moins. Les environnements et les règles d’arrêt diffèrent. **Bird reste hors classement officiel.**
+**Bird 33 · 24/36 en local (66,7 %).** Copilot CLI, mini-swe-agent obtiennent chacun 29/36 sur les mêmes 12 tâches Terminal-Bench sous Harbor. Bird totalise 5 réussites de moins. Facture locale de **0,02161 USD par essai**.
 
-| Harness Hub · 195 tâches | Meilleure valeur observée | Harnais |
-|---|---:|---|
-| Résolution | 61,86 % | Claude Code |
-| Global 70/30 | 93,08 | mini-swe-agent |
-| Coût par essai | 0,01945 USD | pi |
+| 12 tâches de terminal | Bird 33 · local | Position¹ | Meilleure des 25 références · Harbor |
+|---|---:|---:|---|
+| Résolution | **24/36** | =14/26 | 29/36 · Copilot CLI, mini-swe-agent |
+| Trois réussites sur trois | **50,0 %** | =11/26 | 75,0 % · Copilot CLI |
+| Global 70/30² | **71,09** | 13/26 | 88,58 · Copilot CLI |
+| USD par essai² | **0,00623** | 8/26 | 0,00273 · Mistral Vibe |
+| USD par réussite² | **0,00934** | 7/26 | 0,00546 · Mistral Vibe |
+| Appels par essai | **31,2** | 26/26 | 12,1 · Mistral Vibe |
+| Secondes par essai³ | **274,0** | 1/26 | 328,2 · Copilot CLI |
+
+¹ Position indicative de Bird parmi 25 résultats publics sur les mêmes tâches. = signale une égalité exacte. Exécuteurs et règles d’arrêt différents. **Aucun rang officiel pour Bird.**
+
+² [Simulation aux tarifs du classement](campaign/next24/comparison.md) sur les volumes de Bird. L’indice 70/30 est normalisé sur ces 26 observations. ³ Les machines et le chronométrage diffèrent. Aucun avantage de vitesse démontré.
+
+<details><summary>Classement complet Harness Hub · 195 tâches</summary>
+
+| Harness Hub · 195 tâches | Bird | Meilleure valeur observée | Harnais |
+|---|---|---:|---|
+| Résolution | Non classé | 61,86 % | Claude Code |
+| Global 70/30 | Non classé | 93,08 | mini-swe-agent |
+| Coût par essai | Non mesuré | 0,01945 USD | pi |
 
 Effort élevé · 585 essais par harnais · 18 ex æquo dans le premier groupe de résolution · 0.1.19.
+
+</details>
 
 | Bird · essais locaux | Réussis | Total USD | Secondes/essai |
 |---|---:|---:|---:|

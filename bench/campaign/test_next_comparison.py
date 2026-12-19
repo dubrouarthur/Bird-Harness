@@ -32,3 +32,37 @@ class PublicPanel(unittest.TestCase):
         for r in (dict(rows[0], reserve_usd="0.001"), dict(rows[0], usd_with_reserves="0.0000000001")):
             with self.assertRaises(ValueError):
                 compare.sensitivity([r])
+
+
+class LocalPosition(unittest.TestCase):
+    def test_orders_are_descriptive_and_unrounded(self):
+        from twelve.leaderboard import positioning
+        values = positioning(compare.local33())
+        self.assertEqual(values["passes"], (24, 29, "Copilot CLI, mini-swe-agent", 14, 3))
+        self.assertEqual(values["pass_all3"][-2:], (11, 9))
+        self.assertEqual(values["relative"][-2:], (13, 0))
+        self.assertEqual(round(values["relative"][0], 2), Decimal("71.09"))
+        self.assertEqual(values["calls_per_trial"][3], 26)
+        self.assertEqual(values["hlb_usd_per_trial"][3], 8)
+        self.assertEqual(values["hlb_usd_per_pass"][3], 7)
+        self.assertEqual(values["agent_s_per_trial"][3], 1)
+
+    def test_unmatched_panels_have_no_position(self):
+        from twelve.leaderboard import positioning
+        rows = compare.local33()
+        for bad in (rows[:-1], rows+[rows[-1]], rows[:-1]+[rows[0]],
+                    *[rows[:-1]+[dict(rows[-1], **{k:v})] for k,v in (
+                        ("protocol","other"), ("candidate","other"), ("model","other"), ("effort","low"),
+                        ("verdict","infra"), ("reserve_usd","0.1"))]):
+            with self.assertRaises(ValueError):
+                positioning(bad)
+
+    def test_bird_is_present_in_each_summary(self):
+        for file in ("README.md", "docs/fr.md", "bench/README.md", "bench/resultats.md",
+                     "bench/quality/README.md", "bench/campaign/README.md"):
+            page = (compare.HERE.parents[2] / file).read_text().split("<!-- /bird-progress -->")[0]
+            self.assertIn("Position¹", page)
+            self.assertIn("| Bird |", page)
+            self.assertIn("=14/26", page)
+        self.assertIn("**Bird** | **Non évalué", (compare.HERE.parent / "twelve/leaderboard.md").read_text())
+        self.assertIn("| **Bird 33 · local** | **24** | Non mesuré | Non classé", (compare.HERE / "comparison.md").read_text())

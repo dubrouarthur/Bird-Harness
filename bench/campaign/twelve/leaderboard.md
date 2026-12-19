@@ -6,6 +6,7 @@ Relevé vérifié le 19 décembre 2026. Qwen4‑35B‑A3B‑FP8 en effort élev�
 
 | Rang macro | Harnais | Macro | IC à 95 % | TB 2.1 | DeepSWE | 3 sur 3 | USD/essai | Global 70/30 |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|
+| — | **Bird** | **Non évalué sur les 195 tâches** | — | — | — | — | — | — |
 | 1 | Claude Code | 61.86% | 55.13%–68.58% | 63.22% | 60.49% | 44.73% | 0.05272 | 81.07 |
 | 1 | OpenHands SDK | 61.54% | 54.84%–68.24% | 66.28% | 56.79% | 36.89% | 0.03498 | 86.32 |
 | 1 | DeepSeek Harness | 60.09% | 53.31%–66.88% | 59.39% | 60.80% | 37.93% | 0.05065 | 79.53 |
@@ -57,3 +58,19 @@ Relevé vérifié le 19 décembre 2026. Qwen4‑35B‑A3B‑FP8 en effort élev�
 La médiane du total est calculée sur les totaux de chaque harnais. Elle peut différer de la somme des médianes par tâche.
 
 [36 essais de Bird](trials.csv) · [Résultats des 25 harnais par tâche](references/counts.csv) · [Coûts, appels et durées](references/resources.md) · [Évolution de Bird](README.md)
+
+## Position indicative de Bird sur le terminal
+
+| 12 tâches de terminal | Bird 33 · local | Position¹ | Meilleure des 25 références · Harbor |
+|---|---:|---:|---|
+| Résolution | **24/36** | =14/26 | 29/36 · Copilot CLI, mini-swe-agent |
+| Trois réussites sur trois | **50,0 %** | =11/26 | 75,0 % · Copilot CLI |
+| Global 70/30² | **71,09** | 13/26 | 88,58 · Copilot CLI |
+| USD par essai² | **0,00623** | 8/26 | 0,00273 · Mistral Vibe |
+| USD par réussite² | **0,00934** | 7/26 | 0,00546 · Mistral Vibe |
+| Appels par essai | **31,2** | 26/26 | 12,1 · Mistral Vibe |
+| Secondes par essai³ | **274,0** | 1/26 | 328,2 · Copilot CLI |
+
+¹ Position indicative de Bird parmi 25 résultats publics sur les mêmes tâches. = signale une égalité exacte. Exécuteurs et règles d’arrêt différents. **Aucun rang officiel pour Bird.**
+
+² [Simulation aux tarifs du classement](../next24/comparison.md) sur les volumes de Bird. L’indice 70/30 est normalisé sur ces 26 observations. ³ Les machines et le chronométrage diffèrent. Aucun avantage de vitesse démontré.

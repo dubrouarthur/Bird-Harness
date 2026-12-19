@@ -15,6 +15,7 @@ Ces calculs reprennent 1 800 essais publics notés de 25 harnais en effort él
 | Durée par essai en s | Copilot CLI · 328,2 | Cline · 1166,4 | Crush · 842,1 |
 | Appels par essai | Mistral Vibe · 12,1 | MiniMax Code · 58,4 | MiniMax Code · 36,1 |
 | Tâches réussies trois fois | Copilot CLI · 75,0 % | OpenHands SDK · 66,7 % | OpenHands SDK · 62,5 % |
+| **Bird 33 · local** | **24/36** | Non mesuré | Non classé |
 
 Chaque colonne recalcule l’indice des 25 références sur sa seule sélection. Il additionne 70 fois le taux de réussite divisé par le meilleur taux et 30 fois le coût minimal par essai divisé par le coût du harnais. Sur les 24 tâches les deux familles ont le même effectif. Les indices des trois colonnes ont donc des bases différentes.
 
@@ -24,6 +25,7 @@ Le tableau est trié par réussites puis par coût. Le symbole ◆ indique qu’
 
 | Harnais | Terminal /36 | DeepSWE /36 | Total /72 | 3 sur 3 | USD/essai | s/essai | Appels/essai | 70/30 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Bird 33 · local** | **24** | Non mesuré | Non classé | — | — | — | — | — |
 | OpenHands SDK ◆ | 27 | 29 | 56 | 62,5 % | 0,03928 | 1317,3 | 83,7 | 90,11 |
 | fx ◆ | 28 | 25 | 53 | 45,8 % | 0,04593 | 1038,0 | 71,9 | 83,45 |
 | Qwen Code | 25 | 28 | 53 | 45,8 % | 0,05043 | 1416,3 | 62,4 | 81,92 |

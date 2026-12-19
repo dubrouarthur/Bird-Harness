@@ -7,15 +7,33 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
 
-**Bird #33 · 24/36 locally (66.7%).** Copilot CLI, mini-swe-agent each scored 29/36 on the same 12 Terminal-Bench tasks under Harbor. Bird recorded 5 fewer passes. Different environments and stop rules. **No official Bird rank.**
+**Bird #33 · 24/36 locally (66.7%).** Copilot CLI, mini-swe-agent each scored 29/36 on the same 12 Terminal-Bench tasks under Harbor. Bird recorded 5 fewer passes. Local bill **0.02161 USD/trial**.
 
-| Harness Hub · 195 tasks | Best observed value | Harness |
-|---|---:|---|
-| Resolution | 61.86 % | Claude Code |
-| Overall 70/30 | 93.08 | mini-swe-agent |
-| Cost per trial | 0.01945 USD | pi |
+| 12 terminal tasks | Bird #33 · local | Position¹ | Best of 25 · Harbor |
+|---|---:|---:|---|
+| Resolution | **24/36** | =14/26 | 29/36 · Copilot CLI, mini-swe-agent |
+| All 3 attempts passed | **50.0 %** | =11/26 | 75.0 % · Copilot CLI |
+| Overall 70/30² | **71.09** | 13/26 | 88.58 · Copilot CLI |
+| USD per trial² | **0.00623** | 8/26 | 0.00273 · Mistral Vibe |
+| USD per solve² | **0.00934** | 7/26 | 0.00546 · Mistral Vibe |
+| Calls per trial | **31.2** | 26/26 | 12.1 · Mistral Vibe |
+| Seconds per trial³ | **274.0** | 1/26 | 328.2 · Copilot CLI |
+
+¹ Bird inserted among 25 public results on the same tasks. = means an exact tie. Descriptive order only. Different runners and stopping rules. **No official Bird rank.**
+
+² [Estimated at board prices](bench/campaign/next24/comparison.md) using local token counts. The 70/30 index is normalized on these 26 observations. ³ Times use different clocks and machines. No speed advantage can be inferred.
+
+<details><summary>Full Harness Hub · 195 tasks</summary>
+
+| Harness Hub · 195 tasks | Bird | Best observed value | Harness |
+|---|---|---:|---|
+| Resolution | Unranked | 61.86 % | Claude Code |
+| Overall 70/30 | Unranked | 93.08 | mini-swe-agent |
+| Cost per trial | Not measured | 0.01945 USD | pi |
 
 High effort · 585 trials per harness · 18 harnesses tied in the first resolution group · 0.1.19.
+
+</details>
 
 | Bird · local trials | Passed | Total USD | Seconds/trial |
 |---|---:|---:|---:|

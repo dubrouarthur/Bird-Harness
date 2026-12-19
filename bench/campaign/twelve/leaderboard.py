@@ -48,6 +48,72 @@ def leaders(pool, key, *, cheapest=False):
     return ", ".join(sorted(DISPLAY[h] for h, row in pool.items() if float(row[key]) == best)), best
 
 
+def positioning(trials):
+    """Descriptive insertion among public point estimates. Do not mix samples or bills."""
+    from collections import Counter
+    from decimal import Decimal as D
+    from next24 import compare
+
+    controls = compare.public_slices()[0]
+    expected = {(r["task"], int(r["attempt"])) for r in compare.local33()}
+    if (len(trials) != len(expected) or {(r["task"], int(r["attempt"])) for r in trials} != expected
+            or len({(r["candidate"], r["protocol"]) for r in trials}) != 1
+            or any(r["verdict"] not in ("pass", "fail") or r["model"] != "Qwen4-35B-A3B"
+                   or r["effort"] != "high" for r in trials)):
+        raise ValueError("A local position requires one entire matched terminal panel")
+    n = len(trials)
+    wins = Counter(r["task"] for r in trials if r["verdict"] == "pass")
+    _, cost = compare.sensitivity(trials)
+    if cost <= 0 or not wins:
+        raise ValueError("Cannot display cost per solved trial")
+    ours = dict(passes=sum(wins.values()), pass_all3=D(sum(v == 3 for v in wins.values())) / len(panel.TASKS),
+                hlb_usd_per_trial=cost / n, hlb_usd_per_pass=cost / sum(wins.values()),
+                calls_per_trial=D(sum(int(r["calls"]) for r in trials)) / n,
+                agent_s_per_trial=sum(D(r["seconds"]) for r in trials) / n)
+    entries = dict(controls, bird=ours)
+    high = max(r["passes"] for r in entries.values())
+    low = min(r["hlb_usd_per_trial"] for r in entries.values())
+    for r in entries.values():
+        r["relative"] = 70 * D(r["passes"]) / high + 30 * low / r["hlb_usd_per_trial"]
+    result = {}
+    for key, value in ours.items():
+        direction = 1 if key in ("passes", "pass_all3", "relative") else -1
+        best = direction * max(direction * r[key] for r in controls.values())
+        leaders = sorted(DISPLAY[h] for h, row in controls.items() if row[key] == best)
+        ahead = sum(direction * (r[key] - value) > 0 for r in controls.values())
+        tied = sum(r[key] == value for r in controls.values())
+        result[key] = (value, best, ", ".join(leaders), ahead + 1, tied)
+    return result
+
+
+def scorecard(en, link, trials, series):
+    lang = lambda eng, fr: eng if en else fr
+    table = positioning(trials)
+    lines = [lang(f"| 12 terminal tasks | Bird #{series} · local | Position¹ | Best of 25 · Harbor |",
+                  f"| 12 tâches de terminal | Bird {series} · local | Position¹ | Meilleure des 25 références · Harbor |"),
+             "|---|---:|---:|---|"]
+    for key, label, decimals, suffix in [
+        ("passes", lang("Resolution", "Résolution"), 0, "/36"),
+        ("pass_all3", lang("All 3 attempts passed", "Trois réussites sur trois"), 1, " %"),
+        ("relative", lang("Overall 70/30²", "Global 70/30²"), 2, ""),
+        ("hlb_usd_per_trial", lang("USD per trial²", "USD par essai²"), 5, ""),
+        ("hlb_usd_per_pass", lang("USD per solve²", "USD par réussite²"), 5, ""),
+        ("calls_per_trial", lang("Calls per trial", "Appels par essai"), 1, ""),
+        ("agent_s_per_trial", lang("Seconds per trial³", "Secondes par essai³"), 1, ""),
+    ]:
+        value, best, names, order, ties = table[key]
+        def show(x):
+            z = f"{(100*x if suffix == ' %' else x):.{decimals}f}" + suffix
+            return z if en else z.replace(".", ",")
+        place = ("=" if ties else "") + f"{order}/26"
+        lines.append(f"| {label} | **{show(value)}** | {place} | {show(best)} · {names} |")
+    lines += ["", lang("¹ Bird inserted among 25 public results on the same tasks. = means an exact tie. Descriptive order only. Different runners and stopping rules. **No official Bird rank.**",
+                       "¹ Position indicative de Bird parmi 25 résultats publics sur les mêmes tâches. = signale une égalité exacte. Exécuteurs et règles d’arrêt différents. **Aucun rang officiel pour Bird.**"), "",
+              lang(f"² [Estimated at board prices]({link}/next24/comparison.md) using local token counts. The 70/30 index is normalized on these 26 observations. ³ Times use different clocks and machines. No speed advantage can be inferred.",
+                   f"² [Simulation aux tarifs du classement]({link}/next24/comparison.md) sur les volumes de Bird. L’indice 70/30 est normalisé sur ces 26 observations. ³ Les machines et le chronométrage diffèrent. Aucun avantage de vitesse démontré."), ""]
+    return lines
+
+
 def detailed(trials):
     pool, local = reference()
     panel.check(trials, panel.TASKS, panel.CANDIDATE)
@@ -57,6 +123,7 @@ def detailed(trials):
              "Relevé vérifié le 19 décembre 2026. Qwen4‑35B‑A3B‑FP8 en effort élevé, 87 tâches Terminal-Bench et 108 DeepSWE, trois essais chacune. La macro donne le même poids aux deux bancs. Le rang et les égalités proviennent de Harness Hub. Les 18 harnais du premier groupe sont triés par valeur observée. Le score global 70/30 intègre aussi le coût.", "",
              "| Rang macro | Harnais | Macro | IC à 95 % | TB 2.1 | DeepSWE | 3 sur 3 | USD/essai | Global 70/30 |",
              "|---:|---|---:|---:|---:|---:|---:|---:|---:|"]
+    lines.append("| — | **Bird** | **Non évalué sur les 195 tâches** | — | — | — | — | — | — |")
     for h in sorted(pool, key=lambda x: (int(pool[x]["rank"]), -float(pool[x]["macro"]))):
         r = pool[h]
         lines.append(f"| {r['rank']} | {DISPLAY[h]} | {pct(r, 'macro')} | {pct(r,'ci_low')}–{pct(r,'ci_high')} | "
@@ -77,6 +144,7 @@ def detailed(trials):
     lines += ["| **Total** | " + " | ".join(f"**{p}/36**" for p in totals) + " |", "",
               "La médiane du total est calculée sur les totaux de chaque harnais. Elle peut différer de la somme des médianes par tâche.", "",
               "[36 essais de Bird](trials.csv) · [Résultats des 25 harnais par tâche](references/counts.csv) · [Coûts, appels et durées](references/resources.md) · [Évolution de Bird](README.md)", ""]
+    lines += ["## Position indicative de Bird sur le terminal", "", *scorecard(False, "..", trials, 33)]
     return "\n".join(lines)
 
 
@@ -94,15 +162,18 @@ def short(en, link, a, b, added, total):
     gap = lang(f"{abs(delta)} fewer passes", f"{abs(delta)} réussites de moins") if delta < 0 else (
         lang("same count", "même total") if not delta else lang(f"{delta} more passes", f"{delta} réussites de plus"))
     rows = ["## Qwen4‑35B‑A3B · " + lang("Leaderboard and results", "Classement et résultats"), "",
-            lang(f"**Bird #33 · {wins}/36 locally ({num(100*wins/36,1)}%).** {names} each scored {int(best)}/36 on the same 12 Terminal-Bench tasks under Harbor. Bird recorded {gap}. Different environments and stop rules. **No official Bird rank.**",
-                 f"**Bird 33 · {wins}/36 en local ({num(100*wins/36,1)} %).** {names} obtiennent chacun {int(best)}/36 sur les mêmes 12 tâches Terminal-Bench sous Harbor. Bird totalise {gap}. Les environnements et les règles d’arrêt diffèrent. **Bird reste hors classement officiel.**"), "",
-            lang("| Harness Hub · 195 tasks | Best observed value | Harness |", "| Harness Hub · 195 tâches | Meilleure valeur observée | Harnais |"),
-            "|---|---:|---|",
-            f"| {lang('Resolution', 'Résolution')} | {num(100*rate)} % | {macro} |",
-            f"| {lang('Overall', 'Global')} 70/30 | {num(index)} | {overall} |",
-            f"| {lang('Cost per trial', 'Coût par essai')} | {num(cost,5)} USD | {cheap} |", "",
+            lang(f"**Bird #33 · {wins}/36 locally ({num(100*wins/36,1)}%).** {names} each scored {int(best)}/36 on the same 12 Terminal-Bench tasks under Harbor. Bird recorded {gap}. Local bill **{num(float(total['usd'])/total['trials'],5)} USD/trial**.",
+                 f"**Bird 33 · {wins}/36 en local ({num(100*wins/36,1)} %).** {names} obtiennent chacun {int(best)}/36 sur les mêmes 12 tâches Terminal-Bench sous Harbor. Bird totalise {gap}. Facture locale de **{num(float(total['usd'])/total['trials'],5)} USD par essai**."), "",
+            *scorecard(en, link, read(HERE / "trials.csv"), 33),
+            lang("<details><summary>Full Harness Hub · 195 tasks</summary>", "<details><summary>Classement complet Harness Hub · 195 tâches</summary>"), "",
+            lang("| Harness Hub · 195 tasks | Bird | Best observed value | Harness |", "| Harness Hub · 195 tâches | Bird | Meilleure valeur observée | Harnais |"),
+            "|---|---|---:|---|",
+            f"| {lang('Resolution', 'Résolution')} | {lang('Unranked', 'Non classé')} | {num(100*rate)} % | {macro} |",
+            f"| {lang('Overall', 'Global')} 70/30 | {lang('Unranked', 'Non classé')} | {num(index)} | {overall} |",
+            f"| {lang('Cost per trial', 'Coût par essai')} | {lang('Not measured', 'Non mesuré')} | {num(cost,5)} USD | {cheap} |", "",
             lang(f"High effort · 585 trials per harness · {n} harnesses tied in the first resolution group · 0.1.19.",
                  f"Effort élevé · 585 essais par harnais · {n} ex æquo dans le premier groupe de résolution · 0.1.19."), "",
+            "</details>", "",
             lang("| Bird · local trials | Passed | Total USD | Seconds/trial |", "| Bird · essais locaux | Réussis | Total USD | Secondes/essai |"),
             "|---|---:|---:|---:|"]
     for r, label in ((a, lang("#32 · original six", "32 · six communes")), (b, lang("#33 · same six", "33 · six communes")),

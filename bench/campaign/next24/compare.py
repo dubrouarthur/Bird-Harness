@@ -136,7 +136,7 @@ def comparison(trials):
             value = fmt(target, digits) if key != "pass_all3" else fmt(100 * target, 1) + " %"
             values.append(f"{names} · {value}")
         lines.append("| " + " | ".join([label, *values]) + " |")
-    lines += ["", "Chaque colonne recalcule l’indice des 25 références sur sa seule sélection. "
+    lines += ["| **Bird 33 · local** | **24/36** | Non mesuré | Non classé |", "", "Chaque colonne recalcule l’indice des 25 références sur sa seule sélection. "
               "Il additionne 70 fois le taux de réussite divisé par le meilleur taux et 30 fois le coût minimal par essai "
               "divisé par le coût du harnais. Sur les 24 tâches les deux familles ont le même effectif. "
               "Les indices des trois colonnes ont donc des bases différentes.", "",
@@ -146,6 +146,7 @@ def comparison(trials):
               "Les écarts ne constituent pas des tests de significativité.", "",
               "| Harnais | Terminal /36 | DeepSWE /36 | Total /72 | 3 sur 3 | USD/essai | s/essai | Appels/essai | 70/30 |",
               "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    lines.append(f"| **Bird 33 · local** | **{wins}** | Non mesuré | Non classé | — | — | — | — | — |")
     for h in sorted(all_rows, key=lambda x:(-all_rows[x]["passes"], all_rows[x]["hlb_usd_per_trial"])):
         v = all_rows[h]
         cols = [DISPLAY[h] + (" ◆" if h in leaders else ""), a[h]["passes"], b[h]["passes"],

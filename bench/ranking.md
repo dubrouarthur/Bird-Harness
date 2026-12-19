@@ -6,16 +6,18 @@ The accompanying [CSV](harness-hub-0.1.19.csv) contains 25 harnesses for each of
 
 ## Targets for a controlled replication
 
-| Model | Effort | Highest observed resolution | Macro (%) | 95% interval (%) | TB 2.1 (%) | DeepSWE 1.1 (%) | In first group |
-|---|---|---|---:|---:|---:|---:|---:|
-| All five models | All | oppi | 53.59 | 51.02–56.16 | 63.26 | 43.92 | 6 |
-| GLM-5.3-Flash | low | oppi | 61.68 | 55.07–68.28 | 70.88 | 52.47 | 12 |
-| GLM-5.3-Flash | high | oppi | 70.45 | 64.19–76.71 | 77.01 | 63.89 | 4 |
-| DeepSeek-V4.1-Flash | low | OpenCode | 71.65 | 65.42–77.87 | 76.63 | 66.67 | 15 |
-| DeepSeek-V4.1-Flash | high | oppi | 73.91 | 67.88–79.94 | 80.84 | 66.98 | 7 |
-| Flint | default | Bionic | 29.31 | 23.41–35.20 | 49.04 | 9.568 | 8 |
-| Inkling 2 Mini | max | OpenCode | 48.31 | 41.44–55.18 | 54.02 | 42.59 | 10 |
-| Qwen4-35B-A3B-FP8 | high | Claude Code | 61.86 | 55.13–68.58 | 63.22 | 60.49 | 18 |
+| Model | Effort | Highest observed resolution | Macro (%) | 95% interval (%) | TB 2.1 (%) | DeepSWE 1.1 (%) | In first group | Bird · full HLB |
+|---|---|---|---:|---:|---:|---:|---:| --- |
+| All five models | All | oppi | 53.59 | 51.02–56.16 | 63.26 | 43.92 | 6 | Unranked |
+| GLM-5.3-Flash | low | oppi | 61.68 | 55.07–68.28 | 70.88 | 52.47 | 12 | Unranked |
+| GLM-5.3-Flash | high | oppi | 70.45 | 64.19–76.71 | 77.01 | 63.89 | 4 | Unranked |
+| DeepSeek-V4.1-Flash | low | OpenCode | 71.65 | 65.42–77.87 | 76.63 | 66.67 | 15 | Unranked |
+| DeepSeek-V4.1-Flash | high | oppi | 73.91 | 67.88–79.94 | 80.84 | 66.98 | 7 | Unranked |
+| Flint | default | Bionic | 29.31 | 23.41–35.20 | 49.04 | 9.568 | 8 | Unranked |
+| Inkling 2 Mini | max | OpenCode | 48.31 | 41.44–55.18 | 54.02 | 42.59 | 10 | Unranked |
+| Qwen4-35B-A3B-FP8 | high | Claude Code | 61.86 | 55.13–68.58 | 63.22 | 60.49 | 18 | Unranked |
+
+[Bird’s indicative position on 12 matched terminal tasks](campaign/twelve/leaderboard.md#position-indicative-de-bird-sur-le-terminal) is reported separately from the official 195-task ranking.
 
 The aggregate first group includes oppi (53.59%), mini-swe-agent (52.47%), OpenCode (52.44%), Bionic (52.36%), Copilot CLI (52.29%) and DeepSeek Harness (51.69%). Scores use equal weight per model, then per effort within each model. Ripple-65B-Preview is deprecated because its results mixed protocol parsers. On Qwen alone, the highest individual benchmark rates are 68.97% for Codex on Terminal-Bench and 60.80% for DeepSeek Harness on DeepSWE. Claude Code reaches the best two-benchmark mean. Claude Code's 44.73% success on all three attempts illustrates how much single-trial reliability matters.
 
