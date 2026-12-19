@@ -142,19 +142,33 @@ class Installer(unittest.TestCase):
 
     def prompt(self):
         import pty
+        import select
+        import time
+
         master, slave = pty.openpty()
         try:
             with subprocess.Popen(["bird"], cwd=self.home, env=self.env, stdin=slave, stdout=slave,
                                   stderr=slave) as child:
-                os.write(master, b"/help\n/quit\n")
+                # The CLI discards trailing pasted lines to avoid an unintended
+                # second task. Type the next command only at the next prompt.
+                output = bytearray()
+                deadline = time.monotonic() + 25
                 try:
-                    self.assertEqual(child.wait(timeout=20), 0)
+                    for command in (b"/help\n", b"/quit\n"):
+                        cursor = len(output)
+                        while "› ".encode() not in output[cursor:]:
+                            self.assertLess(time.monotonic(), deadline, "Missing interactive prompt")
+                            if select.select([master], [], [], 0.2)[0]:
+                                output.extend(os.read(master, 8192))
+                            self.assertIsNone(child.poll())
+                        os.write(master, command)
+                    self.assertEqual(child.wait(timeout=10), 0)
                 finally:
                     if child.poll() is None:
                         child.kill()
-                output = os.read(master, 8192).decode()
-                self.assertIn("Inference may incur charges", output)
-                self.assertIn("Leave without a request", output)
+                text = " ".join(output.decode().split())
+                self.assertIn("Inference may incur charges", text)
+                self.assertIn("Exit without sending", text)
         finally:
             os.close(slave)
             os.close(master)
