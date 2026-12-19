@@ -1,0 +1,15 @@
+{
+  "exact_word_xml_duplicates": {
+    "wv_p04": {
+      "task": "policy",
+      "development": "trigger_negated",
+      "sha256": "6898adc2e3762b3df7e4a4c1a6332e69ac3c65fb877a2f1b7a1008028ec96f19"
+    }
+  },
+  "n_after_exclusion": 23,
+  "correct_after_exclusion": {
+    "native": 18,
+    "reviewed": 18,
+    "experimental": 21
+  }
+}

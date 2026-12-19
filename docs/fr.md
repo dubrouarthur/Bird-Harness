@@ -8,6 +8,8 @@
 Le panel de code #21 couvre 34/195 tâches. Un tiret indique une mesure non comparable ou en attente. Le graphique conserve les 18 mêmes tâches de terminal et les 8 mêmes demandes Office, avec respectivement un et trois essais par demande. Les deux références proviennent de séries distinctes. Aucun rang officiel sur Harness Hub.
 
 [Essais, coûts et évolution](../bench/campaign/README.md) · [Code CSV](../bench/campaign/round21.csv) · [Office](../bench/campaign/../quality/round22/README.md)
+
+[Audit du barème documentaire](../bench/campaign/../quality/audit/README.md)
 <!-- /bird-progress -->
 
 **[English](../README.md) · [Guide du terminal et de VS Code](terminal.md) · [Résultats du pilote](../bench/pilot.md)**

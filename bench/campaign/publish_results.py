@@ -152,6 +152,8 @@ def run():
             text += ['Recalculer le suivi avec `python -B publish_results.py` depuis ce dossier.']
         else:
             text += [f'[{more}]({link}/README.md) · [Code CSV]({link}/{versions[-1].name}) · [Office]({link}/../quality/round{last[0][1:]}/README.md)']
+        audit_label = "Document grading audit" if en else "Audit du barème documentaire"
+        text += ["", f"[{audit_label}]({link}/../quality/audit/README.md)"]
         update(target, "\n".join(text))
 
 

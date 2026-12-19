@@ -8,6 +8,8 @@
 Code #21 covers 34/195 tasks. A dash means no comparable score. The chart keeps the same 18 terminal tasks and 8 Office briefs across rounds. One run per coding task, three per Office brief. No official Harness Hub rank. The two baselines come from separate experiments.
 
 [Trials, cost and changes](campaign/README.md) · [Code CSV](campaign/round21.csv) · [Office](campaign/../quality/round22/README.md)
+
+[Document grading audit](campaign/../quality/audit/README.md)
 <!-- /bird-progress -->
 
 [Results and costs in French](resultats.md) · [Second Office series and native checks](quality/README.md) · [OfficeRL editing inputs](quality/officerl.md)

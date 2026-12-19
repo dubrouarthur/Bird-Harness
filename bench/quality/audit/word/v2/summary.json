@@ -1,0 +1,65 @@
+{
+  "control": {
+    "native": {
+      "true_accept": 4
+    },
+    "reviewed": {
+      "true_accept": 4
+    },
+    "experimental": {
+      "true_accept": 4
+    }
+  },
+  "dev": {
+    "native": {
+      "false_reject": 4,
+      "false_accept": 19,
+      "true_reject": 9,
+      "true_accept": 5
+    },
+    "reviewed": {
+      "true_accept": 7,
+      "false_reject": 2,
+      "true_reject": 11,
+      "false_accept": 17
+    },
+    "experimental": {
+      "true_accept": 9,
+      "true_reject": 28
+    }
+  },
+  "holdout": {
+    "native": {
+      "false_reject": 2,
+      "true_accept": 10,
+      "true_reject": 8,
+      "false_accept": 4
+    },
+    "reviewed": {
+      "false_reject": 2,
+      "true_accept": 10,
+      "true_reject": 8,
+      "false_accept": 4
+    },
+    "experimental": {
+      "true_accept": 11,
+      "true_reject": 11,
+      "false_reject": 1,
+      "false_accept": 1
+    }
+  },
+  "original": {
+    "native": {
+      "fail": 6,
+      "pass": 6
+    },
+    "reviewed": {
+      "pass": 10,
+      "fail": 2
+    },
+    "experimental": {
+      "pass": 9,
+      "fail": 3
+    }
+  }
+}

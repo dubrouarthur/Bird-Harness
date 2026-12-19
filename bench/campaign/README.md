@@ -51,6 +51,8 @@ Panel incomplet. Tâches exclues des deux côtés pour incident technique, large
 [Essais, coût et limites](../quality/round22/README.md). Aucune note sur les 18 tâches fixes dans cette ligne.
 
 Recalculer le suivi avec `python -B publish_results.py` depuis ce dossier.
+
+[Audit du barème documentaire](./../quality/audit/README.md)
 <!-- /bird-progress -->
 
 Une tâche correspond à une demande distincte. Un essai correspond à une exécution sur cette demande. Les redémarrages et les appels au modèle restent dans le même essai. Bird n’a pas de rang dans Harness Leaderboard 0.1.19.

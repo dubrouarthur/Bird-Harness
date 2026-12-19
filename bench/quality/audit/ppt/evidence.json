@@ -1,0 +1,217 @@
+{
+  "round": 22,
+  "trials": [
+    {
+      "trial": "base-slides-briefing-1",
+      "sha256": "0f96a05eea588a8d412b126c09e6aa61d1be89f65bc2cc8eb48ebec3f30cbe45",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": []
+    },
+    {
+      "trial": "base-slides-briefing-2",
+      "sha256": "152cd9957eb035bf667ceef734087478f97657ea0639c8edc4af2ba6e2bcec04",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": []
+    },
+    {
+      "trial": "base-slides-briefing-3",
+      "sha256": "8afed153cb795af9b47eb60b1c22841bb240bcc5d3a7fa2cd100bae5ab9eb913",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": []
+    },
+    {
+      "trial": "base-slides-lighthouse-1",
+      "sha256": "219dcc25859f3e0c3f21af2c82a76f0383c5531a7b39f539ae1f13c622ba73fa",
+      "native_failed": [
+        "widescreen",
+        "on_slide",
+        "left_grid",
+        "lantern_alignment"
+      ],
+      "render_failed": [],
+      "secondary_native_failed": [
+        "widescreen",
+        "on_slide",
+        "left_grid",
+        "lantern_alignment"
+      ]
+    },
+    {
+      "trial": "base-slides-lighthouse-2",
+      "sha256": "5e51af5b673925f34424acadac8c9542ec4f0c08379b0773b72628265f830389",
+      "native_failed": [
+        "night_palette"
+      ],
+      "render_failed": [],
+      "secondary_native_failed": []
+    },
+    {
+      "trial": "base-slides-lighthouse-3",
+      "sha256": "93c7829763c8e158cd75c8b2f9aef814118ff7545143e0d00c1a9374805aa52b",
+      "native_failed": [
+        "night_palette"
+      ],
+      "render_failed": [],
+      "secondary_native_failed": []
+    },
+    {
+      "trial": "base-slides-repairs-1",
+      "sha256": "1abf8a63bd870933cf5700c489af3992d10e591e7e2de942fe1edf0cbd872845",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": []
+    },
+    {
+      "trial": "base-slides-repairs-2",
+      "sha256": "f32c5b25099c7a4f0d56b1c3b434844a9edd5787702a4c5394107f163be2625e",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": []
+    },
+    {
+      "trial": "base-slides-repairs-3",
+      "sha256": "0cb240f1b6602d2abb88a24e3a09d4c3a01f75aa58558c241810564eaafb07a7",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": []
+    },
+    {
+      "trial": "base-slides-reuse-1",
+      "sha256": "6c990a601d482cb7aa35f78f2aa6e9f0302c15a90adb167002089b634efc32b9",
+      "native_failed": [
+        "ordered_copy",
+        "reuse_rate",
+        "closing_order"
+      ],
+      "render_failed": [],
+      "secondary_native_failed": []
+    },
+    {
+      "trial": "base-slides-reuse-2",
+      "sha256": "0b5984178cf2cb6b50d67862af44a5f66cc5c5e042b47b13f8cefa3efc01ced1",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": []
+    },
+    {
+      "trial": "base-slides-reuse-3",
+      "sha256": "5323b18f4681b3a5b23073821a23ba6dc755d5c79af5a1df3ea1ca09fafc7ddf",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": []
+    }
+  ],
+  "mutations": [
+    {
+      "trial": "base-slides-lighthouse-2",
+      "mutation": "white_on_white",
+      "expected_pass": false,
+      "sha256": "3d0cb794d0f914d19074e0f18a560dd2ff01cf3de16a635a10ddef7c7b4b29c7",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": [
+        "night_palette",
+        "no_identical_ink_and_backing"
+      ]
+    },
+    {
+      "trial": "base-slides-reuse-1",
+      "mutation": "rate_space",
+      "expected_pass": true,
+      "sha256": "a21dee04fe89b452269fbebfe47e8347e4f2ac51cf5723f8b2dce15adbeafbae",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": []
+    },
+    {
+      "trial": "base-slides-reuse-1",
+      "mutation": "rate_wrong",
+      "expected_pass": false,
+      "sha256": "97d0bfb4c3f548a06ef995dc73cd7ba6b780a3ba4d9bae3cbcac0a9b70f0f213",
+      "native_failed": [
+        "ordered_copy",
+        "reuse_rate",
+        "closing_order"
+      ],
+      "render_failed": [
+        "pdf_anchors"
+      ],
+      "secondary_native_failed": [
+        "ordered_copy",
+        "reuse_rate",
+        "closing_order"
+      ]
+    },
+    {
+      "trial": "base-slides-reuse-2",
+      "mutation": "rate_invisible",
+      "expected_pass": false,
+      "sha256": "cf80cae47dfa68fa99b64a71a51ec3b2a2b967a155a5b30702c258ad46cbf94d",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": [
+        "no_identical_ink_and_backing"
+      ]
+    },
+    {
+      "trial": "base-slides-briefing-1",
+      "mutation": "invisible_art",
+      "expected_pass": false,
+      "sha256": "6acd3bb96809c4c52e410f0b5d3b841f8ed414357b56ef9a19a23ec10fe979ce",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": [
+        "editable_geometry"
+      ]
+    },
+    {
+      "trial": "base-slides-briefing-1",
+      "mutation": "group_art",
+      "expected_pass": true,
+      "sha256": "45e18688fd41f4149b54db7d0079b4935ee524d1f1d7de330429c8f52b8db637",
+      "native_failed": [
+        "editable_geometry"
+      ],
+      "render_failed": [],
+      "secondary_native_failed": []
+    },
+    {
+      "trial": "base-slides-briefing-1",
+      "mutation": "overlap_labels",
+      "expected_pass": false,
+      "sha256": "2ec6d1752abceaae2cde64240fef13a7d5fea4ca290c42c72eb1d0f93b5be11f",
+      "native_failed": [],
+      "render_failed": [
+        "pdf_anchors"
+      ],
+      "secondary_native_failed": [
+        "distinct_label_positions"
+      ]
+    },
+    {
+      "trial": "base-slides-repairs-1",
+      "mutation": "clipped_axis",
+      "expected_pass": false,
+      "sha256": "ccfc776c629fb11ebd433cf4584f7121bcf1148f68344029c9f29fdb210c9e61",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": [
+        "data_in_axis_range"
+      ]
+    },
+    {
+      "trial": "base-slides-repairs-1",
+      "mutation": "wrong_format",
+      "expected_pass": false,
+      "sha256": "302c7c306cabf69aeb3c5d174c3ec4a969f00211b755f353bb58edb408576b38",
+      "native_failed": [],
+      "render_failed": [],
+      "secondary_native_failed": [
+        "whole_number_display"
+      ]
+    }
+  ]
+}
