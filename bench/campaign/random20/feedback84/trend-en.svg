@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="302" viewBox="0 0 1000 302" role="img" aria-labelledby="title description">
+<title id="title">Bird • Verified cases out of 36</title>
+<desc id="description">Each panel uses a separate task set. Only compare within panels. Table in the README.</desc>
+<rect width="1000" height="302" rx="14" fill="#f3f6fa"/>
+<g font-family="system-ui, sans-serif" fill="#11253f">
+<text x="24" y="34" font-weight="700" font-size="21">Verified cases out of 36</text>
+<text x="974" y="33" text-anchor="end" font-size="15" fill="#445978">Independent series  ·  Qwen4-35B-A3B high</text>
+<g transform="translate(16 51)">
+<rect width="316" height="236" rx="10" fill="#fff"/>
+<text x="16" y="27" font-size="16" font-weight="650">Initial cases</text>
+<path d="M37 169h259" stroke="#d7dfeb" fill="none"/>
+<text x="30" y="174" text-anchor="end" font-size="13" fill="#536782">0</text>
+<path d="M37 115h259" stroke="#d7dfeb" fill="none"/>
+<text x="30" y="120" text-anchor="end" font-size="13" fill="#536782">18</text>
+<path d="M37 61h259" stroke="#d7dfeb" fill="none"/>
+<text x="30" y="66" text-anchor="end" font-size="13" fill="#536782">36</text>
+<polyline points="71,97 166.5,91 262,85" fill="none" stroke="#087861" stroke-width="3.5"/>
+<g id="replica-82" text-anchor="middle">
+<circle cx="71" cy="97" r="5.5" fill="#087861" stroke="#ffffff" stroke-width="2"/>
+<text x="71" y="85" font-size="17" font-weight="700" fill="#05634f">24</text>
+<text x="71" y="193" font-size="15" font-weight="650">Bird 82</text>
+<text x="71" y="216" font-size="14" fill="#425975">214 calls</text>
+</g>
+<g id="replica-83" text-anchor="middle">
+<circle cx="166.5" cy="91" r="5.5" fill="#087861" stroke="#ffffff" stroke-width="2"/>
+<text x="166.5" y="79" font-size="17" font-weight="700" fill="#05634f">26</text>
+<text x="166.5" y="193" font-size="15" font-weight="650">Bird 83</text>
+<text x="166.5" y="216" font-size="14" fill="#425975">170 calls</text>
+</g>
+<g id="replica-84" text-anchor="middle">
+<circle cx="262" cy="85" r="5.5" fill="#087861" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="73" font-size="17" font-weight="700" fill="#05634f">28</text>
+<text x="262" y="193" font-size="15" font-weight="650">Bird 84</text>
+<text x="262" y="216" font-size="14" fill="#425975">154 calls</text>
+</g>
+</g>
+<g transform="translate(342 51)">
+<rect width="316" height="236" rx="10" fill="#fff"/>
+<text x="16" y="27" font-size="16" font-weight="650">A   Fresh cases</text>
+<path d="M37 169h259" stroke="#d7dfeb" fill="none"/>
+<text x="30" y="174" text-anchor="end" font-size="13" fill="#536782">0</text>
+<path d="M37 115h259" stroke="#d7dfeb" fill="none"/>
+<text x="30" y="120" text-anchor="end" font-size="13" fill="#536782">18</text>
+<path d="M37 61h259" stroke="#d7dfeb" fill="none"/>
+<text x="30" y="66" text-anchor="end" font-size="13" fill="#536782">36</text>
+<polyline points="71,70 262,61" fill="none" stroke="#087861" stroke-width="3.5"/>
+<g id="lookup86-85" text-anchor="middle">
+<circle cx="71" cy="70" r="5.5" fill="#087861" stroke="#ffffff" stroke-width="2"/>
+<text x="71" y="58" font-size="17" font-weight="700" fill="#05634f">33</text>
+<text x="71" y="193" font-size="15" font-weight="650">Bird 85</text>
+<text x="71" y="216" font-size="14" fill="#425975">131 calls</text>
+</g>
+<g id="lookup86-86" text-anchor="middle">
+<circle cx="262" cy="61" r="5.5" fill="#087861" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="49" font-size="17" font-weight="700" fill="#05634f">36</text>
+<text x="262" y="193" font-size="15" font-weight="650">Bird 86</text>
+<text x="262" y="216" font-size="14" fill="#425975">118 calls</text>
+</g>
+</g>
+<g transform="translate(668 51)">
+<rect width="316" height="236" rx="10" fill="#fff"/>
+<text x="16" y="27" font-size="16" font-weight="650">B   Extra matches + edits</text>
+<path d="M37 169h259" stroke="#d7dfeb" fill="none"/>
+<text x="30" y="174" text-anchor="end" font-size="13" fill="#536782">0</text>
+<path d="M37 115h259" stroke="#d7dfeb" fill="none"/>
+<text x="30" y="120" text-anchor="end" font-size="13" fill="#536782">18</text>
+<path d="M37 61h259" stroke="#d7dfeb" fill="none"/>
+<text x="30" y="66" text-anchor="end" font-size="13" fill="#536782">36</text>
+<polyline points="71,76 262,61" fill="none" stroke="#087861" stroke-width="3.5"/>
+<g id="stress86-85" text-anchor="middle">
+<circle cx="71" cy="76" r="5.5" fill="#087861" stroke="#ffffff" stroke-width="2"/>
+<text x="71" y="64" font-size="17" font-weight="700" fill="#05634f">31</text>
+<text x="71" y="193" font-size="15" font-weight="650">Bird 85</text>
+<text x="71" y="216" font-size="14" fill="#425975">145 calls</text>
+</g>
+<g id="stress86-86" text-anchor="middle">
+<circle cx="262" cy="61" r="5.5" fill="#087861" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="49" font-size="17" font-weight="700" fill="#05634f">36</text>
+<text x="262" y="193" font-size="15" font-weight="650">Bird 86</text>
+<text x="262" y="216" font-size="14" fill="#425975">111 calls</text>
+</g>
+</g>
+</g>
+</svg>

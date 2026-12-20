@@ -85,6 +85,8 @@ def git_brief(en,link):
 def lookup_brief(en,link):
     url=link+"/random20/feedback84/"
     rows = [f"### [Bird 85 → 86 · {'paired diagnostics' if en else 'diagnostics appariés'}]({url})", "",
+            (f"![Verified cases per version on three separate sets]({url}trend-en.svg)" if en else
+             f"![Cas vérifiés par version sur trois séries distinctes]({url}trend-fr.svg)"), "",
             ("| Trial set | Bird | Verified | No refusals and verified | Calls | Inference USD |" if en else
              "| Série | Bird | Vérifiés | Vérifiés sans refus | Appels | Inférence USD |"),
             "|---|---:|---:|---:|---:|---:|"]

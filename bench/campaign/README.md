@@ -22,6 +22,8 @@ Dix premières tentatives, cinq par banc. Fourchette des appels par groupe d’e
 
 ### [Bird 85 → 86 · diagnostics appariés](./random20/feedback84/)
 
+![Cas vérifiés par version sur trois séries distinctes](./random20/feedback84/trend-fr.svg)
+
 | Série | Bird | Vérifiés | Vérifiés sans refus | Appels | Inférence USD |
 |---|---:|---:|---:|---:|---:|
 | [Nouveaux cas](./random20/feedback84/lookup86.csv) | 85 | 33/36 | 33/36 | 131 | 0.00971 |

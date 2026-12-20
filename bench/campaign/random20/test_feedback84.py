@@ -44,3 +44,19 @@ class InternalChecks(unittest.TestCase):
             lines=f.lookup_brief(en,"campaign")
             self.assertEqual(sum("](campaign/random20/feedback84/" in l and ".csv)" in l for l in lines),4)
             self.assertTrue(any("34/36" in line for line in lines))
+
+    def test_graph_matches_receipts(self):
+        from xml.etree import ElementTree as ET
+        ns = {"s":"http://www.w3.org/2000/svg"}
+        for lang in ("fr","en"):
+            root=ET.parse(f.ROOT/("trend-"+lang+".svg"))
+            for stage,rev in (("replica",f.REPLICA),("lookup86",{"base":"85","new":"86"}),
+                              ("stress86",{"base":"85","new":"86"})):
+                panel=f.panel(f.read(stage),rev)
+                for key,tag in rev.items():
+                    t=f.totals(panel,key)
+                    group=root.find(f".//s:g[@id='{stage}-{tag}']",ns)
+                    dot=group.find("s:circle",ns)
+                    self.assertEqual(int(dot.get("cy")),169-3*t["accepted"])
+                    a,b,c=[e.text for e in group.findall("s:text",ns)]
+                    self.assertEqual((int(a),b,int(c.split()[0])),(t["accepted"],"Bird "+tag,t["calls"]))

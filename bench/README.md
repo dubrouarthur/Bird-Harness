@@ -22,6 +22,8 @@ Same ten first attempts, 5 per suite. Calls span each tie group. Bird used a dif
 
 ### [Bird 85 → 86 · paired diagnostics](campaign/random20/feedback84/)
 
+![Verified cases per version on three separate sets](campaign/random20/feedback84/trend-en.svg)
+
 | Trial set | Bird | Verified | No refusals and verified | Calls | Inference USD |
 |---|---:|---:|---:|---:|---:|
 | [Fresh cases](campaign/random20/feedback84/lookup86.csv) | 85 | 33/36 | 33/36 | 131 | 0.00971 |
