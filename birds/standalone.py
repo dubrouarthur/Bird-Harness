@@ -341,7 +341,10 @@ def run(a):
         try:text=page.decode('utf-8')
         except UnicodeDecodeError:pass
         else:
-            if all(c.isprintable() or c in '\r\n\t' for c in text):
+            # Permit SGR styling, never cursor movement or terminal commands.
+            # Keep raw bytes until the receiver validates size and redacts the whole stream.
+            plain=re.sub(r'\x1b\[[0-9;:]{0,64}m','',text)
+            if all(c.isprintable() or c in '\r\n\t' for c in plain):
                 if len(page)<=131072:
                     result['page_capture']=text
                 else:
@@ -591,6 +594,7 @@ def schema(name, description, required, **properties):
 
 SCHEMAS = [
     schema("project_run", "Run a shell command at the workspace root. Inspect files, run programs and verify tests. "
+           "For a test use the direct command, no pipe or tail. Read saved diagnostics via project_output when offered. "
            "Optional project subdirectory and timeout in seconds (default 60, max 300).",
            ["command"], command="string", directory="string", timeout_s="integer"),
     schema("project_read", "Read a project file by path. Optional line numbers start at 1. "
@@ -699,15 +703,26 @@ _SAVED_OUTPUT = schema(
 )
 
 
+_SGR = re.compile(r"\x1b\[[0-9;:]{0,64}m")
+
+
+def _preview_bounds(value):
+    """The preview splits raw bytes, while the saved view uses printable characters."""
+    raw = value.encode("utf-8")
+    def count(part):
+        # If a cut splits a color escape, do not count a partial sequence.
+        part = re.sub(rb"\x1b(?:\[[0-9;:]{0,64})?\Z", b"", part)
+        return len(_SGR.sub("", part.decode("utf-8", "ignore")).replace("\r", ""))
+    return count(raw[:4000]), count(raw[:-7000])
+
+
 def _grep_pages(command, text):
     """Navigation only. Rank omitted files by page without quoting workspace data."""
     if (not re.match(r"[ \t]*(?:grep|rg|git[ \t]+grep)[ \t]", command)
             or re.search(r"[\r\n|&;$\x60<>()]", command)):
         return []
     # Mirror the worker's byte windows. Offsets for project_output are characters.
-    raw = text.encode("utf-8")
-    left = len(raw[:4000].decode("utf-8", "ignore"))
-    right = len(raw[:-7000].decode("utf-8", "ignore"))
+    left, right = _preview_bounds(text)
     start = 0
     seen, hidden = set(), {}
     for row in text.splitlines(keepends=True):
@@ -771,7 +786,7 @@ class _OutputPages:
             except ValueError:
                 return ""
             if len(value.encode("utf-8")) <= _PAGE_WIRE or any(
-                not ch.isprintable() and ch not in "\r\n\t" for ch in value
+                not ch.isprintable() and ch not in "\r\n\t" for ch in _SGR.sub("", value)
             ):
                 return ""
         elif not isinstance(value, str) or not 12000 < len(value.encode("utf-8")) <= _PAGE_WIRE:
@@ -784,11 +799,11 @@ class _OutputPages:
         limit = _PAGE_LIMIT if extended else _PAGE_WIRE
         if (len(clean) > limit or re.search(r"-----BEGIN [A-Z ]{0,80}PRIVATE KEY-----", clean)
                 or guard.scan_injection(clean)):
-            if extended and "output" in receipt:
+            if "output" in receipt:
                 receipt["output"] = "[Long output withheld by safety checks.]"
             return ""
         redacted = guard.redact(clean)
-        if extended and redacted != clean:
+        if redacted != clean and "output" in receipt:
             # The preview may start or end inside a secret. Do not retain or
             # present those partial bytes even if a separate page was safe.
             receipt["output"] = "[Long output contains redacted values.]"
@@ -816,9 +831,10 @@ class _OutputPages:
         self.search_views.pop(rid, None)
         # Point straight at hidden diagnostics. Never interpolate workspace strings.
         spots = []
+        left, right = _preview_bounds(value) if text == clean else (4000, len(text) - 7000)
         for hit in re.finditer(r"(?im)^[^\n]{0,80}(?:assertionerror|traceback \(|error:|failed |not ok |--- FAIL:)", text):
             offset = hit.start() // _PAGE_SIZE * _PAGE_SIZE
-            if offset and offset not in spots and hit.start() < len(text) - 7000:
+            if left <= hit.start() < right and offset not in spots:
                 spots.append(offset)
                 if len(spots) == 6:
                     break

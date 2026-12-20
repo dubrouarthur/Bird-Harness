@@ -1465,6 +1465,36 @@ def first_check_hint(project, mem, generation, action):
 _CHECK_PROMPTS = ("first_check_prompt", "piped_check_prompt", "scope_check_prompt")
 
 
+def behavior_probe(project, mem):
+    """One coverage question for an edit-first workflow. Never certify a new behavior."""
+    head = project.get("head")
+    if (not head or not project.get("made") or project["made"][-1] != head
+            or project.get("script_diagnostic") or project.get("check_overflow")
+            or any(mem.get(k) for k in ("behavior_probe", "steer_pending", "steer_seen", "partial",
+                                       "resuming_empty", "delivered_at_limit", "read_retry_only", "asset_recovery"))):
+        return ""
+    last = project.get("last_run") or {}
+    if (last.get("head") != head or last.get("ok") is not True or last.get("complete") is not True
+            or type(last.get("exit")) is not int or last["exit"] != 0
+            or any(last.get(k) for k in ("error", "capture_incomplete", "checked_tail", "truncated",
+                                        "unverified", "background", "timed_out", "changed_during_run",
+                                        "clipped", "omitted", "empty_suite", "suite_issue"))):
+        return ""
+    rows = (project.get("check_evidence") or {}).values()
+    # Advice is not certification. A previous pass becomes stale on an edit,
+    # but does not prevent a new targeted experiment. Failures take priority.
+    if (not last.get("command") or any(row.get("baseline") or row.get("status") != "ok" for row in rows)
+            or not any(row.get("command") == last["command"] and row.get("head") == head
+                       and row.get("directory", "") == last.get("directory", "")
+                       and row.get("confirmed_summary") is True for row in rows)):
+        return ""
+    mem["behavior_probe"] = True
+    return ("A passing suite alone cannot distinguish the change from the original behavior. "
+            "Which requested case would fail before the edit? If not already covered and tests are permitted, "
+            "check its expected result through the public entry point and one nearby input that should stay "
+            "unchanged. Use a focused assertion, not a repetition of the same suite. Respect the requested scope.")
+
+
 def repo_transition(project, mem):
     """Offer one concrete next action when the evidence changes.
 
@@ -1498,8 +1528,9 @@ def repo_transition(project, mem):
         return ""
     elif old:
         phase = "stale"
-        note = (f"{old} earlier check(s) still refer to older files. Repeat those exact checks on this "
-                "revision if feasible. Do not replace a failure with an easier test.")
+        note = (f"{old} earlier check(s) still refer to older files. Prioritize unresolved failures. "
+                "During edits, test the affected behavior directly. When the patch stabilizes, repeat "
+                "the outstanding checks on the final files if permitted. Report any gaps.")
     elif not current_test(project, head) or focused_scope(project, head):
         return ""
     elif (not last.get("directory") and command.startswith("git add -- ") and len(command) <= 1024

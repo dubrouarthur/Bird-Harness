@@ -2499,9 +2499,14 @@ class Loop:
                             and (policy.ran < policy.execs)
                             and ("project_run" in self.tools)
                         ):
-                            note = work_evidence.repo_transition(self.project, mem)
+                            if (run.steps and run.steps[-1].tool == "project_run"
+                                    and run.steps[-1].decision == "allow"
+                                    and not (run.steps[-1].flags or run.steps[-1].error)):
+                                guidance = work_evidence.behavior_probe(self.project, mem)
+                            if not guidance:
+                                note = work_evidence.repo_transition(self.project, mem)
                             if (
-                                not note
+                                not guidance and not note
                                 and run.steps
                                 and (run.steps[-1].decision == "allow")
                                 and (not (run.steps[-1].flags or run.steps[-1].error))
