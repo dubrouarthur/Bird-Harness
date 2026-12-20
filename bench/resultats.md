@@ -29,9 +29,11 @@ Le panel prévu compte 20 tâches et 3 essais par tâche. Les vérificateurs ont
 
 Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un ex æquo. 11 → 7 réussites. 2444 → 2636 appels. Fournisseur différent. Poids égal par tâche dans chaque banc.
 
-[Résultats, ex æquo et coûts](campaign/random20/paired88.md) · [Audit du code](campaign/random20/competitors88.md) · [Livraison et difficulté DeepSWE](campaign/random20/deepswe99.md)
+[Résultats, ex æquo et coûts](campaign/random20/paired88.md) · [Audit du code](campaign/random20/competitors88.md) · [Livraison et difficulté DeepSWE](campaign/random20/deepswe99.md) · [Rejeu des traces](campaign/random20/trajectories100.md)
 
 ![Scores par banc et évolution sur DeepSWE](campaign/random20/paired88.svg)
+
+[Export du graphe Go](campaign/random20/go102.svg) · Nouveaux tests réussis · Bird 99 0/20 · Bird 100 19/20 · Bird 101 0/20. Essais entièrement réussis 0/3.
 
 ### Essais exploratoires
 
@@ -50,6 +52,10 @@ Essais notés uniquement. Chaque ligne compare une version à Bird 86 et à 25 h
 | [Bird 95](https://github.com/dubrouarthur/Bird-Harness/tree/c5143475c6f02167c2ca53de2b032a7dbc8fa75a) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 565 | 0/3 | 444 | =22/26 | 100.0% |
 | [Bird 96](https://github.com/dubrouarthur/Bird-Harness/tree/345f6785dd04d23f915d7413bd1d1b3430c13e19) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 1084 | 0/3 | 444 | =22/26 | 100.0% |
 | [Bird 97](https://github.com/dubrouarthur/Bird-Harness/tree/147aa007902fccfc2aa5ff9435998efcba2fff39) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 1123 | 0/3 | 444 | =22/26 | 100.0% |
+| [Bird 98](https://github.com/dubrouarthur/Bird-Harness/tree/08032bbd9790cb35d2ec58642a29fea3054fe1ed) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 452 | 0/1 | 41 | =6/26 | 100.0% |
+| [Bird 99](https://github.com/dubrouarthur/Bird-Harness/tree/f4bca7d539e5dad64399cdb52cad5e0309eeab67) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 214 | 0/1 | 958 | =22/26 | 100.0% |
+| [Bird 100](https://github.com/dubrouarthur/Bird-Harness/tree/dc5f01d93907b690c97b99af37446b1877ea8c12) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 201 | 0/1 | 958 | =22/26 | 100.0% |
+| [Bird 101](https://github.com/dubrouarthur/Bird-Harness/tree/67c2b5a625f0d6a1d841a01b0ee56ecfd9eb9d9f) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 39 | 0/1 | 958 | =22/26 | 100.0% |
 
 ### DeepSWE · Trois tâches communes
 

@@ -108,6 +108,9 @@ PILOTS = {
     97: "147aa007902fccfc2aa5ff9435998efcba2fff39",
     98: "08032bbd9790cb35d2ec58642a29fea3054fe1ed",
     99: "f4bca7d539e5dad64399cdb52cad5e0309eeab67",
+    100: "dc5f01d93907b690c97b99af37446b1877ea8c12",
+    101: "67c2b5a625f0d6a1d841a01b0ee56ecfd9eb9d9f",
+    102: "bfc9a958e6172aeb90321c9d9ff4611dc4b8992f",
 }
 
 
@@ -261,8 +264,16 @@ def brief(en, link):
                     f"{a['calls']} → {b['calls']} appels. Fournisseur différent. Poids égal par tâche dans chaque banc."), "",
              f"[{tr('Results, ties and costs', 'Résultats, ex æquo et coûts')}]({path}/paired88.md) · "
              f"[{tr('Code audit', 'Audit du code')}]({path}/competitors88.md) · "
-             f"[{tr('DeepSWE delivery and difficulty', 'Livraison et difficulté DeepSWE')}]({path}/deepswe99.md)", "",
+             f"[{tr('DeepSWE delivery and difficulty', 'Livraison et difficulté DeepSWE')}]({path}/deepswe99.md) · "
+             f"[{tr('Trace replay', 'Rejeu des traces')}]({path}/trajectories100.md)", "",
              f"![{tr('Paired scores and DeepSWE history', 'Scores par banc et évolution sur DeepSWE')}]({path}/paired88.svg)", ""]
+    go = [(v, arm[19]) for v,arm in sorted(experiments().items()) if v >= 99 and 19 in arm]
+    if go:
+        observations = " · ".join(f'Bird {v} {r["f2p_passed"]}/{r["f2p_total"]}' for v,r in go)
+        wins = sum(r["reward"] for v,r in go)
+        rows += [f"[{tr('Go graph export', 'Export du graphe Go')}]({path}/go102.svg) · "
+                 + tr("New tests passed", "Nouveaux tests réussis") + " · " + observations + ". "
+                 + tr("Fully solved attempts", "Essais entièrement réussis") + f" {wins}/{len(go)}.", ""]
     return first_panel(en) + rows + pilot_table(en)
 
 
@@ -272,7 +283,7 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 16:47 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 17:28 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
              *first_panel(True), "## Paired coverage and resolution · common attempts only", "",
@@ -333,7 +344,7 @@ def details():
     for h in sorted(scores, key=lambda h: (-scores[h][-1], h)):
         lines.append(f"| {h} | {' | '.join(map(pct,scores[h]))} |")
     lines += ["", "## Protocol", "", "[Fixed sample](schedule.csv) · [Local receipts](receipts88.json) · [Public controls](controls79.csv) · "
-              "[Hub v0.1.20 verification](feedback84/check_hub.py) · [Execution notes](competitors88.md) · [DeepSWE audit](deepswe99.md)", "",
+              "[Hub v0.1.20 verification](feedback84/check_hub.py) · [Execution notes](competitors88.md) · [DeepSWE audit](deepswe99.md) · [Trace replay](trajectories100.md)", "",
               "Bird used Qwen/Qwen4-35B-A3B at Pearl Research, high effort. Public controls used Qwen/Qwen4-35B-A3B-FP8, high effort. "
               "The provider does not establish weight parity. We use a custom external controller and the released tasks and verifiers. "
               "The proxy, hardware, runtime and price basis differ. Run python -B release_check.py from bench/campaign to reproduce the reports.", ""]
