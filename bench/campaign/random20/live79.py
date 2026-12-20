@@ -20,8 +20,8 @@ SUITES = {
 }
 
 
-def snapshot(filename="graded79.csv"):
-    """Detailed diagnostic snapshot by default. The dashboard also tracks later graded trials."""
+def snapshot(filename="matched79.csv"):
+    """Default to all matched verdicts. The frozen diagnostic has only the first three."""
     path = HERE / "controls79.csv"
     if hashlib.sha256(path.read_bytes()).hexdigest() != DIGEST:
         raise ValueError("Reference panel changed")
@@ -86,19 +86,34 @@ def brief(en, link):
         lines.append(
             f"| {label} | {len(slots)}/{target} | {grade} | {rank} | {done}/{total} |"
         )
+    from random20 import audit84
+    from random20.feedback84.report import brief as internal_brief
+    comparison = audit84.paired(rows, VERSION)
+    first, second = comparison["first"], comparison["second"]
+    n = second["n"]
+    left, right = first["successes"], second["successes"]
+    events = audit84.incidents(rows, VERSION, audit84.rows("ungraded79.csv"))[0]
+    scores = audit84.macro(panel, [int(x["slot"]) for x in rows])
+    position_all = 1 + sum(score > scores[BIRD] for score in scores.values())
     lines += [
         "",
         tr(
-            f"[{len(rows)}/60 scored attempts]({link}/random20/sessions81.md) · 52 and 79 each solved 3/10. Model calls rose from 567 to 1,847. Three incidents excluded. No official rank. [Bird 82](https://github.com/dubrouarthur/Bird-Harness/tree/760bc967be8e78c9c5bd56f413deeaed01a8a070) is experimental and unranked.",
-            f"[{len(rows)}/60 essais notés]({link}/random20/sessions81.md) · 3/10 pour la 52 et la 79. Les appels passent de 567 à 1 847. Trois incidents exclus. Aucun rang officiel. [Bird 82](https://github.com/dubrouarthur/Bird-Harness/tree/760bc967be8e78c9c5bd56f413deeaed01a8a070) est expérimentale et hors classement.",
+            f"[{len(rows)}/60 scored attempts]({link}/random20/sessions81.md) · Local macro rank {position_all}/{len(panel)}. "
+            f"On {n} matched attempts, Bird 52 solved {left} and Bird 79 solved {right}. "
+            f"Model calls {first['calls']:,} → {second['calls']:,}. {events} incidents excluded. No official rank.",
+            f"[{len(rows)}/60 essais notés]({link}/random20/sessions81.md) · Rang local moyen des deux bancs {position_all}/{len(panel)}. "
+            f"Sur {n} essais communs, Bird 52 en réussit {left} et Bird 79 en réussit {right}. "
+            f"Appels modèle {first['calls']} → {second['calls']}. {events} incidents exclus. Aucun rang officiel.",
         ),
         "",
+        *internal_brief(en, link),
     ]
     return lines
 
 
 def report():
-    panel, rows = snapshot()
+    # Only the historical diagnostic has a test-by-test evidence file.
+    panel, rows = snapshot("graded79.csv")
     older = {int(r["slot"]): r for r in results.read(HERE / "trials52.csv")}
     details = {
         r["slot"]: r

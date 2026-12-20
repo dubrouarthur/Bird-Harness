@@ -7,7 +7,7 @@ from random20 import live79
 
 class Progress(unittest.TestCase):
     def test_scored(self):
-        panel, rows = live79.snapshot()
+        panel, rows = live79.snapshot("graded79.csv")
         self.assertEqual(len(panel), 26)
         self.assertEqual(len(panel[live79.BIRD]), len(rows))
         self.assertEqual((live79.HERE / "progress79.md").read_text(), live79.report())
@@ -31,7 +31,8 @@ class Progress(unittest.TestCase):
                 )
 
     def test_later_matched_snapshot(self):
-        panel, rows = live79.snapshot("matched79.csv")
+        panel, rows = live79.snapshot()
+        self.assertEqual((panel, rows), live79.snapshot("matched79.csv"))
         with (live79.HERE / "trials52.csv").open() as f:
             before = {x["slot"]: x for x in csv.DictReader(f)}
         self.assertEqual(len(rows), 10)

@@ -10,7 +10,17 @@
 | Terminal-Bench 2.1 | 5/27 | 3/5 | 4/26 · 9 ex æquo | 0/87 |
 | DeepSWE 1.1 | 5/33 | 0/5 | 25/26 · 2 ex æquo | 0/108 |
 
-[10/60 essais notés](campaign/random20/sessions81.md) · 3/10 pour la 52 et la 79. Les appels passent de 567 à 1 847. Trois incidents exclus. Aucun rang officiel. [Bird 82](https://github.com/dubrouarthur/Bird-Harness/tree/760bc967be8e78c9c5bd56f413deeaed01a8a070) est expérimentale et hors classement.
+[10/60 essais notés](campaign/random20/sessions81.md) · Rang local moyen des deux bancs 24/26. Sur 10 essais communs, Bird 52 en réussit 3 et Bird 79 en réussit 3. Appels modèle 567 → 1847. 3 incidents exclus. Aucun rang officiel.
+
+### [Bird 82 → 84 · contrôles internes](campaign/random20/feedback84/)
+
+| Bird | Vérifiés / 36 | Lecture | JSON | Python | Appels | Inférence USD |
+|---|---:|---:|---:|---:|---:|---:|
+| 82 | 24/36 | 0/12 | 12/12 | 12/12 | 214 | 0.01701 |
+| 83 | 26/36 | 3/12 | 11/12 | 12/12 | 170 | 0.01311 |
+| 84 | 28/36 | 4/12 | 12/12 | 12/12 | 154 | 0.01273 |
+
+Qwen4‑35B‑A3B élevé. Trois familles synthétiques, un essai par cas. Aucun score Hub ni déploiement en production.
 
 ### Bird 52 · évaluation aléatoire
 

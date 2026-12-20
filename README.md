@@ -22,7 +22,17 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 | Terminal-Bench 2.1 | 5/27 | 3/5 | 4/26 · 9 tied | 0/87 |
 | DeepSWE 1.1 | 5/33 | 0/5 | 25/26 · 2 tied | 0/108 |
 
-[10/60 scored attempts](bench/campaign/random20/sessions81.md) · 52 and 79 each solved 3/10. Model calls rose from 567 to 1,847. Three incidents excluded. No official rank. [Bird 82](https://github.com/dubrouarthur/Bird-Harness/tree/760bc967be8e78c9c5bd56f413deeaed01a8a070) is experimental and unranked.
+[10/60 scored attempts](bench/campaign/random20/sessions81.md) · Local macro rank 24/26. On 10 matched attempts, Bird 52 solved 3 and Bird 79 solved 3. Model calls 567 → 1,847. 3 incidents excluded. No official rank.
+
+### [Bird 82 → 84 · internal checks](bench/campaign/random20/feedback84/)
+
+| Bird | Verified / 36 | Lookup | JSON | Python | Calls | Inference USD |
+|---|---:|---:|---:|---:|---:|---:|
+| 82 | 24/36 | 0/12 | 12/12 | 12/12 | 214 | 0.01701 |
+| 83 | 26/36 | 3/12 | 11/12 | 12/12 | 170 | 0.01311 |
+| 84 | 28/36 | 4/12 | 12/12 | 12/12 | 154 | 0.01273 |
+
+Qwen4‑35B‑A3B high. Three synthetic task families, one trial per case. No Hub score or production release.
 
 ### Bird 52 · random evaluation
 

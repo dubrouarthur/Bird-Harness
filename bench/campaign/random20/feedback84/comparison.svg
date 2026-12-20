@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="334" viewBox="0 0 960 334" role="img" aria-labelledby="heading desc">
+<title id="heading">Bird 82 à 84 sur les mêmes 36 cas internes</title><desc id="desc">Trois familles de douze cas avec Qwen4 35B A3B. Valeurs et limites dans le tableau.</desc>
+<rect width="960" height="334" fill="#fafafa" rx="14"/>
+<g font-family="system-ui,sans-serif" fill="#172334">
+<text x="25" y="36" font-size="21" font-weight="650">Bird · 36 cas identiques par version</text>
+<text x="25" y="60" font-size="14">Qwen4-35B-A3B · effort élevé · diagnostic interne hors classement</text>
+<text x="26" y="101" font-size="17" font-weight="600">Résultats vérifiés</text>
+<path d="M26 248h274" stroke="#d4dbe3"/>
+<text x="26" y="243" font-size="12" fill="#465977">0</text>
+<path d="M26 188.5h274" stroke="#d4dbe3"/>
+<text x="26" y="183.5" font-size="12" fill="#465977">18</text>
+<path d="M26 129h274" stroke="#d4dbe3"/>
+<text x="26" y="124" font-size="12" fill="#465977">36</text>
+<polyline points="74,168.67 171,162.06 268,155.44" fill="none" stroke="#8b5310" stroke-width="3"/>
+<circle cx="74" cy="168.67" r="5" fill="#8b5310"/>
+<text x="74" y="155.67" text-anchor="middle" font-weight="700" fill="#8b5310" font-size="15">24</text>
+<text x="74" y="272" text-anchor="middle" font-size="14">v82</text>
+<circle cx="171" cy="162.06" r="5" fill="#8b5310"/>
+<text x="171" y="149.06" text-anchor="middle" font-weight="700" fill="#8b5310" font-size="15">26</text>
+<text x="171" y="272" text-anchor="middle" font-size="14">v83</text>
+<circle cx="268" cy="155.44" r="5" fill="#8b5310"/>
+<text x="268" y="142.44" text-anchor="middle" font-weight="700" fill="#8b5310" font-size="15">28</text>
+<text x="268" y="272" text-anchor="middle" font-size="14">v84</text>
+<text x="340" y="101" font-size="17" font-weight="600">Appels au modèle</text>
+<path d="M340 248h274" stroke="#d4dbe3"/>
+<text x="340" y="243" font-size="12" fill="#465977">0</text>
+<path d="M340 188.5h274" stroke="#d4dbe3"/>
+<text x="340" y="183.5" font-size="12" fill="#465977">130</text>
+<path d="M340 129h274" stroke="#d4dbe3"/>
+<text x="340" y="124" font-size="12" fill="#465977">260</text>
+<polyline points="388,150.05 485,170.19 582,177.52" fill="none" stroke="#005a89" stroke-width="3"/>
+<circle cx="388" cy="150.05" r="5" fill="#005a89"/>
+<text x="388" y="137.05" text-anchor="middle" font-weight="700" fill="#005a89" font-size="15">214</text>
+<text x="388" y="272" text-anchor="middle" font-size="14">v82</text>
+<circle cx="485" cy="170.19" r="5" fill="#005a89"/>
+<text x="485" y="157.19" text-anchor="middle" font-weight="700" fill="#005a89" font-size="15">170</text>
+<text x="485" y="272" text-anchor="middle" font-size="14">v83</text>
+<circle cx="582" cy="177.52" r="5" fill="#005a89"/>
+<text x="582" y="164.52" text-anchor="middle" font-weight="700" fill="#005a89" font-size="15">154</text>
+<text x="582" y="272" text-anchor="middle" font-size="14">v84</text>
+<text x="654" y="101" font-size="17" font-weight="600">Coût en millièmes de dollar</text>
+<path d="M654 248h274" stroke="#d4dbe3"/>
+<text x="654" y="243" font-size="12" fill="#465977">0</text>
+<path d="M654 188.5h274" stroke="#d4dbe3"/>
+<text x="654" y="183.5" font-size="12" fill="#465977">12</text>
+<path d="M654 129h274" stroke="#d4dbe3"/>
+<text x="654" y="124" font-size="12" fill="#465977">24</text>
+<polyline points="702,163.68 799,183.00 896,184.90" fill="none" stroke="#00725b" stroke-width="3"/>
+<circle cx="702" cy="163.68" r="5" fill="#00725b"/>
+<text x="702" y="150.68" text-anchor="middle" font-weight="700" fill="#00725b" font-size="15">17,01</text>
+<text x="702" y="272" text-anchor="middle" font-size="14">v82</text>
+<circle cx="799" cy="183.00" r="5" fill="#00725b"/>
+<text x="799" y="170" text-anchor="middle" font-weight="700" fill="#00725b" font-size="15">13,11</text>
+<text x="799" y="272" text-anchor="middle" font-size="14">v83</text>
+<circle cx="896" cy="184.90" r="5" fill="#00725b"/>
+<text x="896" y="171.9" text-anchor="middle" font-weight="700" fill="#00725b" font-size="15">12,73</text>
+<text x="896" y="272" text-anchor="middle" font-size="14">v84</text>
+<text x="25" y="313" font-size="13">Une réponse par cas. Coût fournisseur déclaré, hors machines. Les trois familles ne représentent pas DeepSWE.</text></g></svg>
