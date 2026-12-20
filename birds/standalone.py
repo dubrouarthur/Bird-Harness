@@ -1056,7 +1056,7 @@ class Messages:
 
 
 def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=False, read_only=False,
-                    commit_tool=False):
+                    commit_tool=False, native=False):
     """Preserve native truncation for Loop and reject malformed batches atomically."""
     from jsonschema import Draft202012Validator
 
@@ -1141,6 +1141,7 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
             return answer, reason, {}
         ids = set()
         rendered = [answer]
+        admitted = []
         one_review = False
         groupable = True
         for index, call in enumerate(calls):
@@ -1210,6 +1211,12 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
                     one_review = True
                 else:
                     groupable = False
+            if native:
+                # The entire batch must pass schema, action grouping and UTF-8
+                # checks before the controller receives any of it.
+                json.dumps(args, ensure_ascii=False, allow_nan=False).encode("utf-8")
+                admitted.append(dict(name=name, arguments=args))
+                continue
             # Keep JSON-looking strings (including whole files) strings in the text parser.
             packed = {k: json.dumps(v, ensure_ascii=False).replace("<", r"\u003c") if isinstance(v, str) else v
                       for k, v in args.items()}
@@ -1222,6 +1229,9 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
         # normal bounded recovery. No valid prefix of a mixed batch may run.
         if not groupable:
             return rejected("mixed_actions")
+        if native:
+            from birds.canvas.work import NativeCalls
+            return "", reason, {"validated_calls": NativeCalls(tuple(admitted))}
         text = "\n".join(rendered)
         text.encode("utf-8")
         return text, reason, {}
@@ -1754,9 +1764,11 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             data = transport(payload, None if external_limits else max(1, deadline - start))
             answer, reason, recovery = decode_response(
                 data, diagnostics=True, saved_output=bool(project.pages.items), repo_tools=planning,
-                read_only=read_only, commit_tool=planning and any(
+                read_only=read_only, native=bool(project.submit_ref and planning), commit_tool=planning and any(
                     t.get("function", {}).get("name") == "project_commit" for t in payload["tools"]))
-            self.single_repair = (recovery.get("batch_issue") or {}).get("kind") == "mixed_actions"
+            admitted = recovery.pop("validated_calls", None)
+            self.single_repair = ((recovery.get("batch_issue") or {}).get("kind") == "mixed_actions"
+                                  or bool(project.submit_ref and recovery.get("incomplete_tool_batch")))
             if trajectory and not recovery:
                 calls = data["choices"][0]["message"].get("tool_calls") or []
                 records.expect_tools(c["function"]["name"] for c in calls)
@@ -1766,6 +1778,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 print(f"  Bird · {activity} · {reason} · {time.monotonic() - start:.1f}s", file=sys.stderr)
             return {**_completion_usage(data.get("usage")), "text": answer, "finish_reason": reason,
                     "literal_tool_example": False, **recovery, "native_transport": True,
+                    "validated_calls": admitted,
                     "seconds": time.monotonic() - start}, None
 
     cfg = Config(workspace=Path.cwd(), max_tokens=max_output_tokens, audit_file=None,

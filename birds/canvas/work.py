@@ -204,6 +204,13 @@ def is_install(command: object) -> bool:
     return bool(_INSTALL.search(raw) or _INSTALL.search(_QUOTES.sub("", raw)))
 
 
+@dataclass(frozen=True)
+class NativeCalls:
+    """An in-process receipt from a validating adapter, never deserialized from a model."""
+
+    calls: tuple[dict, ...]
+
+
 @dataclass
 class WorkPolicy:
     max_steps: int = 40
@@ -1510,6 +1517,14 @@ class Loop:
                 if work_evidence.current_test(self.project, head) else
                 "Full verification is not established. Resolve failures and rerun affected checks directly. "
             )
+            if "project_commit" in self.tools:
+                return (
+                    "Delivery review. Git still shows local changes on the new branch and no new commit. "
+                    "Inspect the intended diff and status. " + verification +
+                    "For a complete change saved by editing tools, call project_commit once with the exact "
+                    "paths and a short title. For shell changes, stage and commit explicit paths separately. "
+                    "Never push, rewrite history or include unrelated files. Report any remaining gap."
+                )
             return (
                 "Delivery review. Git still shows local changes on the new branch and no new commit. "
                 "Inspect git status --short and the staged and unstaged diffs. "
@@ -2621,7 +2636,18 @@ class Loop:
                     )
                 limit_hit = out.get("finish_reason") == "length"
                 example = example and (not broken_batch)
-                if example:
+                native = out.get("validated_calls")
+                if isinstance(native, NativeCalls):
+                    # Only the trusted adapter can construct this type. Do not
+                    # splice text into a native batch or accept a partial batch.
+                    if (not out.get("native_transport") or example or broken_batch
+                            or limit_hit or out.get("cut_call") or out.get("text")
+                            or not 1 <= len(native.calls) <= cfg.max_calls_per_step):
+                        broken_batch = True
+                    parsed = {"reasoning": "", "content": "",
+                              "tool_calls": [] if broken_batch else list(native.calls)}
+                    parse_error = bool(broken_batch)
+                elif example:
                     parsed, parse_error = ({"reasoning": "", "content": text, "tool_calls": []}, False)
                 else:
                     parsed, parse_error = parse_step(text, truncated=limit_hit)
@@ -2890,10 +2916,11 @@ class Loop:
                         "reasoning_content": parsed["reasoning"],
                         "tool_calls": [
                             {
+                                **({"id": f"bird_{gen}_{idx}"} if isinstance(native, NativeCalls) else {}),
                                 "type": "function",
                                 "function": {"name": c["name"], "arguments": c.get("arguments")},
                             }
-                            for c in calls
+                            for idx, c in enumerate(calls)
                         ],
                     }
                 )
