@@ -125,15 +125,22 @@ def table(en, link):
         url = f"{link}/random20/incidents{series}.csv"
         note = tr(f"[Excluded technical incidents]({url}) · {replaced} replaced, {infra} unresolved.",
                   f"[Incidents techniques exclus]({url}) · {replaced} remplacés, {infra} en attente.")
+        lost = sum(r["source"] == "replacement" and r["stop"] == "controller_lost" for r in events)
+        if lost:
+            maximum = current["overall"]["target"] * 3 - lost
+            note = tr(f"[Technical incidents]({url}) · {replaced} retried, {lost} closed without a grade, "
+                      f"{infra-lost} pending. At most {maximum} grades.",
+                      f"[Incidents techniques]({url}) · {replaced} reprises, {lost} clôtures sans verdict, "
+                      f"{infra-lost} en attente. Au plus {maximum} verdicts.")
         if any(D(r["reserved_usd"]) for r in events):
             note += tr(" Inference charges are incomplete. No cost or combined ranking.",
                        " Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.")
     lines += ["", tr("Rank bounds assume every missing trial succeeds or every missing trial fails. These are limits on this sample, not a forecast. Each reference has three trials per task.",
                      "Les bornes indiquent les places possibles si tous les essais manquants réussissent ou échouent. Elles ne prédisent aucun rang. Chaque référence a trois essais par tâche."), "",
-              tr("A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally.",
-                     "Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final.") + " " + note,
-              "", tr(f"[Comparison]({link}/random20/scores.md) · [Git audit and pilots]({link}/random20/experiments.md) · [Frozen draw]({link}/random20/) · [Bird {series} receipts]({link}/random20/trials{series}.csv) · Independent runs on Hugging Face. No official rank.",
-                     f"[Comparaison]({link}/random20/scores.md) · [Audit Git et variantes]({link}/random20/experiments.md) · [Tirage figé]({link}/random20/) · [Essais Bird {series}]({link}/random20/trials{series}.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel."), ""]
+              tr("A task requires three verdicts, including failures. A final score requires all 60 grades. The final score weights both suites equally.",
+                     "Trois verdicts, échecs compris, rendent une tâche comparable. Un score final exige 60 verdicts. Chaque banc pèse 50 % du score final.") + " " + note,
+              "", tr(f"[Comparison]({link}/random20/scores.md) · [Git audit and pilots]({link}/random20/experiments.md) · [Frozen draw]({link}/random20/) · [40-task plan]({link}/random40/) · [Bird {series} receipts]({link}/random20/trials{series}.csv) · Independent runs on Hugging Face. No official rank.",
+                     f"[Comparaison]({link}/random20/scores.md) · [Audit Git et variantes]({link}/random20/experiments.md) · [Tirage figé]({link}/random20/) · [Tirage élargi]({link}/random40/) · [Essais Bird {series}]({link}/random20/trials{series}.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel."), ""]
     from random20 import paired
     lines.extend(paired.latest(en))
     return lines

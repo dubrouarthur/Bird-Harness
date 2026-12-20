@@ -13,9 +13,9 @@
 
 Rank bounds assume every missing trial succeeds or every missing trial fails. These are limits on this sample, not a forecast. Each reference has three trials per task.
 
-A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](campaign/random20/incidents52.csv) · 12 replaced, 8 unresolved. Inference charges are incomplete. No cost or combined ranking.
+A task requires three verdicts, including failures. A final score requires all 60 grades. The final score weights both suites equally. [Technical incidents](campaign/random20/incidents52.csv) · 15 retried, 3 closed without a grade, 5 pending. At most 57 grades. Inference charges are incomplete. No cost or combined ranking.
 
-[Comparison](campaign/random20/scores.md) · [Git audit and pilots](campaign/random20/experiments.md) · [Frozen draw](campaign/random20/) · [Bird 52 receipts](campaign/random20/trials52.csv) · Independent runs on Hugging Face. No official rank.
+[Comparison](campaign/random20/scores.md) · [Git audit and pilots](campaign/random20/experiments.md) · [Frozen draw](campaign/random20/) · [40-task plan](campaign/random40/) · [Bird 52 receipts](campaign/random20/trials52.csv) · Independent runs on Hugging Face. No official rank.
 
 **Bird 35 → 52 on matched trials**
 

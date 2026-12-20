@@ -180,3 +180,16 @@ Sur cinq scénarios sans ligne nouvelle après la première lecture, le contrôl
 **Vérification de l’intégration**. 1 623 tests du standalone réussissent et 3 sont ignorés. Côté application, 2 268 réussissent et 27 sont ignorés. Les suites se recouvrent. Les 34 modules communs ont été régénérés sans divergence. Sept parcours supplémentaires utilisent des dépôts Git temporaires et des actions prédéfinies. Deux livrent le changement attendu, deux détectent le défaut sans commit, les trois témoins conservent les restrictions d’origine. La nouvelle politique de lecture est expérimentale et reste limitée au mode supervisé avec dépôt initialement propre et demande explicite de commit. Elle n’est pas activée sur AskBird.
 
 **Protocole avant essais Qwen**. Vérifier d’abord les trois petits dépôts de contrôle. En cas de réussite, utiliser les six mêmes créneaux 3, 4, 7, 10, 12 et 18 que pour la 57, une fois chacun, route et effort identiques. La vérification du transfert précède la notation. Publier les résultats et incidents séparément du tirage principal. Un gain sur les volumes simulés n’autorise aucune promotion. Empreinte SHA-256 des modules `4353c8d4d3beb99b4a8f0f13909a69b44d7c3f5a43900f9c31429db008324a88`.
+
+## Contrôles Qwen de la série 58
+
+Même route Pearl Research, effort élevé, un passage par petit dépôt Git. Le contrôle demande une livraison sur la branche attendue puis vérifie le code séparément. Les sommes ci-dessous couvrent l’inférence uniquement.
+
+| Version | Dépôts réussis | Appels | Temps cumulé des essais | Coût en USD |
+|---|---:|---:|---:|---:|
+| [57](git-qa57.csv) | 3/3 | 43 | 102,482 s | 0,005051448 |
+| [58](attempts58.csv) | 3/3 | 52 | 114,157 s | 0,006688376 |
+
+Sur ces contrôles, la version 58 coûte 32,4 % de plus à réussite égale. Trois tâches simples ne suffisent pas à mesurer un gain sur DeepSWE. [Résultats des essais sur dépôts réels](pilot-comparison.md).
+
+Un contrôle distinct a reproduit un refus de livraison en fin de parcours. Une modification effectuée par le terminal pouvait être testée avec succès sans entrer dans la liste des fichiers touchés par l’outil d’édition. Dans un prototype hors ligne, le dépôt initialement propre fournit une preuve du fichier suivi modifié. Le modèle doit toujours proposer la commande correspondant à la demande de l’utilisateur. Le test reproduit le refus avant correction. Après correction, 289 tests passent, dont onze nouveaux. Ce prototype utilise des actions simulées. Il ne modifie ni les essais 58 enregistrés ni le service en ligne.

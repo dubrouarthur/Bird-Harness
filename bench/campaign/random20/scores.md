@@ -62,9 +62,9 @@ Chaque cellule montre le verdict puis les contrôles réussis. ✓ réussi, × �
 
 [Vérifications](checks52.csv) · [Mesures](trials52.csv)
 
-[Incidents et réserves](incidents52.csv) · 20 essais hors score, dont 12 remplacés. Ces essais comptent 1385 appels avec reçu et 0.460061600 USD observés, exclus du tableau. Seuls les incidents techniques peuvent être remplacés.
+[Incidents et réserves](incidents52.csv) · 23 essais hors score, dont 15 remplacés. Ces essais comptent 1731 appels avec reçu et 0.550088464 USD observés, exclus du tableau. Seuls les incidents techniques peuvent être remplacés.
 
-Réserve supplémentaire sur l’ensemble des essais · 0.340000000 USD. Le montant final est inconnu. Les lignes notées avec une réserve affichent — en USD. Aucun classement par coût ou score combiné.
+Réserve supplémentaire sur l’ensemble des essais · 0.680000000 USD. Le montant final est inconnu. Les lignes notées avec une réserve affichent — en USD. Aucun classement par coût ou score combiné.
 
 ### Terminal-Bench 2.1
 

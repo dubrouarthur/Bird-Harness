@@ -76,3 +76,9 @@ Pour contrôler les sources locales depuis le dépôt Bird Harness, exécuter le
 cd bench/campaign
 python -B -m random20.hub_protocol "$HLB_CHECKOUT"
 ```
+
+## Couverture et interruptions de la série 52
+
+Les créneaux 51, 52 et 54 ont perdu le contrôleur pendant leur unique reprise technique. Leur dernière ligne dans les [incidents](incidents52.csv) porte la mention `controller_lost`. Pour ces trois lignes uniquement, `seconds=0` indique une durée inconnue. Les 346 appels confirmés coûtent 0,090026864 USD au total. Deux appels sans reçu gardent ensemble une réserve de 0,34 USD. Ni les dépenses ni les fichiers temporaires ne constituent des verdicts.
+
+Ces trois créneaux ne seront plus rejoués. Même si tout le reste est noté, cette version couvrira au plus 57/60 essais et 17/195 tâches avec trois verdicts, soit 8,72 %. Les bornes de position conservent tous les manquants dans les deux cas extrêmes. Les autres essais sont conservés. L’[extension à 40 tâches](../random40/) est enregistrée à part.

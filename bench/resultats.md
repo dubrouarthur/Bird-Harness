@@ -13,9 +13,9 @@
 
 Les bornes indiquent les places possibles si tous les essais manquants réussissent ou échouent. Elles ne prédisent aucun rang. Chaque référence a trois essais par tâche.
 
-Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. [Incidents techniques exclus](campaign/random20/incidents52.csv) · 12 remplacés, 8 en attente. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
+Trois verdicts, échecs compris, rendent une tâche comparable. Un score final exige 60 verdicts. Chaque banc pèse 50 % du score final. [Incidents techniques](campaign/random20/incidents52.csv) · 15 reprises, 3 clôtures sans verdict, 5 en attente. Au plus 57 verdicts. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
 
-[Comparaison](campaign/random20/scores.md) · [Audit Git et variantes](campaign/random20/experiments.md) · [Tirage figé](campaign/random20/) · [Essais Bird 52](campaign/random20/trials52.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
+[Comparaison](campaign/random20/scores.md) · [Audit Git et variantes](campaign/random20/experiments.md) · [Tirage figé](campaign/random20/) · [Tirage élargi](campaign/random40/) · [Essais Bird 52](campaign/random20/trials52.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
 
 **Bird 35 → 52 à essais identiques**
 
