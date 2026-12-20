@@ -613,6 +613,49 @@ def red_baseline_prompt(project, mem, lang):
     return ""
 
 
+_DISPLAY_ONLY = re.compile(
+    r"(?P<base>(?:(?:python3? -m )?pytest|cargo test|npm test|"
+    r"(?:(?:npx|pnpm exec|yarn) )?(?:jest|vitest))(?: [a-zA-Z0-9_./:=,+@%-]+)*)"
+    r"(?: 2>&1)?[ \t]*\|[ \t]*tail(?:[ \t]+-(?:n[ \t]*)?[1-9][0-9]{0,4})?"
+)
+
+
+def _display_recheck(project, checks, key, scope, cmd, row, receipt, output):
+    """Match only a clean display followed by its exact, unfiltered verification.
+
+    The filter gets no result and no replay rights. Never match a failed or
+    mutated run, another directory, another selection, or a stale revision.
+    """
+    if (row["head"] != project.get("head") or project.get("check_overflow")
+            or project.get("script_diagnostic") or len(cmd) > 512 or not cmd.isascii()
+            or receipt.get("ok") is not True or receipt["exit"] != 0
+            or row.get("no_replay")
+            or any(receipt.get(k) for k in ("empty_suite", "changed_during_run", "capture_incomplete",
+                                            "suite_issue", "truncated", "clipped", "omitted", "error"))):
+        return
+    if receipt.get("checked_tail") is True:
+        if display := _DISPLAY_ONLY.fullmatch(cmd):
+            row["display_of"] = hashlib.sha256(json.dumps([scope, display["base"]]).encode()).hexdigest()[:32]
+        return
+    if (row.get("status") != "ok" or row.get("confirmed_summary") is not True
+            or len(output) > 8192 or not output or (row["runner"].endswith("pytest") and _INCOMPLETE.search(output))):
+        return
+    older = [k for k, item in checks.items() if k != key and item.get("runner") == row["runner"]
+             and item.get("head") == row["head"] and item.get("status") == "unknown"
+             and item.get("display_of") == key]
+    if not older:
+        return
+    if row["runner"].endswith("pytest"):
+        text = _COLOR.sub("", output).replace("\r\n", "\n").strip().removeprefix("exit 0\n")
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if not lines or not _local_pytest_pass(lines):
+            return
+    elif not _other_pass(cmd, output, receipt):
+        return
+    for old in older:
+        del checks[old]
+
+
 def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
     """Record only a matching receipt. A lost result revokes an earlier pass."""
     cmd, cwd = str(args.get("command") or "").strip(), args.get("directory") or ""
@@ -672,6 +715,14 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
     if (receipt.get("complete") is not True or receipt.get("unverified") or receipt.get("timed_out")
             or type(receipt.get("exit")) is not int or not row["head"]):
         return
+    if receipt.get("checked_tail") is True:
+        if scoped == cmd and not wrapper:
+            _display_recheck(project, checks, key, scope, cmd, row, receipt, output)
+        # A filter may itself fail. Never turn its success into suite evidence.
+        if (receipt["exit"] != 0 and receipt.get("ok") is False
+                and not receipt.get("changed_during_run") and not receipt.get("capture_incomplete")):
+            row["status"] = "failed"
+        return
     if (wrapper or scoped != cmd) and not _ENV_PLAIN.fullmatch(suite):
         return  # shell syntax can replace or hide the suite's exit status
     if receipt["exit"] or not receipt.get("ok"):
@@ -713,6 +764,8 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
                     or (runner.endswith("unittest") and _UNIT_RUN.search(text)
                         and re.search(r"(?m)^OK$", text) and not _NEGATIVE.search(text))):
                 row["confirmed_summary"] = True
+    if scoped == cmd and not wrapper and row.get("confirmed_summary") is True:
+        _display_recheck(project, checks, key, scope, cmd, row, receipt, output)
     if (scoped == cmd and not wrapper and not row.get("no_replay") and receipt.get("head") == project.get("head")
             and _ENV_PLAIN.fullmatch(cmd) and not project.get("check_overflow")):
         made = project.get("made") or []
@@ -1231,7 +1284,8 @@ def first_check_hint(project, mem, generation, action):
             if not re.fullmatch(r"[ \t]*(?:head|tail)(?:[ \t]+-(?:n[ \t]*)?[1-9][0-9]{0,4})?", view):
                 return ""
             key = "piped_check_prompt"
-            note = ("The exit code is for the output filter. It cannot confirm the test result. "
+            note = (("Only the end of the output is visible. " if last.get("checked_tail") is True
+                     else "The exit code is for the output filter. ") + "It cannot confirm the test result. "
                     "Inspect the first failure if visible. For a permitted verification, run the same "
                     "test selection directly in the same directory without piping. Keep all earlier "
                     "failures open until resolved.")
@@ -2118,6 +2172,55 @@ def exploration_note(project, mem, gen):
                           "If the suite is unavailable, isolate the dependency or run a minimal example.")
     return summary + ("Match the diff to each requirement and verify missing cases. Review Git status. "
                       "Follow the user's delivery instructions only for the intended files.")
+
+
+def inspection_review(project, mem, notice, generation):
+    """Replace one repeated inspection hint with evidence from this revision.
+
+    Only on the existing Git milestone path. No new tool, budget, replay or
+    permission. Never include a path, command, output or model text.
+    """
+    head = project.get("head")
+    made = project.get("made")
+    reads = mem.get("inspections", 0)
+    wrote = mem.get("wrote_at")
+    # Short but legitimate excerpts can exhaust the idle allowance before
+    # the usual 12-view milestone. Use the existing warning for those.
+    pressure = mem.get("runs_idle") in (5, 6, 7) and type(reads) is int and reads >= 5
+    if (notice != NO_LOCAL_COMMIT or not head or not made or made[-1] != head
+            or head != mem.get("inspection_head") or head == mem.get("reviewed_inspection_head")
+            or type(reads) is not int or (not pressure and reads < 12)
+            or type(wrote) is not int or wrote < 1 or type(generation) is not int or generation - wrote < (5 if pressure else 8)
+            or (not pressure and reads < 24 and not mem.get("overlap_streak"))
+            or any(project.get(k) for k in ("check_overflow", "script_diagnostic", "save_error", "save_uncertain"))
+            or any(mem.get(k) for k in ("steer_pending", "steer_seen", "partial", "resuming_empty",
+                                        "delivered_at_limit", "asset_recovery", "read_retry_only", "finish_review"))):
+        return ""
+    last = project.get("last_run") or {}
+    if any(last.get(k) for k in ("unverified", "background", "timed_out", "capture_incomplete", "changed_during_run")):
+        return ""
+    rows = list((project.get("check_evidence") or {}).values())
+    current = [r for r in rows if r.get("head") == head]
+    failed = sum(r.get("status") == "failed" for r in current)
+    uncertain = sum(r.get("status") not in {"ok", "failed"} for r in current)
+    stale = len(rows) - len(current)
+    if failed:
+        action = "Inspect the first failing check on this revision and repair its cause. Retest the same behavior."
+    elif uncertain:
+        action = "Resolve an inconclusive check next. For filtered tests, run the exact selection directly if permitted."
+    elif stale:
+        action = "Recheck the affected behavior on these files. Older results cannot verify this revision."
+    elif not any(r.get("confirmed_summary") is True for r in current):
+        action = "Test one requested behavior with an assertion that distinguishes it from the original code."
+    else:
+        action = "Compare the diff with each requirement and check a boundary case. A passing test alone is insufficient."
+    mem["reviewed_inspection_head"] = head
+    mem["inspection_reviews"] = mem.get("inspection_reviews", 0) + 1
+    return (f"Review the current diff before more broad reading. {reads} source inspections since this revision. "
+            f"Checks: {failed} failing, {uncertain} inconclusive, {stale} from earlier revisions. " + action +
+            " Review git status --short and both diffs. Preserve unrelated work. If the requested changes are ready, "
+            "follow the original local commit instructions with explicit paths and verify HEAD and status. "
+            "If blocked, identify the specific gap. Never commit just to stop the loop.")
 
 
 def inspection_step(project, mem):

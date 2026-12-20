@@ -1892,7 +1892,7 @@ class Loop:
                 "shell_overlaps",
                 "source_rows",
                 "new_rows",
-                "inspection_prompts",
+                "inspection_reviews", "inspection_prompts",
                 "post_commit_status",
                 "terminal_views",
                 "delivery_review",
@@ -2370,6 +2370,7 @@ class Loop:
                             mem.pop("inspection_due", None)
                             notice = check()
                             if notice == work_evidence.NO_LOCAL_COMMIT:
+                                note = work_evidence.inspection_review(self.project, mem, notice, gen) or note
                                 guidance = work_evidence.git_progress(notice, note)
                             elif notice:
                                 guidance = notice
@@ -2381,6 +2382,7 @@ class Loop:
                                 guidance = work_evidence.git_progress(notice, note)
                         else:
                             note = work_evidence.inspection_step(self.project, mem)
+                            inspection = bool(note)
                             if note:
                                 repeated = mem.pop("filter_due", None)
                                 if repeated and self.project.get("head") == mem.get("filter_head"):
@@ -2392,7 +2394,10 @@ class Loop:
                             else:
                                 note = work_evidence.repository_step(self.project, mem, gen)
                             if note:
-                                guidance = work_evidence.git_progress(check(), note)
+                                notice = check()
+                                if inspection:
+                                    note = work_evidence.inspection_review(self.project, mem, notice, gen) or note
+                                guidance = work_evidence.git_progress(notice, note)
                         if guidance:
                             mem["next_repo_step"] = max(mem.get("next_repo_step", 0), gen + 5)
                     remaining = min(policy.execs - policy.ran, left_n)
@@ -3777,6 +3782,10 @@ class Loop:
                     mem["runs_idle"] += 1
                     if mem["runs_idle"] == policy.runs_idle[0]:
                         result += RUNS_NOTE.format(n=mem["runs_idle"])
+                        if (policy.runs_idle == (5, 8) and self.live.get("repo_milestones") is True
+                                and validating() and mem.get("inspection_head") == self.project.get("head")
+                                and mem.get("inspections", 0) >= 5 and self.project.get("made")):
+                            mem["inspection_due"] = True
                 if (
                     shell_stage
                     and (not step.error)
