@@ -1,9 +1,9 @@
 #!/bin/sh
 # Bird Harness for Linux, macOS and WSL. No sudo, profile edits or Docker pulls.
 # Release binaries are built from the immutable, checksum-verified source revision.
-version=0.1.7
-revision=27b7e29db9c559f7388fc834a0404be6231fe048
-archive_sha256=776d1930b0af9318ee99e583bd69b7d3ed062db1528b364983ad92ce8a8194a7
+version=0.1.8
+revision=88ce3ada58d69c83f445a581128355244291ddf3
+archive_sha256=d693632e4d44a2b4077d25a4a8c1a1bfa4d50e511c334ebefb5a0f37a6217474
 
 fail() { printf 'Bird installer: %s\n' "$*" >&2; exit 1; }
 
