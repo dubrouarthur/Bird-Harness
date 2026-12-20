@@ -1997,6 +1997,7 @@ class Loop:
                 "idle_finish_review",
                 "after_commit_review",
                 "first_check_prompt",
+                "build_test_hint",
                 "piped_check_prompt",
                 "scope_check_prompt",
             ):

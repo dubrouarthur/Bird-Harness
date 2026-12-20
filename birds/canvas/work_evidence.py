@@ -1200,6 +1200,48 @@ class DeliveryClock:
                          "Verify HEAD and status. Never push or rewrite history.")
 
 
+_BUILD_PROBE = re.compile(
+    r"(?:go (?:run|list|build)|cargo (?:build|check|run)|dotnet (?:build|run)|"
+    r"(?:npm|pnpm|yarn) (?:run )?build)(?: [a-zA-Z0-9_./:=,+-]+)*"
+)
+
+
+def _build_hint(project, mem, generation, cmd, last):
+    """Fixed advice only. A successful build grants neither credit nor execution."""
+    if (mem.get("build_test_hint") or project.get("check_evidence")
+            or not project.get("made") or project["made"][-1] != project["head"]):
+        return ""
+    directory = last.get("directory", "")
+    if (not isinstance(directory, str) or not re.fullmatch(r"[a-zA-Z0-9_./-]{0,160}", directory)
+            or directory.startswith("/") or ".." in directory.split("/")):
+        return ""
+    prefix = _CD_SUITE.match(cmd)
+    scope = prefix["path"] if prefix else ""
+    if scope and (scope.startswith("/") or ".." in scope.split("/")
+                  or not re.fullmatch(r"[a-zA-Z0-9_./-]{1,160}", scope)):
+        return ""
+    body = _scoped_suite(cmd)
+    if not _BUILD_PROBE.fullmatch(body):
+        return ""
+    runner = body.split(" ", 1)[0]
+    key = [project["head"], directory, scope, runner]
+    previous = mem.get("build_probe") or {}
+    if previous.get("generation") == generation:
+        return ""
+    count = previous.get("count", 0) + 1 if previous.get("key") == key else 1
+    mem["build_probe"] = {"key": key, "generation": generation, "count": count}
+    if count < 3:
+        return ""
+    mem["build_test_hint"] = 1
+    test = {"go": "go test with -run", "cargo": "cargo test", "dotnet": "dotnet test",
+            "npm": "npm test", "pnpm": "pnpm test", "yarn": "yarn test"}[runner]
+    return ("Several build or inspection commands on this revision and no recorded suite. "
+            "Choose one unverified requirement and its expected result. If permitted, run a "
+            "focused test (" + test + " where appropriate) directly in the package. "
+            "Check that it ran a real case. Fix the first failure, repeat the same test and "
+            "then check the affected suite. Respect the user's scope and test restrictions.")
+
+
 def first_check_hint(project, mem, generation, action):
     """Explain a missing observation once. No shell text, replay or change to verification."""
     head = project.get("head")
@@ -1225,6 +1267,8 @@ def first_check_hint(project, mem, generation, action):
                 or any(last.get(k) for k in ("error", "unverified", "background", "timed_out",
                                                "changed_during_run", "empty_suite", "suite_issue"))):
             return ""
+        if hint := _build_hint(project, mem, generation, cmd, last):
+            return hint
         cd = _CD_SUITE.match(cmd)
         absolute = bool(cd and cd["path"].startswith("/") and ".." not in cd["path"].split("/"))
         suite = cmd[cd.end():] if absolute else _scoped_suite(cmd)
