@@ -55,7 +55,7 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds
 54,deep-swe,kgateway-consistent-hash-policy,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,0,0.000000000,0
 55,deep-swe,fastapi-deprecation-response-headers,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,109,0.021060072,252.158
 56,terminal-bench-2.1,tune-mjcf,3,9bffc00624cffa657ad320ab63f4f01d377a4911,pass,174,0.057387628,687.764
-57,deep-swe,python-statemachine-state-data-scoping,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,89,0.023414788,271.617
-58,deep-swe,ofetch-per-origin-circuit-breaker,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,38,0.017643552,267.407
-59,deep-swe,task-task-graph-export,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,27,0.006234528,95.605
+57,deep-swe,python-statemachine-state-data-scoping,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,374,0.131369388,811.031
+58,deep-swe,ofetch-per-origin-circuit-breaker,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,262,0.066886420,632.045
+59,deep-swe,task-task-graph-export,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,27,0.007347244,92.223
 60,terminal-bench-2.1,gcode-to-text,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,4,0.000512840,73.519

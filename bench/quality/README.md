@@ -8,12 +8,12 @@
 | Banc | Tirage | Tâches couvertes | Essais notés | Bird | Rang | Meilleur sur le tirage |
 |---|---:|---:|---:|---:|---:|---|
 | Terminal-Bench 2.1 | 9/87 · 10,34 % | 7/87 · 8,05 % | 25/27 | 11/25 · 44,00 % | Bornes 14–19/26 | Cline, goose · 66,67 % |
-| DeepSWE 1.1 | 11/108 · 10,19 % | 6/108 · 5,56 % | 28/33 | 0/28 · 0,00 % | Place fixée · 26/26 | DeepSeek Harness · 72,73 % |
-| **Ensemble** | 20/195 · 10,26 % | 13/195 · 6,67 % | 53/60 | — | Place fixée · 26/26 | goose · 65,15 % |
+| DeepSWE 1.1 | 11/108 · 10,19 % | 9/108 · 8,33 % | 31/33 | 0/31 · 0,00 % | Place fixée · 26/26 | DeepSeek Harness · 72,73 % |
+| **Ensemble** | 20/195 · 10,26 % | 16/195 · 8,21 % | 56/60 | — | Place fixée · 26/26 | goose · 65,15 % |
 
 Les bornes indiquent les places possibles si tous les essais manquants réussissent ou échouent. Elles ne prédisent aucun rang. Chaque référence a trois essais par tâche.
 
-Trois verdicts, échecs compris, rendent une tâche comparable. Un score final exige 60 verdicts. Chaque banc pèse 50 % du score final. [Incidents techniques](../campaign/random20/incidents52.csv) · 16 reprises, 3 clôtures sans verdict, 4 en attente. Au plus 57 verdicts. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
+Trois verdicts, échecs compris, rendent une tâche comparable. Un score final exige 60 verdicts. Chaque banc pèse 50 % du score final. [Incidents techniques](../campaign/random20/incidents52.csv) · 19 reprises, 3 clôtures sans verdict, 1 en attente. Au plus 57 verdicts. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
 
 [Comparaison](../campaign/random20/scores.md) · [Audit Git et variantes](../campaign/random20/experiments.md) · [Tirage figé](../campaign/random20/) · [Tirage élargi](../campaign/random40/) · [Essais Bird 52](../campaign/random20/trials52.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
 
@@ -22,11 +22,11 @@ Trois verdicts, échecs compris, rendent une tâche comparable. Un score final e
 | Banc | Réussis | Gagnés | Perdus | Inférence par réussite en USD |
 |---|---:|---:|---:|---:|
 | Terminal-Bench | 12/24 → 10/24 | 3 | 5 | 0,0548 → 0,0531 |
-| DeepSWE | 1/28 → 0/28 | 0 | 1 | 2,0073 → — |
+| DeepSWE | 1/31 → 0/31 | 0 | 1 | 2,1281 → — |
 
 Même tâche et même numéro d’essai, avec deux verdicts. Le coût inclut les échecs et exclut l’hébergement et les incidents. Un tiret indique zéro réussite ou une facture en attente.
 
-Sur les 12 tâches avec trois verdicts par version, la moyenne des deux bancs de Bird 35 à 52 passe de 30,56 % · 26/26 à 22,22 % · 26/26. Meilleure référence sur ces tâches · DeepSeek Harness 69,44 %. Seul ce diagnostic écarte les tâches incomplètes.
+Sur les 15 tâches avec trois verdicts par version, la moyenne des deux bancs de Bird 35 à 52 passe de 32,41 % · 26/26 à 22,22 % · 26/26. Meilleure référence sur ces tâches · DeepSeek Harness 70,37 %. Seul ce diagnostic écarte les tâches incomplètes.
 
 [Contrôles Git · dev59](../campaign/random20/experiments.md) · 1 661 tests du standalone réussis, 3 ignorés. Actions simulées, aucun score DeepSWE pour cette candidate.
 

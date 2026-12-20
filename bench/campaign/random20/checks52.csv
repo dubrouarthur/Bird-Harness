@@ -52,3 +52,6 @@ slot,stop,passed,total,preserved,regressions_total,patch_bytes
 53,answer,2,2,,,
 55,no_progress,0,137,3134,3134,0
 56,answer,4,4,,,
+57,no_progress,0,72,1286,1286,0
+58,no_progress,0,47,7,13,16136
+59,no_progress,0,20,17,17,0

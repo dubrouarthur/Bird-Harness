@@ -1,0 +1,4 @@
+series,slot,status,calls,usd,reserved_usd,seconds,patch_bytes,transfer_verified,apply_failed,new_pass,new_total,old_pass,old_total,refused,runs,compactions,edits,read_overlaps,shell_overlaps,new_rows,source_rows,inspection_prompts
+57,3,infra,77,0.021083360,0.000000000,358.902,,,,,,,,,,,2,,,,,
+57,4,infra,155,0.040394540,0.000000000,358.593,,,,,,,,,,,,,,,,
+57,7,infra,58,0.026329044,0.000000000,361.687,,,,,,,,,,,5,,,,,

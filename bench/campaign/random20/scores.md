@@ -12,8 +12,8 @@ Chaque version conserve les mêmes 9 tâches de terminal et 11 tâches de dépô
 | [Bird 35](trials35.csv) | deep-swe | 11/108 · 10,19 % | 1/33 | 3,03 % | 26/26 | 72,73 % · DeepSeek Harness |
 | [Bird 35](trials35.csv) | Macro | 18/195 · 9,23 % | — | — | Place fixée · 26/26 | 65,15 % · goose |
 | [Bird 52](trials52.csv) | terminal-bench-2.1 | 7/87 · 8,05 % | 11/25 | 44,00 % | Bornes 14–19/26 | 66,67 % · Cline, goose |
-| [Bird 52](trials52.csv) | deep-swe | 6/108 · 5,56 % | 0/28 | 0,00 % | Place fixée · 26/26 | 72,73 % · DeepSeek Harness |
-| [Bird 52](trials52.csv) | Macro | 13/195 · 6,67 % | — | — | Place fixée · 26/26 | 65,15 % · goose |
+| [Bird 52](trials52.csv) | deep-swe | 9/108 · 8,33 % | 0/31 | 0,00 % | Place fixée · 26/26 | 72,73 % · DeepSeek Harness |
+| [Bird 52](trials52.csv) | Macro | 16/195 · 8,21 % | — | — | Place fixée · 26/26 | 65,15 % · goose |
 
 Chaque position insère Bird parmi 25 harnais sur les mêmes tâches, avant arrondi. Le signe = indique une égalité. La macro fait la moyenne des deux taux. Les résultats publics proviennent des archives [Terminal-Bench](../qwen-terminal-bench-2.1.csv) et [DeepSWE](../qwen-deep-swe.csv) de Harness Hub 0.1.19. Les essais de Bird passent par Pearl Research et les sandboxes Hugging Face, avec un contrôleur indépendant. Les mesures ne constituent pas un classement officiel.
 
@@ -26,7 +26,7 @@ Chaque paire compare la même tâche et le même numéro d’essai, sur deux ex�
 | Bird 35 → 52 | Paires | Succès | Écart en points | Gagnés | Perdus | Appels | Minutes cumulées | Inférence USD |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | terminal-bench-2.1 | 24 | 12/24 → 10/24 | -8,33 | 3 | 5 | 2156 → 1806 | 187,7 → 141,2 | 0,6572 → 0,5311 |
-| deep-swe | 28 | 1/28 → 0/28 | -3,57 | 0 | 1 | 5966 → 3605 | 315,1 → 167,1 | 2,0073 → 1,0152 |
+| deep-swe | 31 | 1/31 → 0/31 | -3,23 | 0 | 1 | 6435 → 4268 | 335,6 → 192,7 | 2,1281 → 1,2208 |
 
 Les appels, les durées et l’inférence s’additionnent sur les seules paires affichées. Une facture en attente masque les deux coûts de la ligne. Les incidents et l’hébergement ne sont pas compris. Une durée moindre peut aussi indiquer un arrêt prématuré.
 
@@ -37,8 +37,8 @@ Ce contrôle a posteriori exclut toute tâche incomplète d’un côté ou de l�
 | Banc | Tâches communes | Bird 35 | Bird 52 | Évolution | Meilleure référence |
 |---|---:|---:|---:|---:|---|
 | terminal-bench-2.1 | 6/87 · 6,90 % | 61,11 % · =7/26 | 44,44 % · =24/26 | -16,67 pts | Cline · 77,78 % |
-| deep-swe | 6/108 · 5,56 % | 0,00 % · 26/26 | 0,00 % · 26/26 | +0,00 pts | DeepSeek Harness · 72,22 % |
-| Macro | 12/195 · 6,15 % | 30,56 % · 26/26 | 22,22 % · 26/26 | -8,33 pts | DeepSeek Harness · 69,44 % |
+| deep-swe | 9/108 · 8,33 % | 3,70 % · 26/26 | 0,00 % · 26/26 | -3,70 pts | DeepSeek Harness · 74,07 % |
+| Macro | 15/195 · 7,69 % | 32,41 % · 26/26 | 22,22 % · 26/26 | -10,19 pts | DeepSeek Harness · 70,37 % |
 
 [Contrôles Git et prototypes](experiments.md)
 
@@ -55,16 +55,16 @@ Les sommes de tests dépendent de la taille des dépôts. Un diff vide peut pré
 
 **Bird 35** · moyenne possible de 23,74 % à 27,44 % (position théorique 26 sur 26). Ces deux extrêmes supposent que tous les verdicts manquants soient des échecs ou des succès. Ce sont des bornes arithmétiques sur ce tirage, sans estimation du résultat ni rang officiel.
 
-**Bird 52** · 2/28 correctifs non vides. 26 comparaisons Git vides. Sur l’ensemble des tentatives de dépôt, les sorties inexploitables représentent 6/28 essais et les arrêts pour absence de progrès 22/28.
+**Bird 52** · 3/31 correctifs non vides. 28 comparaisons Git vides. Sur l’ensemble des tentatives de dépôt, les sorties inexploitables représentent 6/31 essais et les arrêts pour absence de progrès 25/31.
 
 | Diff Git | Essais | Nouveaux tests réussis | Anciens tests préservés | Essais avec régression |
 |---|---:|---:|---:|---:|
-| Non vide | 2 | 73/206 | 3415/3416 | 1/2 |
-| Vide | 26 | 0/1313 | 15808/15808 | 0/26 |
+| Non vide | 3 | 73/253 | 3422/3429 | 2/3 |
+| Vide | 28 | 0/1405 | 17111/17111 | 0/28 |
 
 Les sommes de tests dépendent de la taille des dépôts. Un diff vide peut préserver tous les tests existants sans apporter de solution. Ces compteurs ne donnent aucun point partiel. Pour réussir, chaque essai doit satisfaire les deux suites intégralement.
 
-**Bird 52** · moyenne possible de 20,37 % à 31,65 % (position théorique 26 sur 26). Ces deux extrêmes supposent que tous les verdicts manquants soient des échecs ou des succès. Ce sont des bornes arithmétiques sur ce tirage, sans estimation du résultat ni rang officiel.
+**Bird 52** · moyenne possible de 20,37 % à 27,10 % (position théorique 26 sur 26). Ces deux extrêmes supposent que tous les verdicts manquants soient des échecs ou des succès. Ce sont des bornes arithmétiques sur ce tirage, sans estimation du résultat ni rang officiel.
 
 ## Bird 52 · les 20 tâches
 
@@ -72,7 +72,7 @@ Chaque cellule montre le verdict puis les contrôles réussis. ✓ réussi, × �
 
 [Vérifications](checks52.csv) · [Mesures](trials52.csv)
 
-[Incidents et réserves](incidents52.csv) · 23 essais hors score, dont 16 remplacés. Ces essais comptent 1731 appels avec reçu et 0.550088464 USD observés, exclus du tableau. Seuls les incidents techniques peuvent être remplacés.
+[Incidents et réserves](incidents52.csv) · 23 essais hors score, dont 19 remplacés. Ces essais comptent 1731 appels avec reçu et 0.550088464 USD observés, exclus du tableau. Seuls les incidents techniques peuvent être remplacés.
 
 Réserve supplémentaire sur l’ensemble des essais · 0.680000000 USD. Le montant final est inconnu. Les lignes notées avec une réserve affichent — en USD. Aucun classement par coût ou score combiné.
 
@@ -102,9 +102,9 @@ Réserve supplémentaire sur l’ensemble des essais · 0.680000000 USD. Le mont
 | `eicrud-keyset-pagination-cursor` | × 0/14 · 168/168 existants · correctif vide · sans progrès | × 0/14 · 168/168 existants · correctif vide · sans progrès | incident | 242 | 0,05202 |
 | `kgateway-consistent-hash-policy` | × 0/2 · 214/214 existants · correctif vide · sans progrès | × 0/2 · 214/214 existants · correctif vide · sortie vide | incident | 49 | 0,01017 |
 | `fastapi-deprecation-response-headers` | × 73/137 · 3133/3134 existants · sortie vide | × 0/137 · 3134/3134 existants · correctif vide · sans progrès | × 0/137 · 3134/3134 existants · correctif vide · sans progrès | 464 | 0,10225 |
-| `python-statemachine-state-data-scoping` | × 0/72 · 1286/1286 existants · correctif vide · sans progrès | × 0/72 · 1286/1286 existants · correctif vide · sortie vide | incident | 461 | 0,16242 |
-| `ofetch-per-origin-circuit-breaker` | × 0/47 · 13/13 existants · correctif vide · sortie vide | × 0/47 · 13/13 existants · correctif vide · sans progrès | incident | 244 | 0,09606 |
-| `task-task-graph-export` | × 0/20 · 17/17 existants · correctif vide · sans progrès | × 0/20 · 17/17 existants · correctif vide · sans progrès | incident | 260 | 0,08628 |
+| `python-statemachine-state-data-scoping` | × 0/72 · 1286/1286 existants · correctif vide · sans progrès | × 0/72 · 1286/1286 existants · correctif vide · sortie vide | × 0/72 · 1286/1286 existants · correctif vide · sans progrès | 835 | 0,29379 |
+| `ofetch-per-origin-circuit-breaker` | × 0/47 · 13/13 existants · correctif vide · sortie vide | × 0/47 · 13/13 existants · correctif vide · sans progrès | × 0/47 · 7/13 existants · sans progrès | 506 | 0,16295 |
+| `task-task-graph-export` | × 0/20 · 17/17 existants · correctif vide · sans progrès | × 0/20 · 17/17 existants · correctif vide · sans progrès | × 0/20 · 17/17 existants · correctif vide · sans progrès | 287 | 0,09363 |
 
 Appels et montant d’inférence cumulés sur les essais notés de chaque ligne, hors hébergement. Les contrôles partiels ne rapportent aucun point de résolution.
 

@@ -224,3 +224,20 @@ Les contrôles du standalone donnent 1 661 réussites et 3 tests ignorés. La 
 ### Écarts de protocole connus
 
 Le [barème public](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/b440a1d965b6a02f991521321de96a6c56d5c76d/hlb/scoring.py#L325) distingue l’expiration du temps agent et une panne du fournisseur. Après expiration, la récompense décide même si le premier appel n’a pas produit de reçu. Hors exceptions d’infrastructure reconnues, une récompense absente compte comme une défaite. Le contrôleur local de la 52 peut exclure une expiration sans premier reçu ou un vérificateur sans récompense. Aucun de ces cas n’explique les 28 premiers échecs DeepSWE notés de la 52, tous accompagnés d’une récompense nulle. Le refus HTTP 429 et la perte du contrôleur sont suivis séparément. Les comparaisons restent indépendantes du classement officiel.
+
+## Série 52 · bilan des 31 essais de dépôt notés
+
+[Les contrôles](checks52.csv) se joignent aux [compteurs de livraison](delivery52.csv) par le numéro de créneau. Ici, un essai compte pour une réussite s’il satisfait toutes les nouvelles exigences et préserve tous les contrôles existants. Certains tests sont plus nombreux que d’autres. Les additionner pour fabriquer un score de résolution donnerait trop de poids aux grosses suites.
+
+| Étape observée | Nombre | Interprétation |
+|---|---:|---|
+| Diff vide | 28/31 | Aucun changement de contenu entre le début et HEAD |
+| Édition acceptée parmi les diffs vides | 25/28 | Au moins une opération d’édition a été acceptée avant la fin |
+| Dernier état Git non propre parmi les diffs vides | 22/28 | Des changements restaient hors du commit lors du contrôle, leur pertinence est inconnue |
+| Arrêt pour stagnation | 25/31 | La boucle s’est interrompue avant d’utiliser tout le temps disponible |
+| Sortie inexploitable | 6/31 | La boucle n’a pas obtenu de réponse utilisable |
+| Livraison non vide | 3/31 | Les trois correctifs ont pu être appliqués, aucun n’a réussi tous les tests |
+
+Sur les trois correctifs reçus, le créneau 7 conserve 282/282 tests mais n’en passe aucun des 69 nouveaux. Le créneau 15 en passe 73/137 et casse 1 test sur 3 134. Le créneau 58 en passe 0/47 et casse 6 tests sur 13. Les 28 différences vides ne fournissent aucune preuve sur la qualité des changements locaux absents. La priorité est donc double. Bird doit livrer le changement testé et vérifier le comportement sur une version finale cohérente.
+
+Dans le code public de DeepSeek Harness, le [compactage des sorties](https://github.com/deepseek-ai/deepseek-harness/blob/2f97f60455605e915b8176d9170cae337bfedcc6/packages/compaction/compaction-tool-result-pruner/src/index.ts#L77-L159) préserve l’ordre des blocs et remplace la partie centrale des longues sorties. Le [contrôle des délais](https://github.com/deepseek-ai/deepseek-harness/blob/2f97f60455605e915b8176d9170cae337bfedcc6/packages/guard/timeout-policy/src/index.ts#L21-L64) distingue l’expiration locale de l’annulation par l’appelant. Ces mécanismes sont vérifiables dans les sources. Leur effet propre sur le rang du harnais reste inconnu.
