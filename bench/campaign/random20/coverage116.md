@@ -25,7 +25,25 @@ Recalculer les tableaux avec `python -B coverage116.py`. Les sources sont les [p
 
 Le candidat H118 répare le déclenchement du conseil après des suites non autorisées à la relance automatique, distingue les assertions Go et ajoute un diagnostic au seuil d’arrêt. Il ne valide pas une commande dont la preuve est insuffisante. Le même scénario est évalué sur les mêmes tâches en conservant les échecs et les erreurs d’infrastructure séparés.
 
-[H117 sur l’export de graphe Go](https://huggingface.co/jobs/adubrou/6b2842881ba84414f287fa74) passe 20/20 nouveaux tests et 17/17 existants en 142 appels. Un rappel de lecture a été observé au treizième appel. Les 32 commandes reconnues comme des tests Go incluent un filtre de sortie. Au terme du travail, les 24 entrées de contrôle interne concernent des états plus anciens. Le correcteur externe a réussi sur le patch livré. Le verdict externe ne doit pas servir à certifier rétroactivement les contrôles internes. Deux réussites sur deux premiers verdicts ne représentent que 2/108 tâches.
+[H117 sur l’export de graphe Go](https://huggingface.co/jobs/adubrou/6b2842881ba84414f287fa74) passe 20/20 nouveaux tests et 17/17 existants en 142 appels. Un rappel de lecture a été observé au treizième appel. Les 32 commandes reconnues comme des tests Go incluent un filtre de sortie. Au terme du travail, les 24 entrées de contrôle interne concernent des états plus anciens. Le correcteur externe a réussi sur le patch livré. Le verdict externe ne doit pas servir à certifier rétroactivement les contrôles internes.
+
+[FastAPI](https://huggingface.co/jobs/adubrou/6b2842871ba84414f287fa70) réussit également avec 137/137 nouveaux tests et 3 134/3 134 existants en 231 appels. Sur ses trois premiers verdicts, H117 réussit les trois tâches en 531 appels. H116 les avait toutes manquées. Onze des vingt-cinq témoins réussissent également les trois au premier essai. Ces tâches représentent 3/108 du banc (2,8 %). Les premières à finir peuvent être plus courtes. Aucun rang officiel ni effet causal ne se déduit de ces trois observations.
+
+### Appels sur les trois premières tâches notées de H117
+
+| Harnais | FastAPI | ofetch | Export Go | Total | Réussites |
+|---|---:|---:|---:|---:|---:|
+| mini-swe-agent | 49 | 40 | 68 | 157 | 3/3 |
+| Oppi | 59 | 46 | 83 | 188 | 3/3 |
+| OpenHands SDK | 70 | 68 | 80 | 218 | 3/3 |
+| Bird H116 | 14 | 75 | 131 | 220 | 0/3 |
+| Claude Code | 94 | 68 | 66 | 228 | 3/3 |
+| DeepSeek Harness | 125 | 50 | 101 | 276 | 3/3 |
+| Bird H117 | 231 | 158 | 142 | 531 | 3/3 |
+
+Premier essai, mêmes tâches. Les appels viennent des [profils publics](action-profile.csv) et des [mesures Bird](receipts89.json). Les fournisseurs et l’instrumentation diffèrent. On ne peut pas convertir ces rapports en écarts de temps ou de coût. Sur FastAPI, H117 écrit 24 fois et n’active pas le rappel de lecture observé sur les deux autres exercices. La récupération seule n’explique donc pas les trois réussites. La prochaine mesure doit séparer les appels qui apportent une information nouvelle des inspections répétées du même état.
+
+### Campagne suivante
 
 [H118](https://github.com/dubrouarthur/Bird-Harness/tree/2ef567a92e8104d07662a935ae322a5f917f5bb1) passe [3 702 tests logiciels](https://huggingface.co/jobs/adubrou/6b28448ab24e6835cb5c9617). Le nouveau diagnostic de répétition conserve le compteur d’échecs, demande un changement de méthode et refuse de valider une sortie filtrée seule. Les essais indépendants en cours sont [Go, Clack, statemachine](https://huggingface.co/jobs/adubrou/6b2845b01ba84414f287fc52), [ofetch, Koota, kgateway](https://huggingface.co/jobs/adubrou/6b2845b0b24e6835cb5c96fc), [FastAPI](https://huggingface.co/jobs/adubrou/6b2845b11ba84414f287fc54) et [eicrud, Bandit, sqlite-utils, Boa](https://huggingface.co/jobs/adubrou/6b2845b1b24e6835cb5c96ff). Aucun résultat de test logiciel n’entre dans le score du banc.
 
@@ -57,7 +75,7 @@ Chaque cellule indique les nouveaux tests réussis, les anciens tests préservé
 | sqlite-utils-safe-import-checkpoints | — | — | — | — | — | 16/25 |
 | eicrud-keyset-pagination-cursor | 14/14 · 168/168 · résolu | — | — | — | — | 13/25 |
 | kgateway-consistent-hash-policy | 0/2 · 214/214 · nouveaux tests incomplets | — | — | — | — | 12/25 |
-| fastapi-deprecation-response-headers | 129/137 · 3134/3134 · nouveaux tests incomplets | 137/137 · 3134/3134 · résolu | 0/137 · 3134/3134 · diff vide | — | — | 17/25 |
+| fastapi-deprecation-response-headers | 129/137 · 3134/3134 · nouveaux tests incomplets | 137/137 · 3134/3134 · résolu | 0/137 · 3134/3134 · diff vide | 137/137 · 3134/3134 · résolu | — | 17/25 |
 | python-statemachine-state-data-scoping | 45/72 · 1286/1286 · nouveaux tests incomplets | — | — | — | — | 5/25 |
 | ofetch-per-origin-circuit-breaker | 39/47 · 13/13 · nouveaux tests incomplets | — | 0/47 · 13/13 · diff vide | 47/47 · 13/13 · résolu | — | 19/25 |
 | task-task-graph-export | 19/20 · 17/17 · nouveaux tests incomplets | — | 19/20 · 17/17 · nouveaux tests incomplets | 20/20 · 17/17 · résolu | — | 21/25 |

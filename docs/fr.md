@@ -30,7 +30,7 @@ Qwen4-35B-A3B, effort élevé. Premiers essais notés. Le tirage fixe couvre 11/
 | [H114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | 9/11 | 8.3% | 1/9 | =25/26 | 8/9 | 2060 | 0.8295 |
 | [H115](https://github.com/dubrouarthur/Bird-Harness/tree/c02048c4297095897fffba5998c2f04b84615cf9) | 2/3 | 1.9% | 1/2 | =4/26 | 2/2 | 505 | 0.1911 |
 | [H116](https://github.com/dubrouarthur/Bird-Harness/tree/dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9) | 4/11 | 3.7% | 0/4 | 26/26 | 4/4 | 430 | 0.2047 |
-| [H117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | 2/11 | 1.9% | 2/2 | =1/26 | 2/2 | 300 | 0.1144 |
+| [H117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | 3/11 | 2.8% | 3/3 | =1/26 | 3/3 | 531 | 0.1855 |
 
 [Étude des actions et comparaison des premiers essais](../bench/campaign/random20/trace118.md) · [Graphique apparié](../bench/campaign/random20/matched118.svg)
 
@@ -127,7 +127,7 @@ Essais notés uniquement. Chaque ligne compare une version à Bird 86 et à 25 h
 | [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 9/108 · 8.3% | 2/10 · 11.1% | 2383 | — | — | 26/26 | 88.9% |
 | [Bird 115](https://github.com/dubrouarthur/Bird-Harness/tree/c02048c4297095897fffba5998c2f04b84615cf9) | DeepSWE 1.1 | 2/108 · 1.9% | 1/2 · 50.0% | 505 | 0/2 | 186 | =4/26 | 100.0% |
 | [Bird 116](https://github.com/dubrouarthur/Bird-Harness/tree/dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9) | DeepSWE 1.1 | 4/108 · 3.7% | 0/4 · 0.0% | 430 | 0/4 | 1374 | 26/26 | 100.0% |
-| [Bird 117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | DeepSWE 1.1 | 2/108 · 1.9% | 2/2 · 100.0% | 300 | 0/2 | 1097 | =1/26 | 100.0% |
+| [Bird 117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | DeepSWE 1.1 | 3/108 · 2.8% | 3/3 · 100.0% | 531 | 0/3 | 1242 | =1/26 | 100.0% |
 
 ### DeepSWE · Trois tâches communes
 
