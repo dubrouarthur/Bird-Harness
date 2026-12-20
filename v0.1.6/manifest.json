@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "bird",
+  "display": "Bird",
+  "vendor": "Bird",
+  "homepage": "https://github.com/dubrouarthur/Bird-Harness",
+  "license": "Apache-2.0",
+  "logo": "logo.svg",
+  "version": "0.1.6",
+  "install": {
+    "release": {
+      "url": "https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/61f1787685567392f693a8095b7c5ff11a78b1e7/v0.1.6/bird-harness-0.1.6.tar.gz",
+      "sha256": "b7f4e070478b01069424242090cf393df495cc2081a6d68d975dd2cb386497f2",
+      "format": "tar.gz"
+    },
+    "tools": [
+      "uv"
+    ],
+    "system_packages": [
+      "curl",
+      "coreutils",
+      "tar",
+      "bash",
+      "git"
+    ],
+    "setup": [
+      "uv python install 3.12",
+      "uv venv --clear --python 3.12 <install>/venv",
+      "uv pip install --python <install>/venv/bin/python <install>"
+    ]
+  },
+  "version_command": "<install>/venv/bin/python -I -m birds.standalone --version",
+  "wire_api": "openai-chat",
+  "key_env": "BIRD_API_KEY",
+  "run": "<install>/venv/bin/python -I -m birds.standalone --task-file <task_file> --model '<model>' --effort '<effort>' --base-url '<base_url>' --context-window <context_window> --max-output-tokens <max_output_tokens> --trajectory <logs>/trajectory.json --isolated --external-limits > <logs>/bird.log 2>&1",
+  "trajectory": "atif",
+  "settings": {
+    "context_window": {
+      "given": true,
+      "path": [
+        "run"
+      ],
+      "source": "Bird 0.1.6, birds.standalone CLI, --context-window"
+    },
+    "output_limit": {
+      "given": true,
+      "path": [
+        "run"
+      ],
+      "source": "Bird 0.1.6, birds.standalone CLI, --max-output-tokens"
+    },
+    "input_modalities": {
+      "given": false,
+      "path": null,
+      "assumes": "text only",
+      "why": "The standalone tool protocol returns text.",
+      "source": "Bird 0.1.6, birds.standalone CLI"
+    },
+    "compaction": {
+      "trigger": "Context pressure during the task",
+      "method": "Shorten earlier tool outputs while preserving calls and their corresponding results.",
+      "source": "Bird 0.1.6, birds/canvas/work.py, Loop.run and microcompact"
+    },
+    "effort": {
+      "path": [
+        "run"
+      ],
+      "sends": "Reasoning effort set by --effort",
+      "source": "Bird 0.1.6, birds.standalone CLI"
+    },
+    "sampling": {
+      "sends": "Provider defaults",
+      "source": "Bird 0.1.6, birds.standalone CLI"
+    },
+    "disabled": [],
+    "tools": {
+      "default": "project_run, project_read, project_write, project_edit",
+      "source": "Bird 0.1.6, birds.standalone CLI"
+    },
+    "instructions": {
+      "files": "The task is supplied via --task-file, external to the working tree.",
+      "source": "Bird 0.1.6, birds.standalone CLI"
+    },
+    "permissions": {
+      "mode": "Noninteractive, inside a disposable task sandbox. Isolation is provided externally.",
+      "source": "Bird 0.1.6, birds.standalone CLI, --isolated"
+    },
+    "loop": {
+      "limits": "Harbor sets the trial timeout. No additional trial budget. Per-command timeout and nonprogress stops remain.",
+      "source": "Bird 0.1.6, birds/canvas/work.py, Loop.run and microcompact"
+    }
+  },
+  "board": {
+    "command": "python -Im birds.standalone --model <model> --effort <effort> --task-file <task> --base-url $METER --context-window $CTX --max-output-tokens $OUT --trajectory $LOG --isolated --external-limits",
+    "wire_api": "OpenAI Chat Completions through the leaderboard meter",
+    "deviations": "Text-only standalone runner. Uses the supplied model, effort and route limits."
+  }
+}
