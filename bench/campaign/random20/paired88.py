@@ -116,6 +116,7 @@ PILOTS = {
     107: "81c4a029d3c9694d92ef9defbf726e01bbb5bcc7",
     108: "06b8f62f271abfb0f4bdd1934070584ffa0abcea",
     109: "1c32aec976f3f18f7216efee6cd9895c2d8d865e",
+    112: "8f62021846584238496f84fe01b374a7e4b21ca4",
 }
 
 
@@ -191,8 +192,8 @@ def progress_panel(en, path):
                f"[Livraison, appels et 25 témoins appariés]({path}/audit110.md) · "
                "La seconde tentative Go échoue à 19/20 nouveaux tests après une première réussite. "
                "Bird 108 résout Python mais échoue sur Go et FastAPI. La reprise ofetch échoue avec 46/47 nouveaux tests et 13/13 anciens."), "",
-            tr(f"[Bird 111 · Go experiment]({path}/audit110.md) · 20/20 new tests without turn continuity, 19/20 with it. These two runs are separate from the ranked comparison.",
-               f"[Bird 111 · Expérience Go]({path}/audit110.md) · 20/20 nouveaux tests sans continuité, 19/20 avec. Ces deux essais restent hors de la comparaison classée."), ""]
+            tr(f"[Bird 111 · Go experiment]({path}/audit110.md) · 20/20 new tests without turn continuity, 19/20 with it. These two runs are separate from the ranked comparison. [Error analysis and Bird 113]({path}/errors113.md)",
+               f"[Bird 111 · Expérience Go]({path}/audit110.md) · 20/20 nouveaux tests sans continuité, 19/20 avec. Ces deux essais restent hors de la comparaison classée. [Erreurs et Bird 113]({path}/errors113.md)"), ""]
 
 
 def pilot_table(en, full=False):
@@ -329,7 +330,7 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 19:39 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 19:51 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
              *first_panel(True), "## Paired coverage and resolution · common attempts only", "",

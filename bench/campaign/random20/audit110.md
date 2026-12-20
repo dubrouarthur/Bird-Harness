@@ -2,6 +2,8 @@
 
 Le premier relevé brut, avant contrôle du réseau, portait sur cinq tâches de la 107 (10, 15, 17, 18 et 19). Bird 107 comptait **deux réussites vérifiées** sur cinq contre aucune pour Bird 86. Ce relevé inclut un environnement défectueux. Voir la comparaison corrigée en fin de page. OpenCode et OpenHands SDK réussissent les cinq. À première vue, Bird a généré presque autant de jetons qu’OpenHands (425 772 contre 453 327). La différence est dans la répartition. Bird utilise 1 286 appels contre 527, soit 331 jetons produits par appel contre 860. L’entrée cumulée atteint 105,7 millions contre 46,7 millions. Les sites d’inférence et les mesures de jetons diffèrent. On ne peut attribuer cet écart à une seule cause.
 
+[Analyse des erreurs et des trajectoires, dont les tests de Bird 113](errors113.md)
+
 ### Ce que nous avons testé
 
 * Les [58 essais notés avant la 105](trajectories100.md) comprennent 40 diffs vides. Sur ces 40, 28 se terminent par `no_progress`, neuf par `answer` et trois par `empty_output`. Douze des 28 arrêts pour absence de progrès laissaient des changements sur disque. Un arrêt de ce type peut interrompre une boucle réelle ou une tâche qui avançait encore. Les journaux historiques ne permettent pas de reconstituer chaque décision.
@@ -77,7 +79,8 @@ Les [mesures](controls112.json) sont contrôlées par [controls112.py](controls1
 
 * Sur [ofetch](https://huggingface.co/jobs/adubrou/6b28297f1ba84414f287e9c2), Bird 107 remet 41 521 octets en 109 appels. Les 13 tests existants passent, ainsi que 46 tests nouveaux sur 47. Le verdict reste 0. Le diff est différent du premier, donc l’écart de 38 à 46 n’est pas une estimation causale.
 * Sur eicrud, la tentative 32 (révision Git confirmée, TCP toujours bloqué) enregistre 16 écritures, trois propositions de commit rejetées au décodage et zéro octet collecté. La vérification s’interrompt avec le code 1. Le motif détaillé des rejets n’était pas enregistré. Aucun score n’est imputé.
-
+* [Bird 107](https://huggingface.co/jobs/adubrou/6b282a79b24e6835cb5c80f3) sur eicrud, avec la révision confirmée et le réseau local. 0/14 nouveaux tests, 168/168 anciens, 275 appels, 0 octets collectés. Verdict 0. À l’arrêt, le traceur comptait 34 écritures réussies et deux tentatives de commit mal formées. Le refus du dernier lot interrompt la tâche. Le correcteur a reçu un diff vide malgré le rétablissement des communications locales.
+* [Bird 112](https://huggingface.co/jobs/adubrou/6b282cd3b24e6835cb5c8304) sur eicrud, avec la révision confirmée et le réseau local. 0/14 nouveaux tests, 168/168 anciens, 469 appels, 0 octets collectés. Verdict 0.
 
 [Bird 112](https://github.com/dubrouarthur/Bird-Harness/tree/8f62021846584238496f84fe01b374a7e4b21ca4) part de la 107. Le décodeur distingue les champs incorrects, le nombre de fichiers, les doublons, les chemins et le titre sans recopier de valeur rejetée. Pour un unique appel natif de commit sur une branche locale autorisée, la boucle peut demander une correction supplémentaire sous les garde-fous existants. Un lot refusé ne produit aucun effet. Le modèle doit proposer lui-même un appel valide. Un test local rejoue dans Git un titre invalide puis une liste en double. La 107 s’arrête avant la troisième proposition. La 112 crée un unique commit si la dernière proposition est valide et préserve le travail sans ajout à l’index si elle est invalide. Les [3 518 tests](https://huggingface.co/jobs/adubrou/6b282bc7b24e6835cb5c81d5) passent. [Essai Qwen sur eicrud](https://huggingface.co/jobs/adubrou/6b282cd3b24e6835cb5c8304). Cette reproduction synthétique ne permet pas de déduire les arguments des anciens appels.
 
@@ -106,32 +109,32 @@ Les essais ofetch et eicrud sont exclus pour toutes les versions et références
 
 | Harnais | Tâches résolues | Appels | Jetons en entrée | Jetons générés | Jetons générés par appel |
 |---|---:|---:|---:|---:|---:|
-| openhands-sdk | 6/7 | 798 | 74097820 | 667553 | 837 |
-| deepseek-harness | 5/7 | 926 | 164728524 | 1156242 | 1249 |
-| bionic | 4/7 | 778 | 93632406 | 581451 | 747 |
-| codex | 4/7 | 809 | 78937375 | 537958 | 665 |
-| fx | 4/7 | 834 | 113096505 | 669349 | 803 |
-| goose | 4/7 | 618 | 51394738 | 527783 | 854 |
-| grok-build | 4/7 | 1106 | 152718120 | 804440 | 727 |
-| mini-swe-agent | 4/7 | 633 | 49366382 | 372093 | 588 |
-| openclaw | 4/7 | 632 | 68127019 | 627096 | 992 |
-| opencode | 4/7 | 818 | 133180460 | 867139 | 1060 |
-| antigravity | 3/7 | 663 | 69680089 | 488046 | 736 |
-| claude-code | 3/7 | 685 | 118069058 | 1081461 | 1579 |
-| crush | 3/7 | 503 | 52539981 | 490969 | 976 |
-| kimi-code | 3/7 | 777 | 102689721 | 594153 | 765 |
-| oh-my-pi | 3/7 | 892 | 143161345 | 991025 | 1111 |
-| qwen-code | 3/7 | 713 | 107817776 | 908466 | 1274 |
-| reasonix | 3/7 | 741 | 91309833 | 770245 | 1039 |
-| zcode | 3/7 | 1113 | 180546434 | 1164334 | 1046 |
-| Bird 107 | 2/7 | 1961 | 166944330 | 733081 | 374 |
-| cline | 2/7 | 623 | 59005502 | 486717 | 781 |
-| copilot-cli | 2/7 | 551 | 60642679 | 511786 | 929 |
-| hermes | 2/7 | 621 | 105855006 | 939360 | 1513 |
-| mistral-vibe | 2/7 | 907 | 94220882 | 1761398 | 1942 |
-| oppi | 2/7 | 808 | 92385486 | 478219 | 592 |
-| pi | 2/7 | 626 | 49974408 | 432114 | 690 |
-| minimax-code | 1/7 | 383 | 71401776 | 776044 | 2026 |
-| Bird 86 | 0/7 | 1717 | 111342614 | 347948 | 203 |
+| openhands-sdk | 7/8 | 977 | 91880218 | 805692 | 825 |
+| deepseek-harness | 6/8 | 1091 | 188588314 | 1260072 | 1155 |
+| fx | 5/8 | 1071 | 153398474 | 797003 | 744 |
+| goose | 5/8 | 735 | 63640522 | 611107 | 831 |
+| grok-build | 5/8 | 1267 | 172699874 | 893185 | 705 |
+| bionic | 4/8 | 865 | 98676777 | 633795 | 733 |
+| claude-code | 4/8 | 870 | 151704595 | 1214405 | 1396 |
+| codex | 4/8 | 896 | 85422047 | 581800 | 649 |
+| crush | 4/8 | 669 | 75349067 | 590728 | 883 |
+| mini-swe-agent | 4/8 | 743 | 56602502 | 414194 | 557 |
+| openclaw | 4/8 | 701 | 73555868 | 672061 | 959 |
+| opencode | 4/8 | 954 | 149252047 | 946764 | 992 |
+| qwen-code | 4/8 | 823 | 123350513 | 1030410 | 1252 |
+| reasonix | 4/8 | 897 | 110342631 | 849050 | 947 |
+| antigravity | 3/8 | 902 | 111369278 | 602235 | 668 |
+| copilot-cli | 3/8 | 737 | 82828785 | 595552 | 808 |
+| hermes | 3/8 | 743 | 122917172 | 1026973 | 1382 |
+| kimi-code | 3/8 | 875 | 112849469 | 637501 | 729 |
+| mistral-vibe | 3/8 | 1057 | 111163794 | 1840447 | 1741 |
+| oh-my-pi | 3/8 | 1025 | 161138227 | 1106163 | 1079 |
+| zcode | 3/8 | 1199 | 189310062 | 1225200 | 1022 |
+| Bird 107 | 2/8 | 2193 | 181352360 | 794472 | 362 |
+| cline | 2/8 | 758 | 72594924 | 548113 | 723 |
+| oppi | 2/8 | 898 | 98444955 | 519841 | 579 |
+| pi | 2/8 | 709 | 55556904 | 470660 | 664 |
+| minimax-code | 1/8 | 483 | 85856001 | 869332 | 1800 |
+| Bird 86 | 0/8 | 1889 | 114491928 | 378649 | 200 |
 
 Pour reproduire la comparaison, exécuter `python compare110.py` dans ce répertoire. L’option `--refresh` lit les tables publiques du Hub et vérifie leur empreinte. Pour reproduire la localisation, exécuter `python anchor110.py CHEMIN_107 CHEMIN_110 DOSSIER_DES_DEPOTS` avec les révisions Git indiquées dans le script. Les programmes du corpus ne sont pas exécutés.

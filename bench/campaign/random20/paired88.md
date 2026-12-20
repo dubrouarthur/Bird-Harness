@@ -2,7 +2,7 @@
 
 ![Observed scores on matched tasks](paired88.svg)
 
-Snapshot 20 December 2026 at 19:39 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
+Snapshot 20 December 2026 at 19:51 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
 
 ## Qwen4-35B-A3B · First attempt on all 20 sampled tasks
 
@@ -98,9 +98,10 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 102](https://github.com/dubrouarthur/Bird-Harness/tree/bfc9a958e6172aeb90321c9d9ff4611dc4b8992f) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 108 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 105](https://github.com/dubrouarthur/Bird-Harness/tree/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 357 | 0/2 | 1080 | =24/26 | 100.0% |
 | [Bird 106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 415 | 0/2 | 1080 | =24/26 | 100.0% |
-| [Bird 107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | DeepSWE 1.1 | 8/108 · 7.4% | 2/10 · 18.8% | 2483 | — | — | 25/26 | 87.5% |
+| [Bird 107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | DeepSWE 1.1 | 10/108 · 9.3% | 2/12 · 15.0% | 2990 | — | — | 26/26 | 90.0% |
 | [Bird 108](https://github.com/dubrouarthur/Bird-Harness/tree/06b8f62f271abfb0f4bdd1934070584ffa0abcea) | DeepSWE 1.1 | 3/108 · 2.8% | 1/3 · 33.3% | 1033 | 0/3 | 1225 | =16/26 | 100.0% |
 | [Bird 109](https://github.com/dubrouarthur/Bird-Harness/tree/1c32aec976f3f18f7216efee6cd9895c2d8d865e) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 117 | 0/1 | 958 | =22/26 | 100.0% |
+| [Bird 112](https://github.com/dubrouarthur/Bird-Harness/tree/8f62021846584238496f84fe01b374a7e4b21ca4) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 469 | — | — | =18/26 | 100.0% |
 
 | Version | Slot | Task | Verdict | Calls | Model USD | Patch bytes | New tests |
 |---|---:|---|---|---:|---:|---:|---:|
@@ -158,13 +159,16 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | 107 | 7 | bandit-structured-nosec-directives | fail | 72 | 0.035774 | 0 | 0/69 |
 | 107 | 4 | koota-pair-relation-tracking | fail | 612 | 0.288182 | 28956 | 0/38 |
 | 107 | 15 | fastapi-deprecation-response-headers | pass | 167 | 0.067180 | 62791 | 137/137 |
+| 107 | 14 | kgateway-consistent-hash-policy | fail | 232 | 0.080106 | 54680 | 0/2 |
 | 107 | 18 | ofetch-per-origin-circuit-breaker | fail | 243 | 0.118985 | 45440 | 38/47 |
 | 107 | 9 | clack-async-autocomplete-options | fail | 234 | 0.115743 | 45672 | 66/82 |
 | 107 | 38 | ofetch-per-origin-circuit-breaker | fail | 109 | 0.043315 | 41521 | 46/47 |
+| 107 | 52 | eicrud-keyset-pagination-cursor | fail | 275 | 0.088691 | 0 | 0/14 |
 | 108 | 19 | task-task-graph-export | fail | 277 | 0.108496 | 32561 | 19/20 |
 | 108 | 15 | fastapi-deprecation-response-headers | fail | 210 | 0.081357 | 64443 | 128/137 |
 | 108 | 17 | python-statemachine-state-data-scoping | pass | 546 | 0.303949 | 46483 | 72/72 |
 | 109 | 19 | task-task-graph-export | fail | 117 | 0.038243 | 28400 | 18/20 |
+| 112 | 52 | eicrud-keyset-pagination-cursor | fail | 469 | 0.180931 | 0 | 0/14 |
 
 [Experimental receipts](receipts89.json). Dashes indicate no complete baseline or a non-applicable metric. Running jobs and trials without a grading receipt are excluded from all scores. Equal percentages on a handful of trials do not establish parity. No pilot enters the paired score above.
 
