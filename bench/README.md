@@ -5,9 +5,9 @@
 
 ### DeepSWE 1.1 · Experimental results
 
-[Bird vs. 12 harnesses · 720 public trajectories](campaign/random20/study121.md) · [Paired data](campaign/random20/pairs121.md) · [H121 local tests](https://github.com/dubrouarthur/Bird-Harness/blob/39e56baf1facf00ed24cc1bc8dd6c7908198ad65/docs/experiment-121.md) · [H122 experiment](https://github.com/dubrouarthur/Bird-Harness/blob/f60280d9a769ddd62b2e42402854c49a7546a259/docs/experiment-122.md) · [H123 Go checks](https://github.com/dubrouarthur/Bird-Harness/blob/709415c3f7039dd24018af2498764861cda10fa1/docs/experiment-123.md)
+[Bird vs. 12 harnesses · 720 public trajectories](campaign/random20/study121.md) · [Paired data](campaign/random20/pairs121.md) · [H121 local tests](https://github.com/dubrouarthur/Bird-Harness/blob/39e56baf1facf00ed24cc1bc8dd6c7908198ad65/docs/experiment-121.md) · [H122 experiment](https://github.com/dubrouarthur/Bird-Harness/blob/f60280d9a769ddd62b2e42402854c49a7546a259/docs/experiment-122.md) · [H123 scope issue](campaign/random20/audit124.md)
 
-[H120 experiment](https://github.com/dubrouarthur/Bird-Harness/blob/0d9c53b8ca40648e802adb2fe405e78b411ef922/docs/experiment-120.md) · 20 tasks selected across both suites. Only graded tasks enter the tables.
+[H124 experiment](https://github.com/dubrouarthur/Bird-Harness/blob/e44525e166771130e62de7dfcccda4d399b77aaf/docs/experiment-124.md) · 20 tasks selected across both suites. Only graded tasks enter the tables.
 
 Qwen4-35B-A3B, high effort. First attempts with a verdict. The fixed draw covers 11/108 tasks (10.2%). H115 is a targeted diagnostic. Each row uses its own tasks. Ranks compare Bird with 25 public controls on those same slots, not the full leaderboard.
 
@@ -18,10 +18,10 @@ Qwen4-35B-A3B, high effort. First attempts with a verdict. The fixed draw covers
 | [H116](https://github.com/dubrouarthur/Bird-Harness/tree/dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9) | 10/11 | 9.3% | 1/10 | =25/26 | 10/10 | 1821 | 0.7887 |
 | [H117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | 10/11 | 9.3% | 4/10 | =17/26 | 9/10 | 2689 | 1.4673 |
 | [H118](https://github.com/dubrouarthur/Bird-Harness/tree/2ef567a92e8104d07662a935ae322a5f917f5bb1) | 9/11 | 8.3% | 4/9 | =18/26 | 9/9 | 2207 | 0.9388 |
-| [H119](https://github.com/dubrouarthur/Bird-Harness/tree/afb246f8f5c07801cd3d7697d2a7079b1fe1395e) | 6/11 | 5.6% | 1/6 | =22/26 | 5/6 | 1676 | 0.7715 |
-| [H120](https://github.com/dubrouarthur/Bird-Harness/tree/0d9c53b8ca40648e802adb2fe405e78b411ef922) | 4/11 | 3.7% | 0/4 | =23/26 | 3/4 | 931 | 0.3616 |
+| [H119](https://github.com/dubrouarthur/Bird-Harness/tree/afb246f8f5c07801cd3d7697d2a7079b1fe1395e) | 9/11 | 8.3% | 3/9 | =18/26 | 8/9 | 2357 | 1.1069 |
+| [H120](https://github.com/dubrouarthur/Bird-Harness/tree/0d9c53b8ca40648e802adb2fe405e78b411ef922) | 7/11 | 6.5% | 0/7 | 26/26 | 6/7 | 1701 | 0.6577 |
 
-![Same tasks, first attempts · H86 0/2 · H117 1/2 · H118 1/2 · H119 0/2 · H120 0/2](campaign/random20/paired119-en.svg)
+![Same tasks, first attempts · H86 0/5 · H117 3/5 · H118 3/5 · H119 2/5 · H120 0/5](campaign/random20/paired119-en.svg)
 
 ### Terminal-Bench 2.1 · Experimental results
 
@@ -29,8 +29,9 @@ Internet enabled. First attempts with verifier results on the fixed draw of 9/87
 
 | Version | Graded | Coverage | Solved | Local rank | Best public | Calls | Model USD |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| [H117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | 8/9 | 9.2% | 3/8 | =17/26 | 6/8 | 603 | 0.1637 |
-| [H120](https://github.com/dubrouarthur/Bird-Harness/tree/0d9c53b8ca40648e802adb2fe405e78b411ef922) | 7/9 | 8.0% | 3/7 | =15/26 | 6/7 | 800 | 0.3085 |
+| [H117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | 9/9 | 10.3% | 4/9 | =11/26 | 7/9 | 617 | 0.1676 |
+| [H120](https://github.com/dubrouarthur/Bird-Harness/tree/0d9c53b8ca40648e802adb2fe405e78b411ef922) | 8/9 | 9.2% | 3/8 | =19/26 | 6/8 | 816 | 0.3130 |
+| [H124](https://github.com/dubrouarthur/Bird-Harness/tree/e44525e166771130e62de7dfcccda4d399b77aaf) | 3/9 | 3.4% | 2/3 | =3/26 | 3/3 | 50 | 0.0074 |
 
 ### Each candidate vs. stable H117
 
@@ -38,10 +39,11 @@ Same first attempts within each row. Scores show tasks solved and, for DeepSWE, 
 
 | Suite | Revision | H117 | Candidate | Δ existing | Δ calls |
 |---|---|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | H120 | 3/7 | 3/7 | — | +300 |
+| Terminal-Bench 2.1 | H120 | 4/8 | 3/8 | — | +302 |
+| Terminal-Bench 2.1 | H124 | 2/3 | 2/3 | — | -34 |
 | DeepSWE 1.1 | H118 | 4/8 · 369/434 | 4/8 · 395/434 | 0 | +11 |
-| DeepSWE 1.1 | H119 | 2/6 · 219/310 | 1/6 · 246/310 | -35 | -114 |
-| DeepSWE 1.1 | H120 | 1/4 · 151/200 | 0/4 · 189/200 | +1 | +231 |
+| DeepSWE 1.1 | H119 | 3/9 · 298/404 | 3/9 · 325/404 | -35 | -101 |
+| DeepSWE 1.1 | H120 | 3/7 · 185/272 | 0/7 · 206/272 | +1 | +99 |
 
 [Read the action audit and compare first attempts](campaign/random20/trace118.md) · [H107 vs H114](campaign/random20/matched118.svg)
 
@@ -104,7 +106,7 @@ Each version faces 25 public harnesses on the same trials. = indicates a tie. 11
 
 ![Paired scores and DeepSWE history](campaign/random20/paired88.svg)
 
-[Go graph export](campaign/random20/go102.svg) · New tests passed · Bird 99 0/20 · Bird 100 19/20 · Bird 101 0/20 · Bird 102 17/20 · Bird 105 19/20 · Bird 106 19/20 · Bird 107 20/20 · Bird 108 19/20 · Bird 109 18/20 · Bird 114 19/20 · Bird 115 20/20 · Bird 116 19/20 · Bird 117 20/20 · Bird 118 20/20. Fully solved first attempts 4/14.
+[Go graph export](campaign/random20/go102.svg) · New tests passed · Bird 99 0/20 · Bird 100 19/20 · Bird 101 0/20 · Bird 102 17/20 · Bird 105 19/20 · Bird 106 19/20 · Bird 107 20/20 · Bird 108 19/20 · Bird 109 18/20 · Bird 114 19/20 · Bird 115 20/20 · Bird 116 19/20 · Bird 117 20/20 · Bird 118 20/20 · Bird 119 20/20 · Bird 120 17/20. Fully solved first attempts 5/16.
 
 ### Exploratory runs · raw
 
@@ -138,12 +140,13 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 11/108 · 10.2% | 2/12 · 9.1% | 3384 | — | — | 26/26 | 90.9% |
 | [Bird 115](https://github.com/dubrouarthur/Bird-Harness/tree/c02048c4297095897fffba5998c2f04b84615cf9) | DeepSWE 1.1 | 3/108 · 2.8% | 2/3 · 66.7% | 663 | 0/3 | 1144 | =4/26 | 100.0% |
 | [Bird 116](https://github.com/dubrouarthur/Bird-Harness/tree/dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9) | DeepSWE 1.1 | 10/108 · 9.3% | 1/10 · 10.0% | 1821 | 0/10 | 2928 | =25/26 | 100.0% |
-| [Bird 117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | Terminal-Bench 2.1 | 8/87 · 9.2% | 3/8 · 37.5% | 603 | 5/8 | 541 | =17/26 | 75.0% |
+| [Bird 117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | Terminal-Bench 2.1 | 9/87 · 10.3% | 4/9 · 44.4% | 617 | 5/9 | 551 | =11/26 | 77.8% |
 | [Bird 117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | DeepSWE 1.1 | 10/108 · 9.3% | 4/10 · 40.0% | 2689 | 0/10 | 2671 | =17/26 | 90.0% |
 | [Bird 118](https://github.com/dubrouarthur/Bird-Harness/tree/2ef567a92e8104d07662a935ae322a5f917f5bb1) | DeepSWE 1.1 | 9/108 · 8.3% | 4/9 · 44.4% | 2207 | 0/9 | 2796 | =18/26 | 100.0% |
-| [Bird 119](https://github.com/dubrouarthur/Bird-Harness/tree/afb246f8f5c07801cd3d7697d2a7079b1fe1395e) | DeepSWE 1.1 | 6/108 · 5.6% | 1/6 · 16.7% | 1676 | 0/6 | 1274 | =22/26 | 83.3% |
-| [Bird 120](https://github.com/dubrouarthur/Bird-Harness/tree/0d9c53b8ca40648e802adb2fe405e78b411ef922) | Terminal-Bench 2.1 | 7/87 · 8.0% | 3/7 · 42.9% | 800 | 4/7 | 507 | =15/26 | 85.7% |
-| [Bird 120](https://github.com/dubrouarthur/Bird-Harness/tree/0d9c53b8ca40648e802adb2fe405e78b411ef922) | DeepSWE 1.1 | 4/108 · 3.7% | 0/4 · 0.0% | 931 | 0/4 | 400 | =23/26 | 75.0% |
+| [Bird 119](https://github.com/dubrouarthur/Bird-Harness/tree/afb246f8f5c07801cd3d7697d2a7079b1fe1395e) | DeepSWE 1.1 | 9/108 · 8.3% | 3/9 · 33.3% | 2357 | 0/9 | 2526 | =18/26 | 88.9% |
+| [Bird 120](https://github.com/dubrouarthur/Bird-Harness/tree/0d9c53b8ca40648e802adb2fe405e78b411ef922) | Terminal-Bench 2.1 | 8/87 · 9.2% | 3/8 · 37.5% | 816 | 4/8 | 517 | =19/26 | 75.0% |
+| [Bird 120](https://github.com/dubrouarthur/Bird-Harness/tree/0d9c53b8ca40648e802adb2fe405e78b411ef922) | DeepSWE 1.1 | 7/108 · 6.5% | 0/7 · 0.0% | 1701 | 0/7 | 2133 | 26/26 | 85.7% |
+| [Bird 124](https://github.com/dubrouarthur/Bird-Harness/tree/e44525e166771130e62de7dfcccda4d399b77aaf) | Terminal-Bench 2.1 | 3/87 · 3.4% | 2/3 · 66.7% | 50 | 3/3 | 67 | =3/26 | 100.0% |
 
 ### DeepSWE · Three common tasks
 

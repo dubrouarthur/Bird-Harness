@@ -96,6 +96,19 @@ class ManifestTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     build.archive_digest(archive)
 
+    def test_verified_public_source(self):
+        if build.VERSION != "0.1.9":
+            self.skipTest("Release specific")
+        digest = "9f378446bc0a85496151ca86b8c9214e750ef3cce5f36734f4553a4f25a7e8bd"
+        def url(sha=digest, root=build.DEFAULT_HOMEPAGE, explicit=None):
+            return build.manifest(sha, root, explicit)["install"]["release"]["url"]
+        self.assertEqual(url(), "https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/"
+                          "158f76c60fcad43e3d7876bc80676cb27ed47e5f/bird-harness-0.1.9.tar.gz")
+        self.assertIn("/releases/download/", url("0" * 64))
+        self.assertTrue(url(root="https://example.org").startswith("https://example.org/"))
+        explicit = "https://example.org/releases/" + build.ARCHIVE
+        self.assertEqual(explicit, url(explicit=explicit))
+
     def test_public_fixity(self):
         for url in ('http://example.org/', 'https://token@example.org/repo',
                     'https://example.org/resource?t=private', 'https://example.org/repo#frag'):

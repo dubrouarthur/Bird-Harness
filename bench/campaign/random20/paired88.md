@@ -106,12 +106,13 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 11/108 · 10.2% | 2/12 · 9.1% | 3384 | — | — | 26/26 | 90.9% |
 | [Bird 115](https://github.com/dubrouarthur/Bird-Harness/tree/c02048c4297095897fffba5998c2f04b84615cf9) | DeepSWE 1.1 | 3/108 · 2.8% | 2/3 · 66.7% | 663 | 0/3 | 1144 | =4/26 | 100.0% |
 | [Bird 116](https://github.com/dubrouarthur/Bird-Harness/tree/dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9) | DeepSWE 1.1 | 10/108 · 9.3% | 1/10 · 10.0% | 1821 | 0/10 | 2928 | =25/26 | 100.0% |
-| [Bird 117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | Terminal-Bench 2.1 | 8/87 · 9.2% | 3/8 · 37.5% | 603 | 5/8 | 541 | =17/26 | 75.0% |
+| [Bird 117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | Terminal-Bench 2.1 | 9/87 · 10.3% | 4/9 · 44.4% | 617 | 5/9 | 551 | =11/26 | 77.8% |
 | [Bird 117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | DeepSWE 1.1 | 10/108 · 9.3% | 4/10 · 40.0% | 2689 | 0/10 | 2671 | =17/26 | 90.0% |
 | [Bird 118](https://github.com/dubrouarthur/Bird-Harness/tree/2ef567a92e8104d07662a935ae322a5f917f5bb1) | DeepSWE 1.1 | 9/108 · 8.3% | 4/9 · 44.4% | 2207 | 0/9 | 2796 | =18/26 | 100.0% |
-| [Bird 119](https://github.com/dubrouarthur/Bird-Harness/tree/afb246f8f5c07801cd3d7697d2a7079b1fe1395e) | DeepSWE 1.1 | 6/108 · 5.6% | 1/6 · 16.7% | 1676 | 0/6 | 1274 | =22/26 | 83.3% |
-| [Bird 120](https://github.com/dubrouarthur/Bird-Harness/tree/0d9c53b8ca40648e802adb2fe405e78b411ef922) | Terminal-Bench 2.1 | 7/87 · 8.0% | 3/7 · 42.9% | 800 | 4/7 | 507 | =15/26 | 85.7% |
-| [Bird 120](https://github.com/dubrouarthur/Bird-Harness/tree/0d9c53b8ca40648e802adb2fe405e78b411ef922) | DeepSWE 1.1 | 4/108 · 3.7% | 0/4 · 0.0% | 931 | 0/4 | 400 | =23/26 | 75.0% |
+| [Bird 119](https://github.com/dubrouarthur/Bird-Harness/tree/afb246f8f5c07801cd3d7697d2a7079b1fe1395e) | DeepSWE 1.1 | 9/108 · 8.3% | 3/9 · 33.3% | 2357 | 0/9 | 2526 | =18/26 | 88.9% |
+| [Bird 120](https://github.com/dubrouarthur/Bird-Harness/tree/0d9c53b8ca40648e802adb2fe405e78b411ef922) | Terminal-Bench 2.1 | 8/87 · 9.2% | 3/8 · 37.5% | 816 | 4/8 | 517 | =19/26 | 75.0% |
+| [Bird 120](https://github.com/dubrouarthur/Bird-Harness/tree/0d9c53b8ca40648e802adb2fe405e78b411ef922) | DeepSWE 1.1 | 7/108 · 6.5% | 0/7 · 0.0% | 1701 | 0/7 | 2133 | 26/26 | 85.7% |
+| [Bird 124](https://github.com/dubrouarthur/Bird-Harness/tree/e44525e166771130e62de7dfcccda4d399b77aaf) | Terminal-Bench 2.1 | 3/87 · 3.4% | 2/3 · 66.7% | 50 | 3/3 | 67 | =3/26 | 100.0% |
 
 | Version | Slot | Task | Verdict | Calls | Model USD | Patch bytes | New tests |
 |---|---:|---|---|---:|---:|---:|---:|
@@ -214,6 +215,7 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | 117 | 16 | tune-mjcf | fail | 103 | 0.044627 | — | — |
 | 117 | 20 | gcode-to-text | fail | 52 | 0.017971 | — | — |
 | 117 | 5 | fix-ocaml-gc | fail | 170 | 0.026081 | — | — |
+| 117 | 11 | query-optimize | pass | 14 | 0.003883 | — | — |
 | 117 | 15 | fastapi-deprecation-response-headers | pass | 231 | 0.071069 | 65135 | 137/137 |
 | 117 | 18 | ofetch-per-origin-circuit-breaker | pass | 158 | 0.061951 | 37247 | 47/47 |
 | 117 | 19 | task-task-graph-export | pass | 142 | 0.052432 | 31680 | 20/20 |
@@ -239,6 +241,9 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | 119 | 12 | eicrud-keyset-pagination-cursor | fail | 172 | 0.057957 | 28859 | 10/14 |
 | 119 | 18 | ofetch-per-origin-circuit-breaker | fail | 393 | 0.217920 | 41490 | 42/47 |
 | 119 | 10 | sqlite-utils-safe-import-checkpoints | pass | 318 | 0.166355 | 52790 | 60/60 |
+| 119 | 14 | kgateway-consistent-hash-policy | pass | 120 | 0.043865 | 49619 | 2/2 |
+| 119 | 17 | python-statemachine-state-data-scoping | fail | 399 | 0.241818 | 36455 | 57/72 |
+| 119 | 19 | task-task-graph-export | pass | 162 | 0.049719 | 35442 | 20/20 |
 | 120 | 1 | bn-fit-modify | fail | 31 | 0.013172 | — | — |
 | 120 | 6 | sqlite-with-gcov | pass | 23 | 0.002542 | — | — |
 | 120 | 8 | configure-git-webserver | pass | 27 | 0.003433 | — | — |
@@ -246,10 +251,17 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | 120 | 2 | adaptive-rejection-sampler | pass | 63 | 0.074250 | — | — |
 | 120 | 20 | gcode-to-text | fail | 239 | 0.095179 | — | — |
 | 120 | 5 | fix-ocaml-gc | fail | 316 | 0.100124 | — | — |
+| 120 | 11 | query-optimize | fail | 16 | 0.004507 | — | — |
 | 120 | 7 | bandit-structured-nosec-directives | fail | 166 | 0.060963 | 30862 | 67/69 |
 | 120 | 9 | clack-async-autocomplete-options | fail | 243 | 0.096648 | 42326 | 79/82 |
 | 120 | 14 | kgateway-consistent-hash-policy | fail | 235 | 0.080536 | 47309 | 0/2 |
 | 120 | 18 | ofetch-per-origin-circuit-breaker | fail | 287 | 0.123415 | 32863 | 43/47 |
+| 120 | 19 | task-task-graph-export | fail | 249 | 0.108757 | 31884 | 17/20 |
+| 120 | 12 | eicrud-keyset-pagination-cursor | fail | 361 | 0.106141 | 0 | 0/14 |
+| 120 | 4 | koota-pair-relation-tracking | fail | 160 | 0.081236 | 12183 | 0/38 |
+| 124 | 1 | bn-fit-modify | fail | 21 | 0.004053 | — | — |
+| 124 | 6 | sqlite-with-gcov | pass | 20 | 0.002152 | — | — |
+| 124 | 8 | configure-git-webserver | pass | 9 | 0.001193 | — | — |
 
 [Experimental receipts](receipts89.json). Dashes indicate no complete baseline or a non-applicable metric. Running jobs and trials without a grading receipt are excluded from all scores. Equal percentages on a handful of trials do not establish parity. No pilot enters the paired score above.
 

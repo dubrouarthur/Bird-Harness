@@ -89,7 +89,7 @@ class Chart(TestCase):
         with self.assertRaisesRegex(ValueError, "test population"):
             c.render(True, pilots)
 
-    def test_latest_revision_uses_only_shared_first_attempts_in_chronological_order(self):
+    def test_h120_uses_only_shared_first_attempts_in_chronological_order(self):
         rev = "0d9c53b8ca40648e802adb2fe405e78b411ef922"
         self.assertEqual(p.PILOTS[120], rev)
         pilots = {119: {15: self.base[15], 19: self.base[19]}, 118: self.base, 117: self.base}
@@ -110,8 +110,8 @@ class Chart(TestCase):
         with self.assertRaisesRegex(ValueError, "test population"):
             c.render(True, pilots)
 
-    def test_three_to_five_versions_keep_distinct_task_columns(self):
-        for versions in ((117, 120), (117, 118, 120), (117, 118, 119, 120)):
+    def test_three_to_six_versions_keep_distinct_task_columns(self):
+        for versions in ((117, 120), (117, 118, 120), (117, 118, 119, 120), (117, 118, 119, 120, 124)):
             pilots = {v: self.base for v in versions}
             ids, arms = c.paired(pilots)
             self.assertEqual(len(ids), 11)
@@ -122,4 +122,25 @@ class Chart(TestCase):
                 self.assertEqual(len(boxes), len(ids) * len(arms))
                 row = [(int(r.get("x")), int(r.get("width"))) for r in boxes[:len(arms)]]
                 self.assertTrue(all(x+w < right for (x,w), (right,_) in zip(row, row[1:])))
-                self.assertTrue(all(220 <= x and w >= 84 and x+w <= 735 for x,w in row))
+                self.assertTrue(all(220 <= x and w >= 84 and x+w <= (770 if len(arms) == 6 else 735) for x,w in row))
+
+    def test_h124_keeps_prior_comparison_until_a_shared_verdict(self):
+        pilots = {v: {i: self.base[i] for i in (15, 19)} for v in (117, 118, 119, 120)}
+        for en in (True, False):
+            unchanged = c.render(en, pilots)
+            for extra in ({}, {7: self.base[7]}, {15: None}, {15: dict(self.base[15], reward=None)},
+                          {15: dict(self.base[15], task="different-draw")},
+                          {15: dict(self.base[15], attempt="2")}, {101: self.base[19]}):
+                self.assertEqual(unchanged, c.render(en, {**pilots, 124: extra}))
+            mixed = {124: {15: dict(self.base[15], reward=1, calls=25),
+                           19: dict(self.base[19], task="different-draw")}, **pilots}
+            ids, arms = c.paired(mixed)
+            self.assertEqual(ids, [15])
+            self.assertEqual(list(arms), [86, 117, 118, 119, 120, 124])
+            values = labels(c.render(en, mixed))
+            self.assertEqual(values.count("H124"), 2)
+            self.assertIn("H120 0/1 · H124 1/1", c.picture(en, ".", mixed)[-1])
+            self.assertNotIn("Go · graph export", values)
+            mixed[124][15]["p2p_total"] += 1
+            with self.assertRaisesRegex(ValueError, "test population"):
+                c.render(en, mixed)

@@ -108,6 +108,11 @@ def public_url(url: str) -> str:
 
 def manifest(checksum: str, homepage: str, url: str | None = None) -> dict:
     homepage = public_url(homepage)
+    # Match the exact public artifact, never redirect another build or a fork.
+    if (url is None and homepage == DEFAULT_HOMEPAGE and VERSION == "0.1.9"
+            and checksum == "9f378446bc0a85496151ca86b8c9214e750ef3cce5f36734f4553a4f25a7e8bd"):
+        url = ("https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/"
+               "158f76c60fcad43e3d7876bc80676cb27ed47e5f/" + ARCHIVE)
     release = public_url(url or f"{homepage}/releases/download/v{VERSION}/{ARCHIVE}")
     if not release.endswith("/" + ARCHIVE):
         raise ValueError("Release URL must point to the exact versioned archive")

@@ -39,7 +39,19 @@ The [frozen light evaluation](https://huggingface.co/spaces/harness-hub/harness-
 
 The 411 attempts have a combined router estimate of about USD 35. Check the current plan and caps before launching. The initial evaluation excludes Qwen4. The [promotion code](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/c331c58f2a3852711c2bd3d901e3d295bda7014f/hlb/community_eval.py) requires a complete run in the first statistical group to advance. A local diagnostic, a valid recipe and a light evaluation are all distinct from a full leaderboard result. The full Qwen4 panel uses 87 + 108 tasks and three attempts per task.
 
-A local source archive of Bird 0.1.7 passed the pinned schema and conformity checks and rendered 10 route plans. The validator does not download the release asset or demonstrate a live trial. Bird has no official result in this report.
+### Reproduce the 0.1.9 installation
+
+The [public source archive](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/158f76c60fcad43e3d7876bc80676cb27ed47e5f/bird-harness-0.1.9.tar.gz) contains the unmodified package and documentation from [the tagged source revision](https://github.com/dubrouarthur/Bird-Harness/tree/243b59c6598337077eb16a4111a25bfc1a8b13ca). The release page lacked the required flat tarball. For this exact digest the generator now defaults to a commit-pinned download. Omit the release URL override for this build.
+
+```bash
+asset=bird-harness-0.1.9.tar.gz
+curl -fsSL "https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/158f76c60fcad43e3d7876bc80676cb27ed47e5f/$asset" -o "$asset"
+echo "9f378446bc0a85496151ca86b8c9214e750ef3cce5f36734f4553a4f25a7e8bd  $asset" | sha256sum -c -
+git archive --format=tar 243b59c6598337077eb16a4111a25bfc1a8b13ca -- LICENSE README.md pyproject.toml birds | gzip -n -9 | cmp - "$asset"
+python -IB bench/community/build_manifest.py "$asset" --validate-with "$HLB_CHECKOUT"
+```
+
+We downloaded and compared the bytes, installed the package in a clean Python 3.12 environment and checked the pinned schema, cross-model conformity and ten rendered routes. Two noninteractive tasks with a scripted loopback endpoint exercised file reading and a local Git change. Both ended successfully. Harbor 0.24 parsed the two ATIF traces with 3 and 9 steps. The Git case used shell commands. These installation checks do not establish parity with the research launcher or measure model quality. Bird has no official result in this report.
 
 ## Which limits apply
 

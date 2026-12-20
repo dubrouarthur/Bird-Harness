@@ -6,7 +6,7 @@ if __package__:
 else:
     import paired88 as p
 
-COLORS = {86: "#506882", 117: "#235BAB", 118: "#006958", 119: "#743C96", 120: "#984418"}
+COLORS = {86: "#506882", 117: "#235BAB", 118: "#006958", 119: "#743C96", 120: "#984418", 124: "#A01952"}
 LABELS = {
     3: "Boa", 4: "Koota", 7: "Bandit", 9: "Clack", 10: "sqlite-utils",
     12: "eicrud", 14: "kgateway", 15: "FastAPI", 17: "python-statemachine",
@@ -14,15 +14,22 @@ LABELS = {
 }
 
 
+def _graded(runs, slot):
+    # A new draw can reuse a slot number. Never mix tasks or count a pending job.
+    row = runs.get(slot)
+    return (isinstance(row, dict) and type(row.get("reward")) is int and row["reward"] in (0, 1)
+            and all(row.get(k) == p.PLAN[slot][k] for k in ("task", "benchmark", "attempt")))
+
+
 def paired(pilots):
     baseline, _ = p.group(p.read(), matched=False)
     arms = {86: baseline[86], 117: pilots.get(117, {})}
     ids = [i for i, t in sorted(p.PLAN.items()) if t["benchmark"] == "deep-swe"
-           and t["attempt"] == "1" and all(i in runs for runs in arms.values())]
+           and t["attempt"] == "1" and all(_graded(runs, i) for runs in arms.values())]
     # Missing grades must not turn into zeroes or erase the existing comparison.
     # Add candidates chronologically, independent of their scores and of input order.
     for version in sorted(COLORS.keys() - arms.keys()):
-        shared = [i for i in ids if i in pilots.get(version, {})]
+        shared = [i for i in ids if _graded(pilots.get(version, {}), i)]
         if shared:
             arms[version] = pilots[version]
             ids = shared
@@ -56,9 +63,13 @@ def render(en, pilots=None):
     ink, grey, teal = "#122B42", "#445B70", "#006958"
     offset = 37 * (len(arms) - 3)
     # Leave room for the longest task name and the French controls heading.
-    step = min(157, 506 // len(arms))
-    columns = [484 + (2 * i + 1 - len(arms)) * step // 2 for i in range(len(arms))]
-    half = min(55, (step - 14) // 2)
+    # Six versions use narrower gutters without shrinking the text.
+    if len(arms) == 6:
+        center, step, half = 498, 92, 42
+    else:
+        center, step = 484, min(157, 506 // len(arms))
+        half = min(55, (step - 14) // 2)
+    columns = [center + (2 * i + 1 - len(arms)) * step // 2 for i in range(len(arms))]
     w, h = 948, 350 + offset + 35 * n + 21 * (3 in ids)
     title = tr("DeepSWE 1.1 · Matched local results", "DeepSWE 1.1 · Résultats locaux appariés")
     desc = tr("Same tasks, one first attempt per version. Only a complete solution earns a point.",
