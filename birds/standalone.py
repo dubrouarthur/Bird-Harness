@@ -1810,6 +1810,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                         from birds.harness.extras import ExtraTool
 
                         project.submit_ref = submission_ref
+                        live["retain_repository_context"] = True
                         tools.append(ExtraTool(
                             "project_commit", _commit_schema(), lambda a: project.execute("project_commit", a),
                             risk="exec", label="Local commit", origin="project", sandboxed=True,

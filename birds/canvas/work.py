@@ -940,6 +940,16 @@ def _older_diagnostic(messages: list[dict], i: int, content: str) -> str:
     return short if len(short) < min(960, len(content)) else ""
 
 
+def intact_history_budget(window, max_output):
+    """Retain the prefix while it fits in 80% of estimated input capacity.
+
+    This controls early pruning only. Recovery, over(), handoff and room_for()
+    can always shrink the request. Do not treat the minimum as extra capacity.
+    """
+    capacity = max(0, window - max_output - MARGIN)
+    return max(EARLY_COMPACT_TOKENS, capacity * 4 // 5)
+
+
 def microcompact(
     messages: list[dict],
     turn_at: int,
@@ -1763,6 +1773,10 @@ class Loop:
                 and (not mem.get("resuming_empty"))
                 and (not mem["partial"])
             )
+            if batch and self.live.get("retain_repository_context") is True:
+                # The external, long-context path can use a stable prefix.
+                # No effect on small windows or ambiguous tool sessions.
+                threshold = intact_history_budget(window, max_out)
             previous = mem.get("pruned_at") if batch else None
             prune = not previous or gen - previous[0] >= 4 or size >= previous[1] + 12000
             if (
