@@ -17,14 +17,16 @@ Les [reçus des versions 86 et 87](receipts88.json) et les [essais exploratoires
 * **40 correctifs vides** représentent 8 013 des 15 481 appels. Dans 21 cas, le répertoire avait encore des changements. Il était propre dans 18 cas. L’information manque pour le dernier. Un fichier local peut être un brouillon ou un fichier de test. Sa présence ne prouve pas qu’une solution existait.
 * **18 correctifs non vides** sont parvenus au vérificateur. Sur 16 essais, au moins une nouvelle assertion passe. Sur quatre essais, des tests existants ne passent plus tous. Ces catégories se recoupent. Le total de tâches entièrement réussies reste nul avant la 105.
 
-### Deux tâches de diagnostic
+### Premiers essais de diagnostic
 
-Un seul passage par version et par tâche, avec Qwen4-35B-A3B en effort élevé chez Pearl Research. L’export Go a servi au développement. La tâche Python a permis d’identifier un défaut lié à la branche de départ. Le tirage initial comportait ces deux tâches. Elles ne suffisent pas à estimer le taux de réussite sur les 108 tâches du banc. Les 25 contrôles du Hub ont le même numéro d’essai, avec une autre infrastructure. Les coûts ci-dessous sont ceux de l’inférence déclarée, hors exécution et vérification. Seuls les verdicts rendus figurent dans ce tableau.
+Un seul passage par version et par tâche, avec Qwen4-35B-A3B en effort élevé chez Pearl Research. L’export Go a servi au développement. La tâche Python a permis d’identifier un défaut lié à la branche de départ. Le tirage initial comportait ces tâches. Elles ne suffisent pas à estimer le taux de réussite sur les 108 tâches du banc. Les 25 contrôles du Hub ont le même numéro d’essai, avec une autre infrastructure. Les coûts ci-dessous sont ceux de l’inférence déclarée, hors exécution et vérification. Seuls les verdicts rendus figurent dans ce tableau.
 
 | Tâche | Bird | Appels | Diff en octets | Nouveaux tests | Tests existants | Inférence USD | Verdict | Autres harnais ayant réussi |
 |---|---:|---:|---:|---:|---:|---:|---|---:|
+| FastAPI · signalement des dépréciations | [108](https://github.com/dubrouarthur/Bird-Harness/tree/06b8f62f271abfb0f4bdd1934070584ffa0abcea) | 210 | 64443 | 128/137 | 3134/3134 | 0,081357 | Échec | 17/25 |
 | Python · portée des données | [105](https://github.com/dubrouarthur/Bird-Harness/tree/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) | 58 | 0 | 0/72 | 1286/1286 | 0,015400 | Échec | 5/25 |
 | Python · portée des données | [106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) | 216 | 28428 | 47/72 | 1286/1286 | 0,083855 | Échec | 5/25 |
+| Python · portée des données | [107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | 303 | 52395 | 63/72 | 1286/1286 | 0,151086 | Échec | 5/25 |
 | Go · export du graphe | [105](https://github.com/dubrouarthur/Bird-Harness/tree/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) | 299 | 34021 | 19/20 | 17/17 | 0,112487 | Échec | 21/25 |
 | Go · export du graphe | [106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) | 199 | 32040 | 19/20 | 17/17 | 0,067766 | Échec | 21/25 |
 | Go · export du graphe | [107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | 271 | 32788 | 20/20 | 17/17 | 0,107857 | Réussi | 21/25 |
@@ -59,6 +61,12 @@ Le vérificateur distingue les deux cas sur ces deux tâches. Ces quatre contrô
 Sur Python, la 106 a produit un commit à l’appel 199. Le correctif collecté mesure 28 428 octets. Il réussit 47 des 72 tests nouveaux, contre zéro pour la 105. Sur Go, la 106 termine en 199 appels contre 299 mais reste à 19 tests sur 20. Les compteurs ne permettent pas de conclure que le même test manque. Sur les deux tâches, la 106 reste à **0/2**. Avec un seul essai par condition, on ne peut pas attribuer toute la variation à une modification de code.
 
 Sur Go, 74 commandes de la 106 reconnues comme tests contiennent un caractère de tube. Les [autres harnais](go102.csv) utilisent aussi des filtres dans 184 des 199 commandes étudiées. Une chaîne de caractères ne prouve ni le statut du processus de test ni la cause du dernier échec. Il faut relever le statut séparément et revoir les cas que les exemples de l’agent ne couvrent pas.
+
+Sur [Python](https://huggingface.co/jobs/adubrou/6b281d761ba84414f287dffd), la 107 atteint 63/72 contre 47/72 pour la 106, avec les 1 286 tests existants réussis dans les deux cas. Elle effectue 303 appels contre 216. La 107 a donc amélioré le nombre de nouveaux tests passés au prix de 87 appels de plus sur cet essai. Les neuf échecs restants empêchent la résolution.
+
+Sur les seules tâches 17 et 19, **la 107 résout 1 tâche sur 2, la 86 et les 105–106 aucune**. DeepSeek Harness, OpenCode et OpenHands SDK obtiennent 2/2. Parmi les 25 harnais publics, 20 partagent le résultat de Bird et deux sont à zéro. Cette comparaison sur des tâches déjà étudiées ne permet pas de départager les ex æquo ni d’inférer un rang sur le banc entier.
+
+Sur [FastAPI](https://huggingface.co/jobs/adubrou/6b281fa6b24e6835cb5c76e0), la 108 obtient **128/137** et conserve **3 134/3 134** tests existants. La 86 ne remettait aucun correctif et la 87 obtenait 122/137. La 108 remet un diff de 64 443 octets en 210 appels contre 555 appels pour la 87. Sur 18 pipelines dont le statut global est mesuré, 11 renvoient un code non nul. Cela ne désigne ni 11 échecs d’assertion distincts ni les neuf tests manquants chez le vérificateur. Les trois versions obtiennent zéro sur cette tâche.
 
 ### Ce que les tests internes mesurent
 

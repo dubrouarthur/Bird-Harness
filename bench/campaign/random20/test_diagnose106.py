@@ -77,3 +77,10 @@ class Diagnosis(unittest.TestCase):
         self.assertTrue(all(int(r["go_no_run_selector"]) for r in go))
         sizes = [int(r["longest_between_edits"]) for r in go]
         self.assertEqual((median(sizes),max(sizes)), (3,7))
+
+    def test_partial_gains_are_not_full_passes(self):
+        for version, slot, calls, new, old in [(107,17,303,63,1286), (108,15,210,128,3134)]:
+            row = d.p.experiments()[version][slot]
+            self.assertEqual((row["calls"],row["f2p_passed"],row["p2p_passed"]), (calls,new,old))
+            self.assertEqual((row["p2p_total"],row["reward"]), (old,0))
+            self.assertLess(row["f2p_passed"],row["f2p_total"])

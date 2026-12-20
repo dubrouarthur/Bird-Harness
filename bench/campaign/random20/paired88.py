@@ -114,6 +114,7 @@ PILOTS = {
     105: "2d0e917bb76413b5af4e3148a81ab7d17cc9e917",
     106: "2674608bf2c817c08e30b7239d24f2ddfff3fa8e",
     107: "81c4a029d3c9694d92ef9defbf726e01bbb5bcc7",
+    108: "06b8f62f271abfb0f4bdd1934070584ffa0abcea",
 }
 
 
@@ -314,7 +315,7 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 18:46 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 18:49 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
              *first_panel(True), "## Paired coverage and resolution · common attempts only", "",

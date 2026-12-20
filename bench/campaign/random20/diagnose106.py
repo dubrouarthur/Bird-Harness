@@ -29,7 +29,7 @@ def compare():
     arms = {**p.group(p.read())[0], **p.experiments()}
     rows = [r for data in arms.values() for r in data.values() if r["benchmark"] == "deep-swe"]
     reference = [r for r in rows if r["v"] <= 102]
-    trials = [r for r in rows if r["v"] in (105, 106, 107, 108) and r["slot"] in (17, 19)]
+    trials = [r for r in rows if r["v"] in (105, 106, 107, 108, 109) and r["slot"] in (15, 17, 19)]
     return stats(reference), sorted(trials, key=lambda x: (x['slot'], x['v']))
 
 
@@ -50,7 +50,7 @@ def render():
     for row in trials:
         slot, version = row["slot"], row["v"]
         controls = [ref[slot] for ref in p.REFERENCE.values()]
-        task = {17: "Python · portée des données", 19: "Go · export du graphe"}[slot]
+        task = {15: "FastAPI · signalement des dépréciations", 17: "Python · portée des données", 19: "Go · export du graphe"}[slot]
         url = "https://github.com/dubrouarthur/Bird-Harness/tree/" + row["revision"]
         columns = [task, f"[{version}]({url})", row["calls"], row["patch"],
                    f'{row["f2p_passed"]}/{row["f2p_total"]}', f'{row["p2p_passed"]}/{row["p2p_total"]}',
