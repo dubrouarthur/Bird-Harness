@@ -480,6 +480,8 @@ def main(name,a):
             branches={hashlib.sha256(k).hexdigest():v.decode('ascii') for k,v in (row.rsplit(b' ',1) for row in rows)}
             scope_status=scope(base,oid,a['contract']) if base and a.get('contract') else None
             proof={}
+            if a.get('root_identity') is True:
+                proof['root_digest']=hashlib.sha256(os.fsencode(P.cwd())).hexdigest()
             if a.get('snapshot') is True:
                 proof['offline']=not git('remote').strip()
             if a.get('pending') in ('worktree','staged') and base==oid and not changed:
@@ -924,7 +926,11 @@ class Project:
                 if notice := self.named_delivery():
                     raise guard.ToolError("Git action not run. " + notice)
         if name == "project_edit":
-            old = self.rpc("project_read", {"path": args["path"], "full": True})["output"]
+            observed = self.rpc("project_read", {"path": args["path"], "full": True})
+            # A failed match may already have invalidated old test evidence.
+            # Do not attribute an external change to this editor.
+            self.state["head"] = observed["head"]
+            old = observed["output"]
             # Match LF tool input against uniform CRLF files but hash the original
             # bytes. Leave mixed line endings untouched outside edited spans.
             crlf = "\r\n" in old and old.count("\n") == old.count("\r\n")
@@ -1095,6 +1101,26 @@ class Messages:
         return json.dumps({"messages": wire, "tools": tools}, ensure_ascii=False)
 
 
+def _relative_proposal(path, root_digest):
+    """Match the worker's literal cwd. Never use the host cwd or a suffix guess."""
+    import hashlib
+
+    if (not isinstance(path, str) or not path.startswith("/") or len(path) > 1024
+            or not isinstance(root_digest, str) or not re.fullmatch(r"[a-f0-9]{64}", root_digest)):
+        return path
+    parts = path.split("/")[1:]
+    if len(parts) > 64 or any(part in ("", ".", "..") for part in parts):
+        return path
+    for end in range(1, len(parts)):
+        parent = "/" + "/".join(parts[:end])
+        if hashlib.sha256(parent.encode()).hexdigest() == root_digest:
+            relative = "/".join(parts[end:])
+            if len(relative) <= 160 and re.fullmatch(_COMMIT_PATH, relative):
+                return relative
+            break
+    return path
+
+
 def _same_file_edits(calls):
     """Fold only exact proposals evaluated against one original snapshot.
 
@@ -1127,7 +1153,7 @@ def _same_file_edits(calls):
 
 
 def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=False, read_only=False,
-                    commit_tool=False, native=False):
+                    commit_tool=False, native=False, worker_root_digest=None):
     """Preserve native truncation for Loop and reject malformed batches atomically."""
     from jsonschema import Draft202012Validator
 
@@ -1272,6 +1298,11 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
                     args = edit_arguments(args)
                 except (ValueError, RecursionError):
                     return rejected("edit", index + 1)
+            if native and repo_tools and commit_tool and worker_root_digest and not read_only:
+                if name in ("project_edit", "project_write", "project_read") and "path" in args:
+                    args = {**args, "path": _relative_proposal(args["path"], worker_root_digest)}
+                elif name == "project_commit" and isinstance(args.get("paths"), list) and len(args["paths"]) <= 16:
+                    args = {**args, "paths": [_relative_proposal(p, worker_root_digest) for p in args["paths"]]}
             if not Draft202012Validator(schemas[name]).is_valid(args):
                 missing = next((k for k in schemas[name]["required"] if k not in args), None)
                 if name == "project_commit" and commit_tool and repo_tools:
@@ -1617,6 +1648,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             args = {"base": base} if base else {}
             if snapshot_default_oid:
                 args["snapshot"] = True
+            if not base and external_limits is True and prefix:
+                args["root_identity"] = True
             if pending:
                 args["pending"] = pending
             if base and contract:
@@ -1915,6 +1948,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             data = transport(payload, None if external_limits else max(1, deadline - start))
             answer, reason, recovery = decode_response(
                 data, diagnostics=True, saved_output=bool(project.pages.items), repo_tools=planning,
+                worker_root_digest=initial.get("root_digest"),
                 read_only=read_only, native=bool(project.submit_ref and planning), commit_tool=planning and any(
                     t.get("function", {}).get("name") == "project_commit" for t in payload["tools"]))
             admitted = recovery.pop("validated_calls", None)
@@ -1973,8 +2007,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 live["idle_review"] = idle_review
                 live["review_pending"] = review_pending
                 if prefix and new_branch and not contract:
-                    # Evidence retention is independent of permission to commit.
-                    live["retain_repository_context"] = True
+                    # Never expand retention when the requested base remains unknown.
+                    # A clean, independently attested snapshot qualifies without a synthetic ref.
+                    if named and entry and origin:
+                        live["retain_repository_context"] = True
                     live["unsubmitted"] = unsubmitted
                     if origin and named and entry:
                         from birds.harness.extras import ExtraTool
@@ -2004,7 +2040,9 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             guide += (
                 "\nYour deliverable is a Git commit. Follow the user's branch and scope. Check the branch "
                 "and status. Create any requested branch before editing. Group up to three independent "
-                "project_read calls. Use todo_write for complex tasks only. Send other actions alone. "
+                "project_read calls. Prefer project-relative file paths. Use todo_write for complex tasks only. "
+                "One read may instead be a lone git status, git status --short, git diff --stat or git diff --check. "
+                "Send all other commands separately. "
                 "For a multi-part request, use the plan to track observable behaviors, including boundaries "
                 "and interactions. Tie each to an example and revisit untested requirements before delivery. "
                 "Prefer a small repeatable regression test to repeated manual demonstrations. "

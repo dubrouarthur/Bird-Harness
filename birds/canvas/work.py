@@ -1236,6 +1236,20 @@ RESTORED = {
 SAME_TOOL_ERROR = 3
 STOP_RETRY = "\nSTOP: {tool} failed {n} times with this same error. Do not send this call again. {hint}"
 SAME_AGAIN = "\n[This is the same error as your last {tool} call{where}, and the project has not changed since: sending this call again, or reading the file again, cannot give another result. Correct the call from what the error above shows, or do something else.]"
+EDIT_RETRY = (
+    "The edit diagnostic omits source text. If needed, use one narrow project_read at the suggested "
+    "lines. Match the exact current text, including indentation. Use a unique anchor or the intended "
+    "line number. Do not retry an identical edit or overwrite the entire file."
+)
+
+
+def _tool_error_signature(name, error, args, head):
+    sig = name + ":" + _digest(_NOISE.sub("#", str(error)[:300].lower()))
+    if name == "project_edit" and str(error).startswith("No edits applied."):
+        sig += ":" + _digest(str(head) + "\0" + str(args.get("path", "")))
+    return sig
+
+
 SAME_ERROR_END = 5
 SAME_FAIL_AT = (3, 6)
 SAME_FAIL_NOTE = "\n[The page check found exactly the same problems after each of your last {n} changes: those changes do not reach the cause. Do not adjust the same value again. Change approach: read the code that produces this state (where it is set, what triggers it), or, if the check asks for something the person would not want, correct the check.{last}]"
@@ -3554,10 +3568,12 @@ class Loop:
                 if step.decision == "rejected":
                     result += example_of(tool, self.live.get("examples"))
                 if step.error and step.decision not in ("denied_unconfirmed", "denied_cap"):
-                    sig = name + ":" + _digest(_NOISE.sub("#", str(step.error)[:300].lower()))
+                    sig = _tool_error_signature(name, step.error, args, head)
                     n = mem["tool_errors"][sig] = mem["tool_errors"].get(sig, 0) + 1
                     same_error = n
-                    if n >= SAME_TOOL_ERROR:
+                    if n >= 2 and name == "project_edit" and str(step.error).startswith("No edits applied."):
+                        result += "\n" + EDIT_RETRY
+                    elif n >= SAME_TOOL_ERROR:
                         result += STOP_RETRY.format(tool=name, n=n, hint=RETRY_HINTS.get(name, RETRY_HINTS[""]))
                     elif (
                         n == 2

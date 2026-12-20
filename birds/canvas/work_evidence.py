@@ -1299,6 +1299,8 @@ def _example_hint(project, mem, generation, cmd, last):
     if (mem.get("example_test_hint") or not project.get("check_evidence")
             or not project.get("made") or project["made"][-1] != head
             or any(last.get(k) for k in ("capture_incomplete", "truncated", "clipped", "omitted"))
+            or any(r.get("head") == head and r.get("status") == "failed"
+                   for r in project["check_evidence"].values())
             or current_test(project, head)):
         return ""
     body = _scoped_suite(cmd)
@@ -1308,7 +1310,11 @@ def _example_hint(project, mem, generation, cmd, last):
     previous = mem.get("example_probe") or {}
     if previous.get("generation") == generation:
         return ""
-    key = [head, len(project["check_evidence"])]
+    directory = last.get("directory", "")
+    if (not isinstance(directory, str) or not re.fullmatch(r"[a-zA-Z0-9_./-]{0,160}", directory)
+            or directory.startswith("/") or ".." in directory.split("/") or body != cmd):
+        return ""
+    key = [head, directory, len(project["check_evidence"])]
     count = previous.get("count", 0) + 1 if previous.get("key") == key else 1
     mem["example_probe"] = {"key": key, "generation": generation, "count": count}
     if count < 4:
