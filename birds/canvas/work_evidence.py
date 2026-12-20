@@ -1882,6 +1882,65 @@ def _located_search(mem, command, directory, body):
     return _record_source(mem, location[0], lines)
 
 
+class ReadMotion:
+    """Compare successive complete ranges, not just tool names and argument strings.
+
+    One useful line can resolve a bug. Always deliver it. Only a *sequence* of
+    almost identical, slowly shifted large ranges stops resetting the existing
+    idle counter. Keep no paths or file bodies. Not used for tool admission.
+    """
+
+    def __init__(self):
+        self.last = None
+        self.streak = 0
+
+    def observe(self, generation, head, name, args, coverage):
+        previous, self.last = self.last, None
+        count, self.streak = self.streak, 0
+        if not head or not coverage:
+            return False
+        total, added = coverage
+        if not 40 <= total <= 384 or added <= 0:
+            return False
+        if name == "project_read":
+            path, start = args.get("path"), args.get("start", 1)
+        elif name == "project_run":
+            command = args.get("command", "")
+            location = literal_source(command, args.get("directory") or "")
+            if not location:
+                return False
+            path, start = location
+        else:
+            return False
+        if not isinstance(path, str) or not path or type(start) is not int or start < 1:
+            return False
+        key = hashlib.sha256(path.encode("utf-8", "replace")).digest()
+        self.last = (generation, head, key, start, total)
+        if (not previous or previous[:3] != (generation - 1, head, key)
+                or abs(start - previous[3]) > 2 or abs(total - previous[4]) > 2
+                or added > 2 or added * 20 > total):
+            return False
+        self.streak = count + 1
+        return self.streak >= 4
+
+
+def _tail_end(mem, cmd, cwd, head, body):
+    # EOF-relative offsets belong to their own namespace and revision.
+    # Do not let a short/truncated result suppress a later complete view.
+    m = re.fullmatch(
+        r"""[ \t]*tail[ \t]+-n[ \t]*([1-9][0-9]{0,8})[ \t]+(?:--[ \t]+)?(['"]?)([\w.][\w./-]{0,511})\2[ \t]*""",
+        cmd, flags=re.ASCII)
+    if (not m or len(cmd) > 1024 or not isinstance(head, str)
+            or re.search(r"[\x00-\x08\x0b-\x1f\x7f]", body)
+            or re.search(r"(?m)^(?:tail|sh|/bin/sh|bash):", body)):
+        return None
+    info = literal_source("cat " + m[3], cwd)
+    rows = body.removesuffix("\n").split("\n")
+    if not info or not 2 <= len(rows) <= int(m[1]):
+        return None
+    return _record_source(mem, "eof\0" + head + "\0" + info[0], enumerate(rows, -len(rows)))
+
+
 def source_window(project, mem, head, args, result):
     """Return (visible nonblank lines, new lines), or None for uncertain receipts.
 
@@ -1913,7 +1972,8 @@ def source_window(project, mem, head, args, result):
         )
         if not suffix:
             return (_pipeline_window(mem, cmd, cwd, result[7:])
-                    or _located_search(mem, cmd, cwd, result[7:]))
+                    or _located_search(mem, cmd, cwd, result[7:])
+                    or _tail_end(mem, cmd, cwd, head, result[7:]))
         path_info = literal_source("cat " + suffix[3], cwd)
         if (not path_info or len(cmd) > 1024 or re.search(r"[\x00-\x08\x0b-\x1f\x7f]", result)
                 or re.search(r"(?m)^(?:tail|sh|/bin/sh|bash):", result)):

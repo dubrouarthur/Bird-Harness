@@ -1906,7 +1906,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         report = (getattr(run, "report", None) or {}).get("work", {})
         counters = {k: v for k, v in report.items()
                     if k in {"gates", "runs_refused", "malformed_calls", "inspection_prompts", "open_checks",
-                             "source_rows", "new_rows", "delivery_review", "finish_review", "idle_finish_review",
+                             "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
                              "microcompactions", "compactions", "piped_check_prompt", "writes", "runs"}
                     and type(v) is int}
         records.append({"answer": answer})

@@ -1285,6 +1285,7 @@ class Loop:
             )
 
         read_progress = work_evidence.ReadProgress()
+        motion = work_evidence.ReadMotion()
         history_length = 0
         cache_seen = False
         windows = []
@@ -1936,6 +1937,8 @@ class Loop:
                 "source_rows",
                 "new_rows",
                 "inspection_prompts",
+                "drifting_views",
+                "retry_after_edit",
                 "post_commit_status",
                 "terminal_views",
                 "delivery_review",
@@ -3077,7 +3080,10 @@ class Loop:
                         queue.pop(0)
                         pre.pop(id(c), None)
                         messages.append({"role": "tool", "content": refused})
-                        mem["hist"] = [*mem["hist"][-60:], [key, head, same[-1][2]]]
+                        # A refused command has no result. Do not copy the
+                        # previous receipt or count it as another execution.
+                        if tool.kind == "exec":
+                            mem["runs_refused"] += 1
                         continue
                     grade = 0 if streak == REPEAT_AT[0] else 1 if streak == REPEAT_AT[1] else None
                 looks = (tool.kind == "exec" or name == "check_page") and (not c.get("gate"))
@@ -3584,6 +3590,23 @@ class Loop:
                                         mem["inspection_due"] = True
                                     if added_rows and observation in mem["targets"]:
                                         observation += ":" + digest
+                    if (
+                        coverage and observation and batch_size == 1 and not resume
+                        and not step.flags and not c.get("gate") and step.decision == "allow"
+                        and head == self.project.get("head") and "Next page:" not in measured_result
+                        and motion.observe(gen, head, name, args, coverage)
+                    ):
+                        # Keep all text, including the novel lines. Do not earn an
+                        # entire extra cycle from a one-line drift. Ordinary idle
+                        # recovery still allows a different range, test or edit.
+                        observation = ""
+                        mem["drifting_views"] = mem.get("drifting_views", 0) + 1
+                        if motion.streak == 4:
+                            result += (
+                                "\n[Successive ranges almost entirely overlap. Use what you have to "
+                                "test the missing behavior or make a focused edit. If you still need "
+                                "source, jump to the next unseen section instead of shifting one line.]"
+                            )
                     if observation and observation not in mem["targets"]:
                         if (
                             step.decision == "allow"
@@ -4020,6 +4043,12 @@ class Loop:
                             and (len(self.project.get("made") or []) == made_n + 1)
                             and (self.project["made"][-1] == self.project["head"])
                         )
+                        if edited and mem["errors"]:
+                            # A new confirmed edit can legitimately need the same
+                            # failing test. Preserve diagnostic history, unresolved
+                            # checks, flip detection and the overall task deadline.
+                            mem["errors"].clear()
+                            mem["retry_after_edit"] = mem.get("retry_after_edit", 0) + 1
                         supersede(path, edited=edited)
                     wrote_now = True
                     review = mem.get("reviewed_at_limit")
