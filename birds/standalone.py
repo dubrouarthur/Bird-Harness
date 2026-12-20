@@ -327,7 +327,74 @@ def run(a):
                     if len(packed)<=98304:  # Base64 is at most 131072 bytes.
                         result['page_archive']=base64.b64encode(packed).decode('ascii')
     return result
+def submit(a):
+    # A model-requested action on an isolated branch. Never parse a shell
+    # program and never include files implicitly. No reset on errors.
+    names=a['paths']
+    title=a['message']
+    base=a['_base']
+    if (not isinstance(names,list) or not 1<=len(names)<=16 or len(set(names))!=len(names)
+            or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9 .,():/#_+-]{0,99}",title)
+            or not re.fullmatch(r'[a-f0-9]{40}|[a-f0-9]{64}',base)
+            or not P('.git').is_dir() or P('.git').is_symlink()
+            or any(os.environ.get(k) for k in ('GIT_DIR','GIT_INDEX_FILE','GIT_WORK_TREE','GIT_COMMON_DIR'))
+            or any(P('.git',k).exists() for k in ('MERGE_HEAD','CHERRY_PICK_HEAD','REVERT_HEAD',
+                                                   'rebase-merge','rebase-apply','sequencer','index.lock'))):
+        raise ValueError('Commit unavailable. Inspect the branch and index manually.')
+    def git(*args,environment=None):
+        return subprocess.check_output(['git','--literal-pathspecs',*args],env=environment,
+            stdin=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
+    def branch():
+        ref=git('branch','--show-current').strip()
+        if (not ref or hashlib.sha256(ref).hexdigest()!=a['_ref']
+                or git('rev-parse','--verify','HEAD').decode().strip()!=base or revision()!=a['_head']):
+            raise ValueError('Revision changed. Review the current diff first.')
+    try:
+        branch()
+        blobs={}
+        for path in names:
+            if (not re.fullmatch(r'[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,159}',path)
+                    or any(not part or part.startswith('.') for part in path.split('/'))
+                    or P(path).resolve()!=P.cwd()/path or any((folder/'.git').exists()
+                      for folder in P(path).parents if folder!=P('.'))):
+                raise ValueError('Use literal regular files in this repository.')
+            info=os.lstat(path)
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or info.st_size>1000000
+                    or info.st_mode&(stat.S_ISUID|stat.S_ISGID)
+                    or hashlib.sha256(P(path).read_bytes()).hexdigest()!=a['_saved'][path]):
+                raise ValueError('File content differs from the saved edit. Review it again.')
+            blobs[path]=git('hash-object','--no-filters','--',path).strip()
+        rows=git('status','--porcelain=v1','-z','--untracked-files=all','--ignore-submodules=none').split(b'\0')
+        expected=sorted(n.encode() for n in names)
+        if (rows[-1] or sorted(r[3:] for r in rows[:-1])!=expected
+                or any(r[:3] not in (b' M ',b'M  ',b'A  ',b'?? ') for r in rows[:-1])):
+            raise ValueError('Scope differs or index is partial. Review status and stage only intended paths yourself.')
+        flags=dict(_isolated_git=True,_isolated_base=base,command="git commit -m '"+title+"'")
+        env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1')
+        if _anonymous_commit(flags,env):
+            env.update(GIT_CONFIG_COUNT='2',GIT_CONFIG_KEY_0='user.name',GIT_CONFIG_VALUE_0='Bird Agent',
+                       GIT_CONFIG_KEY_1='user.email',GIT_CONFIG_VALUE_1='bird-agent@example.invalid')
+        branch()
+        git('add','--',*names)
+        if (sorted(git('diff','--cached','--name-only','--no-renames','-z',base,'--').split(b'\0')[:-1])!=expected
+                or any(git('rev-parse','--verify',':'+name).strip()!=blobs[name] for name in names)):
+            raise ValueError('Index differs after staging. Inspect the index. No commit attempted.')
+        branch()
+        git('commit','--only','-m',title,'--',*names,environment=env)
+        tip=git('rev-parse','--verify','HEAD').strip().decode()
+        if (not re.fullmatch(r'[a-f0-9]{40}|[a-f0-9]{64}',tip)
+                or git('rev-parse','--verify','HEAD^').strip().decode()!=base
+                or sorted(git('diff','--name-only','--no-renames','-z',base,'HEAD','--').split(b'\0')[:-1])!=expected
+                or any(git('rev-parse','--verify','HEAD:'+name).strip()!=blobs[name] for name in names)
+                or hashlib.sha256(git('branch','--show-current').strip()).hexdigest()!=a['_ref']
+                or git('status','--porcelain=v1','--untracked-files=all','--ignore-submodules=none')):
+            raise ValueError('Commit attempted. Verify HEAD and status before any further action.')
+        return dict(output='Local commit verified: '+tip+'. Clean working tree. This does not verify tests.')
+    except (OSError,subprocess.SubprocessError):
+        raise ValueError('Git operation incomplete. Check status and HEAD before retrying. Files may be staged.')
+
 def main(name,a):
+    if name=='project_commit':return submit(a)
     if name=='head':return {}
     if name=='git_receipt':
         # Read-only receipt. Only the host may specify a literal, project-relative path.
@@ -503,6 +570,16 @@ SCHEMAS = [
                "properties": {"old": {"type": "string"}, "new": {"type": "string"},
                               "line": {"type": "integer", "minimum": 1}}}}),
 ]
+
+
+def _commit_schema():
+    return schema("project_commit", "Stage and commit one reviewed local change on the requested new branch. "
+                  "List the exact files saved by project_edit or project_write. No other changes may be present. "
+                  "Use a short plain commit title. Returns a verified commit ID and checks for a clean tree. "
+                  "Does not run tests or push.", ["paths", "message"], paths={
+                      "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": True,
+                      "items": {"type": "string", "maxLength": 160}},
+                  message={"type": "string", "minLength": 1, "maxLength": 100})
 
 
 def _plan_schema():
@@ -705,6 +782,8 @@ class Project:
         self.pages = _OutputPages()
         self.only_git = True
         self.named_delivery = None
+        self.submit_ref = None
+        self.saved_blobs = {}
         self.records = records
         self.state = {"made": [], "head": self.rpc("head", {})["head"]}
 
@@ -784,6 +863,22 @@ class Project:
         if name == "project_output":
             return self.pages.read(args)
         previous = self.state["head"]
+        if name == "project_commit":
+            if not self.prefix or not callable(self.submit_ref) or set(args) != {"paths", "message"}:
+                raise guard.ToolError("Local commit tool unavailable.")
+            paths = args["paths"]
+            if not paths or any(k not in self.saved_blobs for k in paths):
+                raise guard.ToolError("Select only files saved by editing tools. Review shell changes separately.")
+            ref = self.submit_ref(previous)
+            if not ref:
+                raise guard.ToolError("Review the current revision, requested branch and local changes first.")
+            result = self.rpc(name, dict(paths=paths, message=args["message"], _head=previous,
+                                         _saved={k: self.saved_blobs[k] for k in paths},
+                                         _base=self.isolated_base, _ref=ref))
+            self.state["head"] = result["head"]
+            if result["head"] != previous:
+                raise guard.ToolError("Workspace changed. Check HEAD and status before proceeding.")
+            return result["output"]
         if name == "project_run":
             self.state["last_run"] = {"command": args["command"].strip(), "directory": args.get("directory", ""),
                                       "head": previous, "ok": False, "unverified": True}
@@ -813,6 +908,12 @@ class Project:
                                                "expected": hashlib.sha256(old.encode()).hexdigest()})
         else:
             result = self.rpc(name, args)
+        if self.submit_ref and name in ("project_edit", "project_write"):
+            if args.get("append"):
+                self.saved_blobs.pop(args["path"], None)
+            else:
+                saved = content if name == "project_edit" else args["content"]
+                self.saved_blobs[args["path"]] = hashlib.sha256(saved.encode()).hexdigest()
         text, head = (preview if name == "project_edit" else result["output"]), result["head"]
         if head != previous:
             self.state["made"].append(head)
@@ -954,7 +1055,8 @@ class Messages:
         return json.dumps({"messages": wire, "tools": tools}, ensure_ascii=False)
 
 
-def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=False, read_only=False):
+def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=False, read_only=False,
+                    commit_tool=False):
     """Preserve native truncation for Loop and reject malformed batches atomically."""
     from jsonschema import Draft202012Validator
 
@@ -979,6 +1081,8 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
     schemas = {s["function"]["name"]: s["function"]["parameters"] for s in SCHEMAS}
     if repo_tools:
         schemas["todo_write"] = _plan_schema()["function"]["parameters"]
+    if commit_tool and repo_tools and not read_only:
+        schemas["project_commit"] = _commit_schema()["function"]["parameters"]
     if saved_output:
         schemas["project_output"] = _SAVED_OUTPUT["function"]["parameters"]
     malformed = ("", reason, {"incomplete_tool_batch": True})
@@ -1509,18 +1613,21 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             live["same_shell_index"] = same_index
         return confirmed
 
-    def unsubmitted(expected):
+    def submission_ref(expected):
         # A dirty worktree is enough to ask for review, never enough to infer
         # ownership or grant staging. No path, branch name or tool text leaves here.
         if not origin or not expected or contract or not new_branch:
             return False
         state = git_state(origin)
-        return bool(
-            state.get("head") == expected and state.get("oid") == origin
-            and state.get("status") == "dirty" and state.get("changed") is False
-            and state.get("ref") and state.get("branch") and branch_ready(state)
-            and state["ref"] == live.get("shell_ref", state["ref"])
-        )
+        if (state.get("head") == expected and state.get("oid") == origin
+                and state.get("status") == "dirty" and state.get("changed") is False
+                and state.get("ref") and state.get("branch") and branch_ready(state)
+                and state["ref"] == live.get("shell_ref", state["ref"])):
+            return state["ref"]
+        return ""
+
+    def unsubmitted(expected):
+        return bool(submission_ref(expected))
 
     def review_pending(expected):
         # A Git receipt is read-only. Never register scope, grant a new
@@ -1646,7 +1753,9 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 records.begin_request(self.provider_requests)
             data = transport(payload, None if external_limits else max(1, deadline - start))
             answer, reason, recovery = decode_response(
-                data, diagnostics=True, saved_output=bool(project.pages.items), repo_tools=planning, read_only=read_only)
+                data, diagnostics=True, saved_output=bool(project.pages.items), repo_tools=planning,
+                read_only=read_only, commit_tool=planning and any(
+                    t.get("function", {}).get("name") == "project_commit" for t in payload["tools"]))
             self.single_repair = (recovery.get("batch_issue") or {}).get("kind") == "mixed_actions"
             if trajectory and not recovery:
                 calls = data["choices"][0]["message"].get("tool_calls") or []
@@ -1662,8 +1771,6 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
     cfg = Config(workspace=Path.cwd(), max_tokens=max_output_tokens, audit_file=None,
                  max_result_chars=14000, runner_wall_s=300)
     # This caller is used only with a disposable sandbox. No access to Bird user tools.
-    agent = Client(SimpleNamespace(generate=transport), Messages(project.pages), cfg, confirm=lambda *_: True, extras=tools)
-    agent.audit = _TerminalAudit()
     if external_limits:
         # Harbor owns the wall clock and kills the sandbox at the task deadline.
         # Keep the ordinary controller, error recovery and per-call model limits.
@@ -1699,6 +1806,15 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 live["review_pending"] = review_pending
                 if prefix and new_branch and not contract:
                     live["unsubmitted"] = unsubmitted
+                    if origin and named and entry:
+                        from birds.harness.extras import ExtraTool
+
+                        project.submit_ref = submission_ref
+                        tools.append(ExtraTool(
+                            "project_commit", _commit_schema(), lambda a: project.execute("project_commit", a),
+                            risk="exec", label="Local commit", origin="project", sandboxed=True,
+                            info={"atelier": True},
+                        ))
                 live["delivery_status"] = lambda head: bool(head and git_check(head) == "")
     live["output_pages"] = True
     if external_limits is True:
@@ -1706,6 +1822,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         live["external_validation"] = True
         if not initial and not commit_requested(task):
             live["terminal_inspection"] = True
+    agent = Client(SimpleNamespace(generate=transport), Messages(project.pages), cfg, confirm=lambda *_: True, extras=tools)
+    agent.audit = _TerminalAudit()
     loop = work.Loop(agent, {t.name: t for t in tools}, policy, "en", False, project.state,
                      head=lambda: project.state["head"], live=live,
                      extra={"review_checkpoints": review_checkpoints,
@@ -1754,6 +1872,14 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             guide += "\n" + (base_issue(initial) if not entry else (
                 "The requested starting branch matches the clean initial commit. Preserve it. "
                 "Use a separate local branch for the requested change."))
+        if project.submit_ref:
+            guide = guide.replace(
+                "Run git add -- PATHS on intended files only. Then run git commit -m 'short description' -- PATHS at the root.",
+                "For edits outside the editing tools only, use separate git add and git commit with explicit paths.")
+            guide += ("\nUse project_commit when the complete change is "
+                      "saved by the editing tools. Review the diff, run relevant tests and call project_commit "
+                      "with the exact paths and a plain title. A successful receipt verifies delivery only. "
+                      "Never repeat a successful commit. Report any verification gaps.")
         run = loop.run([{"role": "system", "content": guide}, *history, {"role": "user", "content": task}])
         outstanding = (project.final_checks() if run.stop_reason == "answer" else
                        work_evidence.summary(project.state, project.state["head"], "en"))
