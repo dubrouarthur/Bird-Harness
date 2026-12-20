@@ -492,7 +492,7 @@ def _root_suite(command):
 
 def _contrast_count(runner, output, receipt):
     """Conservative counts for guidance only. No authorization or test verdict."""
-    if (len(output) > 8192 or receipt.get("ok") is not True
+    if (len(output) > 8192 or receipt.get("ok") is not True or receipt.get("capture_incomplete")
             or any(receipt.get(k) for k in ("error", "suite_issue", "truncated", "clipped", "omitted"))):
         return 0
     body = _COLOR.sub("", output).replace("\r\n", "\n").strip()
@@ -517,6 +517,24 @@ def _contrast_count(runner, output, receipt):
                 and all(counts.get(k) == "0" for k in other)
                 and re.fullmatch(r"(?:#|ℹ) (?:duration_ms [0-9.]+|(?:todo|cancelled) 0)", body.splitlines()[-1])):
             return int(counts["pass"])
+    else:
+        # Use the same command and full-report grammar as confirmed_summary.
+        # This is a count for guidance. It neither records a new pass nor
+        # makes a command replayable. Never store case names or raw output.
+        cmd = receipt.get("command")
+        if not isinstance(cmd, str) or not _other_pass(cmd, output, receipt):
+            return 0
+        lines = [s.strip() for s in body.splitlines() if s.strip()]
+        if runner == "go test":
+            return sum(s.startswith("--- PASS: ") for s in lines)
+        if runner == "cargo test":
+            return sum(int(m[1]) for line in lines if (m := _RUST_OK.fullmatch(line)))
+        if runner == "npm test":
+            return int(lines[-8].split()[-1])
+        if js := _JS_VERIFY.fullmatch(_runner_command(cmd)):
+            footer = _JEST_TOTAL.fullmatch(lines[-4]) if js[1] else _VITEST_TOTAL.fullmatch(lines[-3])
+            if footer and footer[1] == "Tests":
+                return int(footer[3])
     return 0
 
 
@@ -561,10 +579,12 @@ def contrast_prompt(project, mem, lang):
         return ""
     mem["contrast_" + kind] = True
     return note + (" Pour chaque comportement demandé, vérifie un cas concret avec son résultat attendu. "
-                   "Pour une correction, choisis un cas où le code initial échouerait. Garde les tests existants."
+                   "Pour une correction, choisis un cas où le code initial échouerait. Vérifie aussi une limite ou "
+                   "une entrée invalide via le point d’entrée public. Garde les tests existants."
                    if lang == "fr" else
                    " For each requested behavior, check a concrete input and its expected result. "
-                   "For a fix, choose a case the original code would fail. Preserve existing tests.")
+                   "For a fix, choose a case the original code would fail. Include one boundary or negative input. "
+                   "Check the actual result through the public entry point. Preserve existing tests.")
 
 
 def _red_baseline(row, receipt, output):
