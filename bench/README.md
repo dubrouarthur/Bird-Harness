@@ -22,6 +22,8 @@
 
 Qwen4‑35B‑A3B high. Three synthetic task families, one trial per case. No Hub score or production release.
 
+[Bird 84 → 85 · isolated Git tasks](campaign/random20/feedback84/git85.csv) · Correct commits 12/12 → 12/12 · Completed within 18 calls 10/12 → 10/12 · Calls 194 → 179. Separate synthetic test.
+
 ### Bird 52 · random evaluation
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Bird | Rank | Leader on this draw |

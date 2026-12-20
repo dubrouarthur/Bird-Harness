@@ -22,6 +22,8 @@
 
 Qwen4‑35B‑A3B élevé. Trois familles synthétiques, un essai par cas. Aucun score Hub ni déploiement en production.
 
+[Bird 84 → 85 · tâches Git isolées](campaign/random20/feedback84/git85.csv) · Commits corrects 12/12 → 12/12 · Terminés en 18 appels maximum 10/12 → 10/12 · Appels 194 → 179. Test synthétique distinct.
+
 ### Bird 52 · évaluation aléatoire
 
 | Banc | Tirage | Tâches couvertes | Essais notés | Bird | Rang | Meilleur sur le tirage |

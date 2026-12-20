@@ -42,6 +42,19 @@ Sur 24 demandes différentes sans recherche initiale, Bird 84 passe de 24/24 en 
 
 Dans douze dépôts Git isolés par version, six tâches imposent une branche distincte. Un programme fixe vérifie le JSON enregistré et deux tests pytest. Le contrôleur autorise uniquement une liste littérale de commandes Git, sans dépôt distant. Un lecteur indépendant extrait le fichier réellement commité, vérifie les chemins modifiés et compare toutes les valeurs. Les 24 commits sont corrects. Les deux versions gardent une branche conforme et un arbre propre. À l’horizon de 18 appels, seules 9 réponses de la 82 et 11 de la 84 sont terminées. Les quatre autres ont déjà livré un commit correct. Les appels passent de 208 à 205, l’inférence de 0,0161574 à 0,016393284 USD. Le test ne démontre aucun gain de livraison. Les contrôles de format et la simplicité des dépôts limitent son interprétation.
 
+## Bird 85 · Fin de tâche Git
+
+[Autonome](https://github.com/dubrouarthur/Bird-Harness/tree/8729e3be0c8b688cd5dba5daa9ad35eef836ea39) · [Branche BirdS](https://github.com/dubrouarthur/BirdS/tree/0cbc6f4f059d6c37db3a5fcbea58f20d5c6e4b83) · [24 mesures](git85.csv) · [Lanceur](git85.sh)
+
+| Version | Commits exacts | Parcours complets en 18 appels | Appels | Jetons d’entrée | Jetons de sortie | Inférence USD |
+|---|---:|---:|---:|---:|---:|---:|
+| 84 | 12/12 | 10/12 | 194 | 487 724 | 14 923 | 0,015290564 |
+| 85 | 12/12 | 10/12 | 179 | 416 394 | 13 845 | 0,013724204 |
+
+La 85 rappelle au modèle qu’un commit local, un arbre propre et un test correspondant à la révision sont confirmés. Elle laisse le modèle examiner les exigences restantes. Ce rappel est réservé au mode de test isolé avec limites gérées par l’exécuteur externe. La suite autonome passe 2 981 tests. Le site et les tâches du Hub n’ont pas été évalués sur cette version. Les deux branches restent expérimentales.
+
+Les douze paires suivent le même protocole Git que ci-dessus, avec de nouvelles valeurs et une nouvelle permutation des cas. Les versions passent en premier à tour de rôle. Les appels baissent de 7,7 % et le coût d’inférence de 10,2 %. La 85 termine le cas 9 que la 84 laisse en suspens, le contraire se produit sur le cas 11. Toutes deux atteignent le plafond sur le cas 5. Les quatre arrêts laissent un bon commit. Un seul gabarit et un seul essai par paire ne démontrent aucun avantage général. La qualité rédactionnelle des réponses reste hors mesure.
+
 ## Audit indépendant du classement
 
 Depuis `bench/campaign/random20`, lancer `python -IB feedback84/check_hub.py`. Le script vérifie les empreintes des fichiers [Harness Hub v0.1.20](https://huggingface.co/buckets/harness-hub/harness-leaderboard/tree/releases/v0.1.20/20261220T075659Z), retrouve les 14 625 verdicts Qwen4‑35B‑A3B FP8 high, exclut 83 incidents déclarés et recalcule les 25 macros. Les 1 500 lignes de témoins correspondent aux verdicts, montants, temps et appels publiés. Un décompte d’appels manque hors tirage sur Terminal-Bench. Il est exclu uniquement de cette statistique.

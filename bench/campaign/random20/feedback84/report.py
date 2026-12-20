@@ -1,4 +1,4 @@
-"""Report all attempts from two fixed, explicitly non-Hub diagnostic panels."""
+"""Report all attempts from separate, explicitly non-Hub diagnostic panels."""
 from pathlib import Path
 import csv
 from collections import Counter
@@ -10,7 +10,7 @@ FIELDS="result accepted repair calls prompt output usd_nano ms refused pages che
 
 
 def read(stage):
-    if stage not in ("pilot","replica"):
+    if stage not in ("pilot","replica","git85"):
         raise ValueError("unregistered panel")
     with (ROOT / (stage+".csv")).open(newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -44,6 +44,44 @@ def totals(index, build, cases=range(36)):
     return out
 
 
+def git_panel(records):
+    """Distinguish a correct commit from a turn completed before the diagnostic cutoff."""
+    index={}
+    flags="repair accepted delivered clean branch reviewed verified result".split()
+    counts="calls prompt output usd_nano before after checks write stage commit refused".split()
+    for row in records:
+        key=row["build"],int(row["case"])
+        r={k:int(row[k]) for k in flags+counts}
+        if (key in index or min(r.values())<0 or max(r[f] for f in flags)>1
+                or not 1<=r["calls"]<=18 or min(r["prompt"],r["usd_nano"])<=0
+                or row["stop"] not in ("answer","horizon")
+                or (row["stop"]=="horizon" and r["calls"]!=18)
+                or r["checks"]<r["before"]+r["after"]
+                or (r["delivered"] and not r["commit"])
+                or (r["accepted"] and (row["stop"]!="answer" or not all(
+                    r[k] for k in ("before","after","clean","branch","delivered"))))
+                or r["result"]!=int(bool(r["accepted"] and r["stage"] and r["verified"]
+                    and r["reviewed"] and not r["refused"]))):
+            raise ValueError("invalid Git observation")
+        index[key]=r
+    if set(index)!={(build,j) for build in ("base","new") for j in range(12)}:
+        raise ValueError("missing or unexpected Git trial")
+    return index
+
+
+def git_brief(en,link):
+    data=git_panel(read("git85"))
+    a,b=(totals(data,build,range(12)) for build in ("base","new"))
+    label="isolated Git tasks" if en else "tâches Git isolées"
+    title=f"[Bird 84 → 85 · {label}]({link}/random20/feedback84/git85.csv)"
+    commits=f"{a['delivered']}/12 → {b['delivered']}/12"
+    final=f"{a['result']}/12 → {b['result']}/12"
+    calls=f"{a['calls']} → {b['calls']}"
+    if en:
+        return f"{title} · Correct commits {commits} · Completed within 18 calls {final} · Calls {calls}. Separate synthetic test."
+    return f"{title} · Commits corrects {commits} · Terminés en 18 appels maximum {final} · Appels {calls}. Test synthétique distinct."
+
+
 def brief(en, link):
     evidence=panel(read("replica"),REPLICA)
     url=link+"/random20/feedback84/"
@@ -57,4 +95,5 @@ def brief(en, link):
         rows.append(f"| {label} | {total['accepted']}/36 | {details} | {total['calls']} | {total['usd_nano']/1e9:.5f} |")
     rows.extend(["",("Qwen4‑35B‑A3B high. Three synthetic task families, one trial per case. No Hub score or production release." if en else
                      "Qwen4‑35B‑A3B élevé. Trois familles synthétiques, un essai par cas. Aucun score Hub ni déploiement en production."),""])
+    rows.extend([git_brief(en,link),""])
     return rows

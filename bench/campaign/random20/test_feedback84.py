@@ -19,3 +19,18 @@ class InternalChecks(unittest.TestCase):
             lines=f.brief(en,"campaign")
             self.assertEqual(len([s for s in lines if s.startswith("| 8")]),3)
             self.assertTrue(any("Hub" in s for s in lines))
+
+    def test_git_is_separate(self):
+        rows=f.read("git85")
+        data=f.git_panel(rows)
+        self.assertEqual(len(data),24)
+        self.assertEqual(sum(r["delivered"] for r in data.values()),24)
+        self.assertEqual(sum(r["result"] for r in data.values()),20)
+        for bad in [rows[:-1],rows+rows[:1],[dict(rows[0],calls=19)]+rows[1:],
+                    [dict(rows[0],delivered=0)]+rows[1:],
+                    [dict(rows[0],stop="horizon")]+rows[1:],
+                    [dict(rows[0],refused=1)]+rows[1:]]:
+            with self.assertRaises(ValueError):
+                f.git_panel(bad)
+        for en in (True,False):
+            self.assertIn("194 → 179",f.git_brief(en,"campaign"))
