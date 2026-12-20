@@ -1,0 +1,195 @@
+"""Scripted provider, synthetic files. No imports from benchmark environments."""
+
+import json
+from collections import Counter
+
+import pytest
+
+from birds import standalone
+from birds.canvas import work, work_evidence as evidence
+
+PATCH = hasattr(evidence, "repeated_read")
+
+
+def read(a, b, path="example.py"):
+    return "project_read", {"start": a, "to_line": b, "path": path}
+
+
+def simulate(monkeypatch, plan, *, track=True, hook=None):
+    counts = Counter()
+    state = {"r": "r0"}
+    report = {}
+    lines = [f"def sample_{i}(): return {i * 7} # arbitrary text" for i in range(1, 1801)]
+
+    def rpc(self, name, args):
+        counts[name] += 1
+        head = state["r"]
+        if name == "head":
+            return dict(head=head)
+        if name == "git_receipt":
+            return dict(head=head, status="clean", oid="a" * 40, branch="main", changed=False)
+        if name == "project_write":
+            state["r"] = "r1"
+            lines[:] = args["content"].splitlines()
+            return dict(head="r1", output="Saved.")
+        if name == "project_run":
+            assert args["command"] == "pytest -q"
+            return dict(head=head, exit=0, timed_out=False, output="1 passed in 0.1s")
+        assert name == "project_read"
+        if args.get("full"):
+            return dict(head=head, output="\n".join(lines))
+        first, last = args["start"], args["to_line"]
+        rows = ["Total lines: 1800"]
+        rows += [f"{i}: " + lines[i - 1] for i in range(first, last + 1)]
+        rows.append(f"Range complete. To read on: project_read start={last + 1}")
+        return dict(head=head, output="\n".join(rows))
+
+    def send(payload, timeout):
+        counts["sent"] += 1
+        n = counts["sent"]
+        counts["wire_bytes"] += len(json.dumps(payload, ensure_ascii=False).encode("utf8"))
+        if hook:
+            hook(n, payload)
+        if n > len(plan):
+            assert n <= len(plan) + 8
+            return {"choices": [{"message": {"content": "Stopped."}, "finish_reason": "stop"}]}
+        name, args = plan[n - 1]
+        call = {"id": f"tool{n}", "type": "function", "function": {"name": name, "arguments": args}}
+        return {"choices": [{"message": {"tool_calls": [call]}, "finish_reason": "tool_calls"}]}
+
+    original = work.Loop.run
+
+    def track_run(self, *args, **kwargs):
+        out = original(self, *args, **kwargs)
+        report.update(out.report["work"])
+        return out
+
+    monkeypatch.setattr(work.Loop, "run", track_run)
+    monkeypatch.setattr(standalone.Project, "rpc", rpc)
+    task = "Fix it and commit your changes." if track else "Read the examples."
+    standalone.session(
+        task,
+        transport=send,
+        model="fixture",
+        effort="high",
+        prefix=[],
+        context_window=1048576,
+        max_output_tokens=393216,
+        external_limits=True,
+    )
+    return report, counts
+
+
+@pytest.mark.parametrize("mode", ["repeat", "shrinking", "slide", "alias", "fresh"])
+def test_windows(monkeypatch, mode):
+    plan = []
+    for n in range(1, 97):
+        plan.append(
+            {
+                "repeat": read(1, 120),
+                "shrinking": read(n, 120),
+                "slide": read(1, 120) if n == 1 else read(n, n + 10),
+                "alias": read(1, 20, "./" * n + "example.py"),
+                "fresh": read(n * 10 - 9, n * 10),
+            }[mode]
+        )
+    rep, c = simulate(monkeypatch, plan)
+    print(
+        mode,
+        rep["reason"],
+        "generations",
+        c["sent"],
+        "reads",
+        c["project_read"],
+        "micro",
+        rep["microcompactions"],
+        "wire_bytes",
+        c["wire_bytes"],
+    )
+    stop = mode == "repeat" or (PATCH and mode != "fresh")
+    assert rep["reason"] == ("no_progress" if stop else "answer")
+    if stop:
+        assert rep["stop_detail"] == "idle" and c["sent"] == 10
+    else:
+        assert c["project_read"] == len(plan)
+    if PATCH and mode in ("slide", "shrinking", "alias"):
+        assert rep["read_overlaps"] == 8
+
+
+def test_no_git_no_change(monkeypatch):
+    rep, c = simulate(monkeypatch, [read(n, 70) for n in range(1, 25)], track=False)
+    assert rep["reason"] == "answer" and c["project_read"] == 24
+    assert not rep.get("read_overlaps")
+
+
+def test_changed_line_is_fresh(monkeypatch):
+    edit = (
+        "project_edit",
+        {"path": "example.py", "edits": [{"old": "def sample_7():", "new": "def fresh():"}]},
+    )
+    seen = []
+
+    def capture(n, payload):
+        if n == 4:
+            seen.append(payload["messages"][-1]["content"])
+
+    rep, c = simulate(monkeypatch, [read(1, 20), edit, read(3, 12)], hook=capture)
+    assert c["project_write"] == 1 and "def fresh():" in seen[0]
+    assert not rep.get("read_overlaps")
+
+
+@pytest.mark.parametrize("folded", [False, True])
+def test_reread_after_test_and_compaction(monkeypatch, folded):
+    extra = [read(n, n + 135) for n in range(201, 1501, 140)] if folded else []
+    plan = [read(1, 120), ("project_run", {"command": "pytest -q"}), *extra, read(10, 15)]
+    last = []
+
+    def capture(n, payload):
+        if n in (len(plan), len(plan) + 1):
+            last.append([m["content"] for m in payload["messages"] if m["role"] == "tool"])
+
+    rep, c = simulate(monkeypatch, plan, hook=capture)
+    if folded:
+        assert rep["microcompactions"] > 0 and work.CLEARED in last[0][0]
+    assert c["project_run"] == 1 and c["project_read"] == 2 + len(extra)
+    assert "def sample_10():" in last[1][-1] and rep["reason"] == "answer"
+    if PATCH:
+        assert rep["read_overlaps"] == 1
+
+
+@pytest.mark.skipif(not PATCH, reason="candidate API")
+def test_real_worker_receipts(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    p = standalone.Project([], [])
+    path = tmp_path / "sample.txt"
+    path.write_text("abc\n" * 512)
+    state = {}
+
+    def again(first, last):
+        args = {"path": path.name, "start": first, "to_line": last}
+        data = p.rpc("project_read", args)["output"]
+        return evidence.repeated_read(state, args, data)
+
+    assert not again(1, 500)
+    assert again(1, 199)
+    assert not again(200, 220)
+    assert again(190, 210)
+    path.write_text("x" * 14000 + "\nsecond\n")
+    assert not again(1, 2) and not again(1, 2)
+    path.write_text("x" * 9000 + "\nsecond\n")
+    assert not again(1, 2) and again(1, 2)
+    assert "abc" not in str(state.keys()) and path.name not in str(state) and "second" not in str(state)
+
+
+@pytest.mark.skipif(not PATCH, reason="candidate API")
+def test_incomplete_or_malformed_data():
+    state = {}
+    for text in [
+        "Total lines: 0",
+        "Total lines: 2\n1: text\n3: data",
+        "note\n1: text",
+        "Total lines: 50\n1: abc\n[clip]",
+        "Total lines: 5\n2: wrong offset",
+    ]:
+        assert not evidence.repeated_read(state, {"path": "sample.txt", "start": 1}, text)
+    assert not state

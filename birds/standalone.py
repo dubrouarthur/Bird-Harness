@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-VERSION = "0.1.6"
+VERSION = "0.1.7.dev72"
 DEFAULT_MODEL = "Qwen/Qwen4-35B-A3B:pearl-research"
 HF_ROUTER = "https://router.huggingface.co/v1"
 _CSI = re.compile(r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
@@ -61,7 +61,7 @@ rerun, not a different successful command. Respect all deliverable constraints. 
 description of what was actually changed and verified and any remaining limitation."""
 # Only the sandbox sees the filesystem. Consume output incrementally, before it crosses the boundary.
 WORKER = r"""
-import hashlib,json,os,pathlib,re,subprocess,sys,stat,signal,threading
+import hashlib,json,os,pathlib,re,subprocess,sys,stat,signal,io,select,time
 P=pathlib.Path
 def revision():
     h=hashlib.sha256()
@@ -217,11 +217,48 @@ def run(a):
     carry=b''
     sensitive=False
     diagnostic=re.compile(rb'(?im)^[^\r\n]{0,100}(?:traceback \(|assertionerror|uncaught |error:|failed |not ok |--- FAIL:)')
+    # The shell and its output pipe can finish independently. A descendant
+    # may hold the descriptor open, even when the shell already exited zero.
+    deadline=time.monotonic()+min(300,max(1,a.get('timeout_s',60)))
+    timeout=False
+    page=bytearray() if a.get('_page_capture') is True else None
+    def stop():
+        nonlocal timeout
+        timeout=True
+        try:os.killpg(p.pid,signal.SIGKILL)
+        except ProcessLookupError:pass
+        p.wait()
+    def chunks():
+        if isinstance(p.stdout,io.BytesIO):
+            yield from iter(lambda:p.stdout.read(8192),b'')
+            return
+        fd=p.stdout.fileno()
+        os.set_blocking(fd,False)
+        events=select.poll()
+        events.register(fd,select.POLLIN)
+        drain=None
+        while True:
+            now=time.monotonic()
+            if drain is None:
+                if p.poll() is None and now>=deadline:
+                    stop()
+                if p.returncode is not None:
+                    drain=now+1
+            if drain is not None and now>=drain:
+                raise TimeoutError('output pipe still open')
+            if not events.poll(50):continue
+            try:chunk=os.read(fd,8192)
+            except BlockingIOError:continue
+            if not chunk:return
+            yield chunk
     def read():
-        nonlocal omitted,carry,sensitive
-        for chunk in iter(lambda:p.stdout.read(8192),b''):
+        nonlocal omitted,carry,sensitive,page
+        for chunk in chunks():
+            if page is not None:
+                if len(page)+len(chunk)<=131072:page.extend(chunk)
+                else:page=None
             data.extend(chunk)
-            sensitive |= bool(re.search(rb'-----BEGIN [A-Z ]{0,80}PRIVATE KEY-----',data))
+            sensitive |= bool(re.search(rb'(?i)-----BEGIN [^\r\n]{0,100}PRIVATE KEY',data))
             if len(data)>12000 or (omitted and len(data)>11000):
                 stop=len(data)-7000
                 removed=bytes(data[4000:stop])
@@ -242,16 +279,18 @@ def run(a):
                     if len(line)>255 or b'\x00' in line or line in evidence:continue
                     if len(evidence)==3:evidence.pop()
                     evidence.append(line)
-    t=threading.Thread(target=read,daemon=True)
-    t.start()
-    timeout=False
-    try:p.wait(timeout=min(300,max(1,a.get('timeout_s',60))))
-    except subprocess.TimeoutExpired:
-        timeout=True
-        try:os.killpg(p.pid,signal.SIGKILL)
-        except ProcessLookupError:pass
-        p.wait()
-    t.join(1)
+    incomplete=False
+    try:read()
+    except OSError:incomplete=True
+    finally:p.stdout.close()
+    # A process can close stdout before it exits. Keep the original deadline.
+    try:p.wait(timeout=max(0,deadline-time.monotonic()))
+    except subprocess.TimeoutExpired:stop()
+    if incomplete:
+        # A partial line can bypass normal redaction. Do not copy any bytes,
+        # even into diagnostics or the optional host-side output buffer.
+        return dict(exit=p.returncode,timed_out=timeout,capture_incomplete=True,
+                    output='[Output capture incomplete. Result unverified. Do not automatically replay.]')
     if omitted:
         if sensitive:
             # A private key can span many lines in the omitted section.
@@ -262,7 +301,14 @@ def run(a):
             marker=('\n[... %d bytes omitted ...]\n'%(omitted-shown)).encode()
             if excerpt:marker+=b'[diagnostic excerpt]\n'+excerpt+b'\n[... end excerpt ...]\n'
             data[4000:4000]=marker
-    return dict(exit=p.returncode,timed_out=timeout,output=data.decode(errors='replace'))
+    result=dict(exit=p.returncode,timed_out=timeout,output=data.decode(errors='replace'))
+    if omitted and page is not None and not timeout and not sensitive:
+        try:text=page.decode('utf-8')
+        except UnicodeDecodeError:pass
+        else:
+            if all(c.isprintable() or c in '\r\n\t' for c in text):
+                result['page_capture']=text
+    return result
 def main(name,a):
     if name=='head':return {}
     if name=='git_receipt':
@@ -272,6 +318,31 @@ def main(name,a):
             return subprocess.check_output(
                 ['git','--no-optional-locks','-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null',*args],
                 timeout=4,stdin=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        def tracked_scope(oid,staged):
+            # Exact tracked set, regular files, no partial index, rename or other changes.
+            rows=dirty.splitlines()
+            if not (1<=len(rows)<=8 and P('.git').is_dir() and not P('.git').is_symlink()):return {}
+            marker=b'M  ' if staged else b' M '
+            paths=sorted(row[3:] for row in rows if row.startswith(marker))
+            if len(paths)!=len(rows) or len(paths)!=len(set(paths)):return {}
+            for path in paths:
+                if (not re.fullmatch(rb'[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,199}',path)
+                        or set(path.split(b'/'))&{b'',b'.',b'..',b'.git'}):return {}
+                f=os.lstat(path)
+                if (not stat.S_ISREG(f.st_mode) or f.st_nlink!=1 or f.st_size>1000000
+                        or f.st_mode&(stat.S_ISUID|stat.S_ISGID)):return {}
+            raw=git('diff','--raw','--no-ext-diff','--no-textconv','--no-renames','--no-abbrev','-z',oid,'--')
+            fields=raw.split(b'\0')
+            if fields[-1] or len(fields)!=len(paths)*2+1 or sorted(fields[1::2])!=paths:return {}
+            meta=dict(zip(fields[1::2],fields[::2]))
+            # Read-only. Refuse transformations between the tested bytes and staged blobs.
+            blobs=git('hash-object','--no-filters','--',*paths).splitlines()
+            if len(blobs)!=len(paths):return {}
+            for path,blob in zip(paths,blobs):
+                row=re.fullmatch(rb':(100644|100755) \1 ([0-9a-f]+) ([0-9a-f]+) M',meta[path])
+                if not row or row[2]==blob or row[3]!=(blob if staged else b'0'*len(blob)):return {}
+            return dict(pending_digest=hashlib.sha256(b'\0'.join(paths)).hexdigest(),
+                        pending_content=hashlib.sha256(b'\0'.join(blobs)).hexdigest())
         def scope(base,oid,contract):
             # Compare regular committed blobs. An unrelated change, deletion,
             # symlink or permission-only change does not deliver file content.
@@ -316,7 +387,11 @@ def main(name,a):
             if len(rows)>1024:return dict(status='unknown')
             branches={hashlib.sha256(k).hexdigest():v.decode('ascii') for k,v in (row.rsplit(b' ',1) for row in rows)}
             scope_status=scope(base,oid,a['contract']) if base and a.get('contract') else None
+            proof={}
+            if a.get('pending') in ('worktree','staged') and base==oid and not changed:
+                proof=tracked_scope(oid,a['pending']=='staged')
             return dict(status='dirty' if dirty else 'clean',oid=oid,branch=branch,changed=changed,scope=scope_status,
+                        **proof,
                         branches=branches,ref=hashlib.sha256(branch.encode()).hexdigest())
         except (OSError,ValueError,subprocess.SubprocessError):return dict(status='unknown')
 
@@ -417,10 +492,81 @@ def _edit_refusal(error):
     return "No edits applied. " + reason
 
 
+_PAGE_SIZE = 4000
+_SAVED_OUTPUT = schema(
+    "project_output", "Read a page of a saved command result without running it again. "
+    "Use the advertised id and character offset. Only the two latest long outputs are retained.",
+    ["id", "offset"], id={"type": "string", "pattern": "^r[a-f0-9]{12}$"},
+    offset={"type": "integer", "minimum": 0, "maximum": 131071, "multipleOf": _PAGE_SIZE},
+)
+
+
+class _OutputPages:
+    """Session-local snapshots. Never write into a project, transcript, or shared cache."""
+
+    def __init__(self):
+        self.items = {}
+
+    def keep(self, receipt):
+        from birds.canvas import work
+        from birds.harness import guard
+
+        value = receipt.pop("page_capture", None)
+        if (not isinstance(value, str) or not 12000 < len(value.encode("utf-8")) <= 131072
+                or receipt.get("timed_out") or receipt.get("capture_incomplete")
+                or "\0" in value or "\ufffd" in value):
+            return ""
+        # Redact before slicing, including credentials straddling a page boundary.
+        clean = _CSI.sub("", value)
+        clean = "".join(c for c in clean if c.isprintable() or c in "\n\t")
+        if (len(clean) > 131072 or re.search(r"-----BEGIN [A-Z ]{0,80}PRIVATE KEY-----", clean)
+                or guard.scan_injection(clean)):
+            return ""
+        text = work.unforge(guard.defang(guard.redact(clean)))
+        if not text or len(text) > 131072:
+            return ""
+        rid = next((k for k, v in self.items.items() if v == text), None)
+        if rid:
+            self.items.pop(rid)
+        else:
+            rid = "r" + os.urandom(6).hex()
+        self.items[rid] = text
+        if len(self.items) > 2:
+            del self.items[next(iter(self.items))]
+        # Point straight at hidden diagnostics. Never interpolate workspace strings.
+        spots = []
+        for hit in re.finditer(r"(?im)^[^\n]{0,80}(?:assertionerror|traceback \(|error:|failed |not ok |--- FAIL:)", text):
+            offset = hit.start() // _PAGE_SIZE * _PAGE_SIZE
+            if offset and offset not in spots and hit.start() < len(text) - 7000:
+                spots.append(offset)
+                if len(spots) == 6:
+                    break
+        first = spots[0] if spots else (_PAGE_SIZE if len(text) > _PAGE_SIZE else 0)
+        hint = " Diagnostic pages at " + ", ".join(map(str, spots)) + "." if spots else ""
+        return (f"[Saved output, {len(text)} characters. Read without rerunning via project_output "
+                + json.dumps({"id": rid, "offset": first}) + "." + hint + "]\n")
+
+    def read(self, args):
+        from birds.harness import guard
+
+        rid, start = args.get("id"), args.get("offset")
+        if (not isinstance(rid, str) or rid not in self.items or type(start) is not int
+                or not 0 <= start < len(self.items[rid]) or start % _PAGE_SIZE):
+            raise guard.ToolError("Saved page unavailable. Check the id and offset. No command was run.")
+        text = self.items[rid]
+        end = min(start + _PAGE_SIZE, len(text))
+        more = "End of saved output." if end == len(text) else f"Next offset {end}."
+        return f"Saved output {rid} [{start},{end}) of {len(text)}. {more}\n" + text[start:end]
+
+
 class Project:
     def __init__(self, prefix, records):
         self.prefix = prefix
         self.isolated_base = ""
+        self.note_switch = None
+        self.pages = _OutputPages()
+        self.only_git = True
+        self.named_delivery = None
         self.records = records
         self.state = {"made": [], "head": self.rpc("head", {})["head"]}
 
@@ -437,7 +583,7 @@ class Project:
             if not self.prefix and any(k == "EMAIL" or k.startswith(("GIT_CONFIG", "GIT_AUTHOR_", "GIT_COMMITTER_"))
                                        for k in os.environ):
                 base = ""
-            args = {**args, "_isolated_git": bool(base), "_isolated_base": base}
+            args = {**args, "_isolated_git": bool(base), "_isolated_base": base, "_page_capture": True}
         if self.prefix:
             clean = None  # docker exec does not forward the client process environment
         try:
@@ -492,10 +638,16 @@ class Project:
         from birds.canvas import exactedit, work
         from birds.harness import guard
 
+        if name == "project_output":
+            return self.pages.read(args)
         previous = self.state["head"]
         if name == "project_run":
             self.state["last_run"] = {"command": args["command"].strip(), "directory": args.get("directory", ""),
                                       "head": previous, "ok": False, "unverified": True}
+            if (self.named_delivery and not args.get("directory")
+                    and re.match(r"git[ \t]+(?:add|commit)(?:[ \t]|$)", args["command"].strip())):
+                if notice := self.named_delivery():
+                    raise guard.ToolError("Git action not run. " + notice)
         if name == "project_edit":
             old = self.rpc("project_read", {"path": args["path"], "full": True})["output"]
             # Match LF tool input against uniform CRLF files but hash the original
@@ -523,6 +675,12 @@ class Project:
             self.state["made"].append(head)
             self.state["head"] = head
         if name == "project_run":
+            if not _only_git(args.get("command")):
+                self.only_git = False
+            if (self.note_switch and not result["timed_out"] and result["exit"] == 0
+                    and re.match(r"git\s+(?:switch|checkout)\b", args["command"].strip())):
+                self.note_switch()
+            saved = self.pages.keep(result)
             # Sanitize before recording a run, not only on delivery to the model.
             text = work.unforge(guard.defang(guard.redact(text)))
             ok = result["exit"] == 0 and not result["timed_out"]
@@ -530,19 +688,23 @@ class Project:
                                       "head": previous, "complete": True, "ok": ok, "exit": result["exit"],
                                       "timed_out": result["timed_out"], "error": "" if ok else text[-500:],
                                       "failed_checks": "" if ok else work.failed_checks(text, "")}
+            if result.get("capture_incomplete"):
+                # The exit code still describes the process. Its output cannot
+                # establish a passing check or authorize an implicit replay.
+                self.state["last_run"].update(complete=False, unverified=True)
             # A suite can update snapshots, reports or even the source. It
             # checked its inputs, not its new revision. Never repeat such a
             # command implicitly, including through the legacy fallback.
             if head != previous:
                 self.state["last_run"]["changed_during_run"] = True
-            text = f"exit {result['exit']}" + (" (timeout)" if result["timed_out"] else "") + "\n" + text
+            text = f"exit {result['exit']}" + (" (timeout)" if result["timed_out"] else "") + "\n" + saved + text
         return text
 
     def tools(self):
         from birds.harness.extras import ExtraTool
 
         items = []
-        for spec, risk in zip(SCHEMAS, ("exec", "read", "write", "write"), strict=True):
+        for spec, risk in zip([*SCHEMAS, _SAVED_OUTPUT], ("exec", "read", "write", "write", "read"), strict=True):
             name = spec["function"]["name"]
             items.append(ExtraTool(name, spec, lambda args, n=name: self.execute(n, args), risk=risk,
                                    label=name, origin="project", read_only=risk == "read", sandboxed=True,
@@ -551,9 +713,14 @@ class Project:
 
 
 class Messages:
+    def __init__(self, pages=None):
+        self.pages = pages
+
     def apply_chat_template(self, messages, tools=None, **kw):
         from birds.harness.chatroute import openai_messages
 
+        if tools and not (self.pages and self.pages.items):
+            tools = [s for s in tools if s["function"]["name"] != "project_output"]
         wire = openai_messages(messages)
         for msg in wire:
             msg.pop("reasoning_content", None)
@@ -563,11 +730,11 @@ class Messages:
         return json.dumps({"messages": wire, "tools": tools}, ensure_ascii=False)
 
 
-def decode_response(data, *, diagnostics=False):
+def decode_response(data, *, diagnostics=False, saved_output=False):
     """Preserve native truncation for Loop and reject malformed batches atomically."""
     from jsonschema import Draft202012Validator
 
-    from birds.harness.chatroute import call_text, unique_arguments
+    from birds.harness.chatroute import call_text, edit_arguments, read_arguments, unique_arguments
     from birds.harness.config import Config
 
     choices = data.get("choices") if isinstance(data, dict) else None
@@ -586,6 +753,8 @@ def decode_response(data, *, diagnostics=False):
     if calls is None:
         calls = []
     schemas = {s["function"]["name"]: s["function"]["parameters"] for s in SCHEMAS}
+    if saved_output:
+        schemas["project_output"] = _SAVED_OUTPUT["function"]["parameters"]
     malformed = ("", reason, {"incomplete_tool_batch": True})
 
     def rejected(kind, position=None, missing=None):
@@ -593,6 +762,8 @@ def decode_response(data, *, diagnostics=False):
         # categories, a local ordinal and a schema-owned key can reach the retry.
         if diagnostics:
             malformed[2]["batch_issue"] = {"kind": kind, "position": position, "missing": missing}
+            if kind == "read_cli" and len(calls) == 1 and not msg.get("content"):
+                malformed[2]["batch_issue"]["single_read"] = True
         return malformed
 
     if reason == "length" and (calls or msg.get("function_call")):
@@ -600,7 +771,9 @@ def decode_response(data, *, diagnostics=False):
         fn = last.get("function")
         name = fn.get("name") if isinstance(fn, dict) else ""
         return "", reason, {"cut_call": {"name": name if isinstance(name, str) and name in schemas else ""}}
-    if (not isinstance(calls, list) or len(calls) > Config.max_calls_per_step
+    if isinstance(calls, list) and len(calls) > Config.max_calls_per_step:
+        return rejected("overflow")
+    if (not isinstance(calls, list)
             or msg.get("function_call") is not None or reason == "function_call"
             or (calls and reason == "think_budget")):
         return malformed
@@ -669,13 +842,27 @@ def decode_response(data, *, diagnostics=False):
                     return rejected("arguments", index + 1)
             if not isinstance(args, dict):
                 return rejected("arguments", index + 1)
+            if name == "project_read":
+                try:
+                    args = read_arguments(args, "start")
+                except ValueError:
+                    return rejected("read_cli", index + 1)
+            if name == "project_edit":
+                try:
+                    args = edit_arguments(args)
+                except (ValueError, RecursionError):
+                    return rejected("edit", index + 1)
             if not Draft202012Validator(schemas[name]).is_valid(args):
                 missing = next((k for k in schemas[name]["required"] if k not in args), None)
+                if name == "project_read" and not missing:
+                    return rejected("read_cli", index + 1)
+                if name == "project_edit" and missing != "path":
+                    return rejected("edit", index + 1)
                 return rejected("schema", index + 1, missing)
             # Keep JSON-looking strings (including whole files) strings in the text parser.
             packed = {k: json.dumps(v, ensure_ascii=False).replace("<", r"\u003c") if isinstance(v, str) else v
                       for k, v in args.items()}
-            rendered.append(call_text(name, packed))
+            rendered.append(call_text(name, packed, first_line="start"))
         # Preserve native truncation diagnostics above, even when mislabeled as
         # stop/tool_calls. Never expose a second, textual batch to the loop.
         if re.search(r"<(?:tool_call|function)\b", answer):
@@ -742,6 +929,44 @@ def _post_completion(http, url, payload, timeout):
         return {"choices": [{"message": {}, "finish_reason": "tool_calls"}]}
 
 
+def _test_goal(task):
+    """Classify explicit requests only. No task text becomes a tool call or a reminder."""
+    text = " ".join(task.lower().replace("’", "'").replace("`", "").split())
+    if not text or re.search(r"\b(?:without|no|never|not|skip|don't|avoid|optional(?:ly)?|if|unless|when|"
+                             r"sans|pas|aucun|facultati\w*|optionnel\w*|si|sauf|quand)\b[^.!?]{0,64}"
+                             r"\b(?:test\w*|run|execute|check|lance\w*|exécute\w*|fais)\b", text):
+        return ""
+    run = r"(?:run|execute|rerun|re-run|launch|lance|exécute|relance|fais) "
+    match = re.search(
+        r"(?:^|[.,;!] |\b(?:please|then|and|puis|et) )"
+        rf"(?:(?:{run})?(?P<command>npm test|node --test|go test|cargo test)"
+        rf"|{run}(?:[\w-]+ ){{0,4}}?(?P<suite>pytest|unittest|vitest|jest|tests?|suite de tests)"
+        r"|(?P<manual>test(?:e|ez)? (?!file\b|fixtures?\b|plan\b|suite\b|cases?\b|report\b|data\b)\w+))\b", text)
+    if not match:
+        return ""
+    tail = re.split(r"[.!?;]", text[match.end():], maxsplit=1)[0]
+    if (re.search(r"\b(?:if|unless|when|only after|optional(?:ly)?|si|sauf|quand|s'il\w*|facultati\w*|"
+                  r"optionnel\w*|manually|manuellement)\b", tail)
+            or re.match(r" (?:server|environment|database|data|fixtures?|report|plan|--help|--version)\b", tail)):
+        return ""
+    if match["manual"]:
+        return "manual"
+    if match["suite"] == "suite de tests":
+        return "tests"
+    return match["command"] or match["suite"]
+
+
+def _test_request(task):
+    return bool(_test_goal(task))
+
+
+def _only_git(command):
+    """No inference about arbitrary scripts. Restrict an absence claim to simple Git calls."""
+    return bool(isinstance(command, str) and len(command) <= 1024
+                and re.fullmatch(r"""git (?:status|diff|log|add|commit|switch|checkout|branch|rev-parse)"""
+                                 r"""(?: [\w./=+\-@ '":,]+)?""", command.strip()))
+
+
 def commit_requested(task):
     """Recognize an explicit Git deliverable. This never authorizes or executes a write."""
     text = " ".join(task.lower().split()).replace("’", "'")
@@ -764,6 +989,29 @@ def commit_requested(task):
         r"(?:commit(?: (?:everything|all|it|them|(?:your|the|these) (?:changes|fix|files|patch)))?"
         r"(?: locally)?(?:$|[.,!;]| when | to | on | and )|(?:make|create|crée|fais) (?:a|un) (?:git )?commit\b"
         r"|committ?e (?:les|tes|tout)\b)", text))
+
+
+def _named_base(task):
+    """Recognize one explicit local start ref. Do not interpolate any text into a command."""
+    import hashlib
+
+    patterns = re.finditer(
+        r"(?i:\b(?:new branch (?:based on|from|off(?: of)?)|nouvelle branche (?:[àa] partir de|depuis)))"
+        r"[ \t]+(?:(?i:(?:(?:the|la) )?(?:branch|branche))[ \t]+)?"
+        r"(?P<quote>[\x60'\"]?)(?P<name>[A-Za-z0-9_][A-Za-z0-9_./-]{0,190})(?P=quote)(?=[,;.!?]?(?:\s|$))", task)
+    hits = list(patterns)
+    if len(hits) != 1:
+        return ""
+    for hit in hits:
+        name = hit["name"].removesuffix(".") if not hit["quote"] else hit["name"]
+        name = name.removeprefix("refs/heads/")
+        if (name.lower() in {"head", "the", "a", "an", "your", "this", "current", "my", "our", "its",
+                             "la", "le", "ma", "cette", "ta", "notre", "branch", "branche", "it", "here"}
+                or name.startswith(("-", "refs/", "origin/")) or ".." in name or name.endswith(".")
+                or any(not p or p.startswith(".") or p.endswith(".lock") for p in name.split("/"))):
+            continue
+        return hashlib.sha256(name.encode()).hexdigest()
+    return ""
 
 
 def _git_contract(value):
@@ -829,11 +1077,13 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
     destination = office_target(task)
 
-    def git_state(base=None):
+    def git_state(base=None, *, pending=False):
         from birds.harness import guard
 
         try:
             args = {"base": base} if base else {}
+            if pending:
+                args["pending"] = pending
             if base and contract:
                 args["contract"] = contract
             return project.rpc("git_receipt", args)
@@ -842,18 +1092,152 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
     initial = git_state() if commit_requested(task) else {}
     track_commit = initial.get("status") == "clean" and bool(initial.get("oid"))
+    test_goal = _test_goal(task)
+    # observe() replaces a row on every check. A previous turn's pass, even on
+    # unchanged files, is not a fresh run in response to this request.
+    prior_checks = dict(project.state.get("check_evidence") or {})
+
+    def test_gap():
+        if track_commit and project.only_git and project.state.get("last_run"):
+            return "Only Git commands have been observed. The requested tests remain unverified."
+        if test_goal == "manual":
+            # A request like "test the UI" need not involve a recognized suite.
+            return ""
+        head = project.state.get("head")
+        for key, row in (project.state.get("check_evidence") or {}).items():
+            if (head and row is not prior_checks.get(key) and row.get("head") == head
+                    and row.get("status") == "ok" and row.get("confirmed_summary") is True
+                    and (test_goal in ("test", "tests") or row["runner"] == test_goal
+                         or row["runner"].endswith(" " + test_goal))):
+                return ""
+        return ("The requested tests remain unverified. No matching passing summary "
+                "was confirmed on this revision during this turn.")
+
     docker = (len(prefix) == 4 and list(prefix[:3]) == ["docker", "exec", "-i"]
               and isinstance(prefix[3], str) and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", prefix[3]))
     if track_commit and (docker or external_limits is True):
         project.isolated_base = initial["oid"]
     new_branch = bool(re.search(r"\b(?:new branch|nouvelle branche)\b", task, re.I))
 
+    named = _named_base(task) if new_branch and track_commit else ""
+    # A legacy local host can attest the checked-out branch only. Preserve its
+    # original ancestry check when that exact branch is the requested start.
+    # No fallback for a modern branch map, an isolated run, or a detached checkout.
+    if (named and not external_limits and not prefix and "branches" not in initial and "ref" not in initial
+            and isinstance(initial.get("branch"), str) and initial["branch"]):
+        import hashlib
+
+        if named == hashlib.sha256(initial["branch"].encode()).hexdigest():
+            named = ""
+    origin = initial.get("branches", {}).get(named) if named else initial.get("oid")
+    entry = initial.get("oid") == origin
+    observed_ref = ""
+
+    def base_issue(state):
+        if not named:
+            return ""
+        if not origin:
+            return "The requested starting branch was absent at the start. Report the missing base."
+        if state.get("branches", {}).get(named) != origin:
+            return "The requested starting branch changed. Preserve history and report the discrepancy."
+        if not observed_ref or state.get("ref") != observed_ref:
+            return ("Starting revision unconfirmed. Verify a new branch at the requested "
+                    "base before editing. Never discard work or rewrite history.")
+        return ""
+
+    def note_switch(state=None):
+        nonlocal observed_ref
+        if state is None:
+            state = git_state()
+        if (state.get("status") in {"clean", "dirty"} and state.get("oid") == origin
+                and state.get("branch") and state.get("ref") and state["ref"] not in initial["branches"]
+                and state.get("branches", {}).get(named) == origin):
+            observed_ref = state["ref"]
+            # Only after observing a clean checkout of the exact existing base in
+            # the original repository. No permission is gained on an ordinary host.
+            if external_limits and state["status"] == "clean" and project.isolated_base == initial["oid"]:
+                project.isolated_base = origin
+
+    if named and origin:
+        project.note_switch = note_switch
+
+    def branch_ready(state):
+        if not new_branch:
+            return True
+        return bool(not base_issue(state) and state.get("branch") and state.get("ref")
+                    and state["ref"] not in initial.get("branches", {})
+                    and state["branch"] != initial.get("branch")
+                    and (not initial.get("branch") or state.get("branches", {}).get(initial["ref"]) == initial["oid"]))
+
+    def named_delivery():
+        # Re-read on each proposed action. Do not take a saved workspace hash
+        # as evidence of branch state. A ref can move without changing a file.
+        if not origin:
+            return base_issue(initial)
+        state = git_state(origin)
+        if state.get("status") not in {"clean", "dirty"}:
+            return "Could not confirm ancestry. Check the requested base and branch before local delivery."
+        # A checkout embedded in a script may not have produced a switch callback.
+        # A receipt for this new ref still at the original tip is sufficient.
+        if state.get("oid") == origin:
+            note_switch(state)
+        if problem := base_issue(state):
+            return problem
+        if not branch_ready(state):
+            return "Use the requested new branch. Preserve existing branches and do not rewrite history."
+        return ""
+
+    if external_limits and named:
+        project.named_delivery = named_delivery
+
+    def pending_git_change(expected):
+        # The clean initial commit must still be checked out. A stale, missing
+        # or failed receipt is not evidence that the file content changed.
+        if not origin:
+            return False
+        state = git_state(origin, pending="worktree" if not contract else False)
+        confirmed = bool(expected and state.get("head") == expected and state.get("status") == "dirty"
+                         and state.get("oid") == origin and state.get("changed") is False)
+        if (confirmed and not contract and branch_ready(state) and state.get("pending_digest") and state.get("pending_content")
+                and state.get("ref") and state.get("branch") and state["ref"] == live.get("shell_ref", state["ref"])):
+            live["shell_ref"] = state["ref"]
+            live["shell_scope"] = {expected: state["pending_digest"]}
+
+            def same_index(staged):
+                # The ordinary workspace revision deliberately omits .git. Verify its state separately.
+                current = git_state(origin, pending="staged" if staged else "worktree")
+                return branch_ready(current) and all(current.get(k) == state[k] for k in (
+                    "status", "head", "oid", "changed", "ref", "pending_digest", "pending_content"))
+
+            live["same_shell_index"] = same_index
+        return confirmed
+
+    def idle_review(expected, files):
+        # A read-only snapshot, never a grant of permission or a test receipt.
+        # Do not reuse the pending change callback: that one also sets shell_scope.
+        if not expected or not files or not origin or contract or not new_branch or len(files) > 8:
+            return False
+        import hashlib
+
+        state = git_state(origin, pending="worktree")
+        return bool(state.get("status") == "dirty" and state.get("oid") == origin
+                    and state.get("changed") is False and state.get("head") == expected
+                    and state.get("pending_content") and branch_ready(state)
+                    and state.get("pending_digest") == hashlib.sha256("\0".join(sorted(files)).encode()).hexdigest())
+
     def git_check():
-        current = git_state(initial["oid"])
+        if not origin:
+            return base_issue(initial)
+        current = git_state(origin)
         if current.get("status") not in {"clean", "dirty"}:
             return "Cannot verify the requested Git commit."
-        if current.get("oid") == initial["oid"] or current.get("changed") is not True:
-            return "No new committed change since the start of this task."
+        if problem := base_issue(current):
+            return problem
+        if current.get("oid") == origin or current.get("changed") is not True:
+            if external_limits and not branch_ready(current):
+                return ("No new committed change since the start of this task. "
+                        "Verify the requested new branch before committing. Preserve the original branch.")
+            return work_evidence.NO_LOCAL_COMMIT
         if not current.get("branch"):
             return "The Git commit is on a detached HEAD. Verify the requested branch."
         if new_branch:
@@ -890,12 +1274,14 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             payload = json.loads(prompt)
             if not payload.get("tools"):
                 payload.pop("tools", None)
+            if track_commit and external_limits and payload.get("tools"):
+                payload["parallel_tool_calls"] = False
             if effort and effort != "default":
                 payload["reasoning_effort"] = effort
             payload.update(model=model, max_tokens=self.cfg.max_tokens)
             start = time.monotonic()
             data = transport(payload, None if external_limits else max(1, deadline - start))
-            answer, reason, recovery = decode_response(data, diagnostics=True)
+            answer, reason, recovery = decode_response(data, diagnostics=True, saved_output=bool(project.pages.items))
             if verbose:
                 count = len(records)
                 activity = "1 action" if count == 1 else f"{count} actions"
@@ -906,7 +1292,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
     cfg = Config(workspace=Path.cwd(), max_tokens=max_output_tokens, audit_file=None,
                  max_result_chars=14000, runner_wall_s=300)
     # This caller is used only with a disposable sandbox. No access to Bird user tools.
-    agent = Client(SimpleNamespace(generate=transport), Messages(), cfg, confirm=lambda *_: True, extras=tools)
+    agent = Client(SimpleNamespace(generate=transport), Messages(project.pages), cfg, confirm=lambda *_: True, extras=tools)
     agent.audit = _TerminalAudit()
     if external_limits:
         # Harbor owns the wall clock and kills the sandbox at the task deadline.
@@ -923,8 +1309,19 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         # Standalone only. Keep the step, tool, token and wall limits. Additional
         # shell capacity never applies to shared VMs, web policies or Harbor.
         policy.execs = max(policy.execs, min(48, max_steps))
+    if test_goal and (test_goal != "manual" or track_commit):
+        live["test_gap"] = test_gap
     if track_commit:
         live["git_check"] = git_check
+        if external_limits:
+            # Progress is measured by real observations and repeated outcomes,
+            # not a fixed number of shell commands since the last file write.
+            # All action checks, task deadlines and accounting remain active.
+            live["repo_milestones"] = True
+            if project.isolated_base:
+                live["pending_git_change"] = pending_git_change
+                live["idle_review"] = idle_review
+    live["output_pages"] = True
     if external_limits is True:
         # Host-only capability. Never inferred from task text, tool arguments or a restored session.
         live["external_validation"] = True
@@ -934,8 +1331,24 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                                                                "delivery_checkpoints": delivery_checkpoints})
     try:
         guide = GUIDE
-        if track_commit:
-            guide += ("\nThe user requested a Git commit. Verify the starting branch. If a separate branch is "
+        if track_commit and external_limits:
+            guide += (
+                "\nYour deliverable is a Git commit. Use one tool call per step. "
+                "Check the branch and status. Find related code and a targeted existing test. "
+                "Run that test once for a baseline if feasible. Make a small complete change early. "
+                "Use project_edit with edits=[{\"old\":...,\"new\":...}] on a unique excerpt or a short script. "
+                "Compare the focused test before and after the edit. Review the diff. "
+                "If a separate branch was requested, create it before editing. Review git diff and git status. "
+                "Run git add -- PATHS on intended files only. Then run git commit -m 'short description' -- PATHS "
+                "from the project root. Do not mix it with commands or configure a personal identity. "
+                "Commit locally as soon as the change is coherent and tested, following the user's branch "
+                "and commit requirements. Check remaining edge cases against the user request. "
+                "Verify HEAD and the working tree before concluding. Never push or rewrite history."
+            )
+        elif track_commit:
+            guide += (f"\nUse at most {Config.max_calls_per_step} tool calls per turn. Invalid batches execute nothing. "
+                      "For changes, use one call and inspect its result before proceeding."
+                      "\nThe user requested a Git commit. Verify the starting branch. If a separate branch is "
                       "requested, create it before editing. Treat the first coherent, tested change as a "
                       "checkpoint. Review the diff and commit that change locally before attempting refinements, "
                       "unless the user requires one final commit. Keep improving and check that all requested "
@@ -943,15 +1356,15 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                       "inspection and group related shell checks. Reserve commands for testing, reviewing the "
                       "diff and committing only the requested files. Confirm the final commit and status. "
                       "Never add unrelated changes or push without permission.")
-            if project.isolated_base:
-                guide += (" In this isolated repository, run git add -- PATHS and git commit -m 'message' -- PATHS "
-                          "as separate commands at the root. List only the intended paths. Do not configure "
-                          "a personal identity. Check the commit result before continuing.")
             if not external_limits:
                 guide += f" You have at most {policy.execs} shell commands across {max_steps} steps."
         if history:
             guide += ("\nPrior exchanges are context only. Work on the latest request in this same workspace. "
                       "Inspect the current files. Never infer fresh permission to commit from a previous turn.")
+        if named:
+            guide += "\n" + (base_issue(initial) if not entry else (
+                "The requested starting branch matches the clean initial commit. Preserve it. "
+                "Use a separate local branch for the requested change."))
         run = loop.run([{"role": "system", "content": guide}, *history, {"role": "user", "content": task}])
         outstanding = (project.final_checks() if run.stop_reason == "answer" else
                        work_evidence.summary(project.state, project.state["head"], "en"))
@@ -962,7 +1375,13 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         if initial:
             notice = git_check() if track_commit else "Git delivery unverified. No clean starting revision."
             outstanding = " ".join(filter(None, [notice, outstanding]))
+        if not outstanding and run.stop_reason == "answer" and test_goal and (gap := test_gap()):
+            outstanding = ("Local commit confirmed. " if track_commit else "") + gap
         answer = run.answer if not outstanding else outstanding
+        if track_commit and not outstanding and run.stop_reason == "answer":
+            caution = work_evidence.contrast_note(project.state, "en")
+            if caution and caution not in answer:
+                answer = caution + "\n\n" + answer
         if conversation is not None:
             for field in ("check_evidence", "check_overflow", "script_diagnostic"):
                 if field in project.state:

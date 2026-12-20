@@ -1,3 +1,8 @@
+> **Experiment 72 · Qwen4‑35B‑A3B**
+> This branch contains the candidate used in the [registered delivery pilot](bench/campaign/random20/method72.md). The installer below still installs the stable release. Results for Bird 52 do not describe this candidate.
+>
+> To inspect this candidate locally in a separate Python 3.11+ virtual environment, run `python -m pip install '.[test]'` and `python -m pytest -q tests` from this checkout.
+
 ![Bird Harness. Run code in isolation. Review every change.](docs/banner.svg)
 
 **Bird Harness** edits and tests a copy of your code in Docker. Review each change before applying it. [Français](docs/fr.md) · [Terminal & VS Code](docs/terminal.md) · [Results](bench/campaign/random20/scores.md)
