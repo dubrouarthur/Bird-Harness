@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-VERSION = "0.1.7.dev84"
+VERSION = "0.1.7.dev85"
 DEFAULT_MODEL = "Qwen/Qwen4-35B-A3B:pearl-research"
 HF_ROUTER = "https://router.huggingface.co/v1"
 _CSI = re.compile(r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
@@ -1508,6 +1508,27 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             return "unknown"
 
 
+    announced = set()
+
+    def closeout(messages):
+        # Only the external repository path, after a requested test and a
+        # real status check. No command, tool result or task string is promoted.
+        if (not track_commit or not external_limits or not test_goal or test_goal == "manual"
+                or not messages or messages[-1].get("role") != "tool"
+                or messages[-1].get("tool_call_id", "").startswith("note_")):
+            return ""
+        key = project.state.get("head")
+        if (not key or key in announced or len(announced)>=8
+                or not work_evidence.status_ready(project.state, key)
+                or test_gap() or git_check(key)):
+            return ""
+        announced.add(key)
+        return work.harness_note(
+            "A local commit and a clean tree have been verified. A matching test passed on this "
+            "workspace revision. Compare against the user's remaining requirements. If complete, "
+            "answer now. Do not infer that other tests passed."
+        )
+
     class Client(Agent):
         single_repair = False
         provider_requests = 0
@@ -1527,6 +1548,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 payload["parallel_tool_calls"] = False
             if effort and effort != "default":
                 payload["reasoning_effort"] = effort
+            if payload.get("tools") and (note := closeout(payload.get("messages"))):
+                payload["messages"].append({"role": "user", "content": note})
             payload.update(model=model, max_tokens=self.cfg.max_tokens)
             start = time.monotonic()
             self.provider_requests += 1
@@ -1597,29 +1620,24 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                                                                "delivery_checkpoints": delivery_checkpoints})
     try:
         guide = READ_GUIDE if read_only else GUIDE
-        if track_commit:
-            guide += (
-                "\nFor a complex change, use todo_write to track the requirements and verification. "
-                "Group up to three independent project_read calls. One of the three may instead be a "
-                "project_run with only command git status --short or git diff --stat. Send other actions alone. "
-                "Read whole sections. Each command starts in the workspace or its given directory. "
-                "Reproduce the problem with a focused check before changing code when feasible. "
-                "If no existing test covers it, create a small reproducer. Run it again after your change."
-            )
         if track_commit and external_limits:
             guide += (
-                "\nYour deliverable is a Git commit. "
-                "Check the branch and status. Make a small complete change early. "
-                "Use project_edit with edits=[{\"old\":...,\"new\":...}] on a unique excerpt or a short script. "
-                "Compare the focused test before and after the edit. Review the diff. "
-                "If a separate branch was requested, create it before editing. Review git diff and git status. "
+                "\nYour deliverable is a Git commit. Follow the user's branch and scope. Check the branch "
+                "and status. Create any requested branch before editing. Group up to three independent "
+                "project_read calls. Use todo_write for complex tasks only. Send other actions alone. "
+                "Reproduce, make a small complete change early, test it and review the diff. "
                 "Run git add -- PATHS on intended files only. Then run git commit -m 'short description' -- PATHS "
-                "from the project root. Do not mix it with commands or configure a personal identity. "
-                "Commit locally as soon as the change is coherent and tested, following the user's branch "
-                "and commit requirements. Check remaining edge cases against the user request. "
-                "Verify HEAD and the working tree before concluding. Never push or rewrite history."
+                "at the root. Never push, rewrite history or configure a personal identity. "
+                "Check HEAD and clean status. A local commit alone does not establish correctness. "
+                "When the requirements have been checked, report the outcome without repeating checks on unchanged files."
             )
         elif track_commit:
+            guide += ("\nFor a complex change, use todo_write to track the requirements and verification. "
+                      "Group up to three independent project_read calls. One of the three may instead be a "
+                      "project_run with only command git status --short or git diff --stat. Send other actions alone. "
+                      "Read whole sections. Each command starts in the workspace or its given directory. "
+                      "Reproduce the problem with a focused check before changing code when feasible. "
+                      "If no existing test covers it, create a small reproducer. Run it again after your change.")
             guide += (f"\nUse at most {Config.max_calls_per_step} tool calls per turn. Invalid batches execute nothing. "
                       "For changes, use one call and inspect its result before proceeding."
                       "\nThe user requested a Git commit. Verify the starting branch. If a separate branch is "

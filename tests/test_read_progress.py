@@ -152,3 +152,15 @@ def test_control_loop_in_current_turn(tmp_path, monkeypatch, only_read):
     else:
         assert "Repeated inspection with no new lines" in notes[-1]
         assert "Repeated inspection" not in str(requests[4])
+
+
+def test_clean_status_never_substitutes_for_the_verifier():
+    state = {"head":"v", "last_run":{"head":"v","command":"git status --short","complete":True,"ok":True,"exit":0}}
+    assert rules.status_ready(state, "v")
+    assert not rules.current_test(state, "v")
+    assert not rules.status_ready(state, "other")
+    for patch in ({"unverified":True}, {"exit":False}, {"exit":1}, {"command":"git status; true"},
+                  {"directory":"other"}, {"complete":False}, {"changed_during_run":True}):
+        assert not rules.status_ready({**state,"last_run":{**state["last_run"],**patch}}, "v")
+    state["check_evidence"]={"command":{"head":"v","status":"failed"}}
+    assert not rules.status_ready(state, "v")

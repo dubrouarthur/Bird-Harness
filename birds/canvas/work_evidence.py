@@ -2262,3 +2262,15 @@ class ReadProgress:
                 if lang == "fr" else
                 "Repeated inspection with no new lines. For a question, answer from the evidence if sufficient. "
                 "For a requested change, reproduce the issue or edit and test. Isolate any missing fact.")
+
+
+def status_ready(project, head):
+    """Eligible observation only. The caller must attest Git and requested tests independently."""
+    receipt = project.get("last_run") or {}
+    return bool(head and project.get("head") == head and head == receipt.get("head")
+                and receipt.get("command") in ("git status", "git status --short", "git status --porcelain")
+                and receipt.get("directory") in ("", ".", None)
+                and receipt.get("ok") is True and type(receipt.get("exit")) is int and receipt["exit"] == 0
+                and receipt.get("complete") is True
+                and not any(receipt.get(k) for k in ("timed_out", "unverified", "background", "changed_during_run", "error"))
+                and not project.get("check_overflow") and not pending(project, head))
