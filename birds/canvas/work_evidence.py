@@ -1293,6 +1293,33 @@ def _build_hint(project, mem, generation, cmd, last):
             "then check the affected suite. Respect the user's scope and test restrictions.")
 
 
+def _example_hint(project, mem, generation, cmd, last):
+    """Repeated demonstrations are useful hypotheses, never verification."""
+    head = project.get("head")
+    if (mem.get("example_test_hint") or not project.get("check_evidence")
+            or not project.get("made") or project["made"][-1] != head
+            or any(last.get(k) for k in ("capture_incomplete", "truncated", "clipped", "omitted"))
+            or current_test(project, head)):
+        return ""
+    body = _scoped_suite(cmd)
+    if not re.match(r"^(?:go run |cargo run(?: |$)|dotnet run(?: |$)|python3? -c |node -e )", body):
+        return ""
+    # No command or argument retention. This signal can only request review.
+    previous = mem.get("example_probe") or {}
+    if previous.get("generation") == generation:
+        return ""
+    key = [head, len(project["check_evidence"])]
+    count = previous.get("count", 0) + 1 if previous.get("key") == key else 1
+    mem["example_probe"] = {"key": key, "generation": generation, "count": count}
+    if count < 4:
+        return ""
+    mem["example_test_hint"] = 1
+    return ("Several manual examples since the last change. Compare the observed behavior with the "
+            "request, including an edge case and an interaction between options. If permitted, turn "
+            "those examples into repeatable assertions using the project's test framework. Rerun the "
+            "affected tests directly, then the relevant suite. Keep all earlier failures visible.")
+
+
 def first_check_hint(project, mem, generation, action):
     """Explain a missing observation once. No shell text, replay or change to verification."""
     head = project.get("head")
@@ -1318,6 +1345,8 @@ def first_check_hint(project, mem, generation, action):
                 or any(last.get(k) for k in ("error", "unverified", "background", "timed_out",
                                                "changed_during_run", "empty_suite", "suite_issue"))):
             return ""
+        if hint := _example_hint(project, mem, generation, cmd, last):
+            return hint
         if hint := _build_hint(project, mem, generation, cmd, last):
             return hint
         cd = _CD_SUITE.match(cmd)
@@ -1414,6 +1443,7 @@ def repo_transition(project, mem):
     prior = mem.get("repo_transitions", {}).get(phase, [])
     if head in prior or len(prior) >= 2:
         return ""
+    mem["last_repo_transition"] = phase
     mem.setdefault("repo_transitions", {})[phase] = [*prior, head]
     return note
 

@@ -1998,6 +1998,7 @@ class Loop:
                 "after_commit_review",
                 "first_check_prompt",
                 "build_test_hint",
+                "example_test_hint",
                 "read_schema_retry",
                 "piped_check_prompt",
                 "scope_check_prompt",
@@ -2481,7 +2482,11 @@ class Loop:
                             if notice == work_evidence.NO_LOCAL_COMMIT:
                                 guidance = work_evidence.git_progress(notice, note)
                             elif notice:
-                                guidance = notice
+                                # Keep independent repair guidance when Git needs attention,
+                                # without advising a commit from an unverified base.
+                                phase = mem.get("last_repo_transition")
+                                guidance = (work_evidence.git_progress(notice, note)
+                                            if phase in ("stale", "repair") else notice)
                             elif work_evidence.current_test(self.project, self.project.get("head")):
                                 if mem.get("acknowledged_commit") != self.project.get("head"):
                                     mem["acknowledged_commit"] = self.project.get("head")
