@@ -110,8 +110,8 @@ class Chart(TestCase):
         with self.assertRaisesRegex(ValueError, "test population"):
             c.render(True, pilots)
 
-    def test_three_to_six_versions_keep_distinct_task_columns(self):
-        for versions in ((117, 120), (117, 118, 120), (117, 118, 119, 120), (117, 118, 119, 120, 124)):
+    def test_three_to_seven_versions_keep_distinct_task_columns(self):
+        for versions in ((117, 120), (117, 118, 120), (117, 118, 119, 120), (117, 118, 119, 120, 124), (117, 118, 119, 120, 124, 126)):
             pilots = {v: self.base for v in versions}
             ids, arms = c.paired(pilots)
             self.assertEqual(len(ids), 11)
@@ -122,7 +122,7 @@ class Chart(TestCase):
                 self.assertEqual(len(boxes), len(ids) * len(arms))
                 row = [(int(r.get("x")), int(r.get("width"))) for r in boxes[:len(arms)]]
                 self.assertTrue(all(x+w < right for (x,w), (right,_) in zip(row, row[1:])))
-                self.assertTrue(all(220 <= x and w >= 84 and x+w <= (770 if len(arms) == 6 else 735) for x,w in row))
+                self.assertTrue(all(220 <= x and w >= 84 and x+w <= (862 if len(arms) == 7 else 770 if len(arms) == 6 else 735) for x,w in row))
 
     def test_h124_keeps_prior_comparison_until_a_shared_verdict(self):
         pilots = {v: {i: self.base[i] for i in (15, 19)} for v in (117, 118, 119, 120)}

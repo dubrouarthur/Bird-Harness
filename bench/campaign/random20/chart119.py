@@ -6,7 +6,7 @@ if __package__:
 else:
     import paired88 as p
 
-COLORS = {86: "#506882", 117: "#235BAB", 118: "#006958", 119: "#743C96", 120: "#984418", 124: "#A01952"}
+COLORS = {86: "#506882", 117: "#235BAB", 118: "#006958", 119: "#743C96", 120: "#984418", 124: "#A01952", 126: "#005E80"}
 LABELS = {
     3: "Boa", 4: "Koota", 7: "Bandit", 9: "Clack", 10: "sqlite-utils",
     12: "eicrud", 14: "kgateway", 15: "FastAPI", 17: "python-statemachine",
@@ -64,13 +64,15 @@ def render(en, pilots=None):
     offset = 37 * (len(arms) - 3)
     # Leave room for the longest task name and the French controls heading.
     # Six versions use narrower gutters without shrinking the text.
-    if len(arms) == 6:
-        center, step, half = 498, 92, 42
+    extra = max(0, len(arms) - 6) * 92
+    right = 920 + extra
+    if len(arms) >= 6:
+        center, step, half = 498 + extra // 2, 92, 42
     else:
         center, step = 484, min(157, 506 // len(arms))
         half = min(55, (step - 14) // 2)
     columns = [center + (2 * i + 1 - len(arms)) * step // 2 for i in range(len(arms))]
-    w, h = 948, 350 + offset + 35 * n + 21 * (3 in ids)
+    w, h = 948 + extra, 350 + offset + 35 * n + 21 * (3 in ids)
     title = tr("DeepSWE 1.1 · Matched local results", "DeepSWE 1.1 · Résultats locaux appariés")
     desc = tr("Same tasks, one first attempt per version. Only a complete solution earns a point.",
               "Mêmes tâches, un premier essai par version. Seule une solution complète donne un point.")
@@ -87,13 +89,13 @@ def render(en, pilots=None):
                    f'font-weight="{700 if bold else 400}" fill="{color}">{escape(str(value))}</text>')
 
     text(26, 37, title, 23, bold=True)
-    text(920, 36, "Qwen4-35B-A3B · high", 17, grey, anchor="end")
+    text(right, 36, "Qwen4-35B-A3B · high", 17, grey, anchor="end")
     text(26, 66, tr(f"{n}/108 tasks · first attempts · best of 25 public controls on these tasks {max(refs)}/{n}",
                     f"{n}/108 tâches · premiers essais · meilleur des 25 témoins publics sur ces tâches {max(refs)}/{n}"), 16, grey)
     text(26, 101, "Bird", 15, grey, True)
     text(134, 101, tr("Tasks solved", "Tâches résolues"), 15, grey, True)
     for x, label in ((595, tr("Local rank", "Rang local")), (722, tr("Calls", "Appels")),
-                     (920, tr("Inference USD", "Inférence USD"))):
+                     (right, tr("Inference USD", "Inférence USD"))):
         text(x, 101, label, 15, grey, True, "end")
     for row, v in enumerate(arms):
         color = COLORS[v]
@@ -109,13 +111,13 @@ def render(en, pilots=None):
         text(450, y, f"{wins}/{n}", 18, color, True, "end")
         text(595, y, f"{'=' if wins in refs else ''}{rank}/26", 17, anchor="end")
         text(722, y, sum(r["calls"] for r in runs), 17, anchor="end")
-        text(920, y, f"{cost:.4f}".replace(".", "." if en else ","), 17, anchor="end")
+        text(right, y, f"{cost:.4f}".replace(".", "." if en else ","), 17, anchor="end")
 
-    svg.append(f'<path d="M26 {225+offset}H922" stroke="#C0CDDA"/>')
+    svg.append(f'<path d="M26 {225+offset}H{right+2}" stroke="#C0CDDA"/>')
     text(26, 251+offset, tr("Task", "Tâche"), 15, grey, True)
     for x, v in zip(columns, arms, strict=True):
         text(x, 251+offset, f"H{v}", 15, grey, True, "middle")
-    text(920, 251+offset, tr("Public passes", "Témoins en réussite"), 15, grey, True, "end")
+    text(right, 251+offset, tr("Public passes", "Témoins en réussite"), 15, grey, True, "end")
     for j, i in enumerate(ids):
         y = 281 + offset + j * 35
         text(26, y, LABELS[i], 16, bold=True)
@@ -125,7 +127,7 @@ def render(en, pilots=None):
                        f'fill="{"#D6F1E9" if win else "#E7ECF2"}"/>')
             text(x, y, tr("Solved", "Résolue") if win else tr("Failed", "Échec"),
                  15, teal if win else grey, bool(win), "middle")
-        text(920, y, f"{sum(row[i] for row in p.REFERENCE.values())}/25", anchor="end")
+        text(right, y, f"{sum(row[i] for row in p.REFERENCE.values())}/25", anchor="end")
 
     y = 307 + offset + n * 35
     text(26, y, tr("Each Bird version vs. 25 controls · = denotes a tie · no official rank",

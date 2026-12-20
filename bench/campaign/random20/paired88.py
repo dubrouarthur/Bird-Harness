@@ -126,6 +126,7 @@ PILOTS = {
     119: "afb246f8f5c07801cd3d7697d2a7079b1fe1395e",
     120: "0d9c53b8ca40648e802adb2fe405e78b411ef922",
     124: "e44525e166771130e62de7dfcccda4d399b77aaf",
+    126: "65e760b2d16ba9690f69ea2176034367af066861",
 }
 RECENT = tuple(v for v in PILOTS if v >= 114)
 
@@ -261,16 +262,11 @@ def recent_grades(en, path):
              tr("| Version | Graded | Coverage | Solved | Local rank | Best public | Calls | Model USD |",
                 "| Version | Notées | Couverture | Résolues | Rang local | Meilleur public | Appels | Modèle USD |"),
              "|---|---:|---:|---:|---:|---:|---:|---:|"]
-    latest = "https://github.com/dubrouarthur/Bird-Harness/blob/" + PILOTS[124] + "/docs/experiment-124.md"
-    lines[2:2] = [tr(f"[H124 experiment]({latest}) · 20 tasks selected across both suites. Only graded tasks enter the tables.",
-                     f"[Expérience H124]({latest}) · 20 tâches tirées sur les deux bancs. Seuls les verdicts reçus entrent dans les scores."), ""]
-    proof = f"{path}/audit124.md"
-    recovery = "https://github.com/dubrouarthur/Bird-Harness/blob/39e56baf1facf00ed24cc1bc8dd6c7908198ad65/docs/experiment-121.md"
-    early = "https://github.com/dubrouarthur/Bird-Harness/blob/f60280d9a769ddd62b2e42402854c49a7546a259/docs/experiment-122.md"
-    lines[2:2] = [tr(f"[Bird vs. 12 harnesses · 720 public trajectories]({path}/study121.md) · "
-                     f"[Paired data]({path}/pairs121.md) · [H121 local tests]({recovery}) · [H122 experiment]({early}) · [H123 scope issue]({proof})",
-                     f"[Bird face à 12 harnais · 720 trajectoires publiques]({path}/study121.md) · "
-                     f"[Mesures appariées]({path}/pairs121.md) · [Tests locaux H121]({recovery}) · [Expérience H122]({early}) · [Défaut de portée H123]({proof})"), ""]
+    lines[2:2] = [tr(
+        f"[H126 vs. H124]({path}/audit126.md) · [720 public trajectories]({path}/study121.md) · "
+        f"[Test scope]({path}/audit124.md) · [Paired data]({path}/pairs121.md)",
+        f"[H126 et H124]({path}/audit126.md) · [720 trajectoires publiques]({path}/study121.md) · "
+        f"[Portée des tests]({path}/audit124.md) · [Mesures appariées]({path}/pairs121.md)"), ""]
     headers = lines[-2:]
     for suite in ("deep-swe", "terminal-bench-2.1"):
         first = sorted(i for i, t in PLAN.items() if t["benchmark"] == suite and t["attempt"] == "1")
@@ -278,8 +274,8 @@ def recent_grades(en, path):
             if not any(i in data.get(v, {}) for i in first for v in RECENT):
                 continue
             lines += ["", tr("### Terminal-Bench 2.1 · Experimental results", "### Terminal-Bench 2.1 · Résultats expérimentaux"),
-                      "", tr("Internet enabled. First attempts with verifier results on the fixed draw of 9/87 tasks.",
-                             "Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches sur 87."), "", *headers]
+                      "", tr("Internet enabled. First attempts with verifier results on the fixed draw of 9/87 tasks. Provisional local ranks use only the tasks graded in that row. A tie on a single task gives no overall ranking.",
+                             "Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches sur 87. Le rang local provisoire porte sur les tâches notées de la ligne. Une égalité sur une seule tâche ne donne aucun classement général."), "", *headers]
         for v in RECENT:
             ids = [i for i in first if i in data.get(v, {})]
             if not ids:
