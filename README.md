@@ -1,7 +1,8 @@
-> **Experiment 81 · Qwen4‑35B‑A3B**
-> This candidate indexes long searches, checks test receipts and shortens repeated inspection history. [Current results on main](https://github.com/dubrouarthur/Bird-Harness/blob/main/README.md) include separate experiments. No full task score for 81. The installer uses the stable version.
+> **Bird 82 · Experimental read fallback**
 >
-> To inspect this candidate locally in a separate Python 3.11+ virtual environment, run `python -m pip install '.[test]'` and `python -m pytest -q tests` from this checkout.
+> Bird now starts a batch of independent reads only once all readers are available. If a reader cannot start, Bird handles the batch in order. With forced thread failures, six scenarios fail on 81 and pass on 82. The four controls pass on both builds. The standalone suite ran 2,947 tests successfully with 14 skipped on a fresh CPU host. No end-to-end resolution score has been measured for 82.
+>
+> To test this branch in a fresh Python 3.11+ environment, run `python -m pip install '.[test]'` then `python -m pytest -q tests/test_queued_read_fallback.py`. The usual installer below still installs the stable version. [Latest measured comparison](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/random20/sessions81.md).
 
 ![Bird Harness. Run code in isolation. Review every change.](docs/banner.svg)
 
@@ -19,6 +20,15 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
+
+### Bird 79 · partial results
+
+| Benchmark | Graded | Bird 79 | Local rank | Tasks with 3 verdicts |
+|---|---:|---:|---:|---:|
+| Terminal-Bench 2.1 | 5/27 | 3/5 | 4/26 · 9 tied | 0/87 |
+| DeepSWE 1.1 | 5/33 | 0/5 | 25/26 · 2 tied | 0/108 |
+
+[10/60 scored attempts](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/random20/sessions81.md) · 52 and 79 each solved 3/10. Model calls rose from 567 to 1,847. Three incidents excluded. No official rank. Bird 81 is experimental.
 
 ### Bird 52 · random evaluation
 
@@ -46,6 +56,10 @@ Same task and attempt number with two grades. Cost includes failed trials. Hosti
 On the 16 tasks with all three grades for both versions, the two-suite mean for Bird 35 → 52 is 28.04 % · 26/26 → 19.05 % · 26/26. Best reference on these tasks · DeepSeek Harness 67.99 %. Incomplete tasks are excluded from this diagnostic only.
 
 [Three wins out of three](bench/campaign/random20/scores.md#regularite) · Bird 35 → 52 · 14.29 % → 7.14 %. Mean score change -8.99 pp, paired 95% interval [-20.90, +2.38] pp.
+
+[DeepSWE sampling](bench/campaign/rotation/difficulty.md) · Bird 52 solved 0/31 scored attempts, with two infrastructure gaps. The Hub's 25 harnesses average 52.97% on those 11 tasks and 51.99% on all 108. [Eight harnesses, 264 public traces](bench/campaign/random20/sessions76.md) · [Offline 77 → 78](bench/campaign/random20/sessions78.md) · 123 → 10 simulated requests on a repeated search. [Offline 78 → 79](bench/campaign/random20/sessions79.md) · 27.26% fewer estimated input tokens over 12 scripted paths. No new Qwen score.
+
+[Experiments 72 and 73](bench/campaign/random20/sessions73.md) · Qwen passed three synthetic Git checks in 42 calls. In scripted sessions, Bird 73 recognized 5/5 positive reports, up from 0/5. No new leaderboard score.
 
 [Equal weight per task](bench/campaign/random20/method72.md) · Terminal 40.74 % across 9 tasks, DeepSWE 0% across 11. Descriptive macro 20.37 % with missing trials. Bird 52 scored 19.05% on the 16 complete matched tasks. No official rank. Prototype 72 is evaluated separately.
 
