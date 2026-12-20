@@ -14,6 +14,9 @@ import re
 import shlex
 
 MAX_CHECKS = 12
+# A long, isolated repository session can observe additional scopes. The
+# extra slots are metadata only. They cannot acquire command replay authority.
+REPOSITORY_CHECKS = 128
 # Recognition is deliberately wider than automatic replay. Store no output,
 # command arguments or path for commands outside the small replay grammar.
 _SUITE = re.compile(
@@ -613,7 +616,8 @@ def red_baseline_prompt(project, mem, lang):
     return ""
 
 
-def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
+def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
+            long_repository: bool = False) -> None:
     """Record only a matching receipt. A lost result revokes an earlier pass."""
     cmd, cwd = str(args.get("command") or "").strip(), args.get("directory") or ""
     if (args.get("background") or receipt.get("background") or not cmd or receipt.get("command") != cmd
@@ -649,14 +653,16 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
     if _DISCOVERY.search(suite):
         return
     checks = project.setdefault("check_evidence", {})
-    if key not in checks and len(checks) >= MAX_CHECKS:
+    limit = REPOSITORY_CHECKS if long_repository is True else MAX_CHECKS
+    if key not in checks and len(checks) >= limit:
         # Never evict outstanding failures, nor silently attest to a larger set.
         project["check_overflow"] = True
         return
     row = {"runner": " ".join(match["runner"].split())[:40], "head": receipt.get("head"), "status": "unknown"}
     # Once a check changed the tree, even a later explicit read-only pass
     # cannot authorize executing it automatically after another edit.
-    if receipt.get("changed_during_run") or checks.get(key, {}).get("no_replay"):
+    if (receipt.get("changed_during_run") or checks.get(key, {}).get("no_replay")
+            or (key not in checks and len(checks) >= MAX_CHECKS)):
         row["no_replay"] = True
     # Track only matching, positive suite evidence from before the first
     # change. Keep no test output or file names. An ambiguous retry never

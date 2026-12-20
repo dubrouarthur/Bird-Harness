@@ -1991,6 +1991,13 @@ class Loop:
                     run.report["work"][counter] = mem[counter]
             if self.project.get("check_evidence"):
                 head = self.project.get("head")
+                rows = self.project["check_evidence"].values()
+                run.report["work"].update(
+                    tracked_checks=len(rows),
+                    check_overflow=int(bool(self.project.get("check_overflow"))),
+                    stale_checks=sum(r.get("head") != head for r in rows),
+                    failed_here=sum(r.get("head") == head and r.get("status") == "failed" for r in rows),
+                )
                 run.report["work"]["open_checks"] = len(work_evidence.pending(self.project, head)) + int(
                     bool(self.project.get("check_overflow"))
                 )
@@ -3766,7 +3773,10 @@ class Loop:
                         step.error or step.flags or (not result.startswith(guard.wrap_untrusted("", run.lang)))
                     ):
                         observed["unverified"] = True
-                    work_evidence.observe(self.project, args, observed, measured_result)
+                    work_evidence.observe(
+                        self.project, args, observed, measured_result,
+                        long_repository=self.live.get("retain_repository_context") is True,
+                    )
                     if (
                         tool.origin == "project"
                         and (not step.error)
