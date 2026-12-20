@@ -29,7 +29,7 @@ def compare():
     arms = {**p.group(p.read())[0], **p.experiments()}
     rows = [r for data in arms.values() for r in data.values() if r["benchmark"] == "deep-swe"]
     reference = [r for r in rows if r["v"] <= 102]
-    trials = [r for r in rows if r["v"] in (105, 106, 107) and r["slot"] in (17, 19)]
+    trials = [r for r in rows if r["v"] in (105, 106, 107, 108) and r["slot"] in (17, 19)]
     return stats(reference), sorted(trials, key=lambda x: (x['slot'], x['v']))
 
 

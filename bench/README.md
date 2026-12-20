@@ -3,6 +3,14 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
 
+### Bird 107 · DeepSWE first attempts
+
+The same 11 tasks as Bird 86. Only independent verdicts count. The detailed log identifies each separate attempt. Do not extrapolate a subset to the leaderboard.
+
+| Graded | Coverage | Bird 107 | Bird 86 | Best of 25 | Tied with Bird 107 | Pending |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1/11 | 1/108 · 0.9% | 1/1 | 0/1 | 1/1 | 21/25 | 10 |
+
 ## Qwen4-35B-A3B · First attempt on all 20 sampled tasks
 
 20/195 tasks (10.26%) · 20/585 attempts (3.42%) per version shown. Local comparison with 25 public controls. The macro score gives equal weight to the two suites. Different providers. No official rank.
@@ -33,7 +41,7 @@ Each version faces 25 public harnesses on the same trials. = indicates a tie. 11
 
 ![Paired scores and DeepSWE history](campaign/random20/paired88.svg)
 
-[Go graph export](campaign/random20/go102.svg) · New tests passed · Bird 99 0/20 · Bird 100 19/20 · Bird 101 0/20 · Bird 102 17/20 · Bird 105 19/20 · Bird 106 19/20. Fully solved attempts 0/6.
+[Go graph export](campaign/random20/go102.svg) · New tests passed · Bird 99 0/20 · Bird 100 19/20 · Bird 101 0/20 · Bird 102 17/20 · Bird 105 19/20 · Bird 106 19/20 · Bird 107 20/20. Fully solved attempts 1/7.
 
 ### Exploratory runs
 
@@ -59,6 +67,7 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 102](https://github.com/dubrouarthur/Bird-Harness/tree/bfc9a958e6172aeb90321c9d9ff4611dc4b8992f) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 108 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 105](https://github.com/dubrouarthur/Bird-Harness/tree/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 357 | 0/2 | 1080 | =24/26 | 100.0% |
 | [Bird 106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 415 | 0/2 | 1080 | =24/26 | 100.0% |
+| [Bird 107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | DeepSWE 1.1 | 1/108 · 0.9% | 1/1 · 100.0% | 271 | 0/1 | 958 | =1/26 | 100.0% |
 
 ### DeepSWE · Three common tasks
 

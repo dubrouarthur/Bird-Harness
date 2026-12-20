@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="950" height="810" viewBox="0 0 950 810" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="846" viewBox="0 0 950 846" role="img">
 <title>Export du graphe Go · appels modèle et tests détectés au premier essai</title>
-<rect width="950" height="810" rx="14" fill="#F6F8FD"/>
+<rect width="950" height="846" rx="14" fill="#F6F8FD"/>
 <g fill="#17283B" font-family="system-ui, sans-serif">
 <text x="28" y="38" text-anchor="start" font-size="25" font-weight="720" fill="#17283B">DeepSWE  ·  Export du graphe Go</text>
 <text x="28" y="67" text-anchor="start" font-size="16" font-weight="450" fill="#17283B">Qwen4-35B-A3B  /  Effort élevé  /  Un essai par version  /  Comparaison locale</text>
@@ -51,70 +51,77 @@
 <text x="638" y="322" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">74</text>
 <text x="741" y="322" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">68</text>
 <text x="824" y="322" text-anchor="start" font-size="15" font-weight="650" fill="#932A15">Échec</text>
-<text x="28" y="356" text-anchor="start" font-size="14" font-weight="650" fill="#475D78">Harnais publics  ·  sélection sur les résultats des 108 tâches</text>
-<text x="28" y="391" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">DeepSeek Harness</text>
-<rect x="230" y="380" width="280" height="10" rx="4" fill="#DFE5F1"/>
-<rect x="230" y="380" width="94.58" height="10" rx="4" fill="#697F98"/>
-<text x="563" y="391" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">101</text>
-<text x="638" y="391" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">8</text>
-<text x="741" y="391" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">3</text>
-<text x="824" y="391" text-anchor="start" font-size="15" font-weight="650" fill="#11604B">Réussi</text>
-<text x="28" y="427" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">Claude Code</text>
+<text x="28" y="358" text-anchor="start" font-size="16" font-weight="650" fill="#17283B">Bird 107</text>
+<rect x="230" y="347" width="280" height="10" rx="4" fill="#DFE5F1"/>
+<rect x="230" y="347" width="253.78" height="10" rx="4" fill="#195CCD"/>
+<text x="563" y="358" text-anchor="end" font-size="16" font-weight="600" fill="#195CCD">271</text>
+<text x="638" y="358" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">77</text>
+<text x="741" y="358" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">71</text>
+<text x="824" y="358" text-anchor="start" font-size="15" font-weight="650" fill="#11604B">Réussi</text>
+<text x="28" y="392" text-anchor="start" font-size="14" font-weight="650" fill="#475D78">Harnais publics  ·  sélection sur les résultats des 108 tâches</text>
+<text x="28" y="427" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">DeepSeek Harness</text>
 <rect x="230" y="416" width="280" height="10" rx="4" fill="#DFE5F1"/>
-<rect x="230" y="416" width="61.81" height="10" rx="4" fill="#697F98"/>
-<text x="563" y="427" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">66</text>
-<text x="638" y="427" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">7</text>
-<text x="741" y="427" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">4</text>
+<rect x="230" y="416" width="94.58" height="10" rx="4" fill="#697F98"/>
+<text x="563" y="427" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">101</text>
+<text x="638" y="427" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">8</text>
+<text x="741" y="427" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">3</text>
 <text x="824" y="427" text-anchor="start" font-size="15" font-weight="650" fill="#11604B">Réussi</text>
-<text x="28" y="463" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">Grok Build</text>
+<text x="28" y="463" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">Claude Code</text>
 <rect x="230" y="452" width="280" height="10" rx="4" fill="#DFE5F1"/>
-<rect x="230" y="452" width="136.72" height="10" rx="4" fill="#697F98"/>
-<text x="563" y="463" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">146</text>
-<text x="638" y="463" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">6</text>
+<rect x="230" y="452" width="61.81" height="10" rx="4" fill="#697F98"/>
+<text x="563" y="463" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">66</text>
+<text x="638" y="463" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">7</text>
 <text x="741" y="463" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">4</text>
 <text x="824" y="463" text-anchor="start" font-size="15" font-weight="650" fill="#11604B">Réussi</text>
-<text x="28" y="499" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">OpenClaw</text>
+<text x="28" y="499" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">Grok Build</text>
 <rect x="230" y="488" width="280" height="10" rx="4" fill="#DFE5F1"/>
-<rect x="230" y="488" width="62.74" height="10" rx="4" fill="#697F98"/>
-<text x="563" y="499" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">67</text>
+<rect x="230" y="488" width="136.72" height="10" rx="4" fill="#697F98"/>
+<text x="563" y="499" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">146</text>
 <text x="638" y="499" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">6</text>
 <text x="741" y="499" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">4</text>
 <text x="824" y="499" text-anchor="start" font-size="15" font-weight="650" fill="#11604B">Réussi</text>
-<text x="28" y="535" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">OpenHands SDK</text>
+<text x="28" y="535" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">OpenClaw</text>
 <rect x="230" y="524" width="280" height="10" rx="4" fill="#DFE5F1"/>
-<rect x="230" y="524" width="74.92" height="10" rx="4" fill="#697F98"/>
-<text x="563" y="535" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">80</text>
-<text x="638" y="535" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">9</text>
-<text x="741" y="535" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">7</text>
+<rect x="230" y="524" width="62.74" height="10" rx="4" fill="#697F98"/>
+<text x="563" y="535" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">67</text>
+<text x="638" y="535" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">6</text>
+<text x="741" y="535" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">4</text>
 <text x="824" y="535" text-anchor="start" font-size="15" font-weight="650" fill="#11604B">Réussi</text>
-<text x="28" y="571" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">Qwen Code</text>
+<text x="28" y="571" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">OpenHands SDK</text>
 <rect x="230" y="560" width="280" height="10" rx="4" fill="#DFE5F1"/>
-<rect x="230" y="560" width="65.55" height="10" rx="4" fill="#697F98"/>
-<text x="563" y="571" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">70</text>
-<text x="638" y="571" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">5</text>
-<text x="741" y="571" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">3</text>
+<rect x="230" y="560" width="74.92" height="10" rx="4" fill="#697F98"/>
+<text x="563" y="571" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">80</text>
+<text x="638" y="571" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">9</text>
+<text x="741" y="571" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">7</text>
 <text x="824" y="571" text-anchor="start" font-size="15" font-weight="650" fill="#11604B">Réussi</text>
-<text x="28" y="607" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">ZCode</text>
+<text x="28" y="607" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">Qwen Code</text>
 <rect x="230" y="596" width="280" height="10" rx="4" fill="#DFE5F1"/>
-<rect x="230" y="596" width="131.10" height="10" rx="4" fill="#697F98"/>
-<text x="563" y="607" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">140</text>
-<text x="638" y="607" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">14</text>
-<text x="741" y="607" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">4</text>
+<rect x="230" y="596" width="65.55" height="10" rx="4" fill="#697F98"/>
+<text x="563" y="607" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">70</text>
+<text x="638" y="607" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">5</text>
+<text x="741" y="607" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">3</text>
 <text x="824" y="607" text-anchor="start" font-size="15" font-weight="650" fill="#11604B">Réussi</text>
-<text x="28" y="643" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">Hermes</text>
+<text x="28" y="643" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">ZCode</text>
 <rect x="230" y="632" width="280" height="10" rx="4" fill="#DFE5F1"/>
-<rect x="230" y="632" width="85.22" height="10" rx="4" fill="#697F98"/>
-<text x="563" y="643" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">91</text>
-<text x="638" y="643" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">6</text>
+<rect x="230" y="632" width="131.10" height="10" rx="4" fill="#697F98"/>
+<text x="563" y="643" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">140</text>
+<text x="638" y="643" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">14</text>
 <text x="741" y="643" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">4</text>
 <text x="824" y="643" text-anchor="start" font-size="15" font-weight="650" fill="#11604B">Réussi</text>
-<text x="28" y="679" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">mini-swe-agent</text>
+<text x="28" y="679" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">Hermes</text>
 <rect x="230" y="668" width="280" height="10" rx="4" fill="#DFE5F1"/>
-<rect x="230" y="668" width="63.68" height="10" rx="4" fill="#697F98"/>
-<text x="563" y="679" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">68</text>
-<text x="638" y="679" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">7</text>
+<rect x="230" y="668" width="85.22" height="10" rx="4" fill="#697F98"/>
+<text x="563" y="679" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">91</text>
+<text x="638" y="679" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">6</text>
 <text x="741" y="679" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">4</text>
 <text x="824" y="679" text-anchor="start" font-size="15" font-weight="650" fill="#11604B">Réussi</text>
-<text x="28" y="764" text-anchor="start" font-size="14" font-weight="450" fill="#41556A">Commandes détectées dans les traces. Une commande peut contenir plusieurs instructions.</text>
-<text x="28" y="788" text-anchor="start" font-size="14" font-weight="450" fill="#41556A">Le verdict vient du vérificateur indépendant. Bird et le Hub utilisent des fournisseurs différents.</text>
+<text x="28" y="715" text-anchor="start" font-size="16" font-weight="460" fill="#17283B">mini-swe-agent</text>
+<rect x="230" y="704" width="280" height="10" rx="4" fill="#DFE5F1"/>
+<rect x="230" y="704" width="63.68" height="10" rx="4" fill="#697F98"/>
+<text x="563" y="715" text-anchor="end" font-size="16" font-weight="600" fill="#697F98">68</text>
+<text x="638" y="715" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">7</text>
+<text x="741" y="715" text-anchor="middle" font-size="16" font-weight="500" fill="#17283B">4</text>
+<text x="824" y="715" text-anchor="start" font-size="15" font-weight="650" fill="#11604B">Réussi</text>
+<text x="28" y="800" text-anchor="start" font-size="14" font-weight="450" fill="#41556A">Commandes détectées dans les traces. Une commande peut contenir plusieurs instructions.</text>
+<text x="28" y="824" text-anchor="start" font-size="14" font-weight="450" fill="#41556A">Le verdict vient du vérificateur indépendant. Bird et le Hub utilisent des fournisseurs différents.</text>
 </g></svg>

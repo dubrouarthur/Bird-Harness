@@ -55,3 +55,25 @@ class Diagnosis(unittest.TestCase):
         self.assertEqual((len(same), len(other)), (542, 223))
         self.assertEqual([sum(r[k] == "admitted" for r in same) for k in ("literal", "relative")], [17, 541])
         self.assertFalse(any(r["relative"] == "admitted" for r in other))
+
+    def test_graph_first_independent_success(self):
+        row = d.p.experiments()[107][19]
+        self.assertEqual((row["reward"], row["patch"], row["dirty"]), (1, 32788, False))
+        self.assertEqual((row["f2p_passed"],row["f2p_total"]), (20, 20))
+        self.assertEqual((row["p2p_passed"],row["p2p_total"]), (17, 17))
+        self.assertEqual((row["counters"]["stale_checks"], row["open_issue"]), (39, True))
+
+    def test_cycles_panel(self):
+        from statistics import median
+        rows = d.p.pinned("cycles109.csv", "998aa43d65d17c3760085a7d8477caa5c99f4e2e2a5782524de2d18c78f86d15")
+        self.assertEqual(len(rows), len({r["sha256"] for r in rows}))
+        self.assertEqual({r["sha256"] for r in rows}, {r["sha256"] for r in d.phases.read()})
+        for result, n, long_runs in (("pass", 176, 21), ("fail", 121, 14)):
+            group = [r for r in rows if r["verdict"] == result]
+            self.assertEqual(len(group), n)
+            self.assertEqual(sum(int(r["longest_between_edits"]) >= 8 for r in group), long_runs)
+        go = [r for r in rows if r["slot"] == "19" and r["verdict"] == "pass"]
+        self.assertEqual(len(go), 25)
+        self.assertTrue(all(int(r["go_no_run_selector"]) for r in go))
+        sizes = [int(r["longest_between_edits"]) for r in go]
+        self.assertEqual((median(sizes),max(sizes)), (3,7))

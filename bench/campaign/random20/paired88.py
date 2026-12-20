@@ -113,6 +113,7 @@ PILOTS = {
     102: "bfc9a958e6172aeb90321c9d9ff4611dc4b8992f",
     105: "2d0e917bb76413b5af4e3148a81ab7d17cc9e917",
     106: "2674608bf2c817c08e30b7239d24f2ddfff3fa8e",
+    107: "81c4a029d3c9694d92ef9defbf726e01bbb5bcc7",
 }
 
 
@@ -149,6 +150,34 @@ def matched_diagnostics(en):
         lines.append(f"| Bird {v} | " + " | ".join(columns) +
                      f" | {passed}/{sum(old)} | {patches}/3 | {solved}/3 | {calls} | {price:.4f} |")
     return lines + [""]
+
+
+def progress_panel(en):
+    """Report partial first attempts without ranking an unfinished panel."""
+    tr = lambda a, b: a if en else b
+    arm = experiments().get(107, {})
+    planned = [i for i, t in PLAN.items() if t["benchmark"] == "deep-swe" and t["attempt"] == "1"]
+    available = [i for i in planned if i in arm]
+    if not available:
+        return []
+    require(len(planned) == 11, "DeepSWE panel")
+    solved = sum(arm[i]["reward"] for i in available)
+    remaining = len(planned) - len(available)
+    base = group(read())[0][86]
+    ref = sum(base[i]["reward"] for i in available)
+    percent = lambda val: pct(val) if en else pct(val).replace(".", ",").replace("%", " %")
+    counts = sorted(sum(h[i] for i in available) for h in REFERENCE.values())
+    return [tr("### Bird 107 · DeepSWE first attempts", "### Bird 107 · Premiers essais DeepSWE"), "",
+            tr("The same 11 tasks as Bird 86. Only independent verdicts count. The detailed log identifies each separate attempt. "
+               "Do not extrapolate a subset to the leaderboard.",
+               "Les 11 mêmes tâches que Bird 86. Seuls les verdicts indépendants comptent. Les différentes tentatives "
+               "figurent à part. Ce sous-ensemble ne donne aucun rang officiel."), "",
+            tr("| Graded | Coverage | Bird 107 | Bird 86 | Best of 25 | Tied with Bird 107 | Pending |",
+               "| Notées | Couverture | Bird 107 | Bird 86 | Meilleur des 25 | À égalité avec Bird 107 | Sans verdict |"),
+            "|---:|---:|---:|---:|---:|---:|---:|",
+            f"| {len(available)}/11 | {len(available)}/108 · {percent(len(available)/108)} | "
+            f"{solved}/{len(available)} | {ref}/{len(available)} | {max(counts)}/{len(available)} | "
+            f"{counts.count(solved)}/25 | {remaining} |", ""]
 
 
 def pilot_table(en, full=False):
@@ -276,7 +305,7 @@ def brief(en, link):
         rows += [f"[{tr('Go graph export', 'Export du graphe Go')}]({path}/go102.svg) · "
                  + tr("New tests passed", "Nouveaux tests réussis") + " · " + observations + ". "
                  + tr("Fully solved attempts", "Essais entièrement réussis") + f" {wins}/{len(go)}.", ""]
-    return first_panel(en) + rows + pilot_table(en)
+    return progress_panel(en) + first_panel(en) + rows + pilot_table(en)
 
 
 def details():
@@ -285,7 +314,7 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 18:35 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 18:46 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
              *first_panel(True), "## Paired coverage and resolution · common attempts only", "",
