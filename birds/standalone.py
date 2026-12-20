@@ -559,8 +559,10 @@ SCHEMAS = [
     schema("project_run", "Run a shell command at the workspace root. Inspect files, run programs and verify tests. "
            "Optional project subdirectory and timeout in seconds (default 60, max 300).",
            ["command"], command="string", directory="string", timeout_s="integer"),
-    schema("project_read", "Read numbered lines. start and to_line are inclusive.",
-           ["path"], path="string", start="integer", to_line={"type": "integer", "minimum": 1}),
+    schema("project_read", "Read a project file by path. Optional line numbers start at 1. "
+           "For lines 1 through 80 use start=1 and to_line=80, inclusive. Omit both for the first page.",
+           ["path"], path={"type": "string", "minLength": 1}, start={"type": "integer", "minimum": 1},
+           to_line={"type": "integer", "minimum": 1}),
     schema("project_write", "Write a complete file, creating parents. Set append only to add content.",
            ["path", "content"], path="string", content="string", append="boolean"),
     schema("project_edit", "Replace non-overlapping text in one file, all or none. Give a unique old string or "
@@ -1152,7 +1154,14 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
         # categories, a local ordinal and a schema-owned key can reach the retry.
         if diagnostics:
             malformed[2]["batch_issue"] = {"kind": kind, "position": position, "missing": missing}
-            if kind == "read_cli" and len(calls) == 1 and not msg.get("content"):
+            if kind == "read_cli" and len(calls) == 1 and calls[0]["function"]["name"] == "project_read":
+                body = msg.get("content")
+                if not (body is None or body == "" or (isinstance(body, list) and all(
+                    part == "" or (isinstance(part, dict) and set(part) == {"type", "text"}
+                                   and part["type"] in ("text", "output_text") and part["text"] == "")
+                    for part in body
+                ))):
+                    return malformed
                 malformed[2]["batch_issue"]["single_read"] = True
         return malformed
 
@@ -2009,10 +2018,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     if k in {"gates", "runs_refused", "malformed_calls", "inspection_prompts", "open_checks",
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
-                             "after_commit_review", "build_test_hint",
+                             "after_commit_review", "build_test_hint", "read_schema_retry",
                              "microcompactions", "compactions", "piped_check_prompt", "writes", "runs"}
                     and type(v) is int}
-        if report.get("stop_detail") in ("idle", "replays", "same_check", "flip"):
+        if report.get("stop_detail") in ("idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch"):
             counters["stop_" + report["stop_detail"]] = 1
         records.append({"answer": answer})
         return {"answer": answer, "stop": run.stop_reason, "calls": len(records) - 1,

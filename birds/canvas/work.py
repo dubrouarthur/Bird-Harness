@@ -1998,6 +1998,7 @@ class Loop:
                 "after_commit_review",
                 "first_check_prompt",
                 "build_test_hint",
+                "read_schema_retry",
                 "piped_check_prompt",
                 "scope_check_prompt",
             ):
@@ -2703,7 +2704,41 @@ class Loop:
                         or policy.ask_runs
                         or run.flagged
                     ):
-                        return finish("empty_output", reflexion.EMPTY_RESULT[lang])
+                        # Keep the path-only contract. A provider can still produce an otherwise
+                        # valid ranged read under the narrower repair schema. Never execute it,
+                        # discard it and request an explicit fresh path-only read once in Git.
+                        if (
+                            not mem.get("read_schema_retry")
+                            and callable(self.live.get("git_check"))
+                            and not (mem.get("steer_pending") or mem.get("resuming_empty"))
+                            and not (limit_hit or parse_error or out.get("cut_call") or parsed["content"].strip())
+                            and len(proposed) == 1 and proposed[0]["name"] == "project_read"
+                            and isinstance(args, dict) and "path" in args
+                            and isinstance(args["path"], str) and args["path"].strip()
+                            and {"path"} < set(args) <= {"path", "start", "to_line"}
+                            and all(type(v) is int and v >= 1 for k, v in args.items() if k != "path")
+                            and args.get("start", 1) <= args.get("to_line", args.get("start", 1))
+                            and getattr(reader, "origin", "") == "project" and reader.kind == "read"
+                            and not (run.flagged or policy.tainted or policy.ask_runs or policy.capped(reader))
+                            and not self.extra.get("page")
+                        ):
+                            mem["read_schema_retry"] = 1
+                            mem["read_retry_only"] = True
+                            mem["read_retry_used"] = True
+                            gen += 1
+                            if stream is not None and stream.streamed and hooks.on_reset:
+                                agent._reset("tool")
+                            note = (
+                                "Lecture non exécutée. Pour cette reprise, retire start et to_line. "
+                                "Envoie un seul project_read avec le chemin path uniquement."
+                                if lang == "fr"
+                                else "Read not executed. Remove start and to_line on this retry. "
+                                "Send one project_read with path only."
+                            )
+                            messages.append({"role": "assistant", "content": ""})
+                            messages.append({"role": "user", "content": harness_note(note)})
+                            continue
+                        return finish("empty_output", reflexion.EMPTY_RESULT[lang], "restricted_read")
                 if parsed["reasoning"]:
                     agent._thought(run, parsed["reasoning"], stream, t_gen)
                 calls = parsed["tool_calls"][: cfg.max_calls_per_step]
@@ -2781,7 +2816,10 @@ class Loop:
                             )
                         messages.append({"role": "user", "content": harness_note(retry_note)})
                         continue
-                    return finish("empty_output", reflexion.EMPTY_RESULT[lang])
+                    detail = "invalid_read" if isinstance(issue, dict) and issue.get("kind") in (
+                        "read_cli", "read_hosted"
+                    ) else "invalid_batch"
+                    return finish("empty_output", reflexion.EMPTY_RESULT[lang], detail)
                 if dangling is not None:
                     calls = []
                     prior, broken = parse_step(answer[: dangling["at"]], truncated=True)
