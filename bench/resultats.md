@@ -22,7 +22,7 @@ Dix premières tentatives, cinq par banc. Fourchette des appels par groupe d’e
 
 ### [Bird 85 → 86 · diagnostics appariés](campaign/random20/feedback84/)
 
-![Cas vérifiés par version sur trois séries distinctes](campaign/random20/feedback84/trend-fr.svg)
+![Cas vérifiés par version sur deux séries distinctes](campaign/random20/feedback84/versions-fr.svg)
 
 | Série | Bird | Vérifiés | Vérifiés sans refus | Appels | Inférence USD |
 |---|---:|---:|---:|---:|---:|
@@ -31,7 +31,7 @@ Dix premières tentatives, cinq par banc. Fourchette des appels par groupe d’e
 | [Leurres et modifications](campaign/random20/feedback84/stress86.csv) | 85 | 31/36 | 31/36 | 145 | 0.01091 |
 | [Leurres et modifications](campaign/random20/feedback84/stress86.csv) | 86 | 36/36 | 36/36 | 111 | 0.00852 |
 
-Tests synthétiques avec Qwen4‑35B‑A3B élevé. Trois gabarits, un essai par cas. Aucun rang officiel pour la 86. Aucun déploiement.
+Tests synthétiques avec Qwen4‑35B‑A3B élevé. Trois gabarits, un essai par cas. Aucun rang officiel pour la 86. AskBird utilise la mise à jour de la recherche.
 
 ### [Bird 82 → 84 · contrôles internes](campaign/random20/feedback84/)
 

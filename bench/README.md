@@ -22,7 +22,7 @@ Same ten first attempts, 5 per suite. Calls span each tie group. Bird used a dif
 
 ### [Bird 85 → 86 · paired diagnostics](campaign/random20/feedback84/)
 
-![Verified cases per version on three separate sets](campaign/random20/feedback84/trend-en.svg)
+![Verified cases by version on two distinct panels](campaign/random20/feedback84/versions-en.svg)
 
 | Trial set | Bird | Verified | No refusals and verified | Calls | Inference USD |
 |---|---:|---:|---:|---:|---:|
@@ -31,7 +31,7 @@ Same ten first attempts, 5 per suite. Calls span each tie group. Bird used a dif
 | [Extra matches + edits](campaign/random20/feedback84/stress86.csv) | 85 | 31/36 | 31/36 | 145 | 0.01091 |
 | [Extra matches + edits](campaign/random20/feedback84/stress86.csv) | 86 | 36/36 | 36/36 | 111 | 0.00852 |
 
-Synthetic tests with Qwen4‑35B‑A3B high. Three templates, one trial per case. Bird 86 has no official rank. No deployment.
+Synthetic tests with Qwen4‑35B‑A3B high. Three templates, one trial per case. Bird 86 has no official rank. AskBird uses the search update.
 
 ### [Bird 82 → 84 · internal checks](campaign/random20/feedback84/)
 

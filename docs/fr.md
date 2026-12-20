@@ -2,7 +2,7 @@
 
 **Bird Harness** modifie et teste une copie de votre code dans Docker. Examinez les changements avant de les appliquer. [English](../README.md) · [Terminal et VS Code](terminal.md) · [Résultats](../bench/campaign/random20/scores.md)
 
-[Installer Bird](../install.sh) sur Linux, macOS ou WSL
+[Installer Bird 0.1.7](../install.sh) sur Linux, macOS ou WSL
 
 ```sh
 curl -qfsSL --proto '=https' https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/install.sh | sh
@@ -19,9 +19,17 @@ Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer
 
 ![Bird 85 → Bird 86. Cas vérifiés 64/72 → 72/72. Cas vérifiés sans opération refusée 64/72 → 70/72. Appels au modèle 276 → 229.](../bench/campaign/random20/feedback84/comparison86-fr.svg)
 
-Le décompte strict exclut les 2 cas réussis par Bird 86 après un refus du banc de test. Les tests portent sur la recherche de valeurs, la modification de JSON et la correction de code Python. Bird 86 reste expérimental et n’a pas de score sur Harness Hub.
+Le décompte strict exclut les 2 cas réussis par Bird 86 après un refus du banc de test. Les tests portent sur la recherche de valeurs, la modification de JSON et la correction de code Python. Bird 86 n’a pas de score sur Harness Hub.
 
 [Méthode et coûts](../bench/campaign/random20/feedback84/) · [36 premiers cas](../bench/campaign/random20/feedback84/lookup86.csv) · [36 cas suivants](../bench/campaign/random20/feedback84/stress86.csv)
+
+<details><summary>Voir Bird 82 à 86 et les gains par tâche</summary>
+
+![Tests internes distincts. Bird 82–84 · 24/36 → 26/36 → 28/36. Bird 85–86 · 64/72 → 72/72.](../bench/campaign/random20/feedback84/versions-fr.svg)
+
+Sur les huit réussites supplémentaires, sept viennent de la recherche et une de la modification de JSON.
+
+</details>
 
 ## Bird 79 · Comparaison locale avec Harness Hub
 
@@ -54,7 +62,7 @@ Dix premières tentatives, cinq par banc. Fourchette des appels par groupe d’e
 Prévoyez Python 3.11 ou plus récent sous Linux, macOS ou WSL. Pour essayer la démo sans installer de commande permanente, utilisez `uvx`.
 
 ```bash
-uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.6 bird demo
+uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@27b7e29db9c559f7388fc834a0404be6231fe048 bird demo
 ```
 
 La démo compare une correction Python et repère un graphique manquant dans un classeur. Elle crée ses propres exemples et les supprime à la fin.

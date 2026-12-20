@@ -1,8 +1,9 @@
 #!/bin/sh
 # Bird Harness for Linux, macOS and WSL. No sudo, profile edits or Docker pulls.
-# To release, change these two values after verifying the GitHub tag archive.
-version=0.1.6
-archive_sha256=f6b13c8f87706ed99ae35f760b4e518d2748f9b627cef816efea2f44e72e2ff0
+# Release binaries are built from the immutable, checksum-verified source revision.
+version=0.1.7
+revision=27b7e29db9c559f7388fc834a0404be6231fe048
+archive_sha256=776d1930b0af9318ee99e583bd69b7d3ed062db1528b364983ad92ce8a8194a7
 
 fail() { printf 'Bird installer: %s\n' "$*" >&2; exit 1; }
 
@@ -48,7 +49,7 @@ install_bird() {
     tmp=$(mktemp -d "$root/download.XXXXXXXX")
     archive="$tmp/bird_harness-$version.tar.gz"
     printf 'Installing Bird %s…\n' "$version"
-    download "https://codeload.github.com/dubrouarthur/Bird-Harness/tar.gz/refs/tags/v$version" "$archive" "$archive_sha256"
+    download "https://codeload.github.com/dubrouarthur/Bird-Harness/tar.gz/$revision" "$archive" "$archive_sha256"
     get_uv
     stage=$(mktemp -d "$root/release.$version.XXXXXXXX")
     export UV_NO_CONFIG=true UV_CACHE_DIR="$tmp/cache" UV_LINK_MODE=copy

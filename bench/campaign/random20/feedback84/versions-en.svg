@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="720" height="544" viewBox="0 0 720 544" role="img" aria-labelledby="title description">
+<title id="title">Verified cases by version</title><desc id="description">Separate internal tests. Bird 82–84 · 24/36 → 26/36 → 28/36. Bird 85–86 · 64/72 → 72/72.</desc>
+<rect width="720" height="544" fill="#f3f7fc" rx="14"/>
+<g font-family="Liberation Sans, Arial, sans-serif" font-size="24" fill="#102852">
+<text x="22" y="39" font-size="28" font-weight="700">Verified cases by version</text>
+<text x="22" y="74" fill="#475e79">Different tasks in each panel</text>
+<rect x="16" y="94" width="402" height="256" rx="10" fill="white"/>
+<text x="217" y="130" text-anchor="middle" fill="#2456b8" font-weight="700">36 cases</text>
+<path d="M30 294h374" stroke="#c3d1e2"/>
+<polyline points="81,221 217,215 353,208" fill="none" stroke="#2456b8" stroke-width="4"/>
+<g id="version-82" text-anchor="middle">
+<circle cx="81" cy="221" r="7" stroke="white" stroke-width="2" fill="#2456b8"/>
+<text x="81" y="205" fill="#2456b8" font-weight="700">24/36</text>
+<text x="81" y="329" font-weight="700">Bird 82</text>
+</g>
+<g id="version-83" text-anchor="middle">
+<circle cx="217" cy="215" r="7" stroke="white" stroke-width="2" fill="#2456b8"/>
+<text x="217" y="199" fill="#2456b8" font-weight="700">26/36</text>
+<text x="217" y="329" font-weight="700">Bird 83</text>
+</g>
+<g id="version-84" text-anchor="middle">
+<circle cx="353" cy="208" r="7" stroke="white" stroke-width="2" fill="#2456b8"/>
+<text x="353" y="192" fill="#2456b8" font-weight="700">28/36</text>
+<text x="353" y="329" font-weight="700">Bird 84</text>
+</g>
+<rect x="432" y="94" width="272" height="256" rx="10" fill="white"/>
+<text x="568" y="130" text-anchor="middle" fill="#006657" font-weight="700">72 cases</text>
+<path d="M446 294h244" stroke="#c3d1e2"/>
+<polyline points="497,196 633,184" fill="none" stroke="#006657" stroke-width="4"/>
+<g id="version-85" text-anchor="middle">
+<circle cx="497" cy="196" r="7" stroke="white" stroke-width="2" fill="#006657"/>
+<text x="497" y="180" fill="#006657" font-weight="700">64/72</text>
+<text x="497" y="329" font-weight="700">Bird 85</text>
+</g>
+<g id="version-86" text-anchor="middle">
+<circle cx="633" cy="184" r="7" stroke="white" stroke-width="2" fill="#006657"/>
+<text x="633" y="168" fill="#006657" font-weight="700">72/72</text>
+<text x="633" y="329" font-weight="700">Bird 86</text>
+</g>
+<text x="22" y="393" font-weight="700">Bird 85 → 86 by task</text>
+<rect x="17" y="411" width="218" height="112" rx="8" fill="#e1ecfb"/>
+<text x="126" y="451" text-anchor="middle">Lookup</text>
+<text x="126" y="495" text-anchor="middle" font-weight="700">17/24 → 24/24</text>
+<rect x="251" y="411" width="218" height="112" rx="8" fill="#e1ecfb"/>
+<text x="360" y="451" text-anchor="middle">JSON</text>
+<text x="360" y="495" text-anchor="middle" font-weight="700">23/24 → 24/24</text>
+<rect x="485" y="411" width="218" height="112" rx="8" fill="#e1ecfb"/>
+<text x="594" y="451" text-anchor="middle">Python</text>
+<text x="594" y="495" text-anchor="middle" font-weight="700">24/24 → 24/24</text>
+</g>
+</svg>

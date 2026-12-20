@@ -2,7 +2,7 @@
 
 [Standalone](https://github.com/dubrouarthur/Bird-Harness/tree/3eb55eb4751ee4c5cbe652f052cc9197572546f2) · [Branche BirdS](https://github.com/dubrouarthur/BirdS/tree/427f3f01161196bca3cdf8f5ffa8df8ae1646662) · [Classement local et couverture](../../../../README.md) · [Contrôles automatisés](https://github.com/dubrouarthur/Bird-Harness/blob/3eb55eb4751ee4c5cbe652f052cc9197572546f2/tests/test_read_progress.py)
 
-Bird 86 reste expérimental. Les 2 992 tests autonomes passent. La branche de production reste inchangée. Les essais suivants mesurent des tâches de développement contrôlées. Ni la 85 ni la 86 ne disposent ici d’un nouveau verdict du Hub.
+La version 0.1.7 du standalone intègre le harnais 86. AskBird utilise le même principe de décision après une recherche, avec des adaptateurs pour les outils web et Atelier. Les cas synthétiques ci-dessous ont été exécutés sur le standalone. Bird 85 et Bird 86 n’ont pas de nouveau verdict Harness Hub.
 
 ## Pourquoi intervenir juste après une recherche
 

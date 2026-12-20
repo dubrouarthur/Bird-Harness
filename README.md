@@ -2,7 +2,7 @@
 
 **Bird Harness** edits and tests a copy of your code in Docker. Review each change before applying it. [Français](docs/fr.md) · [Terminal & VS Code](docs/terminal.md) · [Results](bench/campaign/random20/scores.md)
 
-[Install Bird](install.sh) on Linux, macOS or WSL
+[Install Bird 0.1.7](install.sh) on Linux, macOS or WSL
 
 ```sh
 curl -qfsSL --proto '=https' https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/install.sh | sh
@@ -19,9 +19,17 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 
 ![Bird 85 → Bird 86. Verified cases 64/72 → 72/72. Verified without a blocked action 64/72 → 70/72. Model calls 276 → 229.](bench/campaign/random20/feedback84/comparison86-en.svg)
 
-The stricter count excludes 2 Bird 86 runs that passed after the test runner blocked an action. These tests cover lookups, JSON edits and Python fixes. Bird 86 is experimental and has no Harness Hub score.
+The stricter count excludes 2 Bird 86 runs that passed after the test runner blocked an action. These tests cover lookups, JSON edits and Python fixes. Bird 86 has no Harness Hub score.
 
 [Method and costs](bench/campaign/random20/feedback84/) · [First 36 cases](bench/campaign/random20/feedback84/lookup86.csv) · [Next 36 cases](bench/campaign/random20/feedback84/stress86.csv)
+
+<details><summary>See Bird 82–86 and gains by task</summary>
+
+![Separate internal tests. Bird 82–84 · 24/36 → 26/36 → 28/36. Bird 85–86 · 64/72 → 72/72.](bench/campaign/random20/feedback84/versions-en.svg)
+
+Seven of the eight additional passes came from lookups. The other came from a JSON edit.
+
+</details>
 
 ## Bird 79 · Local comparison with Harness Hub
 
@@ -54,7 +62,7 @@ Same ten first attempts, 5 per suite. Calls span each tie group. Bird used a dif
 Use Python 3.11+ on Linux, macOS or WSL. To try the demo without installing a persistent command, run this once.
 
 ```bash
-uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.6 bird demo
+uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@27b7e29db9c559f7388fc834a0404be6231fe048 bird demo
 ```
 
 The demo compares a Python fix and catches a missing chart in a spreadsheet. It creates and removes its own sample files.

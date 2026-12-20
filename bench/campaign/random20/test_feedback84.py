@@ -84,3 +84,21 @@ class InternalChecks(unittest.TestCase):
                     track, bar = group.findall("s:rect", ns)
                     self.assertEqual(track.get("x"), bar.get("x"))
                     self.assertAlmostEqual(float(bar.get("width")), float(track.get("width")) * count / scale, delta=.01)
+
+    def test_isolated_version_panels(self):
+        from xml.etree import ElementTree as ET
+        ns = {"s": "http://www.w3.org/2000/svg"}
+        self.assertEqual(list(f.version_panels()), [
+            (12, [("82", [0, 12, 12]), ("83", [3, 11, 12]), ("84", [4, 12, 12])]),
+            (24, [("85", [17, 23, 24]), ("86", [24, 24, 24])]),
+        ])
+        for en, code in ((True, "en"), (False, "fr")):
+            svg = f.version_chart(en)
+            self.assertEqual((f.ROOT / f"versions-{code}.svg").read_text(encoding="utf-8"), svg)
+            root = ET.fromstring(svg)
+            self.assertEqual([len(x.get("points").split()) for x in root.findall(".//s:polyline", ns)], [3, 2])
+            for size, panel in f.version_panels():
+                for version, wins in panel:
+                    label = root.find(f".//s:g[@id='version-{version}']/s:text", ns)
+                    self.assertEqual(label.text, f"{sum(wins)}/{3 * size}")
+            self.assertIn(f.version_description(en), "\n".join(f.history(en, "campaign")))

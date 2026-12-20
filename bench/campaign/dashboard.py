@@ -32,6 +32,7 @@ def generate():
     files = {"trends/fixed_score.csv": data.getvalue()}
     files["random20/scores.md"] = results.report()
     for en, code in ((True, "en"), (False, "fr")):
+        files[f"random20/feedback84/versions-{code}.svg"] = feedback.version_chart(en)
         files[f"random20/feedback84/comparison86-{code}.svg"] = feedback.lookup_chart(en)
         files[f"random20/progression-{code}.svg"] = progression.render(en)
         files[f"trends/score-{code}.svg"] = score_svg.render(en)
@@ -47,7 +48,7 @@ def readme(en, link):
     """Keep earlier campaigns in the benchmark reports linked from the two landing pages."""
     bench = Path(link).parent.as_posix()
     history = f"[Earlier results]({bench}/README.md)" if en else f"[Résultats précédents]({bench}/resultats.md)"
-    return [*feedback.overview(en, link), *live79.brief(en, link, compact=True), history]
+    return [*feedback.overview(en, link), *feedback.history(en, link), *live79.brief(en, link, compact=True), history]
 
 
 def dashboard(en, link):

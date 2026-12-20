@@ -177,6 +177,78 @@ def lookup_chart(en):
     return "\n".join([*lines, "</g>", "</svg>", ""])
 
 
+def version_panels():
+    """Never connect scores across the change in test cases."""
+    groups = ((REPLICA, [panel(read("replica"), REPLICA)]),
+              (LOOKUP_BUILDS, [data for _, _, _, data in lookup_panels()]))
+    for versions, data in groups:
+        rows = []
+        for build, version in versions.items():
+            counts = [sum(totals(d, build, range(n, n + 12))["accepted"] for d in data)
+                      for n in (0, 12, 24)]
+            rows.append((version, counts))
+        yield 12 * len(data), rows
+
+
+def version_description(en):
+    panels = []
+    for size, rows in version_panels():
+        totals = " → ".join(f"{sum(counts)}/{3 * size}" for _, counts in rows)
+        panels.append(f"Bird {rows[0][0]}–{rows[-1][0]} · {totals}")
+    return ("Separate internal tests. " if en else "Tests internes distincts. ") + ". ".join(panels) + "."
+
+
+def version_chart(en):
+    """Two separate plots. Each point has a direct label and a breakdown by family."""
+    lang = "en" if en else "fr"
+    title = "Verified cases by version" if en else "Cas vérifiés par version"
+    caption = "Different tasks in each panel" if en else "Les cas changent entre les deux séries"
+    svg = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" xml:lang="{lang}" width="720" height="544" '
+        'viewBox="0 0 720 544" role="img" aria-labelledby="title description">',
+        f'<title id="title">{title}</title><desc id="description">{version_description(en)}</desc>',
+        '<rect width="720" height="544" fill="#f3f7fc" rx="14"/>',
+        '<g font-family="Liberation Sans, Arial, sans-serif" font-size="24" fill="#102852">',
+        f'<text x="22" y="39" font-size="28" font-weight="700">{title}</text>',
+        f'<text x="22" y="74" fill="#475e79">{caption}</text>',
+    ]
+    for n, (size, rows) in enumerate(version_panels()):
+        x0, width = [(16, 402), (432, 272)][n]
+        color = ["#2456b8", "#006657"][n]
+        total = 3 * size
+        label = f"{total} " + ("cases" if en else "cas")
+        svg += [f'<rect x="{x0}" y="94" width="{width}" height="256" rx="10" fill="white"/>',
+                f'<text x="{x0 + width//2}" y="130" text-anchor="middle" fill="{color}" font-weight="700">{label}</text>']
+        points = [(x0 + 65 + 136 * j, 294 - round(110 * sum(c) / total)) for j, (_, c) in enumerate(rows)]
+        svg.append(f'<path d="M{x0+14} 294h{width-28}" stroke="#c3d1e2"/>')
+        coords = " ".join(f"{x},{y}" for x,y in points)
+        svg.append(f'<polyline points="{coords}" fill="none" stroke="{color}" stroke-width="4"/>')
+        for (x,y), (version, counts) in zip(points, rows, strict=True):
+            svg += [f'<g id="version-{version}" text-anchor="middle">',
+                    f'<circle cx="{x}" cy="{y}" r="7" stroke="white" stroke-width="2" fill="{color}"/>',
+                    f'<text x="{x}" y="{y-16}" fill="{color}" font-weight="700">{sum(counts)}/{total}</text>',
+                    f'<text x="{x}" y="329" font-weight="700">Bird {version}</text>', '</g>']
+    svg.append('<text x="22" y="393" font-weight="700">' +
+               ("Bird 85 → 86 by task" if en else "Bird 85 → 86 par tâche") + '</text>')
+    size, ((_, before), (_, after)) = list(version_panels())[1]
+    for i, label in enumerate(["Lookup" if en else "Recherche", "JSON", "Python"]):
+        x = 126 + i * 234
+        svg += [f'<rect x="{x-109}" y="411" width="218" height="112" rx="8" fill="#e1ecfb"/>',
+                f'<text x="{x}" y="451" text-anchor="middle">{label}</text>',
+                f'<text x="{x}" y="495" text-anchor="middle" font-weight="700">{before[i]}/{size} → {after[i]}/{size}</text>']
+    return "\n".join(svg + ["</g>", "</svg>", ""])
+
+
+def history(en, link):
+    title = "See Bird 82–86 and gains by task" if en else "Voir Bird 82 à 86 et les gains par tâche"
+    suffix = "en" if en else "fr"
+    return [f"<details><summary>{title}</summary>", "",
+            f"![{version_description(en)}]({link}/random20/feedback84/versions-{suffix}.svg)", "",
+            ("Seven of the eight additional passes came from lookups. The other came from a JSON edit."
+             if en else "Sur les huit réussites supplémentaires, sept viennent de la recherche et une de la modification de JSON."),
+            "", "</details>", ""]
+
+
 def overview(en, link):
     before, after = lookup_totals()
     url = f"{link}/random20/feedback84"
@@ -193,7 +265,7 @@ def overview(en, link):
             "using Qwen4‑35B‑A3B at high effort.", "",
             image, "",
             f"The stricter count excludes {blocked} Bird 86 runs that passed after the test runner blocked an action. "
-            "These tests cover lookups, JSON edits and Python fixes. Bird 86 is experimental and has no Harness Hub score.", "",
+            "These tests cover lookups, JSON edits and Python fixes. Bird 86 has no Harness Hub score.", "",
             f"[Method and costs]({url}/) · [First 36 cases]({url}/lookup86.csv) · [Next 36 cases]({url}/stress86.csv)", "",
         ]
     return [
@@ -204,7 +276,7 @@ def overview(en, link):
         image, "",
         f"Le décompte strict exclut les {blocked} cas réussis par Bird 86 après un refus du banc de test. "
         "Les tests portent sur la recherche de valeurs, la modification de JSON et la correction de code Python. "
-        "Bird 86 reste expérimental et n’a pas de score sur Harness Hub.", "",
+        "Bird 86 n’a pas de score sur Harness Hub.", "",
         f"[Méthode et coûts]({url}/) · [36 premiers cas]({url}/lookup86.csv) · [36 cas suivants]({url}/stress86.csv)", "",
     ]
 
@@ -212,8 +284,8 @@ def overview(en, link):
 def lookup_brief(en,link):
     url=link+"/random20/feedback84/"
     rows = [f"### [Bird 85 → 86 · {'paired diagnostics' if en else 'diagnostics appariés'}]({url})", "",
-            (f"![Verified cases per version on three separate sets]({url}trend-en.svg)" if en else
-             f"![Cas vérifiés par version sur trois séries distinctes]({url}trend-fr.svg)"), "",
+            (f"![Verified cases by version on two distinct panels]({url}versions-en.svg)" if en else
+             f"![Cas vérifiés par version sur deux séries distinctes]({url}versions-fr.svg)"), "",
             ("| Trial set | Bird | Verified | No refusals and verified | Calls | Inference USD |" if en else
              "| Série | Bird | Vérifiés | Vérifiés sans refus | Appels | Inférence USD |"),
             "|---|---:|---:|---:|---:|---:|"]
@@ -221,8 +293,8 @@ def lookup_brief(en,link):
         for build, tag in LOOKUP_BUILDS.items():
             t=totals(index,build)
             rows.append(f"| [{en_name if en else fr_name}]({url}{stage}.csv) | {tag} | {t['accepted']}/36 | {t['result']}/36 | {t['calls']} | {t['usd_nano']/1e9:.5f} |")
-    rows.extend(["",("Synthetic tests with Qwen4‑35B‑A3B high. Three templates, one trial per case. Bird 86 has no official rank. No deployment." if en else
-        "Tests synthétiques avec Qwen4‑35B‑A3B élevé. Trois gabarits, un essai par cas. Aucun rang officiel pour la 86. Aucun déploiement."),""])
+    rows.extend(["",("Synthetic tests with Qwen4‑35B‑A3B high. Three templates, one trial per case. Bird 86 has no official rank. AskBird uses the search update." if en else
+        "Tests synthétiques avec Qwen4‑35B‑A3B élevé. Trois gabarits, un essai par cas. Aucun rang officiel pour la 86. AskBird utilise la mise à jour de la recherche."),""])
     return rows
 
 
