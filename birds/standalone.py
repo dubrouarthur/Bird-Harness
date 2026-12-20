@@ -840,12 +840,20 @@ class _OutputPages:
         # Point straight at hidden diagnostics. Never interpolate workspace strings.
         spots = []
         left, right = _preview_bounds(value) if text == clean else (4000, len(text) - 7000)
-        for hit in re.finditer(r"(?im)^[^\n]{0,80}(?:assertionerror|traceback \(|error:|failed |not ok |--- FAIL:)", text):
-            offset = hit.start() // _PAGE_SIZE * _PAGE_SIZE
-            if left <= hit.start() < right and offset not in spots:
-                spots.append(offset)
-                if len(spots) == 6:
-                    break
+        patterns = [r"(?im)^([^\n]{0,80}(?:assertionerror|traceback \(|error:|failed |not ok |--- FAIL:))"]
+        if type(receipt.get("exit")) is int and receipt["exit"] != 0:
+            # Weaker line prefixes are navigation hints only if no primary diagnostic was found.
+            patterns.append(r"(?m)^[ \t]{0,40}(error\[E[0-9]{4}\]:|Caused by:|npm ERR!|FAIL)[ \t]+\S")
+        for pattern in patterns:
+            for hit in re.finditer(pattern, text):
+                start = hit.start(1)
+                offset = start // _PAGE_SIZE * _PAGE_SIZE
+                if left <= start < right and offset not in spots:
+                    spots.append(offset)
+                    if len(spots) == 6:
+                        break
+            if spots:
+                break
         first = spots[0] if spots else (_PAGE_SIZE if len(text) > _PAGE_SIZE else 0)
         hint = " Diagnostic pages at " + ", ".join(map(str, spots)) + "." if spots else ""
         # Diagnostics take precedence. Skip ambiguous, redacted or transformed output.
@@ -884,6 +892,7 @@ class Project:
         self.isolated_base = ""
         self.note_switch = None
         self.pages = _OutputPages()
+        self.recovery_head = None
         self.only_git = True
         self.named_delivery = None
         self.submit_ref = None
@@ -1027,6 +1036,7 @@ class Project:
                 self.saved_blobs[args["path"]] = hashlib.sha256(saved.encode()).hexdigest()
         text, head = (preview if name == "project_edit" else result["output"]), result["head"]
         if head != previous:
+            self.recovery_head = head if name in ("project_write", "project_edit") else None
             self.state["made"].append(head)
             self.state["head"] = head
             # One read-only reminder on the first new edit after a verified tool commit.
@@ -2091,7 +2101,23 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 native=bool(project.submit_ref and planning), commit_tool=planning and any(
                     t.get("function", {}).get("name") == "project_commit" for t in payload["tools"]))
             admitted = recovery.pop("validated_calls", None)
-            self.single_repair = ((recovery.get("batch_issue") or {}).get("kind") == "mixed_actions"
+            # No Git delivery contract: after a saved edit the provider may keep
+            # returning the same invalid operation. Only transmit a category to
+            # the controller. Never salvage the original arguments or call text.
+            issue = recovery.get("batch_issue") or {}
+            if (not track_commit and not read_only and project.recovery_head
+                    and project.recovery_head == project.state.get("head")
+                    and recovery.get("incomplete_tool_batch") and issue.get("position") == 1
+                    and issue.get("kind") in ("schema", "arguments", "edit")
+                    and reason == "tool_calls" and "project_read" in offered):
+                msg = data["choices"][0]["message"]
+                calls = msg.get("tool_calls")
+                if (isinstance(calls, list) and len(calls) == 1 and msg.get("content") in ("", None)
+                        and not msg.get("function_call")):
+                    fn = calls[0]["function"]["name"]
+                    if fn in offered and fn in ("project_edit", "project_write", "project_run"):
+                        issue["saved_operation"] = fn
+            self.single_repair = (bool(issue.get("saved_operation")) or issue.get("kind") == "mixed_actions"
                                   or bool(project.submit_ref and recovery.get("incomplete_tool_batch")))
             if (not recover_reads and eligible_reads
                     and (recovery.get("batch_issue") or {}).get("kind") == "mixed_actions"):
@@ -2264,6 +2290,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         if not outstanding and run.stop_reason == "answer" and test_goal and (gap := test_gap()):
             outstanding = ("Local commit confirmed. " if track_commit else "") + gap
         answer = run.answer if not outstanding else outstanding
+        if (getattr(run, "report", None) or {}).get("work", {}).get("stop_detail") == "partial_text":
+            notice = "Incomplete response. The model stopped mid-answer after two continuations."
+            outstanding = " ".join(filter(None, [notice, outstanding]))
+            answer = notice + "\n\n" + answer
         if track_commit and not outstanding and run.stop_reason == "answer":
             caution = work_evidence.contrast_note(project.state, "en")
             if caution and caution not in answer:
@@ -2284,11 +2314,11 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     if k in {"gates", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
-                             "revision_events", "revision_probes", "revision_reviews",
+                             "revision_events", "revision_probes", "revision_reviews", "checkpoint_read",
                              "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry",
                              "microcompactions", "compactions", "piped_check_prompt", "writes", "runs"}
                     and type(v) is int}
-        if report.get("stop_detail") in ("idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch"):
+        if report.get("stop_detail") in ("idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch", "partial_text"):
             counters["stop_" + report["stop_detail"]] = 1
         records.append({"answer": answer})
         return {"answer": answer, "stop": run.stop_reason, "calls": len(records) - 1,

@@ -2055,6 +2055,7 @@ class Loop:
                 "build_test_hint",
                 "example_test_hint",
                 "read_schema_retry",
+                "checkpoint_read",
                 "piped_check_prompt",
                 "scope_check_prompt",
             ):
@@ -2318,7 +2319,9 @@ class Loop:
                 if err or policy.confirm(t, checked):
                     break
                 batch.append((c, t, checked))
-            if len(batch) < 2:
+            # A prefetched read has already run when extras.call charges it.
+            # Leave any over-budget tail for normal serial admission.
+            if len(batch) < 2 or policy.calls + len(batch) > policy.tool_calls:
                 return {}
 
             def one(item):
@@ -2365,6 +2368,7 @@ class Loop:
         while True:
             if hooks.cancel is not None and hooks.cancel.is_set():
                 return finish("stopped", content)
+            validated_batch = False
             if not queue:
                 if mem.get("asset_recovery") == "fill":
                     if self.head() != self.project.get("head"):
@@ -2865,6 +2869,22 @@ class Loop:
                         and (reader.kind == "read")
                         and (not policy.capped(reader))
                     )
+                    operation = issue.get("saved_operation") if isinstance(issue, dict) else None
+                    checkpoint_read = (
+                        operation in ("project_edit", "project_write", "project_run")
+                        and mem["malformed"] == MALFORMED_MAX
+                        and mem.get("last_bad_operation") == operation
+                        and not (mem.get("read_retry_used") or mem.get("steer_pending")
+                                 or mem.get("resuming_empty") or mem.get("checkpoint_read"))
+                        and not (policy.tainted or policy.ask_runs or run.flagged or self.extra.get("page"))
+                        and not callable(self.live.get("git_check"))
+                        and getattr(reader, "origin", "") == "project" and reader.kind == "read"
+                        and not policy.capped(reader)
+                    )
+                    mem["last_bad_operation"] = operation
+                    if checkpoint_read:
+                        mem["checkpoint_read"] = 1
+                        reads_only = True
                     mem["last_bad_read"] = single
                     if mem["malformed"] < MALFORMED_MAX or extra_retry or reads_only:
                         if reads_only:
@@ -2887,7 +2907,15 @@ class Loop:
                                 if lang == "fr"
                                 else "Those reads were rejected. Nothing ran. Send exactly one project_read with only the path argument. No range or other action."
                             )
-                        elif extra_retry:
+                        if checkpoint_read:
+                            retry_note = (
+                                "Les deux opérations ont été refusées. Aucun de ces appels n’a été exécuté. "
+                                "Relis le travail enregistré avec un seul project_read et son argument path."
+                                if lang == "fr" else
+                                "Neither rejected operation ran. Re-establish the saved state with one fresh "
+                                "project_read using only path. Do not retry the discarded batch."
+                            )
+                        elif extra_retry and not reads_only:
                             retry_note += (
                                 " Aucun des deux derniers lots n’a été exécuté. Envoie un seul appel valide, sans action supplémentaire."
                                 if lang == "fr"
@@ -3030,6 +3058,10 @@ class Loop:
                     if (gate is None or gate[0] == "note") and (review := submission_review()):
                         gate = ("note", (gate[1] + " " if gate else "") + review)
                     if gate is None:
+                        if limit_hit:
+                            # The last chunk is still a fragment. Retain the text,
+                            # but never report a completed answer or replay a tool.
+                            return finish("budget", content, "partial_text")
                         return finish("answer", content)
                     mem["gates"] += 1
                     if gate[0] in ("rerun", "check"):
@@ -3072,6 +3104,11 @@ class Loop:
                         ],
                     }
                 )
+                validated_batch = (
+                    out.get("native_transport") is True
+                    and not (parse_error or limit_hit or dangling or broken_batch or any(pre_notes))
+                    and len(calls) == len(parsed["tool_calls"])
+                )
                 queue = copy.deepcopy(calls)
                 pre_notes = list(pre_notes) + [[] for _ in range(len(queue) - len(pre_notes))]
                 progress = False
@@ -3090,6 +3127,7 @@ class Loop:
                 if not resume and 2 <= batch_size <= 3 and all(c["name"] == "project_read" for c in queue)
                 else None
             )
+            pending_read_stop = 0
             while queue:
                 if hooks.cancel is not None and hooks.cancel.is_set():
                     return finish("stopped", content)
@@ -4307,11 +4345,27 @@ class Loop:
                 if same_fail >= SAME_FAIL_AT[1]:
                     return finish("no_progress", wrap_up("no_progress"), "same_check")
                 if same_error >= SAME_ERROR_END:
-                    return finish("stuck", wrap_up("stuck", n=same_error))
+                    # An admitted sibling may already be prefetched. Finish only
+                    # this read-only batch, through the ordinary dispatch path.
+                    if not (
+                        validated_batch and read_batch is not None and queue
+                        and tool.origin == "project" and tool.kind == "read"
+                        and tool.read_only and tool.sandboxed and tool.after is None
+                        and step.decision == "allow" and not step.flags
+                        and step.info["studio"].get("failed", {}).get("code") == "tool_error"
+                        and not (policy.tainted or run.flagged or policy.ask_runs or mem.get("steer_pending"))
+                        and policy.calls + len(queue) <= policy.tool_calls
+                    ):
+                        return finish("stuck", wrap_up("stuck", n=same_error))
+                    pending_read_stop = same_error
+                elif pending_read_stop and step.decision == "allow" and not (step.error or step.flags):
+                    pending_read_stop = 0
                 if step.error == "runner_down" or "runner_down" in str(step.error or ""):
                     self.tools.pop("project_run", None)
                     offered = [t.schema for t in self.tools.values()]
                     offered_names = set(self.tools)
+            if pending_read_stop:
+                return finish("stuck", wrap_up("stuck", n=pending_read_stop))
             pre = {}
             if (
                 wrote_now
