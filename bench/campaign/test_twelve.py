@@ -53,9 +53,9 @@ class Campaign(unittest.TestCase):
         self.assertEqual(leaderboard.leaders(local, "total"), ("Copilot CLI, mini-swe-agent", 29))
         self.assertEqual(sum(r["rank"] == "1" for r in pool.values()), 18)
         parts = summary.compare(summary.read(summary.baseline_path()), rows)
-        for file, en, parent in [("README.md", True, ""), ("docs/fr.md", False, "../")]:
+        for file, en, parent in [("bench/README.md", True, ""), ("bench/resultats.md", False, "")]:
             page = (summary.HERE.parents[2] / file).read_text()
-            generated = leaderboard.short(en, parent + "bench/campaign", *parts)
+            generated = leaderboard.short(en, parent + "campaign", *parts)
             # The fixed history is now collapsible below the live scorecard.
             self.assertIn("\n".join(generated[:2]).rstrip(), page)
             self.assertIn("\n".join(generated[2:]).rstrip(), page)

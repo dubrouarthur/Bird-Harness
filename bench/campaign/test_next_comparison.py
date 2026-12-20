@@ -61,6 +61,16 @@ class LocalPosition(unittest.TestCase):
         for file in ("README.md", "docs/fr.md", "bench/README.md", "bench/resultats.md",
                      "bench/quality/README.md", "bench/campaign/README.md"):
             page = (compare.HERE.parents[2] / file).read_text().split("<!-- /bird-progress -->")[0]
+            if file in ("README.md", "docs/fr.md"):
+                self.assertIn("**Bird 79**", page)
+                self.assertIn("**24/26**", page)
+                self.assertIn("10/195", page)
+                self.assertIn("10/585", page)
+                self.assertIn("comparison86-", page)
+                self.assertIn("72/72", page)
+                self.assertIn("70/72", page)
+                self.assertIn("bench/README.md" if file == "README.md" else "bench/resultats.md", page)
+                continue
             self.assertIn("Position¹", page)
             self.assertIn("| Bird |", page)
             self.assertIn("=14/26", page)
