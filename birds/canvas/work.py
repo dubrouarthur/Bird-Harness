@@ -34,6 +34,21 @@ BROWSER_UNAVAILABLE = "Repeated browser attempts on this revision lacked measure
 BROWSER_REPLAY_FAILED = "An original check still failed on replay. A passing alternative cannot prove a fix. Correct the code if the requirement warrants it, or report the remaining failure. Do not change the page to satisfy a mistaken check."
 
 
+def _soft_compact_at(window: int, *, repository: bool, recovering: bool) -> int:
+    """Delay only discretionary pruning of a clean, long-context repository turn.
+
+    Keep the working set through a larger part of exploration. The reserve for
+    output, provider context errors and hard shrink path do not use this hint.
+    A cap on growth limits the cost of replaying tool output on each request.
+    """
+    base = EARLY_COMPACT_TOKENS
+    if recovering:
+        return base // 2
+    if not repository or not window or window < 131072:
+        return base
+    return max(base, min(4 * base, window // 8))
+
+
 def browser_suite_id(checks: list[dict]) -> str:
     rows = sorted(
         json.dumps({k: v for k, v in check.items() if k != "name"}, sort_keys=True) for check in checks
@@ -1708,7 +1723,6 @@ class Loop:
                     mark()
                     prompt = render_prompt(agent.tok, messages, offered, think)
             recover = mem.pop("compact_empty_step", False)
-            threshold = EARLY_COMPACT_TOKENS // 2 if recover else EARLY_COMPACT_TOKENS
             size = _chars(messages[turn_at + 1 :])
             batch = (
                 not recover
@@ -1722,6 +1736,7 @@ class Loop:
                 and (not mem.get("resuming_empty"))
                 and (not mem["partial"])
             )
+            threshold = _soft_compact_at(window, repository=batch, recovering=recover)
             previous = mem.get("pruned_at") if batch else None
             prune = not previous or gen - previous[0] >= 4 or size >= previous[1] + 12000
             if (
