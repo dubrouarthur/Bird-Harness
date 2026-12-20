@@ -1340,14 +1340,41 @@ def office_target(task):
     return match[1]
 
 
+def _snapshot_base(initial, named, pinned):
+    """Optional offline host attestation. Never resolve a feature, release or arbitrary ref."""
+    import hashlib
+
+    def digest(name):
+        return hashlib.sha256(name.encode()).hexdigest()
+
+    if not pinned or not named or initial.get("status") != "clean":
+        return ""
+    branch = initial.get("branch")
+    if branch not in ("main", "master") or named != digest("main" if branch == "master" else "master"):
+        return ""
+    ref = digest(branch)
+    if (initial.get("oid") != pinned or initial.get("ref") != ref
+            or initial.get("branches") != {ref: pinned}
+            or not isinstance(pinned, str) or not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", pinned)):
+        return ""
+    return ref
+
+
 def session(task, *, model, effort, transport, prefix, trajectory=None, max_steps=40, max_output_tokens=8192,
             context_window=65536, seconds=1200, verbose=False, external_limits=False, review_checkpoints=False,
-            delivery_checkpoints=False, git_contract=None, conversation=None, delivery_deadline=None, read_only=False):
+            delivery_checkpoints=False, git_contract=None, conversation=None, delivery_deadline=None, read_only=False,
+            snapshot_default_oid=None):
     from birds.canvas import work, work_evidence
     from birds.harness.agent import Agent
     from birds.harness.config import Config
     from birds.standalone_trace import Trajectory
 
+    if snapshot_default_oid is not None and (
+        external_limits is not True or not prefix or conversation is not None or read_only
+        or git_contract is not None or not isinstance(snapshot_default_oid, str)
+        or not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", snapshot_default_oid)
+    ):
+        raise ValueError("A pinned default needs an isolated external worker and a full revision.")
     if type(read_only) is not bool:
         raise TypeError("read_only must be a boolean")
     if read_only and git_contract is not None:
@@ -1426,6 +1453,12 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
         if named == hashlib.sha256(initial["branch"].encode()).hexdigest():
             named = ""
+    # The caller must attest an offline snapshot's immutable default commit.
+    # This never adds a ref to the repository. Ordinary sessions remain strict.
+    fallback = _snapshot_base(initial, named, snapshot_default_oid)
+    unavailable = named if fallback else ""
+    if fallback:
+        named = fallback
     origin = initial.get("branches", {}).get(named) if named else initial.get("oid")
     entry = initial.get("oid") == origin
     observed_ref = ""
@@ -1435,6 +1468,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             return ""
         if not origin:
             return "The requested starting branch was absent at the start. Report the missing base."
+        if unavailable and unavailable in state.get("branches", {}):
+            return "The absent branch appeared during the task. Recheck the starting point before delivery."
         if state.get("branches", {}).get(named) != origin:
             return "The requested starting branch changed. Preserve history and report the discrepancy."
         if not observed_ref or state.get("ref") != observed_ref:
@@ -1730,7 +1765,15 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         if history:
             guide += ("\nPrior exchanges are context only. Work on the latest request in this same workspace. "
                       "Inspect the current files. Never infer fresh permission to commit from a previous turn.")
-        if named:
+        if fallback:
+            guide += (
+                "\nThe requested branch name is absent from this offline copy. The host permits using its "
+                "only checked-out default at the pinned revision for a provisional local change. "
+                "Create a separate local branch from the current HEAD. Do not invent, reset or rename "
+                "the missing base. Check your work and commit only the intended change there. "
+                "Report the different starting branch explicitly."
+            )
+        elif named:
             guide += "\n" + (base_issue(initial) if not entry else (
                 "The requested starting branch matches the clean initial commit. Preserve it. "
                 "Use a separate local branch for the requested change."))
@@ -1751,6 +1794,11 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             caution = work_evidence.contrast_note(project.state, "en")
             if caution and caution not in answer:
                 answer = caution + "\n\n" + answer
+        if fallback:
+            warning = ("The requested branch was missing. The isolated copy used the host-pinned default "
+                       "as the starting point. The requested base is unverified.")
+            outstanding = " ".join(filter(None, [warning, outstanding]))
+            answer = warning + "\n\n" + answer
         if conversation is not None:
             for field in ("check_evidence", "check_overflow", "script_diagnostic"):
                 if field in project.state:
@@ -1758,7 +1806,16 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 else:
                     conversation.pop(field, None)
         records.append({"answer": answer})
+        # No prompts, commands, environment values or arbitrary issue strings.
+        info = (getattr(run, "report", None) or {}).get("work", {})
+        counters = {k: info[k] for k in (
+            "writes", "runs", "gates", "compactions", "malformed_calls", "runs_refused",
+            "source_rows", "new_rows", "inspection_prompts", "delivery_review", "open_checks",
+        ) if type(info.get(k)) is int}
+        if info.get("stop_detail") in ("idle", "flip", "same_check", "replays"):
+            counters["halt"] = info["stop_detail"]
         return {"answer": answer, "stop": run.stop_reason, "calls": len(records) - 1,
+                "snapshot_fallback": bool(fallback), "work_counters": counters,
                 "provider_requests": agent.provider_requests, "outstanding": outstanding, "usage": run.usage}
     finally:
         agent.http.close()
