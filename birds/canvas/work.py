@@ -97,6 +97,10 @@ GATE_UNVERIFIED = {
     "fr": "Résultat indisponible ou commande enregistrée incomplète. Ne la répète pas automatiquement. Indique clairement ce qui reste à vérifier.",
     "en": "Result unavailable or saved command incomplete. Do not automatically replay it. State clearly what remains unverified.",
 }
+READ_NUDGE = {
+    "fr": "Lecture seule. Réponds avec les éléments recueillis ou précise quelle information manque. Ne relis que pour vérifier un point nouveau.",
+    "en": "Read-only. Answer from the evidence or identify the missing information. Only inspect a file to resolve a new question.",
+}
 NUDGE = {
     "fr": "Les dernières étapes n'ont rien modifié ni rien lu de nouveau. Change d'approche : modifie un fichier, lance une autre commande, ou conclus en disant ce qui bloque.",
     "en": "The last steps changed nothing and read nothing new. Change approach: edit a file, run another command, or finish and say what blocks you.",
@@ -1355,6 +1359,8 @@ class Loop:
                              or mem.get("read_retry_only") or mem.get("asset_recovery") or mem.get("partial")
                              or mem.get("steer_pending") or mem.get("steer_seen") or mem.get("resuming_empty"))):
                 advice = read_progress.advice(gen, self.project, lang)
+                if advice and set(self.tools) == {"project_read"}:
+                    advice = READ_NUDGE[lang]
                 if advice:
                     view = [*view, {"role": "user", "content": harness_note(advice)}]
             prompt = render(tok, _model_view(view), tools, think)
@@ -3674,7 +3680,8 @@ class Loop:
                             else "\n[The same check is still failing. Inspect the failing assertion and the relevant source, then try a different correction. Keep the requested behavior and original test intact. Re-run the check after the change.]"
                         )
                 if grade is not None:
-                    result += REPEAT_NOTES[grade].format(n=len(same) + 1)
+                    if set(self.tools) != {"project_read"}:
+                        result += REPEAT_NOTES[grade].format(n=len(same) + 1)
                 if redo >= REDO_AT[0] and (not step.error) and (not unchanged):
                     result += REDO_NOTE.format(n=redo, where=str(args.get("path") or "the project"))
                 flip = 0
@@ -4034,7 +4041,7 @@ class Loop:
                 if mem["nudged"]:
                     return finish("no_progress", wrap_up("no_progress"), "idle")
                 mem["nudged"], mem["idle"] = (True, 0)
-                message = NUDGE[lang]
+                message = READ_NUDGE[lang] if set(self.tools) == {"project_read"} else NUDGE[lang]
                 check = getattr(self, "live", {}).get("git_check")
                 if (
                     callable(check)

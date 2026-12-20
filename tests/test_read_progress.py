@@ -64,7 +64,9 @@ def test_saved_output_stays_complete(tmp_path, monkeypatch):
     before = p.pages.items.copy()
     view = cli._search_sample(body, p.pages)
     assert "Omitted search paths" in view and "Partial search sample" in view
-    assert len(view) < len(body) // 2 and "needle" not in view
+    assert len(view) < len(body) // 2 and "needle" in view
+    assert "3/3 paths" in view
+    assert "needle" not in body
     assert view.startswith(guard.wrap_untrusted("", "en"))
     req = json.loads(re.search(r"via project_output (\{[^}]+\})", view)[1])
     assert "needle" in p.execute("project_output", req)
@@ -110,3 +112,43 @@ def test_read_only_contract_is_enforced(monkeypatch):
     assert result["answer"] == "amber"
     assert seen == ["head", "project_read"]
     assert all([t["function"]["name"] for t in p.get("tools", [])] == ["project_read"] for p in requests)
+
+
+def test_quiet_files_get_space_and_non_grep_is_not_summarized():
+    rows = ["vendor.js:%d:abc" % i for i in range(1, 200)]
+    rows += ["lib/a.py:3:return 1", "lib/b.py:2:from abc import ABC"]
+    sample = cli._search_index("\n".join(rows))
+    assert sample.index("lib/a.py") < sample.index("vendor.js")
+    assert sample.count("vendor.js") == 3
+    assert "3/3 paths" in sample
+    for extra in ("bad row", "../file:1:word", "a//b:9:word", "1:0:bad"):
+        assert not cli._search_index("\n".join(rows+[extra]))
+    assert not cli._search_index("\n".join(f"{j}.py:1:row" for j in range(161)))
+
+
+@pytest.mark.parametrize("only_read", [True, False])
+def test_control_loop_in_current_turn(tmp_path, monkeypatch, only_read):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "x").write_text("amber\n")
+    requests = []
+
+    def send(payload, timeout):
+        requests.append(payload["messages"])
+        if len(requests) <= 5:
+            read = call("project_read", {"path": "x", "start": 1})
+            return {"choices": [{"message": {"tool_calls": [read]}, "finish_reason": "tool_calls"}]}
+        return {"choices": [{"message": {"content": "amber"}, "finish_reason": "stop"}]}
+
+    result = cli.session("Which colour in x?", model="fixture", effort="high", prefix=[],
+                         transport=send, external_limits=True, read_only=only_read)
+    assert result["answer"] == "amber" and len(requests) == 6
+    notes = [str(m["content"]) for m in requests[3] if m["role"] == "user"]
+    if only_read:
+        assert "Read-only." in notes[-1]
+        for request in requests:
+            for m in request:
+                for wrong in ("edit a file", "run another command", "a change to the project", "requested change"):
+                    assert wrong not in str(m.get("content"))
+    else:
+        assert "Repeated inspection with no new lines" in notes[-1]
+        assert "Repeated inspection" not in str(requests[4])
