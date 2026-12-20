@@ -572,14 +572,40 @@ SCHEMAS = [
 ]
 
 
+# Advertise the worker's literal subset, including its limit on the first
+# character and its rejection of hidden/traversal components. No coercion.
+_COMMIT_PATH = r"^[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*(?![\s\S])"
+_COMMIT_TITLE = r"^[A-Za-z0-9][A-Za-z0-9 .,():/#_+-]{0,99}(?![\s\S])"
+
+
+def _identity_help(args, result):
+    """Diagnose a refused commit only. Never infer permission, replay or
+    declare that preceding actions in a shell program did not run."""
+    command = args.get("command")
+    if (not isinstance(command, str) or args.get("directory") not in (None, "", ".")
+            or not re.match(r"^git[ \t]+(?:add|commit)(?:[ \t]|$)", command)
+            or not re.search(r"\bgit[ \t]+commit(?:[ \t]|$)", command)
+            or type(result.get("exit")) is not int or result["exit"] <= 0
+            or result.get("timed_out") is not False or result.get("capture_incomplete")
+            or not re.search(r"(?im)^(?:author|committer) identity unknown[ \t]*$",
+                             result.get("output") or "")):
+        return ""
+    return ("Git reported a missing identity. Earlier commands may have run. "
+            "Check HEAD, status and the index first. If the requested commit is still missing, "
+            "use a separate command at the workspace root with a short plain title and only "
+            "reviewed paths (git commit -m 'Title' -- PATHS). A compound command cannot receive "
+            "the isolated identity. Do not configure Git, push or repeat an existing commit.")
+
+
 def _commit_schema():
     return schema("project_commit", "Stage and commit one reviewed local change on the requested new branch. "
                   "List the exact files saved by project_edit or project_write. No other changes may be present. "
-                  "Use a short plain commit title. Returns a verified commit ID and checks for a clean tree. "
+                  "Use literal regular file paths without hidden components and a short plain ASCII title. "
+                  "Returns a verified commit ID and checks for a clean tree. "
                   "Does not run tests or push.", ["paths", "message"], paths={
                       "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": True,
-                      "items": {"type": "string", "maxLength": 160}},
-                  message={"type": "string", "minLength": 1, "maxLength": 100})
+                      "items": {"type": "string", "maxLength": 160, "pattern": _COMMIT_PATH}},
+                  message={"type": "string", "minLength": 1, "maxLength": 100, "pattern": _COMMIT_TITLE})
 
 
 def _plan_schema():
@@ -943,6 +969,9 @@ class Project:
             # command implicitly, including through the legacy fallback.
             if head != previous:
                 self.state["last_run"]["changed_during_run"] = True
+            if self.submit_ref and (help_text := _identity_help(args, result)):
+                # Put the fixed explanation first so truncated stderr cannot hide it.
+                text = help_text + "\n" + text
             text = f"exit {result['exit']}" + (" (timeout)" if result["timed_out"] else "") + "\n" + saved + text
         return text
 
@@ -1196,6 +1225,8 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
                     return rejected("edit", index + 1)
             if not Draft202012Validator(schemas[name]).is_valid(args):
                 missing = next((k for k in schemas[name]["required"] if k not in args), None)
+                if name == "project_commit" and commit_tool and repo_tools:
+                    return rejected("commit", index + 1)
                 if name == "project_read" and not missing:
                     return rejected("read_cli", index + 1)
                 if name == "project_edit" and missing != "path":
@@ -1889,7 +1920,9 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         if project.submit_ref:
             guide = guide.replace(
                 "Run git add -- PATHS on intended files only. Then run git commit -m 'short description' -- PATHS at the root.",
-                "For edits outside the editing tools only, use separate git add and git commit with explicit paths.")
+                "For shell edits, review the index and stage only intended paths with git add -- PATHS. "
+                "Then send git commit -m 'Title' -- PATHS alone at the root. Only a separate literal "
+                "commit can receive the isolated Git identity. Never change identity settings.")
             guide += ("\nUse project_commit when the complete change is "
                       "saved by the editing tools. Review the diff, run relevant tests and call project_commit "
                       "with the exact paths and a plain title. A successful receipt verifies delivery only. "

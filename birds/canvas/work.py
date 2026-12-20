@@ -1158,6 +1158,16 @@ def _native_retry(issue, lang):
             if lang == "fr"
             else f"Call {pos} rejected. This batch did not run. For project_read use only path or path with {first} and to_line. Both are positive integer line numbers starting at 1, inclusive, {first} <= to_line. Do not send byte offsets."
         )
+    if kind == "commit":
+        return (
+            "Aucune action exécutée. Pour project_commit, utilise paths avec 1 à 16 fichiers distincts "
+            "déjà enregistrés par les outils d’édition, sans composant caché, et message avec un titre "
+            "ASCII simple de 100 caractères maximum. Vérifie la sélection. Aucun ajout implicite."
+            if lang == "fr"
+            else "No action ran. For project_commit use paths with 1 to 16 distinct regular files saved "
+            "by editing tools, no hidden components, and message with a short plain ASCII title of up "
+            "to 100 characters. Check the selection. No implicit staging."
+        )
     if kind == "overflow":
         return (
             "Le lot contient trop d’appels. Aucun n’a été exécuté. Envoie seulement la prochaine action nécessaire."
