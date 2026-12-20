@@ -1509,6 +1509,19 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             live["same_shell_index"] = same_index
         return confirmed
 
+    def unsubmitted(expected):
+        # A dirty worktree is enough to ask for review, never enough to infer
+        # ownership or grant staging. No path, branch name or tool text leaves here.
+        if not origin or not expected or contract or not new_branch:
+            return False
+        state = git_state(origin)
+        return bool(
+            state.get("head") == expected and state.get("oid") == origin
+            and state.get("status") == "dirty" and state.get("changed") is False
+            and state.get("ref") and state.get("branch") and branch_ready(state)
+            and state["ref"] == live.get("shell_ref", state["ref"])
+        )
+
     def review_pending(expected):
         # A Git receipt is read-only. Never register scope, grant a new
         # operation, or infer ownership from a dirty working tree alone.
@@ -1684,6 +1697,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 live["pending_git_change"] = pending_git_change
                 live["idle_review"] = idle_review
                 live["review_pending"] = review_pending
+                if prefix and new_branch and not contract:
+                    live["unsubmitted"] = unsubmitted
                 live["delivery_status"] = lambda head: bool(head and git_check(head) == "")
     live["output_pages"] = True
     if external_limits is True:
@@ -1702,7 +1717,12 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 "\nYour deliverable is a Git commit. Follow the user's branch and scope. Check the branch "
                 "and status. Create any requested branch before editing. Group up to three independent "
                 "project_read calls. Use todo_write for complex tasks only. Send other actions alone. "
-                "Reproduce, make a small complete change early, test it and review the diff. "
+                "Work in short implementation cycles. After locating the implementation and one relevant "
+                "test, add a failing example or fix the first missing behavior. Avoid long reading loops. "
+                "Run test commands directly without pipes, redirects or chains. Use project_output for long "
+                "results. After changes repeat affected tests with the same selection and directory. "
+                "Review git status --short and both the staged and unstaged diffs. A chat answer cannot "
+                "deliver uncommitted changes. Check for new test files and respect unrelated work. "
                 "Run git add -- PATHS on intended files only. Then run git commit -m 'short description' -- PATHS "
                 "at the root. Never push, rewrite history or configure a personal identity. "
                 "Check HEAD and clean status. A local commit alone does not establish correctness. "
@@ -1757,9 +1777,16 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     conversation[field] = project.state[field]
                 else:
                     conversation.pop(field, None)
+        report = (getattr(run, "report", None) or {}).get("work", {})
+        counters = {k: v for k, v in report.items()
+                    if k in {"gates", "runs_refused", "malformed_calls", "inspection_prompts", "open_checks",
+                             "source_rows", "new_rows", "delivery_review", "finish_review", "idle_finish_review",
+                             "microcompactions", "compactions", "piped_check_prompt", "writes", "runs"}
+                    and type(v) is int}
         records.append({"answer": answer})
         return {"answer": answer, "stop": run.stop_reason, "calls": len(records) - 1,
-                "provider_requests": agent.provider_requests, "outstanding": outstanding, "usage": run.usage}
+                "provider_requests": agent.provider_requests, "outstanding": outstanding, "usage": run.usage,
+                "work_counters": counters}
     finally:
         agent.http.close()
 

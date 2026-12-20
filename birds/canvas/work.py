@@ -1468,6 +1468,46 @@ class Loop:
                 return f"{policy.tool_calls} tool calls"
             return ""
 
+        def submission_review():
+            # A single opportunity within the original gates. Do not recover
+            # after cancellation, a changed request or uncertain tool activity.
+            probe = self.live.get("unsubmitted")
+            tool = self.tools.get("project_run")
+            head = self.project.get("head")
+            made = self.project.get("made")
+            if (
+                not callable(probe) or not validating() or self.live.get("repo_milestones") is not True
+                or not callable(self.live.get("git_check")) or not head or not made or made[-1] != head
+                or resume or budget_left() or policy.ran >= policy.execs or mem["gates"] >= policy.end_gates
+                or not tool or tool.origin != "project" or policy.capped(tool)
+                or mem["runs_idle"] >= policy.runs_idle[1]
+                or self.project.get("save_error") or self.project.get("save_uncertain")
+                or any(mem.get(k) for k in ("finish_review", "delivery_review", "delivered_at_limit",
+                                            "resuming_empty", "partial", "asset_recovery", "read_retry_only",
+                                            "steer_pending", "steer_seen"))
+                or (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set())
+            ):
+                return ""
+            last = self.project.get("last_run") or {}
+            if any(last.get(k) for k in ("unverified", "background", "timed_out")):
+                return ""
+            if probe(head) is not True or (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set()):
+                return ""
+            mem["finish_review"] = 1
+            verification = (
+                "Check any remaining requirements. "
+                if work_evidence.current_test(self.project, head) else
+                "Full verification is not established. Resolve failures and rerun affected checks directly. "
+            )
+            return (
+                "Delivery review. Git still shows local changes on the new branch and no new commit. "
+                "Inspect git status --short and the staged and unstaged diffs. "
+                + verification +
+                "When complete, use git add -- PATHS then git commit -m 'message' -- PATHS in separate "
+                "calls at the root for intended files only. Verify HEAD and status. Never push, rewrite "
+                "history or include unrelated files. If blocked, report the exact gap."
+            )
+
         def reserve_page(*, final_batch=False, context_full=False) -> bool:
             tool = self.tools.get("check_page")
             if (
@@ -1899,6 +1939,8 @@ class Loop:
                 "post_commit_status",
                 "terminal_views",
                 "delivery_review",
+                "finish_review",
+                "idle_finish_review",
                 "first_check_prompt",
                 "piped_check_prompt",
                 "scope_check_prompt",
@@ -2794,6 +2836,8 @@ class Loop:
                     ):
                         mem["delivery_review"] = 1
                         gate = ("note", review)
+                    if (gate is None or gate[0] == "note") and (review := submission_review()):
+                        gate = ("note", (gate[1] + " " if gate else "") + review)
                     if gate is None:
                         return finish("answer", content)
                     mem["gates"] += 1
@@ -4056,6 +4100,12 @@ class Loop:
                 messages.append({"role": "user", "content": harness_note(remind)})
             if mem["idle"] >= policy.no_progress:
                 if mem["nudged"]:
+                    if not queue and (review := submission_review()):
+                        mem["idle_finish_review"] = 1
+                        mem["gates"] += 1
+                        mem["idle"] = 0
+                        messages.append({"role": "user", "content": harness_note(review)})
+                        continue
                     return finish("no_progress", wrap_up("no_progress"), "idle")
                 mem["nudged"], mem["idle"] = (True, 0)
                 message = READ_NUDGE[lang] if set(self.tools) == {"project_read"} else NUDGE[lang]
