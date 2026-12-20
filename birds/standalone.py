@@ -1600,11 +1600,22 @@ def _snapshot_base(initial, named, pinned, attested_ref=None):
 def session(task, *, model, effort, transport, prefix, trajectory=None, max_steps=40, max_output_tokens=8192,
             context_window=65536, seconds=1200, verbose=False, external_limits=False, review_checkpoints=False,
             delivery_checkpoints=False, git_contract=None, conversation=None, delivery_deadline=None, read_only=False,
-            snapshot_default_oid=None, snapshot_default_ref=None):
+            snapshot_default_oid=None, snapshot_default_ref=None, qwen_continuity=False):
     from birds.canvas import work, work_evidence
     from birds.harness.agent import Agent
     from birds.harness.config import Config
     from birds.standalone_trace import Trajectory
+
+    continuity = None
+    if qwen_continuity:
+        from birds.harness.qwen_turn import MODEL, QwenTurn
+
+        if (qwen_continuity is not True or external_limits is not True or not prefix
+                or conversation is not None or read_only or context_window != 1048576
+                or effort != "high" or model != MODEL):
+            raise ValueError("Qwen continuity requires a fresh, isolated evaluation on its pinned route.")
+        continuity = QwenTurn(transport)
+        transport = continuity
 
     if snapshot_default_oid is not None and (
         external_limits is not True or not prefix or conversation is not None or read_only
@@ -2146,6 +2157,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 "provider_requests": agent.provider_requests, "outstanding": outstanding, "usage": run.usage,
                 "snapshot_fallback": bool(fallback), "work_counters": counters}
     finally:
+        if continuity:
+            continuity.clear()
         agent.http.close()
 
 
