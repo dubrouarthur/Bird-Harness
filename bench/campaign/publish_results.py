@@ -153,6 +153,9 @@ def run():
         target = REPO / path
         link = os.path.relpath(ROOT, target.parent)
         en = path in ("README.md", "bench/README.md")
+        if path in ("README.md", "docs/fr.md"):
+            update(target, "\n".join(dashboard.readme(en, link)))
+            continue
         heading = "Local results" if en else "Résultats locaux"
         label = "Fixed panels" if en else "Périmètres fixes"
         if en:
@@ -183,9 +186,6 @@ def run():
         text = leaderboard.short(en, link, v32, v33, new33, total33)
         title = "Four-task pilot and earlier reference tables" if en else "Pilote sur quatre tâches et anciens classements"
         text = [*text[:2], *dashboard.dashboard(en, link), f"<details><summary>{title}</summary>", "", *text[2:], "", "</details>", ""]
-        if path in ("README.md", "docs/fr.md"):
-            update(target, "\n".join(text).rstrip())
-            continue
         if path == "bench/campaign/README.md":
             text += ["![Qwen4-35B-A3B · 32 → 33](twelve/progress.svg)", "",
                      "L’indice local 70/30 est renormalisé sur chaque paire, avec les tâches communes uniquement. "

@@ -6,6 +6,11 @@ from collections import Counter
 ROOT=Path(__file__).parent
 PILOT={"base":"82","new":"83"}
 REPLICA={"base":"82","middle":"83","new":"84"}
+LOOKUP_BUILDS = {"base": "85", "new": "86"}
+LOOKUP_SETS = (
+    ("lookup86", "Fresh cases", "Nouveaux cas"),
+    ("stress86", "Extra matches + edits", "Leurres et modifications"),
+)
 FIELDS="result accepted repair calls prompt output usd_nano ms refused pages checks".split()
 
 
@@ -82,6 +87,128 @@ def git_brief(en,link):
     return f"{title} · Commits corrects {commits} · Terminés en 18 appels maximum {final} · Appels {calls}. Test synthétique distinct."
 
 
+def lookup_panels():
+    """Check each set independently before combining counts for the same two builds."""
+    for stage, en_name, fr_name in LOOKUP_SETS:
+        records = read(stage)
+        index = panel(records, LOOKUP_BUILDS)
+        for record in records:
+            j = int(record["case"])
+            expected = record["build"] == "new" and (stage == "stress86" or j < 12)
+            if int(record["note"]) != int(expected) or int(record["first_seen"]) != int(j < 12):
+                raise ValueError("unexpected context or treatment")
+        yield stage, en_name, fr_name, index
+
+
+def lookup_totals():
+    by_build = {build: Counter() for build in LOOKUP_BUILDS}
+    for _, _, _, index in lookup_panels():
+        for (build, _), record in index.items():
+            by_build[build].update(record)
+            by_build[build]["cases"] += 1
+    return by_build["base"], by_build["new"]
+
+
+def comparison(en, before, after):
+    """Provide the complete numerical comparison even when an image is unavailable."""
+    n = before["cases"]
+    verified = f"{before['accepted']}/{n} → {after['accepted']}/{n}"
+    strict = f"{before['result']}/{n} → {after['result']}/{n}"
+    calls = f"{before['calls']} → {after['calls']}"
+    if en:
+        return (f"Bird 85 → Bird 86. Verified cases {verified}. "
+                f"Verified without a blocked action {strict}. Model calls {calls}.")
+    return (f"Bird 85 → Bird 86. Cas vérifiés {verified}. "
+            f"Cas vérifiés sans opération refusée {strict}. Appels au modèle {calls}.")
+
+
+def call_change(en, before, after):
+    percent = 100 * (after["calls"] - before["calls"]) / before["calls"]
+    return f"{percent:+.0f}{'' if en else ' '}%".replace("-", "−")
+
+
+def lookup_chart(en):
+    before, after = lookup_totals()
+    n = before["cases"]
+    lang = "en" if en else "fr"
+    title = f"{n} internal cases" if en else f"{n} cas internes"
+    effort = "high" if en else "effort élevé"
+    metrics = (
+        ("accepted", "Verified cases", "Cas vérifiés"),
+        ("result", "Verified without a blocked action", "Cas vérifiés sans opération refusée"),
+        ("calls", "Total model calls", "Total des appels au modèle"),
+    )
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" xml:lang="{lang}" width="720" height="442" '
+        'viewBox="0 0 720 442" role="img" aria-labelledby="title description">',
+        f'<title id="title">Bird 85 → Bird 86 · {title}</title>',
+        f'<desc id="description">{comparison(en, before, after)}</desc>',
+        '<rect width="720" height="442" rx="14" fill="#f3f7fc"/>',
+        '<path d="M14 0h692q14 0 14 14v46H0V14Q0 0 14 0" fill="#102852"/>',
+        '<g font-family="Liberation Sans, Arial, sans-serif" font-size="24" fill="#102852">',
+        f'<text x="24" y="39" font-size="27" font-weight="700" fill="#fff">{title}</text>',
+        f'<text x="696" y="38" text-anchor="end" font-size="22" fill="#dbeaff">Qwen4-35B-A3B · {effort}</text>',
+    ]
+    for i, (metric, english, french) in enumerate(metrics):
+        y = 96 + 126 * i
+        calls = metric == "calls"
+        limit = max(before[metric], after[metric]) if calls else n
+        delta = f"{after[metric] - before[metric]:+d}".replace("-", "−")
+        if calls:
+            delta += f" ({call_change(en, before, after)})"
+        if i:
+            lines.append(f'<path d="M24 {y-36}h672" stroke="#c3d1e2"/>')
+        lines.extend([
+            f'<text x="24" y="{y}" font-weight="700">{english if en else french}</text>',
+            f'<text x="696" y="{y}" text-anchor="end" font-weight="700" fill="#006657">{delta}</text>',
+        ])
+        for j, (version, row, color) in enumerate((("85", before, "#576b85"), ("86", after, "#1c59c5"))):
+            value = row[metric]
+            label = str(value) if calls else f"{value}/{n}"
+            baseline = y + 37 + 34 * j
+            lines.extend([
+                f'<g id="{metric}-{version}">',
+                f'<text x="24" y="{baseline}">Bird {version}</text>',
+                f'<rect x="126" y="{baseline-18}" width="458" height="18" rx="4" fill="#d9e3f0"/>',
+                f'<rect x="126" y="{baseline-18}" width="{458*value/limit:.2f}" height="18" rx="4" fill="{color}"/>',
+                f'<text x="696" y="{baseline}" text-anchor="end" font-weight="700">{label}</text>',
+                '</g>',
+            ])
+    return "\n".join([*lines, "</g>", "</svg>", ""])
+
+
+def overview(en, link):
+    before, after = lookup_totals()
+    url = f"{link}/random20/feedback84"
+    lang = "en" if en else "fr"
+    pct = call_change(en, before, after)
+    n = after["cases"]
+    blocked = after["accepted"] - after["result"]
+    image = f"![{comparison(en, before, after)}]({url}/comparison86-{lang}.svg)"
+    if en:
+        return [
+            "## Bird 85 → 86 · Internal tests", "",
+            f"**Bird 86 passed {after['accepted']}/{n} cases, up from {before['accepted']}/{n}, "
+            f"with fewer model calls ({pct}).** Each version ran once per synthetic case "
+            "using Qwen4‑35B‑A3B at high effort.", "",
+            image, "",
+            f"The stricter count excludes {blocked} Bird 86 runs that passed after the test runner blocked an action. "
+            "These tests cover lookups, JSON edits and Python fixes. Bird 86 is experimental and has no Harness Hub score.", "",
+            f"[Method and costs]({url}/) · [First 36 cases]({url}/lookup86.csv) · [Next 36 cases]({url}/stress86.csv)", "",
+        ]
+    return [
+        "## Bird 85 → 86 · Tests internes", "",
+        f"**Bird 86 réussit {after['accepted']}/{n} cas contre {before['accepted']}/{n} pour la 85, "
+        f"avec moins d’appels au modèle ({pct}).** Un essai par version et par cas synthétique "
+        "avec Qwen4‑35B‑A3B en effort élevé.", "",
+        image, "",
+        f"Le décompte strict exclut les {blocked} cas réussis par Bird 86 après un refus du banc de test. "
+        "Les tests portent sur la recherche de valeurs, la modification de JSON et la correction de code Python. "
+        "Bird 86 reste expérimental et n’a pas de score sur Harness Hub.", "",
+        f"[Méthode et coûts]({url}/) · [36 premiers cas]({url}/lookup86.csv) · [36 cas suivants]({url}/stress86.csv)", "",
+    ]
+
+
 def lookup_brief(en,link):
     url=link+"/random20/feedback84/"
     rows = [f"### [Bird 85 → 86 · {'paired diagnostics' if en else 'diagnostics appariés'}]({url})", "",
@@ -90,15 +217,8 @@ def lookup_brief(en,link):
             ("| Trial set | Bird | Verified | No refusals and verified | Calls | Inference USD |" if en else
              "| Série | Bird | Vérifiés | Vérifiés sans refus | Appels | Inférence USD |"),
             "|---|---:|---:|---:|---:|---:|"]
-    for stage,en_name,fr_name in (("lookup86","Fresh cases","Nouveaux cas"),("stress86","Extra matches + edits","Leurres et modifications")):
-        records=read(stage)
-        index=panel(records, PILOT)
-        for record in records:
-            j=int(record["case"])
-            expected=record["build"]=="new" and (stage=="stress86" or j<12)
-            if int(record["note"])!=int(expected) or int(record["first_seen"])!=int(j<12):
-                raise ValueError("unexpected context or treatment")
-        for build,tag in (("base","85"),("new","86")):
+    for stage, en_name, fr_name, index in lookup_panels():
+        for build, tag in LOOKUP_BUILDS.items():
             t=totals(index,build)
             rows.append(f"| [{en_name if en else fr_name}]({url}{stage}.csv) | {tag} | {t['accepted']}/36 | {t['result']}/36 | {t['calls']} | {t['usd_nano']/1e9:.5f} |")
     rows.extend(["",("Synthetic tests with Qwen4‑35B‑A3B high. Three templates, one trial per case. Bird 86 has no official rank. No deployment." if en else

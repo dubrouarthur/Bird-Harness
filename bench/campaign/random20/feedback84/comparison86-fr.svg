@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="fr" width="720" height="442" viewBox="0 0 720 442" role="img" aria-labelledby="title description">
+<title id="title">Bird 85 → Bird 86 · 72 cas internes</title>
+<desc id="description">Bird 85 → Bird 86. Cas vérifiés 64/72 → 72/72. Cas vérifiés sans opération refusée 64/72 → 70/72. Appels au modèle 276 → 229.</desc>
+<rect width="720" height="442" rx="14" fill="#f3f7fc"/>
+<path d="M14 0h692q14 0 14 14v46H0V14Q0 0 14 0" fill="#102852"/>
+<g font-family="Liberation Sans, Arial, sans-serif" font-size="24" fill="#102852">
+<text x="24" y="39" font-size="27" font-weight="700" fill="#fff">72 cas internes</text>
+<text x="696" y="38" text-anchor="end" font-size="22" fill="#dbeaff">Qwen4-35B-A3B · effort élevé</text>
+<text x="24" y="96" font-weight="700">Cas vérifiés</text>
+<text x="696" y="96" text-anchor="end" font-weight="700" fill="#006657">+8</text>
+<g id="accepted-85">
+<text x="24" y="133">Bird 85</text>
+<rect x="126" y="115" width="458" height="18" rx="4" fill="#d9e3f0"/>
+<rect x="126" y="115" width="407.11" height="18" rx="4" fill="#576b85"/>
+<text x="696" y="133" text-anchor="end" font-weight="700">64/72</text>
+</g>
+<g id="accepted-86">
+<text x="24" y="167">Bird 86</text>
+<rect x="126" y="149" width="458" height="18" rx="4" fill="#d9e3f0"/>
+<rect x="126" y="149" width="458.00" height="18" rx="4" fill="#1c59c5"/>
+<text x="696" y="167" text-anchor="end" font-weight="700">72/72</text>
+</g>
+<path d="M24 186h672" stroke="#c3d1e2"/>
+<text x="24" y="222" font-weight="700">Cas vérifiés sans opération refusée</text>
+<text x="696" y="222" text-anchor="end" font-weight="700" fill="#006657">+6</text>
+<g id="result-85">
+<text x="24" y="259">Bird 85</text>
+<rect x="126" y="241" width="458" height="18" rx="4" fill="#d9e3f0"/>
+<rect x="126" y="241" width="407.11" height="18" rx="4" fill="#576b85"/>
+<text x="696" y="259" text-anchor="end" font-weight="700">64/72</text>
+</g>
+<g id="result-86">
+<text x="24" y="293">Bird 86</text>
+<rect x="126" y="275" width="458" height="18" rx="4" fill="#d9e3f0"/>
+<rect x="126" y="275" width="445.28" height="18" rx="4" fill="#1c59c5"/>
+<text x="696" y="293" text-anchor="end" font-weight="700">70/72</text>
+</g>
+<path d="M24 312h672" stroke="#c3d1e2"/>
+<text x="24" y="348" font-weight="700">Total des appels au modèle</text>
+<text x="696" y="348" text-anchor="end" font-weight="700" fill="#006657">−47 (−17 %)</text>
+<g id="calls-85">
+<text x="24" y="385">Bird 85</text>
+<rect x="126" y="367" width="458" height="18" rx="4" fill="#d9e3f0"/>
+<rect x="126" y="367" width="458.00" height="18" rx="4" fill="#576b85"/>
+<text x="696" y="385" text-anchor="end" font-weight="700">276</text>
+</g>
+<g id="calls-86">
+<text x="24" y="419">Bird 86</text>
+<rect x="126" y="401" width="458" height="18" rx="4" fill="#d9e3f0"/>
+<rect x="126" y="401" width="380.01" height="18" rx="4" fill="#1c59c5"/>
+<text x="696" y="419" text-anchor="end" font-weight="700">229</text>
+</g>
+</g>
+</svg>

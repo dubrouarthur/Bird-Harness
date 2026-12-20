@@ -60,7 +60,7 @@ def position(panel, slots):
     ]
 
 
-def brief(en, link):
+def brief(en, link, *, compact=False):
     panel, rows = snapshot("matched79.csv")
     tr = lambda a, b: a if en else b
     lines = [
@@ -124,9 +124,21 @@ def brief(en, link):
         tr("Same ten first attempts, 5 per suite. Calls span each tie group. Bird used a different provider. Coverage 10/195 tasks (5.13%), 10/585 trials (1.71%).",
            "Dix premières tentatives, cinq par banc. Fourchette des appels par groupe d’ex æquo. Fournisseur différent pour Bird. Couverture de 10/195 tâches (5,13 %) et 10/585 essais (1,71 %)."),
         "",
-        *internal_brief(en, link),
     ]
-    return lines
+    if compact:
+        title = tr("## Bird 79 · Local comparison with Harness Hub",
+                   "## Bird 79 · Comparaison locale avec Harness Hub")
+        rank = f"{position_all}/{len(panel)}"
+        summary = tr(
+            f"Bird 79 passed **{right}/{n}** trials and ranked **{rank}** on the same tasks "
+            f"as 25 public harnesses. Only {n}/60 trials were graded. No official rank.",
+            f"Bird 79 réussit **{right}/{n}** essais et se classe **{rank}** face à 25 harnais publics "
+            f"sur les mêmes essais. Seuls {n} essais sur 60 ont été notés. Aucun rang officiel.",
+        )
+        more = tr("Results by benchmark and local standings", "Résultats par banc et classement local")
+        return [title, "", summary, "", f"<details><summary>{more}</summary>", "",
+                *lines[2:], "</details>", ""]
+    return lines + internal_brief(en, link)
 
 
 def report():

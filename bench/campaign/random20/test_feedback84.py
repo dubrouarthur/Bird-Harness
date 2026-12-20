@@ -60,3 +60,27 @@ class InternalChecks(unittest.TestCase):
                     self.assertEqual(int(dot.get("cy")),169-3*t["accepted"])
                     a,b,c=[e.text for e in group.findall("s:text",ns)]
                     self.assertEqual((int(a),b,int(c.split()[0])),(t["accepted"],"Bird "+tag,t["calls"]))
+
+    def test_comparison86(self):
+        from xml.etree import ElementTree as ET
+        ns = {"s": "http://www.w3.org/2000/svg"}
+        before, after = f.lookup_totals()
+        expected = {"accepted": (64, 72), "result": (64, 70), "calls": (276, 229)}
+        self.assertEqual((before["cases"], after["cases"]), (72, 72))
+        for en, code in ((True, "en"), (False, "fr")):
+            svg = f.lookup_chart(en)
+            self.assertEqual((f.ROOT / f"comparison86-{code}.svg").read_text(encoding="utf-8"), svg)
+            root = ET.fromstring(svg)
+            desc = root.find("s:desc", ns).text
+            self.assertIn(f"![{desc}]", "\n".join(f.overview(en, "campaign")))
+            for metric, pair in expected.items():
+                self.assertEqual((before[metric], after[metric]), pair)
+                labels = [str(x) if metric == "calls" else f"{x}/72" for x in pair]
+                self.assertIn(" → ".join(labels), desc)
+                scale = max(pair) if metric == "calls" else 72
+                for version, count, label in zip(("85", "86"), pair, labels, strict=True):
+                    group = root.find(f".//s:g[@id='{metric}-{version}']", ns)
+                    self.assertEqual([x.text for x in group.findall("s:text", ns)], ["Bird " + version, label])
+                    track, bar = group.findall("s:rect", ns)
+                    self.assertEqual(track.get("x"), bar.get("x"))
+                    self.assertAlmostEqual(float(bar.get("width")), float(track.get("width")) * count / scale, delta=.01)

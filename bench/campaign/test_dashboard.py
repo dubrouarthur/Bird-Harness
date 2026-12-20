@@ -44,5 +44,11 @@ class Dashboard(unittest.TestCase):
         for en, path in [(True, "README.md"), (False, "docs/fr.md")]:
             readme = (dashboard.ROOT.parents[1] / path)
             import os
-            body = "\n".join(dashboard.dashboard(en, os.path.relpath(dashboard.ROOT, readme.parent)))
-            self.assertIn(body, readme.read_text())
+            body = "\n".join(dashboard.readme(en, os.path.relpath(dashboard.ROOT, readme.parent)))
+            section = readme.read_text().split("<!-- bird-progress -->")[1].split("<!-- /bird-progress -->")[0]
+            self.assertEqual(section.strip(), body)
+            self.assertLess(body.index("Bird 85 → 86"), body.index("Bird 79"))
+            self.assertIn("24/26", body)
+            self.assertIn("10/60", body)
+            self.assertIn("comparison86-" + ("en" if en else "fr") + ".svg", body)
+            self.assertNotIn("trends/score-", body)
