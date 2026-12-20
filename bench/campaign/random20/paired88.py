@@ -100,6 +100,11 @@ PILOTS = {
     89: "dddfe16859a2c077dad92f8adb2c336b1f3637cd",
     90: "107d6fb2d50fde265ebb4198a84a4756efce925e",
     91: "9f88e563bf97ce106d905b967e40f7829f5e9fda",
+    92: "513b101a908ee91b6f16e16b575c9c25aa9c62d2",
+    93: "67f5b41060133125ff333125caddb27a69e1d810",
+    94: "0baece829f60b6ece3b83e2a845a6da0b51f1f30",
+    95: "c5143475c6f02167c2ca53de2b032a7dbc8fa75a",
+    96: "345f6785dd04d23f915d7413bd1d1b3430c13e19",
 }
 
 
@@ -113,32 +118,44 @@ def pilot_table(en, full=False):
     baseline = group(read())[0][86]
     title = tr("Exploratory runs", "Essais exploratoires")
     lines = ["### " + title, "", tr(
-        "Graded attempts only. Different subsets, no ranking. Bird 90 tests an optional offline branch policy. The baseline uses the same slots where available.",
-        "Essais notés uniquement. Échantillons différents, sans classement. La 90 teste une option de branche hors ligne. La référence reprend les mêmes essais, si disponibles."), "",
-        tr("| Version | Suite | Passes | Calls | Bird 86 on paired slots | Calls 86 |",
-           "| Version | Banc | Réussites | Appels | Bird 86 sur essais communs | Appels 86 |"),
-        "|---|---|---:|---:|---:|---:|"]
+        "Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 public controls on its own slots. "
+        "Local ranks use equal task weights and include ties. Bird 90 tests an optional offline branch policy.",
+        "Essais notés uniquement. Chaque ligne compare une version à Bird 86 et à 25 harnais sur ses propres essais. "
+        "Rangs locaux avec ex æquo et poids égal par tâche. Les échantillons diffèrent. La 90 teste une option de branche hors ligne."), "",
+        tr("| Version | Suite | Tasks | Passes | Calls | Bird 86 | Calls 86 | Local rank | Best public |",
+           "| Version | Banc | Tâches | Réussites | Appels | Bird 86 | Appels 86 | Rang local | Meilleur public |"),
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
     detail = []
     for v, data in experiments().items():
         url = f"https://github.com/dubrouarthur/Bird-Harness/tree/{PILOTS[v]}"
-        for suite, (label, _) in SUITES.items():
+        for suite, (label, total) in SUITES.items():
             runs = [r for r in data.values() if r["benchmark"] == suite]
             if not runs:
                 continue
-            common = [baseline[r["slot"]] for r in runs if r["slot"] in baseline]
+            slots = [r["slot"] for r in runs]
+            n = len({r["task"] for r in runs})
+            value = score({r["slot"]: r["reward"] for r in runs}, slots)
+            controls = [score(ref, slots) for ref in REFERENCE.values()]
+            rank = 1 + sum(s > value for s in controls)
+            tie = "=" if value in controls else ""
+            common = [baseline[i] for i in slots if i in baseline]
             complete = len(common) == len(runs)
             wins = sum(r["reward"] for r in runs)
             ref = f'{sum(r["reward"] for r in common)}/{len(common)}' if complete else "—"
             ref_calls = str(sum(r["calls"] for r in common)) if complete else "—"
-            lines.append(f'| [Bird {v}]({url}) | {label} | {wins}/{len(runs)} | {sum(r["calls"] for r in runs)} | {ref} | {ref_calls} |')
+            lines.append(f'| [Bird {v}]({url}) | {label} | {n}/{total} | {wins}/{len(runs)} · {pct(value)} '
+                         f'| {sum(r["calls"] for r in runs)} | {ref} | {ref_calls} | {tie}{rank}/26 | {pct(max(controls))} |')
             for r in runs:
                 verdict = "pass" if r["reward"] else "fail"
-                detail.append(f'| {v} | {r["slot"]} | {r["task"]} | {verdict} | {r["calls"]} | {r["nano"]/1e9:.6f} |')
+                patch = r.get("patch", "—")
+                tests = f'{r["f2p_passed"]}/{r["f2p_total"]}' if "f2p_total" in r else "—"
+                detail.append(f'| {v} | {r["slot"]} | {r["task"]} | {verdict} | {r["calls"]} | {r["nano"]/1e9:.6f} | {patch} | {tests} |')
     if full:
-        lines += ["", "| Version | Slot | Task | Verdict | Calls | Model USD |",
-                  "|---|---:|---|---|---:|---:|", *detail, "",
-                  "[Experimental receipts](receipts89.json). Dashes indicate no complete baseline for that row. "
-                  "Running jobs and trials without a grading receipt are excluded from all scores."]
+        lines += ["", "| Version | Slot | Task | Verdict | Calls | Model USD | Patch bytes | New tests |",
+                  "|---|---:|---|---|---:|---:|---:|---:|", *detail, "",
+                  "[Experimental receipts](receipts89.json). Dashes indicate no complete baseline or a non-applicable metric. "
+                  "Running jobs and trials without a grading receipt are excluded from all scores. Equal percentages on a handful of "
+                  "trials do not establish parity. No pilot enters the paired score above."]
     return lines + [""]
 
 
@@ -181,7 +198,7 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 15:00 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 15:51 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
              "## Coverage and resolution", "",

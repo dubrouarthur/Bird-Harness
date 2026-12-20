@@ -12,20 +12,26 @@ Essayez `bird demo` hors ligne, sans Docker ni clé. Si nécessaire, lancez `exp
 
 Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer ou `/cancel` pour annuler. Pour [reprendre un travail](terminal.md#reopen-an-export), lancez `bird resume`, choisissez un export et vérifiez les fichiers avant d’envoyer une nouvelle demande.
 
+### Bird en 18 secondes
+
+[![Lancer Bird hors ligne, examiner une modification et contrôler un classeur avec un graphique natif](bird-demo.gif)](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4)
+
+[Voir la vidéo MP4](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4) · Sorties réelles de `bird demo` et `bird check sales.xlsx --sheet Sales --charts 1` avec la 0.1.7, hors ligne. Le montage adapte le rythme de lecture et ajoute un aperçu du classeur d’exemple.
+
 <!-- bird-progress -->
 ## Bird 86 → 87 · Essais appariés · Qwen4-35B-A3B
 
-**10/195 tâches observées (5,13 %) · 3/195 complètes (1,54 %) · 16/585 essais par version.** Comparaison locale provisoire, hors classement officiel.
+**16/195 tâches observées (8,21 %) · 3/195 complètes (1,54 %) · 22/585 essais par version.** Comparaison locale provisoire, hors classement officiel.
 
-Le panel prévu compte 20 tâches et 3 essais par tâche. Les vérificateurs ont rendu 16/60 paires de verdicts, dont 3/20 tâches avec trois essais.
+Le panel prévu compte 20 tâches et 3 essais par tâche. Les vérificateurs ont rendu 22/60 paires de verdicts, dont 3/20 tâches avec trois essais.
 
 | Banc | Tâches | Bird 86 · score · rang | Bird 87 · score · rang | Meilleur score public ici |
 |---|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 5/87 | 80,0 % · =1/26 | 40,0 % · =14/26 | 80,0 % |
-| DeepSWE 1.1 | 5/108 | 0,0 % · =23/26 | 0,0 % · =23/26 | 80,0 % |
-| Macro | 10/195 | 40,0 % · =10/26 | 20,0 % · =25/26 | 73,3 % |
+| Terminal-Bench 2.1 | 9/87 | 55,6 % · =6/26 | 33,3 % · =22/26 | 77,8 % |
+| DeepSWE 1.1 | 7/108 | 0,0 % · =25/26 | 0,0 % · =25/26 | 85,7 % |
+| Macro | 16/195 | 27,8 % · 25/26 | 16,7 % · 26/26 | 69,0 % |
 
-Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un ex æquo. 10 → 6 réussites. 1094 → 1388 appels. Fournisseur différent. Poids égal par tâche dans chaque banc.
+Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un ex æquo. 11 → 7 réussites. 1629 → 2305 appels. Fournisseur différent. Poids égal par tâche dans chaque banc.
 
 [Résultats, ex æquo et coûts](../bench/campaign/random20/paired88.md) · [Audit du code](../bench/campaign/random20/competitors88.md)
 
@@ -37,13 +43,19 @@ Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un e
 
 ### Essais exploratoires
 
-Essais notés uniquement. Échantillons différents, sans classement. La 90 teste une option de branche hors ligne. La référence reprend les mêmes essais, si disponibles.
+Essais notés uniquement. Chaque ligne compare une version à Bird 86 et à 25 harnais sur ses propres essais. Rangs locaux avec ex æquo et poids égal par tâche. Les échantillons diffèrent. La 90 teste une option de branche hors ligne.
 
-| Version | Banc | Réussites | Appels | Bird 86 sur essais communs | Appels 86 |
-|---|---|---:|---:|---:|---:|
-| [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | Terminal-Bench 2.1 | 3/3 | 138 | 3/3 | 67 |
-| [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | DeepSWE 1.1 | 0/2 | 660 | — | — |
-| [Bird 90](https://github.com/dubrouarthur/Bird-Harness/tree/107d6fb2d50fde265ebb4198a84a4756efce925e) | DeepSWE 1.1 | 0/2 | 390 | 0/2 | 267 |
+| Version | Banc | Tâches | Réussites | Appels | Bird 86 | Appels 86 | Rang local | Meilleur public |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | Terminal-Bench 2.1 | 3/87 | 3/3 · 100.0% | 138 | 3/3 | 67 | =1/26 | 100.0% |
+| [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | DeepSWE 1.1 | 2/108 | 0/3 · 0.0% | 1143 | 0/3 | 912 | =21/26 | 100.0% |
+| [Bird 90](https://github.com/dubrouarthur/Bird-Harness/tree/107d6fb2d50fde265ebb4198a84a4756efce925e) | DeepSWE 1.1 | 2/108 | 0/2 · 0.0% | 390 | 0/2 | 267 | =19/26 | 100.0% |
+| [Bird 91](https://github.com/dubrouarthur/Bird-Harness/tree/9f88e563bf97ce106d905b967e40f7829f5e9fda) | DeepSWE 1.1 | 2/108 | 0/2 · 0.0% | 501 | 0/2 | 403 | =21/26 | 100.0% |
+| [Bird 92](https://github.com/dubrouarthur/Bird-Harness/tree/513b101a908ee91b6f16e16b575c9c25aa9c62d2) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 319 | 0/3 | 312 | =24/26 | 100.0% |
+| [Bird 93](https://github.com/dubrouarthur/Bird-Harness/tree/67f5b41060133125ff333125caddb27a69e1d810) | DeepSWE 1.1 | 5/108 | 0/5 · 0.0% | 847 | 0/5 | 631 | =25/26 | 80.0% |
+| [Bird 94](https://github.com/dubrouarthur/Bird-Harness/tree/0baece829f60b6ece3b83e2a845a6da0b51f1f30) | Terminal-Bench 2.1 | 3/87 | 2/3 · 66.7% | 87 | 3/3 | 67 | =3/26 | 100.0% |
+| [Bird 94](https://github.com/dubrouarthur/Bird-Harness/tree/0baece829f60b6ece3b83e2a845a6da0b51f1f30) | DeepSWE 1.1 | 4/108 | 0/4 · 0.0% | 509 | 0/4 | 583 | =25/26 | 100.0% |
+| [Bird 95](https://github.com/dubrouarthur/Bird-Harness/tree/c5143475c6f02167c2ca53de2b032a7dbc8fa75a) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 6 | 0/1 | 271 | =17/26 | 100.0% |
 
 ## Bird 85 → 86 · Tests internes
 
