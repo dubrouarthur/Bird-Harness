@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import re
 import subprocess
 import sys
 import time
+import zlib
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -229,6 +231,9 @@ def run(a):
     deadline=time.monotonic()+min(300,max(1,a.get('timeout_s',60)))
     timeout=False
     page=bytearray() if a.get('_page_capture') is True else None
+    # Keep the optional wire field within 128 KiB. Only a host that can decode
+    # and filter a bounded archive may request a larger transient byte buffer.
+    page_cap=524288 if a.get('_page_archive') is True else 131072
     def stop():
         nonlocal timeout
         timeout=True
@@ -262,7 +267,7 @@ def run(a):
         nonlocal omitted,carry,sensitive,page
         for chunk in chunks():
             if page is not None:
-                if len(page)+len(chunk)<=131072:page.extend(chunk)
+                if len(page)+len(chunk)<=page_cap:page.extend(chunk)
                 else:page=None
             data.extend(chunk)
             sensitive |= bool(re.search(rb'(?i)-----BEGIN [^\r\n]{0,100}PRIVATE KEY',data))
@@ -314,7 +319,13 @@ def run(a):
         except UnicodeDecodeError:pass
         else:
             if all(c.isprintable() or c in '\r\n\t' for c in text):
-                result['page_capture']=text
+                if len(page)<=131072:
+                    result['page_capture']=text
+                else:
+                    import base64,zlib
+                    packed=zlib.compress(page,1)
+                    if len(packed)<=98304:  # Base64 is at most 131072 bytes.
+                        result['page_archive']=base64.b64encode(packed).decode('ascii')
     return result
 def main(name,a):
     if name=='head':return {}
@@ -521,11 +532,13 @@ def _edit_refusal(error):
 
 
 _PAGE_SIZE = 4000
+_PAGE_WIRE = 131072
+_PAGE_LIMIT = 524288
 _SAVED_OUTPUT = schema(
     "project_output", "Read a page of a saved command result without running it again. "
     "Use the advertised id and character offset. Only the two latest long outputs are retained.",
     ["id", "offset"], id={"type": "string", "pattern": "^r[a-f0-9]{12}$"},
-    offset={"type": "integer", "minimum": 0, "maximum": 131071, "multipleOf": _PAGE_SIZE},
+    offset={"type": "integer", "minimum": 0, "maximum": _PAGE_LIMIT - 1, "multipleOf": _PAGE_SIZE},
 )
 
 
@@ -561,6 +574,22 @@ def _grep_pages(command, text):
     return [(offset, counts[offset], offset in likely) for offset in order[:4]]
 
 
+def _unpack_pages(value):
+    """Bound even malformed worker frames. Never use an unbounded inflate or flush."""
+    if isinstance(value, str):
+        return value
+    if not isinstance(value, bytes) or len(value) > _PAGE_WIRE:
+        return ""
+    try:
+        stream = zlib.decompressobj()
+        raw = stream.decompress(value, _PAGE_LIMIT + 1)
+        if len(raw) > _PAGE_LIMIT or not stream.eof or stream.unused_data or stream.unconsumed_tail:
+            return ""
+        return raw.decode("utf-8")
+    except (zlib.error, UnicodeError):
+        return ""
+
+
 class _OutputPages:
     """Session-local snapshots. Never write into a project, transcript, or shared cache."""
 
@@ -573,25 +602,56 @@ class _OutputPages:
         from birds.harness import guard
 
         value = receipt.pop("page_capture", None)
-        if (not isinstance(value, str) or not 12000 < len(value.encode("utf-8")) <= 131072
-                or receipt.get("timed_out") or receipt.get("capture_incomplete")
-                or "\0" in value or "\ufffd" in value):
+        archive = receipt.pop("page_archive", None)
+        if receipt.get("timed_out") or receipt.get("capture_incomplete"):
+            return ""
+        extended = archive is not None
+        if extended:
+            if value is not None or not isinstance(archive, str) or len(archive) > _PAGE_WIRE:
+                return ""
+            try:
+                value = _unpack_pages(base64.b64decode(archive, validate=True))
+            except ValueError:
+                return ""
+            if len(value.encode("utf-8")) <= _PAGE_WIRE or any(
+                not ch.isprintable() and ch not in "\r\n\t" for ch in value
+            ):
+                return ""
+        elif not isinstance(value, str) or not 12000 < len(value.encode("utf-8")) <= _PAGE_WIRE:
+            return ""
+        if "\0" in value or "\ufffd" in value:
             return ""
         # Redact before slicing, including credentials straddling a page boundary.
         clean = _CSI.sub("", value)
         clean = "".join(c for c in clean if c.isprintable() or c in "\n\t")
-        if (len(clean) > 131072 or re.search(r"-----BEGIN [A-Z ]{0,80}PRIVATE KEY-----", clean)
+        limit = _PAGE_LIMIT if extended else _PAGE_WIRE
+        if (len(clean) > limit or re.search(r"-----BEGIN [A-Z ]{0,80}PRIVATE KEY-----", clean)
                 or guard.scan_injection(clean)):
+            if extended and "output" in receipt:
+                receipt["output"] = "[Long output withheld by safety checks.]"
             return ""
-        text = work.unforge(guard.defang(guard.redact(clean)))
-        if not text or len(text) > 131072:
+        redacted = guard.redact(clean)
+        if extended and redacted != clean:
+            # The preview may start or end inside a secret. Do not retain or
+            # present those partial bytes even if a separate page was safe.
+            receipt["output"] = "[Long output contains redacted values.]"
+        text = work.unforge(guard.defang(redacted))
+        if not text or len(text) > limit:
             return ""
-        rid = next((k for k, v in self.items.items() if v == text), None)
+        stored = text
+        if extended:
+            data = text.encode("utf-8")
+            if len(data) > limit:
+                return ""
+            stored = zlib.compress(data, 1)
+            if len(stored) > _PAGE_WIRE:
+                return ""
+        rid = next((k for k, v in self.items.items() if v == stored), None)
         if rid:
             self.items.pop(rid)
         else:
             rid = "r" + os.urandom(6).hex()
-        self.items[rid] = text
+        self.items[rid] = stored
         if len(self.items) > 2:
             expired = next(iter(self.items))
             del self.items[expired]
@@ -629,10 +689,9 @@ class _OutputPages:
         from birds.harness import guard
 
         rid, start = args.get("id"), args.get("offset")
-        if (not isinstance(rid, str) or rid not in self.items or type(start) is not int
-                or not 0 <= start < len(self.items[rid]) or start % _PAGE_SIZE):
+        text = _unpack_pages(self.items.get(rid)) if isinstance(rid, str) else ""
+        if type(start) is not int or not 0 <= start < len(text) or start % _PAGE_SIZE:
             raise guard.ToolError("Saved page unavailable. Check the id and offset. No command was run.")
-        text = self.items[rid]
         end = min(start + _PAGE_SIZE, len(text))
         more = "End of saved output." if end == len(text) else f"Next offset {end}."
         return f"Saved output {rid} [{start},{end}) of {len(text)}. {more}\n" + text[start:end]
@@ -662,7 +721,8 @@ class Project:
             if not self.prefix and any(k == "EMAIL" or k.startswith(("GIT_CONFIG", "GIT_AUTHOR_", "GIT_COMMITTER_"))
                                        for k in os.environ):
                 base = ""
-            args = {**args, "_isolated_git": bool(base), "_isolated_base": base, "_page_capture": True}
+            args = {**args, "_isolated_git": bool(base), "_isolated_base": base, "_page_capture": True,
+                    "_page_archive": True}
         if self.prefix:
             clean = None  # docker exec does not forward the client process environment
         try:
@@ -765,7 +825,7 @@ class Project:
                 self.note_switch()
             saved = self.pages.keep(result, command=args["command"] if head == previous else "")
             # Sanitize before recording a run, not only on delivery to the model.
-            text = work.unforge(guard.defang(guard.redact(text)))
+            text = work.unforge(guard.defang(guard.redact(result["output"])))
             ok = result["exit"] == 0 and not result["timed_out"]
             self.state["last_run"] = {"command": args["command"].strip(), "directory": args.get("directory", ""),
                                       "head": previous, "complete": True, "ok": ok, "exit": result["exit"],
@@ -861,7 +921,7 @@ def _search_sample(text, pages):
         r'[0-9(), .a-z]+\]', header)
     if not found or found[2] not in pages.items:
         return text
-    saved = pages.items[found[2]]
+    saved = _unpack_pages(pages.items[found[2]])
     if len(saved) != int(found[1]) or int(found[3]) >= len(saved):
         return text
     pieces = re.split(r"\n\[\.\.\. [0-9]+ bytes omitted \.\.\.\]\n", body)
