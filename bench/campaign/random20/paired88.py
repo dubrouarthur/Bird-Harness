@@ -115,6 +115,7 @@ PILOTS = {
     106: "2674608bf2c817c08e30b7239d24f2ddfff3fa8e",
     107: "81c4a029d3c9694d92ef9defbf726e01bbb5bcc7",
     108: "06b8f62f271abfb0f4bdd1934070584ffa0abcea",
+    109: "1c32aec976f3f18f7216efee6cd9895c2d8d865e",
 }
 
 
@@ -153,17 +154,20 @@ def matched_diagnostics(en):
     return lines + [""]
 
 
-def progress_panel(en):
+def progress_panel(en, path):
     """Report partial first attempts without ranking an unfinished panel."""
     tr = lambda a, b: a if en else b
     arm = experiments().get(107, {})
     planned = [i for i, t in PLAN.items() if t["benchmark"] == "deep-swe" and t["attempt"] == "1"]
-    available = [i for i in planned if i in arm]
+    # Keep raw receipts visible even if the official baseline itself failed.
+    raw = [i for i in planned if i in arm]
+    available = [i for i in raw if i not in (12, 18)]
     if not available:
         return []
     require(len(planned) == 11, "DeepSWE panel")
     solved = sum(arm[i]["reward"] for i in available)
     remaining = len(planned) - len(available)
+    observed = sum(arm[i]["reward"] for i in raw)
     base = group(read())[0][86]
     ref = sum(base[i]["reward"] for i in available)
     percent = lambda val: pct(val) if en else pct(val).replace(".", ",").replace("%", " %")
@@ -173,18 +177,26 @@ def progress_panel(en):
                "Do not extrapolate a subset to the leaderboard.",
                "Les 11 mêmes tâches que Bird 86. Seuls les verdicts indépendants comptent. Les différentes tentatives "
                "figurent à part. Ce sous-ensemble ne donne aucun rang officiel."), "",
-            tr("| Graded | Coverage | Bird 107 | Bird 86 | Best of 25 | Tied with Bird 107 | Pending |",
-               "| Notées | Couverture | Bird 107 | Bird 86 | Meilleur des 25 | À égalité avec Bird 107 | Sans verdict |"),
+            tr(f"**Network audit.** Raw first attempts {observed}/{len(raw)}. Exclude ofetch and eicrud for every harness in this comparison. The first sandbox blocked local TCP. Historical tables and plots below retain the original readings, including affected runs. Repeats never replace initial failures.",
+               f"**Audit réseau.** Premiers essais bruts {observed}/{len(raw)}. La comparaison écarte ofetch et eicrud pour tous les harnais. La première sandbox bloquait le TCP local. Les tableaux et courbes historiques conservent les mesures d’origine, y compris les essais affectés. Les répétitions ne remplacent pas un échec initial."), "",
+            tr("| Graded | Coverage | Bird 107 | Bird 86 | Best of 25 | Local rank · ties with Bird 107 | Excluded or pending |",
+               "| Notées | Couverture | Bird 107 | Bird 86 | Meilleur des 25 | Rang local · à égalité avec Bird 107 | Exclus ou sans verdict |"),
             "|---:|---:|---:|---:|---:|---:|---:|",
             f"| {len(available)}/11 | {len(available)}/108 · {percent(len(available)/108)} | "
             f"{solved}/{len(available)} | {ref}/{len(available)} | {max(counts)}/{len(available)} | "
-            f"{counts.count(solved)}/25 | {remaining} |", ""]
+            f"{1 + sum(c > solved for c in counts)}/26 · {counts.count(solved)}/25 | {remaining} |", "",
+            tr(f"[Delivery, tool calls and 25 matched controls]({path}/audit110.md) · "
+               "The second Go attempt failed, 19/20 new tests. The first attempt passed. "
+               "Bird 108 solved Python but missed Go and FastAPI.",
+               f"[Livraison, appels et 25 témoins appariés]({path}/audit110.md) · "
+               "La seconde tentative Go échoue à 19/20 nouveaux tests après une première réussite. "
+               "Bird 108 résout Python mais échoue sur Go et FastAPI."), ""]
 
 
 def pilot_table(en, full=False):
     tr = lambda a, b: a if en else b
     baseline = group(read())[0][86]
-    title = tr("Exploratory runs", "Essais exploratoires")
+    title = tr("Exploratory runs · raw", "Essais exploratoires · mesures brutes")
     lines = ["### " + title, "", tr(
         "Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 public controls on its own slots. "
         "Local ranks use equal task weights and include ties. Bird 90 tests an optional offline branch policy.",
@@ -305,8 +317,8 @@ def brief(en, link):
         wins = sum(r["reward"] for v,r in go)
         rows += [f"[{tr('Go graph export', 'Export du graphe Go')}]({path}/go102.svg) · "
                  + tr("New tests passed", "Nouveaux tests réussis") + " · " + observations + ". "
-                 + tr("Fully solved attempts", "Essais entièrement réussis") + f" {wins}/{len(go)}.", ""]
-    return progress_panel(en) + first_panel(en) + rows + pilot_table(en)
+                 + tr("Fully solved first attempts", "Premiers essais entièrement réussis") + f" {wins}/{len(go)}.", ""]
+    return progress_panel(en, path) + first_panel(en) + rows + pilot_table(en)
 
 
 def details():
@@ -315,7 +327,7 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 18:49 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 19:22 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
              *first_panel(True), "## Paired coverage and resolution · common attempts only", "",

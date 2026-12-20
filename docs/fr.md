@@ -23,9 +23,13 @@ Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer
 
 Les 11 mêmes tâches que Bird 86. Seuls les verdicts indépendants comptent. Les différentes tentatives figurent à part. Ce sous-ensemble ne donne aucun rang officiel.
 
-| Notées | Couverture | Bird 107 | Bird 86 | Meilleur des 25 | À égalité avec Bird 107 | Sans verdict |
+**Audit réseau.** Premiers essais bruts 2/7. La comparaison écarte ofetch et eicrud pour tous les harnais. La première sandbox bloquait le TCP local. Les tableaux et courbes historiques conservent les mesures d’origine, y compris les essais affectés. Les répétitions ne remplacent pas un échec initial.
+
+| Notées | Couverture | Bird 107 | Bird 86 | Meilleur des 25 | Rang local · à égalité avec Bird 107 | Exclus ou sans verdict |
 |---:|---:|---:|---:|---:|---:|---:|
-| 2/11 | 2/108 · 1,9 % | 1/2 | 0/2 | 2/2 | 20/25 | 9 |
+| 6/11 | 6/108 · 5,6 % | 2/6 | 0/6 | 5/6 | 15/26 · 10/25 | 5 |
+
+[Livraison, appels et 25 témoins appariés](../bench/campaign/random20/audit110.md) · La seconde tentative Go échoue à 19/20 nouveaux tests après une première réussite. Bird 108 résout Python mais échoue sur Go et FastAPI.
 
 ## Qwen4-35B-A3B · Première tentative sur les 20 tâches tirées au sort
 
@@ -57,9 +61,9 @@ Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un e
 
 ![Scores par banc et évolution sur DeepSWE](../bench/campaign/random20/paired88.svg)
 
-[Export du graphe Go](../bench/campaign/random20/go102.svg) · Nouveaux tests réussis · Bird 99 0/20 · Bird 100 19/20 · Bird 101 0/20 · Bird 102 17/20 · Bird 105 19/20 · Bird 106 19/20 · Bird 107 20/20. Essais entièrement réussis 1/7.
+[Export du graphe Go](../bench/campaign/random20/go102.svg) · Nouveaux tests réussis · Bird 99 0/20 · Bird 100 19/20 · Bird 101 0/20 · Bird 102 17/20 · Bird 105 19/20 · Bird 106 19/20 · Bird 107 20/20 · Bird 108 19/20 · Bird 109 18/20. Premiers essais entièrement réussis 1/9.
 
-### Essais exploratoires
+### Essais exploratoires · mesures brutes
 
 Essais notés uniquement. Chaque ligne compare une version à Bird 86 et à 25 harnais sur ses propres essais. Rangs locaux avec ex æquo et poids égal par tâche. Les échantillons diffèrent. La 90 teste une option de branche hors ligne.
 
@@ -83,8 +87,9 @@ Essais notés uniquement. Chaque ligne compare une version à Bird 86 et à 25 h
 | [Bird 102](https://github.com/dubrouarthur/Bird-Harness/tree/bfc9a958e6172aeb90321c9d9ff4611dc4b8992f) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 108 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 105](https://github.com/dubrouarthur/Bird-Harness/tree/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 357 | 0/2 | 1080 | =24/26 | 100.0% |
 | [Bird 106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 415 | 0/2 | 1080 | =24/26 | 100.0% |
-| [Bird 107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | DeepSWE 1.1 | 2/108 · 1.9% | 1/2 · 50.0% | 574 | 0/2 | 1080 | =4/26 | 100.0% |
-| [Bird 108](https://github.com/dubrouarthur/Bird-Harness/tree/06b8f62f271abfb0f4bdd1934070584ffa0abcea) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 210 | 0/1 | 145 | =18/26 | 100.0% |
+| [Bird 107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | DeepSWE 1.1 | 7/108 · 6.5% | 2/8 · 21.4% | 1762 | — | — | 25/26 | 85.7% |
+| [Bird 108](https://github.com/dubrouarthur/Bird-Harness/tree/06b8f62f271abfb0f4bdd1934070584ffa0abcea) | DeepSWE 1.1 | 3/108 · 2.8% | 1/3 · 33.3% | 1033 | 0/3 | 1225 | =16/26 | 100.0% |
+| [Bird 109](https://github.com/dubrouarthur/Bird-Harness/tree/1c32aec976f3f18f7216efee6cd9895c2d8d865e) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 117 | 0/1 | 958 | =22/26 | 100.0% |
 
 ### DeepSWE · Trois tâches communes
 

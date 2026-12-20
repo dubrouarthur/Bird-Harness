@@ -23,13 +23,17 @@ Un seul passage par version et par tâche, avec Qwen4-35B-A3B en effort élevé 
 
 | Tâche | Bird | Appels | Diff en octets | Nouveaux tests | Tests existants | Inférence USD | Verdict | Autres harnais ayant réussi |
 |---|---:|---:|---:|---:|---:|---:|---|---:|
+| FastAPI · signalement des dépréciations | [107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | 167 | 62791 | 137/137 | 3134/3134 | 0,067180 | Réussi | 17/25 |
 | FastAPI · signalement des dépréciations | [108](https://github.com/dubrouarthur/Bird-Harness/tree/06b8f62f271abfb0f4bdd1934070584ffa0abcea) | 210 | 64443 | 128/137 | 3134/3134 | 0,081357 | Échec | 17/25 |
 | Python · portée des données | [105](https://github.com/dubrouarthur/Bird-Harness/tree/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) | 58 | 0 | 0/72 | 1286/1286 | 0,015400 | Échec | 5/25 |
 | Python · portée des données | [106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) | 216 | 28428 | 47/72 | 1286/1286 | 0,083855 | Échec | 5/25 |
 | Python · portée des données | [107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | 303 | 52395 | 63/72 | 1286/1286 | 0,151086 | Échec | 5/25 |
+| Python · portée des données | [108](https://github.com/dubrouarthur/Bird-Harness/tree/06b8f62f271abfb0f4bdd1934070584ffa0abcea) | 546 | 46483 | 72/72 | 1286/1286 | 0,303949 | Réussi | 5/25 |
 | Go · export du graphe | [105](https://github.com/dubrouarthur/Bird-Harness/tree/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) | 299 | 34021 | 19/20 | 17/17 | 0,112487 | Échec | 21/25 |
 | Go · export du graphe | [106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) | 199 | 32040 | 19/20 | 17/17 | 0,067766 | Échec | 21/25 |
 | Go · export du graphe | [107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | 271 | 32788 | 20/20 | 17/17 | 0,107857 | Réussi | 21/25 |
+| Go · export du graphe | [108](https://github.com/dubrouarthur/Bird-Harness/tree/06b8f62f271abfb0f4bdd1934070584ffa0abcea) | 277 | 32561 | 19/20 | 17/17 | 0,108496 | Échec | 21/25 |
+| Go · export du graphe | [109](https://github.com/dubrouarthur/Bird-Harness/tree/1c32aec976f3f18f7216efee6cd9895c2d8d865e) | 117 | 28400 | 18/20 | 17/17 | 0,038243 | Échec | 21/25 |
 
 ### Une branche absente désactive deux mécanismes
 
@@ -94,7 +98,7 @@ Le test de reproduction local exécute une assertion Python fausse puis vraie, d
 
 Pour recalculer les données, exécuter `PYTHONPATH=bench:bench/campaign python -B bench/campaign/random20/cycles109.py` depuis la racine. Le script contrôle les empreintes des 297 traces et ne publie que des identifiants, mesures agrégées et empreintes.
 
-La [109](https://github.com/dubrouarthur/Bird-Harness/tree/1c32aec976f3f18f7216efee6cd9895c2d8d865e) conserve une fenêtre de huit empreintes par révision et type d’outil de test. L’avis sur un résultat répété nécessite la même commande, le même répertoire et la même sortie sur les mêmes fichiers. Un autre avis propose de vérifier le module quand plusieurs sélections étroites se suivent. Ces avis n’ajoutent aucun appel automatique et ne permettent pas de valider un test. Le mécanisme distingue aussi les échecs de sous-tests Go à durée variable. [3 546 tests internes](https://huggingface.co/jobs/adubrou/6b282149b24e6835cb5c785c) ont réussi. L’effet sur la résolution de tâches reste à mesurer.
+La [109](https://github.com/dubrouarthur/Bird-Harness/tree/1c32aec976f3f18f7216efee6cd9895c2d8d865e) conserve une fenêtre de huit empreintes par révision et type d’outil de test. L’avis sur un résultat répété nécessite la même commande, le même répertoire et la même sortie sur les mêmes fichiers. Un autre avis propose de vérifier le module quand plusieurs sélections étroites se suivent. Ces avis n’ajoutent aucun appel automatique et ne permettent pas de valider un test. Le mécanisme distingue aussi les échecs de sous-tests Go à durée variable. [3 546 tests internes](https://huggingface.co/jobs/adubrou/6b282149b24e6835cb5c785c) ont réussi. Les répétitions donnent des résultats variables.
 
 ### Suivi du panel de la 107
 
@@ -108,6 +112,8 @@ Les premiers essais utilisent le [tirage préexistant](schedule.csv), avec onze 
 | [B](https://huggingface.co/jobs/adubrou/6b2821eeb24e6835cb5c78b9) | 15, 12, 14 | 1 |
 | [C](https://huggingface.co/jobs/adubrou/6b2821ef1ba84414f287e2c1) | 18, 9, 3 | 1 |
 | [Répétition Go](https://huggingface.co/jobs/adubrou/6b2821a91ba84414f287e29c) | 39 | 2 |
+
+Voir [l’audit du réseau et des témoins](audit110.md). La seconde tentative Go de la 107 échoue à 19/20. La 108 passe les 72 tests nouveaux sur Python mais échoue sur Go et FastAPI. Les emplacements 12 et 18 sont exclus pour tous les harnais de la nouvelle comparaison après détection d’un blocage du réseau local. Les mesures historiques restent disponibles pour l’audit.
 
 [Recalcul hors ligne](diagnose106.py) avec `python -B bench/campaign/random20/diagnose106.py`. Les contrôles utilisent les reçus de chaque version et les empreintes des séries de référence. Les variantes expérimentales restent séparées de la production.
 
@@ -124,6 +130,8 @@ Tâche publique `task-task-graph-export`, premier essai de chaque version. Les a
 | 105 | 299 | 26 | 41 | 76 | 34021 | 19/20 | 17/17 | Non |
 | 106 | 199 | 33 | 74 | 74 | 32040 | 19/20 | 17/17 | Non |
 | 107 | 271 | 43 | 76 | 77 | 32788 | 20/20 | 17/17 | Oui |
+| 108 | 277 | 46 | 68 | 76 | 32561 | 19/20 | 17/17 | Non |
+| 109 | 117 | 43 | 88 | 16 | 28400 | 18/20 | 17/17 | Non |
 
 * **99** effectue 17 écritures. On compte 114 commandes contenant au moins un des termes `go build`, `go run`, `go test` ou `go list`. Le détecteur de suite ne repère aucun `go test` littéral. Il y a trois lots mixtes refusés, 16 exécutions refusées et un dépassement de délai. La révision finale n’incorpore pas les deux fichiers non suivis et les trois modifications non indexées. Le vérificateur reçoit zéro octet. Ces données ne permettent pas de mesurer la qualité du travail resté sur disque.
 * **100** effectue 15 commandes contenant `go build` et 13 contenant `go test`, dont huit ciblées par `-run`. Le premier test arrive après 77 % des appels. Quatre refus de `project_commit` indiquent un désaccord sur le fichier. Un commit en ligne de commande échoue faute d’identité. Un autre aboutit. Le diff fait 28 015 octets, l’arbre est propre et un nouveau test échoue. La version n’a fusionné aucune paire d’éditions sur cet essai. On ne peut pas attribuer les 19 tests réussis au regroupement.
