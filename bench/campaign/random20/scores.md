@@ -21,7 +21,7 @@ Chaque position insère Bird parmi 25 harnais sur les mêmes tâches, avant arro
 
 ### Sensibilité aux tentatives manquantes
 
-Chaque tâche pèse autant que les autres dans son banc, même si elle a moins de trois verdicts. La moyenne des deux bancs reste descriptive. Elle ne modifie ni le dénominateur initial ni le rang. [Audit de la méthode et prototype 72](method72.md) · [Sessions et correctifs 73](sessions73.md) · [Analyse de huit harnais](sessions76.md) · [Répétitions](sessions78.md) · [Difficulté et rotation](../rotation/difficulty.md)
+Chaque tâche pèse autant que les autres dans son banc, même si elle a moins de trois verdicts. La moyenne des deux bancs reste descriptive. Elle ne modifie ni le dénominateur initial ni le rang. [Audit de la méthode et prototype 72](method72.md) · [Sessions et correctifs 73](sessions73.md) · [Analyse de huit harnais](sessions76.md) · [Répétitions](sessions78.md) · [Contexte et Git](sessions79.md) · [Difficulté et rotation](../rotation/difficulty.md)
 
 | Version | Terminal par tâche | DeepSWE par tâche | Moyenne des bancs |
 |---|---:|---:|---:|

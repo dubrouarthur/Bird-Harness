@@ -30,7 +30,7 @@ Sur les 16 tâches avec trois verdicts par version, la moyenne des deux bancs de
 
 [Trois réussites sur trois](../campaign/random20/scores.md#regularite) · Bird 35 → 52 · 14,29 % → 7,14 %. Le score moyen varie de -8,99 points, avec un intervalle à 95 % de -20,90 à +2,38 points.
 
-[Difficulté DeepSWE](../campaign/rotation/difficulty.md) · Bird 52 obtient 0/31, avec deux incidents. Les 25 harnais du Hub obtiennent 52,97 % sur ces 11 tâches et 51,99 % sur les 108. [Huit harnais, 264 journaux publics](../campaign/random20/sessions76.md) · [Hors ligne, 77 → 78](../campaign/random20/sessions78.md) · 123 → 10 requêtes simulées sur une boucle de recherche. Aucun nouveau score Qwen.
+[Difficulté DeepSWE](../campaign/rotation/difficulty.md) · Bird 52 obtient 0/31, avec deux incidents. Les 25 harnais du Hub obtiennent 52,97 % sur ces 11 tâches et 51,99 % sur les 108. [Huit harnais, 264 journaux publics](../campaign/random20/sessions76.md) · [Hors ligne, 77 → 78](../campaign/random20/sessions78.md) · 123 → 10 requêtes simulées sur une boucle de recherche. [Hors ligne, 78 → 79](../campaign/random20/sessions79.md) · 27,26 % de jetons d’entrée estimés en moins sur 12 parcours scriptés. Aucun nouveau score Qwen.
 
 [Expériences 72 et 73](../campaign/random20/sessions73.md) · Qwen réussit les trois contrôles Git synthétiques en 42 appels. En simulation, Bird 73 reconnaît 5/5 bilans positifs, contre 0/5 auparavant. Le classement reste inchangé.
 

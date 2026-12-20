@@ -30,7 +30,7 @@ On the 16 tasks with all three grades for both versions, the two-suite mean for 
 
 [Three wins out of three](campaign/random20/scores.md#regularite) · Bird 35 → 52 · 14.29 % → 7.14 %. Mean score change -8.99 pp, paired 95% interval [-20.90, +2.38] pp.
 
-[DeepSWE sampling](campaign/rotation/difficulty.md) · Bird 52 solved 0/31 scored attempts, with two infrastructure gaps. The Hub's 25 harnesses average 52.97% on those 11 tasks and 51.99% on all 108. [Eight harnesses, 264 public traces](campaign/random20/sessions76.md) · [Offline 77 → 78](campaign/random20/sessions78.md) · 123 → 10 simulated requests on a repeated search. No new Qwen score.
+[DeepSWE sampling](campaign/rotation/difficulty.md) · Bird 52 solved 0/31 scored attempts, with two infrastructure gaps. The Hub's 25 harnesses average 52.97% on those 11 tasks and 51.99% on all 108. [Eight harnesses, 264 public traces](campaign/random20/sessions76.md) · [Offline 77 → 78](campaign/random20/sessions78.md) · 123 → 10 simulated requests on a repeated search. [Offline 78 → 79](campaign/random20/sessions79.md) · 27.26% fewer estimated input tokens over 12 scripted paths. No new Qwen score.
 
 [Experiments 72 and 73](campaign/random20/sessions73.md) · Qwen passed three synthetic Git checks in 42 calls. In scripted sessions, Bird 73 recognized 5/5 positive reports, up from 0/5. No new leaderboard score.
 
