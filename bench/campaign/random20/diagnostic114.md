@@ -29,18 +29,20 @@ Sur les 4 échecs avec diff propre et tests existants préservés, 3181 tests ex
 
 ## H114 expérimentale, premiers essais
 
-6/11 verdicts enregistrés sur le tirage de 11/108 tâches. Les essais absents sont sans verdict dans ce relevé. Les reprises 52 sont exclues.
+8/11 verdicts enregistrés sur le tirage de 11/108 tâches. Les essais absents sont sans verdict dans ce relevé. Les reprises 52 sont exclues.
 
 | Tâche | Nouveaux | Existants | Appels | Verdict |
 |---|---:|---:|---:|---|
+| bandit-structured-nosec-directives | 67/69 | 282/282 | 339 | nouveaux tests incomplets |
 | clack-async-autocomplete-options | 65/82 | 643/643 | 111 | nouveaux tests incomplets |
 | eicrud-keyset-pagination-cursor | 14/14 | 168/168 | 310 | résolu |
+| kgateway-consistent-hash-policy | 0/2 | 214/214 | 89 | nouveaux tests incomplets |
 | fastapi-deprecation-response-headers | 129/137 | 3134/3134 | 148 | nouveaux tests incomplets |
 | python-statemachine-state-data-scoping | 45/72 | 1286/1286 | 229 | nouveaux tests incomplets |
 | ofetch-per-origin-circuit-breaker | 39/47 | 13/13 | 294 | nouveaux tests incomplets |
 | task-task-graph-export | 19/20 | 17/17 | 161 | nouveaux tests incomplets |
 
-H114 résout 1/6. Meilleure référence sur ces mêmes essais 6/6. Rang local 25/26 avec 1 autre(s) harnais à égalité.
+H114 résout 1/8. Meilleure référence sur ces mêmes essais 7/8. Rang local 25/26 avec 1 autre(s) harnais à égalité.
 
 [Suivi H114–H117, verdicts par tâche et comparaison des trajectoires](coverage116.md)
 

@@ -172,7 +172,7 @@ def recent_grades(en, path):
              tr("| Version | Graded | Coverage | Solved | Local rank | Best public | Calls | Model USD |",
                 "| Version | Notées | Couverture | Résolues | Rang local | Meilleur public | Appels | Modèle USD |"),
              "|---|---:|---:|---:|---:|---:|---:|---:|"]
-    for v in (114, 115, 116):
+    for v in (114, 115, 116, 117):
         ids = [i for i in first if i in data.get(v, {})]
         if not ids:
             continue

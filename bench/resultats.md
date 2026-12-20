@@ -9,7 +9,7 @@ Qwen4-35B-A3B, effort élevé. Premiers essais notés. Le tirage fixe couvre 11/
 
 | Version | Notées | Couverture | Résolues | Rang local | Meilleur public | Appels | Modèle USD |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| [H114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | 6/11 | 5.6% | 1/6 | =25/26 | 6/6 | 1253 | 0.4639 |
+| [H114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | 8/11 | 7.4% | 1/8 | =25/26 | 7/8 | 1681 | 0.6291 |
 | [H115](https://github.com/dubrouarthur/Bird-Harness/tree/c02048c4297095897fffba5998c2f04b84615cf9) | 1/3 | 0.9% | 1/1 | =1/26 | 1/1 | 345 | 0.1223 |
 | [H116](https://github.com/dubrouarthur/Bird-Harness/tree/dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9) | 2/11 | 1.9% | 0/2 | =23/26 | 2/2 | 89 | 0.0395 |
 
@@ -17,24 +17,24 @@ Qwen4-35B-A3B, effort élevé. Premiers essais notés. Le tirage fixe couvre 11/
 
 ### DeepSWE 1.1 · Expérience H114
 
-Premiers essais notés **6/11** sur le tirage de 11/108 (10,2 %). H107 et H114 ont 4 tâches comparables. [Verdicts et exclusions](campaign/random20/diagnostic114.md). Les essais sans verdict et les reprises sont exclus.
+Premiers essais notés **8/11** sur le tirage de 11/108 (10,2 %). H107 et H114 ont 6 tâches comparables. [Verdicts et exclusions](campaign/random20/diagnostic114.md). Les essais sans verdict et les reprises sont exclus.
 
 | Même sélection | Résolues | Nouveaux tests | Appels | Inférence USD | Rang local |
 |---|---:|---:|---:|---:|---:|
-| H107 | 2/4 | 286/311 | 975 | 0.4419 | =5/26 |
-| H114 | 0/4 | 258/311 | 649 | 0.2448 | 26/26 |
+| H107 | 2/6 | 286/382 | 1279 | 0.5577 | =13/26 |
+| H114 | 0/6 | 325/382 | 1077 | 0.4100 | 26/26 |
 
-Meilleur résultat sur ces tâches **4/4** (deepseek-harness, openhands-sdk). Chaque version de Bird est comparée séparément aux 25 témoins publics. Bird passe par Pearl, le Hub par un serveur FP8 à révision fixe. Aucun rang officiel.
+Meilleur résultat sur ces tâches **5/6** (deepseek-harness, openhands-sdk). Chaque version de Bird est comparée séparément aux 25 témoins publics. Bird passe par Pearl, le Hub par un serveur FP8 à révision fixe. Aucun rang officiel.
 
 ### Bird 107 · Premiers essais DeepSWE
 
 Les 11 mêmes tâches que Bird 86. Seuls les verdicts indépendants comptent. Les différentes tentatives figurent à part. Ce sous-ensemble ne donne aucun rang officiel.
 
-**Audit réseau.** Premiers essais bruts 2/9. La comparaison écarte ofetch et eicrud pour tous les harnais. La première sandbox bloquait le TCP local. Les tableaux et courbes historiques conservent les mesures d’origine, y compris les essais affectés. Les répétitions ne remplacent pas un échec initial.
+**Audit réseau.** Premiers essais bruts 2/10. La comparaison écarte ofetch et eicrud pour tous les harnais. La première sandbox bloquait le TCP local. Les tableaux et courbes historiques conservent les mesures d’origine, y compris les essais affectés. Les répétitions ne remplacent pas un échec initial.
 
 | Notées | Couverture | Bird 107 | Bird 86 | Meilleur des 25 | Rang local · à égalité avec Bird 107 | Exclus ou sans verdict |
 |---:|---:|---:|---:|---:|---:|---:|
-| 8/11 | 8/108 · 7,4 % | 2/8 | 0/8 | 7/8 | 22/26 · 3/25 | 3 |
+| 9/11 | 9/108 · 8,3 % | 2/9 | 0/9 | 8/9 | 24/26 · 1/25 | 2 |
 
 [Livraison, appels et 25 témoins appariés](campaign/random20/audit110.md) · La seconde tentative Go échoue à 19/20 nouveaux tests après une première réussite. Bird 108 résout Python mais échoue sur Go et FastAPI. La reprise ofetch échoue avec 46/47 nouveaux tests et 13/13 anciens.
 
@@ -98,12 +98,12 @@ Essais notés uniquement. Chaque ligne compare une version à Bird 86 et à 25 h
 | [Bird 102](https://github.com/dubrouarthur/Bird-Harness/tree/bfc9a958e6172aeb90321c9d9ff4611dc4b8992f) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 108 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 105](https://github.com/dubrouarthur/Bird-Harness/tree/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 357 | 0/2 | 1080 | =24/26 | 100.0% |
 | [Bird 106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 415 | 0/2 | 1080 | =24/26 | 100.0% |
-| [Bird 107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | DeepSWE 1.1 | 10/108 · 9.3% | 2/12 · 15.0% | 2990 | — | — | 26/26 | 90.0% |
+| [Bird 107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | DeepSWE 1.1 | 11/108 · 10.2% | 2/13 · 13.6% | 3555 | — | — | 26/26 | 90.9% |
 | [Bird 108](https://github.com/dubrouarthur/Bird-Harness/tree/06b8f62f271abfb0f4bdd1934070584ffa0abcea) | DeepSWE 1.1 | 3/108 · 2.8% | 1/3 · 33.3% | 1033 | 0/3 | 1225 | =16/26 | 100.0% |
 | [Bird 109](https://github.com/dubrouarthur/Bird-Harness/tree/1c32aec976f3f18f7216efee6cd9895c2d8d865e) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 117 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 112](https://github.com/dubrouarthur/Bird-Harness/tree/8f62021846584238496f84fe01b374a7e4b21ca4) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 469 | — | — | =18/26 | 100.0% |
 | [Bird 113](https://github.com/dubrouarthur/Bird-Harness/tree/c54d7af927f25a40891dbd6c564c9d797e7f4f42) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 158 | — | — | =18/26 | 100.0% |
-| [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 6/108 · 5.6% | 2/7 · 16.7% | 1576 | — | — | 26/26 | 100.0% |
+| [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 8/108 · 7.4% | 2/9 · 12.5% | 2004 | — | — | 26/26 | 87.5% |
 | [Bird 115](https://github.com/dubrouarthur/Bird-Harness/tree/c02048c4297095897fffba5998c2f04b84615cf9) | DeepSWE 1.1 | 1/108 · 0.9% | 1/1 · 100.0% | 345 | 0/1 | 145 | =1/26 | 100.0% |
 | [Bird 116](https://github.com/dubrouarthur/Bird-Harness/tree/dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 89 | 0/2 | 284 | =23/26 | 100.0% |
 
