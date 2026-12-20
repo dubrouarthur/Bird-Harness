@@ -1380,6 +1380,7 @@ class Loop:
         pre_edit_rendered = False
         terminal_notice_at = -1
         terminal_reads = work_evidence.TerminalReadPairs()
+        opening_errors = set()
 
         def render_prompt(tok, rows, tools, think):
             nonlocal history_length, pre_edit_rendered
@@ -2105,6 +2106,7 @@ class Loop:
                 "post_commit_status",
                 "terminal_views",
                 "terminal_read_pairs",
+                "opening_read",
                 "delivery_review",
                 "finish_review",
                 "idle_finish_review",
@@ -2859,7 +2861,7 @@ class Loop:
                         # valid ranged read under the narrower repair schema. Never execute it,
                         # discard it and request an explicit fresh path-only read once in Git.
                         if (
-                            not mem.get("read_schema_retry")
+                            not mem.get("read_schema_retry") and not mem.get("opening_read")
                             and callable(self.live.get("git_check"))
                             and not (mem.get("steer_pending") or mem.get("resuming_empty"))
                             and not (limit_hit or parse_error or out.get("cut_call") or parsed["content"].strip())
@@ -2954,6 +2956,40 @@ class Loop:
                         and getattr(reader, "origin", "") == "project" and reader.kind == "read"
                         and not policy.capped(reader)
                     )
+                    # A schema error and a grouping error can alternate before
+                    # the first file is inspected. Once ordinary repair is spent,
+                    # narrow the interface for one new read. No batch is salvaged.
+                    kind = issue.get("kind") if isinstance(issue, dict) else None
+                    if not mem["malformed"]:
+                        opening_errors.clear()
+                    opening_errors.add(kind if kind in ("mixed_actions", "schema") else "other")
+                    opening = self.live.get("opening_read")
+                    last = self.project.get("last_run") or {}
+                    rescue = (
+                        not extra_retry and not reads_only and mem["malformed"] >= MALFORMED_MAX
+                        and opening_errors == {"mixed_actions", "schema"} and callable(opening) and validating()
+                        and self.live.get("repo_milestones") is True and callable(self.live.get("git_check"))
+                        and out.get("native_transport") is True and not limit_hit and not resume
+                        and not budget_left() and not policy.wrote and policy.ran > 0
+                        and not (mem["runs_refused"] or mem["gates"] or mem["cuts"] or self.project.get("made")
+                                 or self.project.get("save_error") or self.project.get("save_uncertain")
+                                 or self.project.get("check_evidence") or self.project.get("script_diagnostic")
+                                 or mem.get("read_retry_used") or mem.get("steer_pending") or mem.get("steer_seen")
+                                 or mem.get("resuming_empty") or mem.get("partial") or mem.get("opening_read")
+                                 or mem.get("asset_recovery") or (box and box.waiting())
+                                 or (hooks.cancel and hooks.cancel.is_set()))
+                        and getattr(reader, "origin", "") == "project" and reader.kind == "read"
+                        and reader.read_only and reader.sandboxed and not policy.capped(reader)
+                        and last.get("head") and last["head"] == self.project.get("head")
+                        and last.get("complete") is True and last.get("ok") is True
+                        and type(last.get("exit")) is int and last["exit"] == 0
+                        and not any(last.get(k) for k in ("timed_out", "unverified", "background",
+                                                          "changed_during_run", "capture_incomplete"))
+                        and opening() is True
+                    )
+                    if rescue:
+                        mem["opening_read"] = 1
+                        reads_only = True
                     mem["last_bad_operation"] = operation
                     if checkpoint_read:
                         mem["checkpoint_read"] = 1
@@ -2980,7 +3016,15 @@ class Loop:
                                 if lang == "fr"
                                 else "Those reads were rejected. Nothing ran. Send exactly one project_read with only the path argument. No range or other action."
                             )
-                        if checkpoint_read:
+                        if rescue:
+                            retry_note = (
+                                "Les groupes refusés n’ont pas été exécutés. Pour reprendre, choisis une seule "
+                                "lecture project_read avec le seul argument path. Aucune autre action."
+                                if lang == "fr" else
+                                "Rejected batches did not run. Choose one new project_read with path only "
+                                "to inspect a relevant file. No other action."
+                            )
+                        elif checkpoint_read:
                             retry_note = (
                                 "Les deux opérations ont été refusées. Aucun de ces appels n’a été exécuté. "
                                 "Relis le travail enregistré avec un seul project_read et son argument path."

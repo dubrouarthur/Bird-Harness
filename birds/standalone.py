@@ -2312,6 +2312,9 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                         from birds.harness.extras import ExtraTool
 
                         project.submit_ref = submission_ref
+                        # Eligibility only. This callback cannot dispatch a tool,
+                        # replay a batch, or assert that the task is complete.
+                        live["opening_read"] = lambda: project.only_git
                         project.review_after_save = unsubmitted
                         tools.append(ExtraTool(
                             "project_commit", _commit_schema(), lambda a: project.execute("project_commit", a),
@@ -2454,7 +2457,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                              "revision_events", "revision_probes", "revision_reviews", "checkpoint_read", "filter_review", "growth_review",
                              "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry", "pre_edit_hint",
                              "microcompactions", "compactions", "piped_check_prompt", "writes", "runs",
-                             "terminal_read_pairs"}
+                             "terminal_read_pairs", "opening_read"}
                     and type(v) is int}
         if report.get("stop_detail") in ("idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch", "partial_text"):
             counters["stop_" + report["stop_detail"]] = 1
