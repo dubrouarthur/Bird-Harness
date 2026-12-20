@@ -49,3 +49,9 @@ La version publiée conserve les alertes sur les tests qui réussissaient avant 
 La référence publique utilise une révision FP8 identifiée sur SGLang. Le fournisseur Pearl Research annonce du FP8 pour Qwen4‑35B‑A3B sans garantie de révision identique. Les prix de cette route diffèrent aussi. Les taux intermédiaires de Bird divisent les réussites par les essais notés. Cette pondération rejoint la moyenne par tâche seulement lorsque chaque tâche a trois verdicts. Les deux bancs pèsent alors chacun 50 %. Les positions sur le tirage ne sont ni un rang officiel ni une comparaison à coût ou vitesse identique. Les mesures d’inférence ne comprennent pas l’hébergement.
 
 Le contrôleur de la série 52 exige une taille de réponse fixe sur le transport. Une réduction après compactage peut donc causer un incident. Ce défaut a été reproduit hors ligne. Il ne justifie pas de retirer un échec déjà noté. Le protocole et le code restent figés pour toute la série.
+
+## Limitation de débit du 20 décembre
+
+Au créneau 54 de la série 52, le fournisseur a répondu HTTP 429 au 145ᵉ appel. La réserve de 0,17 USD reste comptée en plus des deux réserves historiques. Le contrôleur a suspendu les autres appels en parallèle. Les dix créneaux 45, 51 à 54 et 56 à 60 n’avaient aucun verdict. La reprise technique unique prévue s’applique à chacun. Les essais déjà notés sont figés. Le nombre de tâches simultanées redescend à trois après une pause de cinq minutes. Le contrôle de la version, la durée maximale de chaque tâche et les paramètres du modèle sont inchangés.
+
+Les incidents, le coût et les [diagnostics interrompus](experiments.md#ce-que-montrent-les-interruptions-du-20-décembre) restent séparés des scores.

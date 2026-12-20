@@ -6,12 +6,12 @@ Les six tâches portent sur des demandes de modification de dépôts. Koota est 
 
 | Tâche | Bird 52 | Pilote 53 | Pilote 57 |
 |---|---|---|---|
-| boa-hierarchical-evaluation-cancellation | ✗ 0/17 · 7/7 · vide | — | — |
-| koota-pair-relation-tracking | ✗ 0/38 · 172/172 · vide | — | — |
-| bandit-structured-nosec-directives | ✗ 0/69 · 282/282 | — | — |
-| sqlite-utils-safe-import-checkpoints | ✗ 0/60 · 1038/1038 · vide | — | — |
-| eicrud-keyset-pagination-cursor | ✗ 0/14 · 168/168 · vide | — | — |
-| ofetch-per-origin-circuit-breaker | ✗ 0/47 · 13/13 · vide | — | — |
+| boa-hierarchical-evaluation-cancellation | ✗ 0/17 · 7/7 · vide | incident | incident |
+| koota-pair-relation-tracking | ✗ 0/38 · 172/172 · vide | incident | incident |
+| bandit-structured-nosec-directives | ✗ 0/69 · 282/282 | incident | incident |
+| sqlite-utils-safe-import-checkpoints | ✗ 0/60 · 1038/1038 · vide | incident | — |
+| eicrud-keyset-pagination-cursor | ✗ 0/14 · 168/168 · vide | incident | — |
+| ofetch-per-origin-circuit-breaker | ✗ 0/47 · 13/13 · vide | incident | — |
 
 [Compteurs par essai noté](pilot-comparison.csv)
 

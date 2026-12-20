@@ -1,0 +1,7 @@
+slot,status,stop,calls,usd,seconds,patch_bytes,new_pass,new_total,old_pass,old_total,runs,refused,writes,accepted_edits
+3,infra,budget,592,0.169579884,1849.907,,,,,,,,,7
+4,infra,budget,659,0.267440868,1824.989,,,,,,,,,
+7,infra,budget,702,0.246960696,1824.969,,,,,,,,,16
+10,infra,budget,693,0.234262948,1823.073,,,,,,,,,16
+12,infra,budget,546,0.168792156,1824.73,,,,,,,,,15
+18,infra,budget,547,0.195209908,1822.62,,,,,,,,,21

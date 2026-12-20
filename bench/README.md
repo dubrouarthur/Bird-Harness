@@ -7,13 +7,13 @@
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Bird | Rank | Leader on this draw |
 |---|---:|---:|---:|---:|---:|---|
-| Terminal-Bench 2.1 | 9/87 · 10.34 % | 4/87 · 4.60 % | 21/27 | 9/21 · 42.86 % | Bounds 5–25/26 | Cline, goose · 66.67 % |
-| DeepSWE 1.1 | 11/108 · 10.19 % | 5/108 · 4.63 % | 27/33 | 0/27 · 0.00 % | Fixed 26/26 | DeepSeek Harness · 72.73 % |
-| **Overall** | 20/195 · 10.26 % | 9/195 · 4.62 % | 48/60 | — | Fixed 26/26 | goose · 65.15 % |
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 4/87 · 4.60 % | 22/27 | 9/22 · 40.91 % | Bounds 13–25/26 | Cline, goose · 66.67 % |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 6/108 · 5.56 % | 28/33 | 0/28 · 0.00 % | Fixed 26/26 | DeepSeek Harness · 72.73 % |
+| **Overall** | 20/195 · 10.26 % | 10/195 · 5.13 % | 50/60 | — | Fixed 26/26 | goose · 65.15 % |
 
 Rank bounds assume every missing trial succeeds or every missing trial fails. These are limits on this sample, not a forecast. Each reference has three trials per task.
 
-A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](campaign/random20/incidents52.csv) · 9 replaced, 1 unresolved. Inference charges are incomplete. No cost or combined ranking.
+A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](campaign/random20/incidents52.csv) · 10 replaced, 10 unresolved. Inference charges are incomplete. No cost or combined ranking.
 
 [Comparison](campaign/random20/scores.md) · [Git audit and pilots](campaign/random20/experiments.md) · [Frozen draw](campaign/random20/) · [Bird 52 receipts](campaign/random20/trials52.csv) · Independent runs on Hugging Face. No official rank.
 

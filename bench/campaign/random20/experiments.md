@@ -143,3 +143,14 @@ Même calendrier ciblé que la 53, créneaux 3, 4, 7, 10, 12 et 18. Une tentativ
 [Suivi des six demandes](pilot-comparison.md) · [Contrôles Git avec Qwen sur les trois petits dépôts](git-qa57.csv)
 
 La 57 obtient aussi 3/3 sur les petits dépôts en 43 appels pour 0,005051448 USD. La 0.1.6 avait réussi les trois cas en 38 appels. Ce diagnostic ne démontre aucun avantage sur la version publiée.
+
+### Ce que montrent les interruptions du 20 décembre
+
+Le retour HTTP 429 sur la série 52 a suspendu les appels de plusieurs tâches en parallèle. Le mot `budget` désigne ici la suspension du registre partagé. Les [six reprises 53](retest53.csv) et les trois premiers essais 57 n’ont reçu **aucun verdict**. Les [compteurs d’activité](interrupted.csv) couvrent uniquement ce qui s’est passé avant l’incident.
+
+| Diagnostic interrompu | Appels au modèle | Inférence confirmée en USD | Commandes proposées | Dont répétitions exactes | Exécutions de sed, grep ou cat avec sortie 0 | Lectures natives proposées |
+|---|---:|---:|---:|---:|---:|---:|
+| 53 · six essais | 3 739 | 1,282246460 | 3 834 | 197 | 2 832 | 171 |
+| 57 · trois essais | 290 | 0,087806944 | 295 | 16 | 253 | 2 |
+
+La répétition exacte compare la commande et le répertoire depuis la dernière proposition d’édition native. Un même appel peut proposer plusieurs actions. Une lecture avec code de sortie zéro peut être utile ou redondante. Sur le créneau 4 du pilote 57, on observe 142 sorties de ce type, 155 commandes proposées et aucune édition native acceptée. Il faut tester si des commandes différentes qui affichent les mêmes lignes donnent à tort un signal de progrès. Les durées d’observation diffèrent et ces neuf essais ne permettent pas de comparer les deux versions.
