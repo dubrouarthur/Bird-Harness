@@ -1,0 +1,5 @@
+version,respond_to_notice,notice_at,requests,actions,commits,stop,failed_before,passed_after,tests_unchanged,clean
+0.1.7.dev77,0,0,123,121,0,answer,0,0,1,1
+0.1.7.dev77,1,0,123,121,0,answer,0,0,1,1
+0.1.7.dev78,0,0,10,9,0,no_progress,0,0,1,1
+0.1.7.dev78,1,4,12,10,1,answer,1,1,1,1

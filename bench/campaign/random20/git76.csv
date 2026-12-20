@@ -1,0 +1,5 @@
+version,batch,plan,reads,calls,tools,wire_bytes,reminder,tests_unchanged,failed_before,passed_after,commits,clean
+0.1.7.dev75,1,False,12,21,19,168049,0,1,1,1,1,1
+0.1.7.dev76,1,False,12,21,19,189308,1,1,1,1,1,1
+0.1.7.dev76,3,False,12,13,19,125832,1,1,1,1,1,1
+0.1.7.dev76,3,True,12,15,21,156385,1,1,1,1,1,1

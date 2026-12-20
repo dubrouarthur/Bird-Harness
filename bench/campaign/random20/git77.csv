@@ -1,0 +1,10 @@
+version,scenario,requests,actions,groups,version_matches,commits,clean,refusals,failed_before,passed_after,tests_unchanged
+0.1.7.dev76,simple,15,21,0,0,1,1,0,1,1,1
+0.1.7.dev76,issue,15,21,0,0,1,1,0,1,1,1
+0.1.7.dev76,simple-8,23,28,0,0,1,1,1,1,1,1
+0.1.7.dev76,issue-8,24,28,0,0,0,0,1,1,1,1
+0.1.7.dev77,simple,15,21,4,1,1,1,0,1,1,1
+0.1.7.dev77,issue,15,21,4,1,1,1,0,1,1,1
+0.1.7.dev77,simple-8,23,28,4,1,1,1,1,1,1,1
+0.1.7.dev77,issue-8,23,28,4,1,1,1,1,1,1,1
+0.1.7.dev77,grouped,14,21,5,1,1,1,0,1,1,1

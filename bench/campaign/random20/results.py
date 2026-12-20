@@ -178,6 +178,15 @@ def table(en, link):
     lines.extend(reliability.brief(en, link))
     if series == "52":
         lines.extend([tr(
+            f"[DeepSWE sampling]({link}/rotation/difficulty.md) · Bird 52 solved 0/31 scored attempts, with two infrastructure gaps. "
+            "The Hub's 25 harnesses average 52.97% on those 11 tasks and 51.99% on all 108. "
+            f"[Eight harnesses, 264 public traces]({link}/random20/sessions76.md) · [Offline 77 → 78]({link}/random20/sessions78.md) · "
+            "123 → 10 simulated requests on a repeated search. No new Qwen score.",
+            f"[Difficulté DeepSWE]({link}/rotation/difficulty.md) · Bird 52 obtient 0/31, avec deux incidents. "
+            "Les 25 harnais du Hub obtiennent 52,97 % sur ces 11 tâches et 51,99 % sur les 108. "
+            f"[Huit harnais, 264 journaux publics]({link}/random20/sessions76.md) · [Hors ligne, 77 → 78]({link}/random20/sessions78.md) · "
+            "123 → 10 requêtes simulées sur une boucle de recherche. Aucun nouveau score Qwen."), ""])
+        lines.extend([tr(
             f"[Experiments 72 and 73]({link}/random20/sessions73.md) · Qwen passed three synthetic Git checks in 42 calls. "
             "In scripted sessions, Bird 73 recognized 5/5 positive reports, up from 0/5. No new leaderboard score.",
             f"[Expériences 72 et 73]({link}/random20/sessions73.md) · Qwen réussit les trois contrôles Git synthétiques en 42 appels. "
@@ -275,7 +284,7 @@ def report():
     out.extend(["### Sensibilité aux tentatives manquantes", "",
                 "Chaque tâche pèse autant que les autres dans son banc, même si elle a moins de trois verdicts. "
                 "La moyenne des deux bancs reste descriptive. Elle ne modifie ni le dénominateur initial ni le rang. "
-                "[Audit de la méthode et prototype 72](method72.md) · [Sessions et correctifs 73](sessions73.md)", "",
+                "[Audit de la méthode et prototype 72](method72.md) · [Sessions et correctifs 73](sessions73.md) · [Analyse de huit harnais](sessions76.md) · [Répétitions](sessions78.md) · [Difficulté et rotation](../rotation/difficulty.md)", "",
                 "| Version | Terminal par tâche | DeepSWE par tâche | Moyenne des bancs |",
                 "|---|---:|---:|---:|"])
     for series, _ in entries():
