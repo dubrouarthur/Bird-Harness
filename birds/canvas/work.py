@@ -1221,6 +1221,8 @@ class Loop:
             )
 
         history_length = 0
+        cache_seen = False
+        windows = []
 
         def render_prompt(tok, rows, tools, think):
             nonlocal history_length
@@ -1242,6 +1244,17 @@ class Loop:
                 ]
             if focus and (not (policy.tainted or policy.ask_runs or run.flagged)):
                 rows = work_focus.project(rows, mem, gen, cached=bool(mem.get("focus_cached")))
+            before_windows = rows
+            if len(windows) >= 2 and (
+                not (
+                    policy.tainted
+                    or policy.ask_runs
+                    or run.flagged
+                    or mem.get("steer_pending")
+                    or mem.get("steer_seen")
+                )
+            ):
+                rows = work_focus.project_windows(rows, windows)
             view = _history_view(rows)
             indexed = False
             if (
@@ -1261,7 +1274,11 @@ class Loop:
                     view = compact
             prompt = render(tok, _model_view(view), tools, think)
             history_length = len(prompt)
-            if window and len(view) < len(rows) and (indexed or len(prompt) * 2 >= window * cpt()):
+            if window and (
+                rows is not before_windows
+                or (len(view) < len(rows) and (indexed or len(prompt) * 2 >= window * cpt()))
+            ):
+                rows = before_windows
                 history_length = max(history_length, len(render(tok, _model_view(rows), tools, think)))
             return prompt
 
@@ -1468,6 +1485,8 @@ class Loop:
                     if k in out
                 }
             )
+            nonlocal cache_seen
+            cache_seen = cache_seen or bool(out.get("cached_tokens"))
             if focus:
                 details = out.get("prompt_tokens_details")
                 if out.get("cached_tokens") or (isinstance(details, dict) and details.get("cached_tokens")):
@@ -3506,6 +3525,28 @@ class Loop:
                 if hooks.on_step_end:
                     hooks.on_step_end(len(run.steps) - 1, step)
                 messages.append({"role": "tool", "content": result})
+                if (
+                    not cache_seen
+                    and name == "project_run"
+                    and (tool.origin == "project")
+                    and (not (step.error or step.flags))
+                    and (step.decision == "allow")
+                    and (not (policy.tainted or policy.ask_runs or run.flagged))
+                    and (self.project.get("head") == head)
+                    and (not mem.get("steer_seen"))
+                    and (self.project.get("last_run") is not previous_receipt)
+                ):
+                    window_seen = work_focus.remember_window(
+                        len(messages) - 1,
+                        args,
+                        head,
+                        self.project.get("last_run") or {},
+                        result,
+                        guard.wrap_untrusted("", run.lang),
+                    )
+                    if window_seen:
+                        windows.append(window_seen)
+                        del windows[:-24]
                 if (
                     focus
                     and name == "project_run"
