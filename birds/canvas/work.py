@@ -2112,7 +2112,12 @@ class Loop:
                     return finish("timeout", SEGMENT_TOO_SHORT[lang])
             return pause(None, "continue")
 
+        serial_reads = False
+
         def prefetch() -> dict:
+            nonlocal serial_reads
+            if serial_reads:
+                return {}
             batch = []
             for c in queue[:PARALLEL_MAX]:
                 t = self.tools.get(c.get("name"))
@@ -2139,8 +2144,30 @@ class Loop:
                 except Exception as e:
                     return ("err", e)
 
+            # submit() can enqueue a read before failing to start its thread.
+            # Release workers only after the whole batch was accepted. An
+            # aborted batch runs no tools, so normal serial dispatch is safe.
+            ready = threading.Event()
+            accepted = False
+
+            def gated(item):
+                ready.wait()
+                if accepted:
+                    return one(item)
+                return None
+
             with ThreadPoolExecutor(max_workers=len(batch)) as pool:
-                got = list(pool.map(one, batch))
+                try:
+                    pending = [pool.submit(gated, item) for item in batch]
+                    accepted = True
+                except RuntimeError as exc:
+                    if str(exc) != "can't start new thread":
+                        raise
+                    serial_reads = True
+                    return {}
+                finally:
+                    ready.set()
+                got = [future.result() for future in pending]
             mem["parallel"] += len(batch)
             return {id(c): r for (c, _, _), r in zip(batch, got, strict=True)}
 
