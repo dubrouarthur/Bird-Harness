@@ -1358,7 +1358,10 @@ class Loop:
                     and not (self.extra.get("page") or run.flagged or policy.tainted or policy.ask_runs
                              or mem.get("read_retry_only") or mem.get("asset_recovery") or mem.get("partial")
                              or mem.get("steer_pending") or mem.get("steer_seen") or mem.get("resuming_empty"))):
-                advice = read_progress.advice(gen, self.project, lang)
+                advice = read_progress.advice(
+                    gen, self.project, lang,
+                    commit_requested=callable(getattr(self, "live", {}).get("git_check")),
+                )
                 if advice and set(self.tools) == {"project_read"}:
                     advice = READ_NUDGE[lang]
                 if advice:
@@ -2785,7 +2788,7 @@ class Loop:
                         )
                         and (
                             review := work_evidence.missing_delivery(
-                                self.project, mem, self.live.get("git_check")
+                                self.project, mem, self.live.get("git_check"), self.live.get("review_pending")
                             )
                         )
                     ):

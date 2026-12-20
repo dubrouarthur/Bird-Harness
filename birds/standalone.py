@@ -1509,6 +1509,22 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             live["same_shell_index"] = same_index
         return confirmed
 
+    def review_pending(expected):
+        # A Git receipt is read-only. Never register scope, grant a new
+        # operation, or infer ownership from a dirty working tree alone.
+        if not origin or not expected or contract:
+            return False
+        state = git_state(origin, pending="worktree")
+        return bool(
+            state.get("head") == expected and state.get("oid") == origin
+            and state.get("status") == "dirty" and state.get("changed") is False
+            and state.get("ref") and state.get("branch") and not base_issue(state)
+            and branch_ready(state) and (new_branch or state["ref"] == initial.get("ref"))
+            and state["ref"] == live.get("shell_ref", state["ref"])
+            and all(isinstance(state.get(k), str) and re.fullmatch(r"[a-f0-9]{64}", state[k])
+                    for k in ("pending_digest", "pending_content"))
+        )
+
     def idle_review(expected, files):
         # A read-only snapshot, never a grant of permission or a test receipt.
         # Do not reuse the pending change callback: that one also sets shell_scope.
@@ -1667,6 +1683,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             if project.isolated_base:
                 live["pending_git_change"] = pending_git_change
                 live["idle_review"] = idle_review
+                live["review_pending"] = review_pending
                 live["delivery_status"] = lambda head: bool(head and git_check(head) == "")
     live["output_pages"] = True
     if external_limits is True:

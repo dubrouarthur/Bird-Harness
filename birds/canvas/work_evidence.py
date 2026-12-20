@@ -1378,10 +1378,15 @@ def terminal_source(project, mem, head, args, result):
     """Recognize useful views, never grants, edits, commands to replay or proof of a test."""
     cmd = args.get("command")
     directory = args.get("directory") or ""
-    if (not isinstance(cmd, str) or not isinstance(directory, str)
-            or not literal_source(cmd.strip(), directory) or not isinstance(result, str)
+    if (not isinstance(cmd, str) or not isinstance(directory, str) or not isinstance(result, str)
             or len(result) > 14000 or "project_output" in result or "[stderr]" in result):
         return False
+    if not literal_source(cmd.strip(), directory):
+        # Post-execution only. The shell reports sed's exit status, so require
+        # the exact nl grammar and let source_window verify every line number.
+        window = _PIPE_WINDOW.fullmatch(cmd.strip(" \t")) if len(cmd) <= 1024 else None
+        if not window or window["reader"] == "cat" or (project.get("last_run") or {}).get("capture_incomplete"):
+            return False
     observed = source_window(project, mem, head, args, result)
     if not observed:
         return False
@@ -1392,16 +1397,19 @@ def terminal_source(project, mem, head, args, result):
     return new_repo_output(project, mem, head, result)
 
 
-def missing_delivery(project, mem, check):
-    """One read-only check after repeated premature completion on unchanged files."""
+def missing_delivery(project, mem, check, review_pending=None):
+    """A final advisory check. A host-proven worktree diff can replace a read-count heuristic."""
     head = project.get("head")
     if (not head or not callable(check) or not mem.get("git_notice")
             or mem.get("git_review_head") != head or not project.get("made")
-            or project["made"][-1] != head or mem.get("inspection_prompts", 0) < 2
+            or project["made"][-1] != head
             or any(mem.get(k) for k in ("steer_seen", "steer_pending", "partial", "resuming_empty",
                                          "delivery_review", "delivered_at_limit", "git_after_repair",
                                          "read_retry_only", "asset_recovery"))
-            or not current_test(project, head) or check(head) != NO_LOCAL_COMMIT):
+            or not current_test(project, head)
+            or (mem.get("inspection_prompts", 0) < 2 and not callable(review_pending))
+            or check(head) != NO_LOCAL_COMMIT
+            or (mem.get("inspection_prompts", 0) < 2 and review_pending(head) is not True)):
         return ""
     return ("Delivery check: the tested files still have no new local commit. The user requested a commit. "
             "Uncommitted edits will not be part of the committed diff. Verify the branch and inspect git diff. "
@@ -2307,11 +2315,19 @@ class ReadProgress:
             self.sliding_notice = (generation, head, sum(s[1] for s in self.sliding),
                                    sum(s[2] for s in self.sliding), any(s[3] for s in self.sliding))
 
-    def advice(self, generation, project, lang):
+    def advice(self, generation, project, lang, *, commit_requested=False):
         if (self.latest_search == (generation, project.get("head"))
                 and self.blocked != generation and self.windows
                 and self.windows[-1][0] == generation and self.windows[-1][1]
                 and not (project.get("check_overflow") or pending(project, self.revision))):
+            if commit_requested:
+                return ("Un résultat de recherche localise du code. Pour le changement demandé, isole un "
+                        "comportement à vérifier, puis relis la modification et contrôle le commit local. "
+                        "Si une information manque, cible-la. Un extrait ne prouve pas une absence."
+                        if lang == "fr" else
+                        "A search hit locates code. For the requested change, isolate one behavior to check, "
+                        "then review the change and verify the requested local commit. Target any missing "
+                        "fact directly. A partial view cannot establish absence.")
             return ("Pour une question précise, si le résultat visible donne la réponse sans ambiguïté, "
                     "réponds maintenant dans le format demandé. N’élargis pas les recherches par précaution. "
                     "Si des éléments manquent, utilise seulement les outils autorisés. Pour une modification, "
