@@ -1333,6 +1333,73 @@ def _example_hint(project, mem, generation, cmd, last):
             "affected tests directly, then the relevant suite. Keep all earlier failures visible.")
 
 
+_SELECTION = re.compile(
+    r"(?:^|[ \t])(?:-{1,2}(?:run|test\.run|test-name-pattern|testNamePattern|grep|exact|k|m|t))(?=[ \t=]|$)"
+    r"|\.py::[A-Za-z0-9_]"
+)
+
+
+def verification_cycle(project, mem, args, receipt, output):
+    """Spot a repeated observation or concentration on selected examples.
+
+    This is guidance, separate from the check ledger. Never turn a selector
+    into an executable command or treat different selections as equivalent.
+    Store bounded digests, not model input, workspace paths or tool output.
+    """
+    head = project.get("head")
+    cmd, cwd = args.get("command"), args.get("directory") or ""
+    if (not head or not project.get("made") or project["made"][-1] != head
+            or not isinstance(cmd, str) or not 1 <= len(cmd) <= 1024 or not isinstance(cwd, str)
+            or not isinstance(output, str) or len(output) > 32768 or not output.strip()
+            or receipt.get("head") != head or receipt.get("command") != cmd.strip()
+            or (receipt.get("directory") or "") != cwd or args.get("background")
+            or receipt.get("complete") is not True or receipt.get("ok") is not True
+            or type(receipt.get("exit")) is not int or receipt["exit"] != 0
+            or any(receipt.get(k) for k in ("changed_during_run", "background", "capture_incomplete",
+                    "timed_out", "unverified", "error", "suite_issue", "empty_suite", "regression"))
+            or project.get("script_diagnostic") or project.get("check_overflow")
+            or any(mem.get(k) for k in ("steer_seen", "steer_pending", "partial", "resuming_empty",
+                                        "delivered_at_limit", "read_retry_only", "asset_recovery"))):
+        return ""
+    command = cmd.strip()
+    if prefix := _CD_SUITE.match(command):
+        command = command[prefix.end():]
+    if env := _ENV.match(command):
+        command = command[env.end():]
+    match = _SUITE.match(_runner_command(command))
+    if not match or _DISCOVERY.search(command):
+        return ""
+    if any(row.get("head") == head and row["status"] in ("failed", "conflict", "empty", "changed")
+           for row in (project.get("check_evidence") or {}).values()):
+        return ""
+    # A visible failure has priority even if the outer shell returned zero.
+    if _NEGATIVE.search(output) or re.search(r"(?m)^\s*(?:--- FAIL:|FAIL\b|FAILED\b|panic:)", output):
+        return ""
+    runner = match["runner"]
+    previous, seen, focused = mem.get("verification_window", (None, (), 0))
+    if previous != (head, runner):
+        seen, focused = (), 0
+    key = hashlib.sha256(json.dumps([cwd, cmd, output]).encode()).digest()[:16].hex()
+    repeated = key in seen
+    # A display filter is never a selector. Selection detection only informs
+    # advice and cannot promote a check to a passing or replayable result.
+    selection = command.split("|", 1)[0].split(";", 1)[0]
+    focused = focused + 1 if _SELECTION.search(selection) else 0
+    mem["verification_window"] = ((head, runner), (*seen[-7:], key), focused)
+    if repeated and not mem.get("same_observation_review"):
+        mem["same_observation_review"] = 1
+        return ("This exact check returned the same output on unchanged files. Check the original "
+                "requirements against the diff. Pick a missing interaction or a boundary that could "
+                "disprove the implementation. Preserve the existing checks. Repeat only with a reason.")
+    if focused >= 4 and not mem.get("selection_review"):
+        mem["selection_review"] = 1
+        return ("Several recent checks use test selectors. Verify that tests actually ran. If the "
+                "task permits, run the enclosing package or module directly without the selector or "
+                "an output filter. Preserve any failing example. Check cross-feature interactions, "
+                "defaults and errors before delivery. Report unavailable checks explicitly.")
+    return ""
+
+
 def first_check_hint(project, mem, generation, action):
     """Explain a missing observation once. No shell text, replay or change to verification."""
     head = project.get("head")

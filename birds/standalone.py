@@ -2168,7 +2168,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
                              "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry",
-                             "microcompactions", "compactions", "piped_check_prompt", "writes", "runs"}
+                             "microcompactions", "compactions", "piped_check_prompt", "writes", "runs",
+                             "same_observation_review", "selection_review"}
                     and type(v) is int}
         if report.get("stop_detail") in ("idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch"):
             counters["stop_" + report["stop_detail"]] = 1

@@ -314,6 +314,12 @@ def failed_checks(out: str, err: str) -> str:
     names = set()
     for stream in (out, err):
         for line in stream[:65536].splitlines():
+            # A package-level FAIL line cannot distinguish two failing Go
+            # subtests. Ignore the duration and retain only a digest of names.
+            go = re.fullmatch(r"--- FAIL: (\S{1,384}) \(\d+(?:\.\d+)?s\)", line.strip()[:500])
+            if go:
+                names.add("go:" + go[1])
+                continue
             match = _FAILED_CHECK.match(line.strip()[:500])
             if match:
                 name = match[1].split(" # time=")[0]
@@ -2015,6 +2021,8 @@ class Loop:
                 "example_test_hint",
                 "read_schema_retry",
                 "piped_check_prompt",
+                "selection_review",
+                "same_observation_review",
                 "scope_check_prompt",
             ):
                 if counter in mem:
@@ -3198,7 +3206,7 @@ class Loop:
                             and (not last_run.get("suite_issue"))
                         ):
                             state = (
-                                " (passes)"
+                                " (command exited 0)"
                                 if last_run.get("ok")
                                 else " (timed out)"
                                 if last_run.get("timed_out")
@@ -3872,6 +3880,12 @@ class Loop:
                             and work_evidence.current_test(self.project, head)
                         ):
                             delivery_receipt = observed
+                        if (validating() and self.live.get("repo_milestones") is True
+                                and not step.flags and not c.get("gate") and not resume
+                                and not (box and box.waiting()) and not (hooks.cancel and hooks.cancel.is_set())):
+                            review = work_evidence.verification_cycle(self.project, mem, args, observed, measured_result)
+                            if review:
+                                result += "\n[" + review + "]"
                         if checked := work_evidence.reviewed_head(self.project, args, result, prior_check):
                             mem["checked_before_inspection"] = checked
                     if observed.get("regression"):
