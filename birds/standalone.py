@@ -1084,6 +1084,37 @@ class Messages:
         return json.dumps({"messages": wire, "tools": tools}, ensure_ascii=False)
 
 
+def _same_file_edits(calls):
+    """Fold only exact proposals evaluated against one original snapshot.
+
+    The normal editor still checks ambiguity, overlap and the expected digest.
+    No suffix may run on its own if the batch does not validate.
+    """
+    from birds.canvas.exactedit import MAX_EDITS
+
+    if not 2 <= len(calls) <= 3 or any(c["name"] != "project_edit" for c in calls):
+        return None
+    path = calls[0]["arguments"]["path"]
+    if not re.fullmatch(_COMMIT_PATH, path):
+        return None
+    combined = []
+    for c in calls:
+        args = c["arguments"]
+        if args["path"] != path or set(args) != {"path", "edits"}:
+            return None
+        edits = args["edits"]
+        if len(combined) + len(edits) > MAX_EDITS:
+            return None
+        for change in edits:
+            if set(change) != {"old", "new"}:
+                return None
+            if any(change["old"] == e["old"] or change["old"] in e["new"]
+                   or e["old"] in change["new"] for e in combined):
+                return None
+            combined.append(change)
+    return {"name": "project_edit", "arguments": {"path": path, "edits": combined}}
+
+
 def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=False, read_only=False,
                     commit_tool=False, native=False):
     """Preserve native truncation for Loop and reject malformed batches atomically."""
@@ -1259,7 +1290,10 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
         # Classify malformed calls first. Precise schema errors retain the
         # normal bounded recovery. No valid prefix of a mixed batch may run.
         if not groupable:
-            return rejected("mixed_actions")
+            merged = _same_file_edits(admitted) if native and repo_tools and commit_tool else None
+            if not merged:
+                return rejected("mixed_actions")
+            admitted = [merged]
         if native:
             from birds.canvas.work import NativeCalls
             return "", reason, {"validated_calls": NativeCalls(tuple(admitted))}
@@ -1816,7 +1850,11 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                                   or bool(project.submit_ref and recovery.get("incomplete_tool_batch")))
             if trajectory and not recovery:
                 calls = data["choices"][0]["message"].get("tool_calls") or []
-                records.expect_tools(c["function"]["name"] for c in calls)
+                # Record actual dispatches, including a coalesced single-file edit.
+                if admitted:
+                    records.expect_tools(c["name"] for c in admitted.calls)
+                else:
+                    records.expect_tools(c["function"]["name"] for c in calls)
             if verbose:
                 count = len(records)
                 activity = "1 action" if count == 1 else f"{count} actions"
@@ -1937,7 +1975,9 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 "For shell edits, review the index and stage only intended paths with git add -- PATHS. "
                 "Then send git commit -m 'Title' -- PATHS alone at the root. Only a separate literal "
                 "commit can receive the isolated Git identity. Never change identity settings.")
-            guide += ("\nUse project_commit when the complete change is "
+            guide += ("\nFor separate replacements in one file, use one project_edit with an edits list. "
+                      "All matches use the original file, never the output of a previous replacement. "
+                      "Use project_commit when the complete change is "
                       "saved by the editing tools. Review the diff, run relevant tests and call project_commit "
                       "with the exact paths and a plain title. A successful receipt verifies delivery only. "
                       "Never repeat a successful commit. Report any verification gaps.")
