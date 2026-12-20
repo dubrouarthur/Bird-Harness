@@ -2178,3 +2178,87 @@ def save_plan(st, args):
     rest = ("\nLeft: " + "; ".join(f"[{i['status']}] {i['text']}" for i in left[:TODO_MAX])) if left else ""
     return f"To-do list saved: {len(items)} items, {len(left)} left." + (
         f" {busy} items are in_progress: keep one at a time." if busy > 1 else "") + rest
+
+
+class ReadProgress:
+    """A bounded decision aid. No tool authorizations, retries or proof of task completion.
+
+    A batch of independent reads is a single observation. Fingerprints are local to
+    this segment, never serialized. A different tool or revision ends the comparison.
+    """
+
+    def __init__(self):
+        self.windows = []
+        self.revision = None
+        self.blocked = None
+
+    def observe(self, generation, project, name, args, body, *, eligible):
+        head = project.get("head")
+        # Count only complete, unambiguous project views. Never interpret shell
+        # syntax as permission to run it. Do not retain arbitrary command output.
+        source = None
+        if eligible and head and 0 < len(body) <= 14000:
+            if name == "project_read" and body.startswith("Total lines: "):
+                source = args.get("path")
+                body = body.partition("\n")[2]
+            elif name == "project_run":
+                command = args.get("command", "")
+                last = project.get("last_run") or {}
+                if (isinstance(command, str) and last.get("head") == head
+                        and last.get("ok") is True and last.get("complete") is True
+                        and not any(last.get(k) for k in (
+                            "timed_out", "unverified", "background", "changed_during_run"))
+                        and body.startswith("exit 0\n")
+                        and re.fullmatch(r"(?:rg|grep|git grep|cat|sed|head|tail) [\w./ ,:'^*=\-]{1,512}", command)):
+                    source = "shell:" + str(args.get("directory") or ".")
+                    body = body[7:]
+        if not isinstance(source, str) or not source or len(source) > 1024:
+            self.windows.clear()
+            self.blocked = generation
+            return
+        if self.blocked == generation:
+            return
+        if (head != self.revision or (self.windows and generation not in (
+                self.windows[-1][0], self.windows[-1][0] + 1))):
+            self.windows.clear()
+        self.revision = head
+        tag = hashlib.blake2s(source.encode("utf-8", "replace"), digest_size=12).digest()
+        if not self.windows or self.windows[-1][0] != generation:
+            self.windows.append((generation, set()))
+            del self.windows[:-6]
+        keys = self.windows[-1][1]
+        for line in body.splitlines():
+            if len(keys) >= 384:
+                # A partially fingerprinted group must never justify a stall.
+                self.windows.clear()
+                self.blocked = generation
+                return
+            if len(line.strip()) >= 5:
+                keys.add(hashlib.blake2s(tag + line.encode("utf-8", "replace"), digest_size=12).digest())
+
+    def advice(self, generation, project, lang):
+        if (len(self.windows) < 3 or generation != self.windows[-1][0]
+                or self.revision != project.get("head")):
+            return ""
+        known = set()
+        stale = 0
+        for _, observed in self.windows:
+            if not observed:
+                return ""
+            stale = stale + 1 if observed.issubset(known) else 0
+            known.update(observed)
+        if stale not in (2, 4):
+            return ""
+        if pending(project, self.revision) or project.get("check_overflow"):
+            return ("Des lectures se répètent. Isole la cause du contrôle en échec et vérifie la correction."
+                    if lang == "fr" else
+                    "Repeated inspection. Resolve the outstanding check on this revision before reporting success.")
+        if current_test(project, self.revision):
+            return ("Les lectures se répètent. Compare le résultat vérifié aux exigences restantes, puis livre si elles sont satisfaites."
+                    if lang == "fr" else
+                    "Repeated inspection after a passing check. Check the remaining requirements and finish if supported.")
+        return ("Ces lectures n'apportent plus de lignes inédites. Pour une question, réponds avec les éléments établis. "
+                "Pour une modification demandée, reproduis le défaut ou corrige-le et teste. Identifie toute information manquante."
+                if lang == "fr" else
+                "Repeated inspection with no new lines. For a question, answer from the evidence if sufficient. "
+                "For a requested change, reproduce the issue or edit and test. Isolate any missing fact.")

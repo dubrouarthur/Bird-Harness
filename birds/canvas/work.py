@@ -1280,6 +1280,7 @@ class Loop:
                 and (not (policy.ask_runs or policy.tainted or run.flagged))
             )
 
+        read_progress = work_evidence.ReadProgress()
         history_length = 0
         cache_seen = False
         windows = []
@@ -1347,6 +1348,15 @@ class Loop:
                 timed = delivery_clock.reminder(self.clock(), self.project, delivery_notice)
                 if timed:
                     view = [*view, {"role": "user", "content": harness_note(timed)}]
+            # Single-render feedback only. Never write into history or let a
+            # controller note displace a user message or another recovery step.
+            if (tools and view and view[-1].get("role") == "tool"
+                    and not (self.extra.get("page") or run.flagged or policy.tainted or policy.ask_runs
+                             or mem.get("read_retry_only") or mem.get("asset_recovery") or mem.get("partial")
+                             or mem.get("steer_pending") or mem.get("steer_seen") or mem.get("resuming_empty"))):
+                advice = read_progress.advice(gen, self.project, lang)
+                if advice:
+                    view = [*view, {"role": "user", "content": harness_note(advice)}]
             prompt = render(tok, _model_view(view), tools, think)
             history_length = len(prompt)
             if window and (
@@ -3806,6 +3816,15 @@ class Loop:
                 run.steps.append(step)
                 if hooks.on_step_end:
                     hooks.on_step_end(len(run.steps) - 1, step)
+                read_progress.observe(
+                    gen, self.project, name, args, measured_result,
+                    eligible=(tool.origin == "project" and step.decision == "allow"
+                              and not (step.error or step.flags or c.get("gate") or clipped or run.flagged
+                                       or policy.tainted or policy.ask_runs or self.extra.get("page"))
+                              and head == self.project.get("head")
+                              and result.startswith(guard.wrap_untrusted("", run.lang))
+                              and (name != "project_run" or previous_receipt is not self.project.get("last_run"))),
+                )
                 messages.append({"role": "tool", "content": result})
                 if (
                     not cache_seen
