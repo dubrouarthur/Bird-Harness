@@ -151,6 +151,8 @@ def table(en, link):
     from random20 import complete
     lines.extend(complete.brief(en))
     if series == "52":
+        lines.extend([tr(f"[Qwen Git checks · 58 → 67]({link}/random20/pilot-comparison.md) · 3/3 → 3/3, 52 → 47 model calls on three synthetic tasks. Outside the leaderboard.",
+                         f"[Contrôles Git avec Qwen · 58 → 67]({link}/random20/pilot-comparison.md) · 3/3 → 3/3, 52 → 47 appels sur trois tâches synthétiques. Hors classement."), ""])
         lines.extend([tr(f"[DeepSWE delivery]({link}/random20/delivery-comparison.md) · On nine complete tasks, Bird 52 solved 0/27 trials (26/26), DeepSeek Harness 20/27. Local comparison.",
                          f"[Livraison DeepSWE]({link}/random20/delivery-comparison.md) · Sur neuf tâches complètes, Bird 52 réussit 0/27 essais (26/26), DeepSeek Harness 20/27. Comparaison locale."), "",
                       tr(f"[Prototype 67]({link}/random20/experiments.md) · Scripted inspections fell from 499 to 9. Four incorrect commits stopped, eight valid patches retained. No ranking impact.",

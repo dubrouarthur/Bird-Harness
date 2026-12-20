@@ -1,0 +1,10 @@
+series,slot,task,status,delivered,verified,calls,seconds,inference_usd
+57,1,range,pass,1,1,13,28.015,0.001413700
+57,2,order,pass,1,1,15,39.367,0.002013824
+57,3,money,pass,1,1,15,35.1,0.001623924
+58,1,range,pass,1,1,14,27.498,0.001453168
+58,2,order,pass,1,1,19,40.684,0.002293220
+58,3,money,pass,1,1,19,45.975,0.002941988
+67,1,range,pass,1,1,16,32.467,0.001752656
+67,2,order,pass,1,1,13,32.226,0.001695288
+67,3,money,pass,1,1,18,37.794,0.002263252

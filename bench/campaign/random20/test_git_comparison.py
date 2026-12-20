@@ -64,3 +64,29 @@ class DeliveryComparison(unittest.TestCase):
                        sum(int(r["mention"]) > 0 for r in data if r["slot"] in usable),
                        1 + sum(x > solved for x in rates.values()))
             self.assertEqual(metrics, expected)
+
+
+class FixedPilots(unittest.TestCase):
+    def test_git_controls(self):
+        from decimal import Decimal
+        rows = read("qa-comparison.csv")
+        expected = {"57": (43, "0.005051448"), "58": (52, "0.006688376"), "67": (47, "0.005711196")}
+        for series, (calls, cost) in expected.items():
+            subset = [r for r in rows if r["series"] == series]
+            self.assertEqual([r["task"] for r in subset], ["range", "order", "money"])
+            self.assertTrue(all(r["status"] == "pass" and r["delivered"] == r["verified"] == "1" for r in subset))
+            self.assertEqual(sum(int(r["calls"]) for r in subset), calls)
+            self.assertEqual(sum(Decimal(r["inference_usd"]) for r in subset), Decimal(cost))
+
+    def test_first_pilot_without_imputation(self):
+        from decimal import Decimal
+        group = [r for r in read("deep-pilots.csv") if r["series"] == "57"]
+        self.assertEqual(Counter(r["status"] for r in group), {"infra": 3, "fail": 3})
+        graded = [r for r in group if r["status"] == "fail"]
+        self.assertEqual({r["slot"] for r in graded}, {"10", "12", "18"})
+        self.assertEqual(sum(int(r["calls"]) for r in graded), 1856)
+        self.assertEqual(sum(Decimal(r["usd"]) for r in graded), Decimal("0.667635508"))
+        self.assertTrue(all(r["old_pass"] == r["old_total"] and r["transfer_verified"] == "True"
+                            and r["apply_failed"] == "0" for r in graded))
+        self.assertEqual({r["slot"]: (int(r["new_pass"]), int(r["new_total"])) for r in graded},
+                         {"10": (0, 60), "12": (0, 14), "18": (44, 47)})
