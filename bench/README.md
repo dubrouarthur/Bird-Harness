@@ -5,17 +5,17 @@
 
 ## Bird 86 → 87 · Paired trials · Qwen4-35B-A3B
 
-**16/195 tasks observed (8.21%) · 3/195 complete (1.54%) · 22/585 trials per version.** Local snapshot. No official rank.
+**18/195 tasks observed (9.23%) · 3/195 complete (1.54%) · 24/585 trials per version.** Local snapshot. No official rank.
 
-The development panel targets 20 tasks × 3 attempts. 22/60 pairs have verdicts, including 3/20 tasks with all three attempts.
+The development panel targets 20 tasks × 3 attempts. 24/60 pairs have verdicts, including 3/20 tasks with all three attempts.
 
 | Suite | Tasks | Bird 86 · score · rank | Bird 87 · score · rank | Best public score here |
 |---|---:|---:|---:|---:|
 | Terminal-Bench 2.1 | 9/87 | 55.6% · =6/26 | 33.3% · =22/26 | 77.8% |
-| DeepSWE 1.1 | 7/108 | 0.0% · =25/26 | 0.0% · =25/26 | 85.7% |
-| Macro | 16/195 | 27.8% · 25/26 | 16.7% · 26/26 | 69.0% |
+| DeepSWE 1.1 | 9/108 | 0.0% · =25/26 | 0.0% · =25/26 | 88.9% |
+| Macro | 18/195 | 27.8% · 25/26 | 16.7% · 26/26 | 70.4% |
 
-Each version faces 25 public harnesses on the same trials. = indicates a tie. 11 → 7 passes. 1629 → 2305 model calls. Bird uses a different provider. Tasks receive equal weight within each suite.
+Each version faces 25 public harnesses on the same trials. = indicates a tie. 11 → 7 passes. 2444 → 2636 model calls. Bird uses a different provider. Tasks receive equal weight within each suite.
 
 [Results, ties and costs](campaign/random20/paired88.md) · [Code audit](campaign/random20/competitors88.md)
 
@@ -35,11 +35,26 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | DeepSWE 1.1 | 2/108 | 0/3 · 0.0% | 1143 | 0/3 | 912 | =21/26 | 100.0% |
 | [Bird 90](https://github.com/dubrouarthur/Bird-Harness/tree/107d6fb2d50fde265ebb4198a84a4756efce925e) | DeepSWE 1.1 | 2/108 | 0/2 · 0.0% | 390 | 0/2 | 267 | =19/26 | 100.0% |
 | [Bird 91](https://github.com/dubrouarthur/Bird-Harness/tree/9f88e563bf97ce106d905b967e40f7829f5e9fda) | DeepSWE 1.1 | 2/108 | 0/2 · 0.0% | 501 | 0/2 | 403 | =21/26 | 100.0% |
-| [Bird 92](https://github.com/dubrouarthur/Bird-Harness/tree/513b101a908ee91b6f16e16b575c9c25aa9c62d2) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 319 | 0/3 | 312 | =24/26 | 100.0% |
+| [Bird 92](https://github.com/dubrouarthur/Bird-Harness/tree/513b101a908ee91b6f16e16b575c9c25aa9c62d2) | DeepSWE 1.1 | 5/108 | 0/5 · 0.0% | 1482 | 0/5 | 631 | =25/26 | 80.0% |
 | [Bird 93](https://github.com/dubrouarthur/Bird-Harness/tree/67f5b41060133125ff333125caddb27a69e1d810) | DeepSWE 1.1 | 5/108 | 0/5 · 0.0% | 847 | 0/5 | 631 | =25/26 | 80.0% |
 | [Bird 94](https://github.com/dubrouarthur/Bird-Harness/tree/0baece829f60b6ece3b83e2a845a6da0b51f1f30) | Terminal-Bench 2.1 | 3/87 | 2/3 · 66.7% | 87 | 3/3 | 67 | =3/26 | 100.0% |
-| [Bird 94](https://github.com/dubrouarthur/Bird-Harness/tree/0baece829f60b6ece3b83e2a845a6da0b51f1f30) | DeepSWE 1.1 | 4/108 | 0/4 · 0.0% | 509 | 0/4 | 583 | =25/26 | 100.0% |
-| [Bird 95](https://github.com/dubrouarthur/Bird-Harness/tree/c5143475c6f02167c2ca53de2b032a7dbc8fa75a) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 6 | 0/1 | 271 | =17/26 | 100.0% |
+| [Bird 94](https://github.com/dubrouarthur/Bird-Harness/tree/0baece829f60b6ece3b83e2a845a6da0b51f1f30) | DeepSWE 1.1 | 5/108 | 0/5 · 0.0% | 1062 | 0/5 | 631 | =25/26 | 80.0% |
+| [Bird 95](https://github.com/dubrouarthur/Bird-Harness/tree/c5143475c6f02167c2ca53de2b032a7dbc8fa75a) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 565 | 0/3 | 444 | =22/26 | 100.0% |
+| [Bird 96](https://github.com/dubrouarthur/Bird-Harness/tree/345f6785dd04d23f915d7413bd1d1b3430c13e19) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 1084 | 0/3 | 444 | =22/26 | 100.0% |
+
+### DeepSWE · Three common tasks
+
+One attempt per task. The first three columns count new tests passed. Only fully solved tasks count toward the benchmark. Rows require all three verdicts.
+
+| Version | Koota | Clack | sqlite-utils | Existing tests | Diffs | Solved | Calls | Model USD |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Bird 86 | 0/38 | 0/82 | 53/60 | 1853/1853 | 1/3 | 0/3 | 444 | 0.1283 |
+| Bird 87 | 0/38 | 0/82 | 0/60 | 1853/1853 | 0/3 | 0/3 | 405 | 0.1068 |
+| Bird 92 | 0/38 | 0/82 | 0/60 | 1853/1853 | 1/3 | 0/3 | 893 | 0.2699 |
+| Bird 93 | 0/38 | 0/82 | 0/60 | 1853/1853 | 0/3 | 0/3 | 555 | 0.1276 |
+| Bird 94 | 0/38 | 0/82 | 0/60 | 1853/1853 | 0/3 | 0/3 | 404 | 0.1097 |
+| Bird 95 | 0/38 | 73/82 | 0/60 | 1853/1853 | 2/3 | 0/3 | 565 | 0.2284 |
+| Bird 96 | 31/38 | 81/82 | 50/60 | 1853/1853 | 3/3 | 0/3 | 1084 | 0.5276 |
 
 ### Bird 79 · partial results
 

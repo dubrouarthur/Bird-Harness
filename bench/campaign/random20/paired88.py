@@ -105,12 +105,43 @@ PILOTS = {
     94: "0baece829f60b6ece3b83e2a845a6da0b51f1f30",
     95: "c5143475c6f02167c2ca53de2b032a7dbc8fa75a",
     96: "345f6785dd04d23f915d7413bd1d1b3430c13e19",
+    97: "147aa007902fccfc2aa5ff9435998efcba2fff39",
 }
 
 
 def experiments():
     trials = json.loads((HERE / "receipts89.json").read_text())
     return group(trials, versions=PILOTS, matched=False)[0]
+
+
+def matched_diagnostics(en):
+    """Fixed development slots, one attempt. Do not rank using individual assertions."""
+    tr = lambda a, b: a if en else b
+    arms = {**group(read())[0], **experiments()}
+    slots = (4, 9, 10)
+    suites = (38, 82, 60)
+    old = (172, 643, 1038)
+    lines = [tr("### DeepSWE · Three common tasks", "### DeepSWE · Trois tâches communes"), "",
+        tr("One attempt per task. The first three columns count new tests passed. Only fully solved tasks count toward the benchmark. Rows require all three verdicts.",
+           "Un essai par tâche. Les trois premières colonnes comptent les nouveaux tests réussis. Seule une tâche entièrement résolue rapporte un point au banc. Chaque ligne exige trois verdicts."), "",
+        tr("| Version | Koota | Clack | sqlite-utils | Existing tests | Diffs | Solved | Calls | Model USD |",
+           "| Version | Koota | Clack | sqlite-utils | Tests existants | Diffs | Résolues | Appels | Modèle USD |"),
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for v, arm in sorted(arms.items()):
+        if not all(s in arm for s in slots):
+            continue
+        data = [arm[s] for s in slots]
+        require(tuple(r["f2p_total"] for r in data) == suites, "new test suites changed")
+        require(tuple(r["p2p_total"] for r in data) == old, "existing test suites changed")
+        columns = [f'{r["f2p_passed"]}/{r["f2p_total"]}' for r in data]
+        passed = sum(r["p2p_passed"] for r in data)
+        patches = sum(r["patch"] > 0 for r in data)
+        solved = sum(r["reward"] for r in data)
+        calls = sum(r["calls"] for r in data)
+        price = sum(r["nano"] for r in data) / 1e9
+        lines.append(f"| Bird {v} | " + " | ".join(columns) +
+                     f" | {passed}/{sum(old)} | {patches}/3 | {solved}/3 | {calls} | {price:.4f} |")
+    return lines + [""]
 
 
 def pilot_table(en, full=False):
@@ -156,7 +187,7 @@ def pilot_table(en, full=False):
                   "[Experimental receipts](receipts89.json). Dashes indicate no complete baseline or a non-applicable metric. "
                   "Running jobs and trials without a grading receipt are excluded from all scores. Equal percentages on a handful of "
                   "trials do not establish parity. No pilot enters the paired score above."]
-    return lines + [""]
+    return lines + [""] + matched_diagnostics(en)
 
 
 def brief(en, link):
@@ -198,7 +229,7 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 15:51 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 16:10 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
              "## Coverage and resolution", "",

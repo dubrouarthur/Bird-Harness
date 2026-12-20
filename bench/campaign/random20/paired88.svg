@@ -3,7 +3,7 @@
 <rect width="800" height="402" fill="#F6F8FC" rx="14"/>
 <g fill="#13243a" font-family="system-ui,sans-serif" font-size="15">
 <text x="24" y="34" font-size="21" font-weight="700">Qwen4-35B-A3B · Paired trials / Essais appariés</text>
-<text x="24" y="60">Local · 16/195 tasks · 22/585 trials · No official rank / Hors classement</text>
+<text x="24" y="60">Local · 18/195 tasks · 24/585 trials · No official rank / Hors classement</text>
 <text x="24" y="127" font-weight="700">Terminal-Bench 2.1</text>
 <text x="205" y="105">Bird 86</text>
 <rect x="302" y="93" width="390" height="13" fill="#DEE4EE"/>
@@ -28,8 +28,8 @@
 <text x="772" y="224" text-anchor="end">0.0%</text>
 <text x="205" y="248">Top public</text>
 <rect x="302" y="236" width="390" height="13" fill="#DEE4EE"/>
-<rect x="302" y="236" width="334.286" height="13" fill="#67738B"/>
-<text x="772" y="248" text-anchor="end">85.7%</text>
+<rect x="302" y="236" width="346.667" height="13" fill="#67738B"/>
+<text x="772" y="248" text-anchor="end">88.9%</text>
 <text x="24" y="317" font-weight="700">Macro</text>
 <text x="205" y="295">Bird 86</text>
 <rect x="302" y="283" width="390" height="13" fill="#DEE4EE"/>
@@ -41,7 +41,7 @@
 <text x="772" y="319" text-anchor="end">16.7%</text>
 <text x="205" y="343">Top public</text>
 <rect x="302" y="331" width="390" height="13" fill="#DEE4EE"/>
-<rect x="302" y="331" width="269.286" height="13" fill="#67738B"/>
-<text x="772" y="343" text-anchor="end">69.0%</text>
+<rect x="302" y="331" width="274.444" height="13" fill="#67738B"/>
+<text x="772" y="343" text-anchor="end">70.4%</text>
 <text x="24" y="384" fill="#44546b">Equal task weights within suites · Poids égal par tâche dans chaque banc</text>
 </g></svg>
