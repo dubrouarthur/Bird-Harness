@@ -59,4 +59,7 @@ class Campaign(unittest.TestCase):
             # The fixed history is now collapsible below the live scorecard.
             self.assertIn("\n".join(generated[:2]).rstrip(), page)
             self.assertIn("\n".join(generated[2:]).rstrip(), page)
-            self.assertNotIn("10/27", page)
+            # Only the historical panel must reject the obsolete 10/27. The separate
+            # live draw goes through exactly ten graded terminal trials out of 27.
+            self.assertIn("<details><summary>", page)
+            self.assertNotIn("10/27", page.split("<details><summary>", 1)[1])

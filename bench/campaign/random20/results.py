@@ -168,6 +168,9 @@ def report():
             "[Terminal-Bench](../qwen-terminal-bench-2.1.csv) et [DeepSWE](../qwen-deep-swe.csv) de Harness Hub 0.1.19. "
             "Les essais de Bird passent par Pearl Research et les sandboxes Hugging Face, avec un contrôleur indépendant. "
             "Les mesures ne constituent pas un classement officiel.", "", "[Méthode](README.md) · [Calendrier](schedule.csv)", ""]
+    from random20 import paired
+    out.extend(paired.report())
+
     out += ["[Contrôles Git et prototypes](experiments.md)", "", "### Combien de changements sont arrivés au vérificateur de dépôts ?", ""]
     from random20.diagnostics import details, read as checked
     for series, summary in entries():

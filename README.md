@@ -19,11 +19,11 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10.34 % | 0/87 · 0.00 % | 6/27 | 3 | 50.00 % |
-| DeepSWE 1.1 | 11/108 · 10.19 % | 0/108 · 0.00 % | 8/33 | 0 | 0.00 % |
-| **Overall** | 20/195 · 10.26 % | 0/195 · 0.00 % | 14/60 | 3 | — |
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 0/87 · 0.00 % | 11/27 | 6 | 54.55 % |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 0/108 · 0.00 % | 13/33 | 0 | 0.00 % |
+| **Overall** | 20/195 · 10.26 % | 0/195 · 0.00 % | 24/60 | 6 | — |
 
-A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](bench/campaign/random20/incidents52.csv) · 0 replaced, 0 unresolved.
+A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](bench/campaign/random20/incidents52.csv) · 0 replaced, 10 unresolved. Inference charges are incomplete. No cost or combined ranking.
 
 [Comparison](bench/campaign/random20/scores.md) · [Git audit and pilots](bench/campaign/random20/experiments.md) · [Frozen draw](bench/campaign/random20/) · [Bird 52 receipts](bench/campaign/random20/trials52.csv) · Independent runs on Hugging Face. No official rank.
 
