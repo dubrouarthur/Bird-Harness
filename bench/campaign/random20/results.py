@@ -177,6 +177,11 @@ def table(en, link):
     from random20 import reliability
     lines.extend(reliability.brief(en, link))
     if series == "52":
+        lines.extend([tr(
+            f"[Experiments 72 and 73]({link}/random20/sessions73.md) · Qwen passed three synthetic Git checks in 42 calls. "
+            "In scripted sessions, Bird 73 recognized 5/5 positive reports, up from 0/5. No new leaderboard score.",
+            f"[Expériences 72 et 73]({link}/random20/sessions73.md) · Qwen réussit les trois contrôles Git synthétiques en 42 appels. "
+            "En simulation, Bird 73 reconnaît 5/5 bilans positifs, contre 0/5 auparavant. Le classement reste inchangé."), ""])
         rates = task_means(read(HERE / f"trials{series}.csv"))
         cell, mean = pct(rates["terminal-bench-2.1"]), pct(rates["overall"])
         lines.extend([tr(
@@ -270,7 +275,7 @@ def report():
     out.extend(["### Sensibilité aux tentatives manquantes", "",
                 "Chaque tâche pèse autant que les autres dans son banc, même si elle a moins de trois verdicts. "
                 "La moyenne des deux bancs reste descriptive. Elle ne modifie ni le dénominateur initial ni le rang. "
-                "[Audit de la méthode et prototype 72](method72.md)", "",
+                "[Audit de la méthode et prototype 72](method72.md) · [Sessions et correctifs 73](sessions73.md)", "",
                 "| Version | Terminal par tâche | DeepSWE par tâche | Moyenne des bancs |",
                 "|---|---:|---:|---:|"])
     for series, _ in entries():

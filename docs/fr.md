@@ -42,6 +42,8 @@ Sur les 16 tâches avec trois verdicts par version, la moyenne des deux bancs de
 
 [Trois réussites sur trois](../bench/campaign/random20/scores.md#regularite) · Bird 35 → 52 · 14,29 % → 7,14 %. Le score moyen varie de -8,99 points, avec un intervalle à 95 % de -20,90 à +2,38 points.
 
+[Expériences 72 et 73](../bench/campaign/random20/sessions73.md) · Qwen réussit les trois contrôles Git synthétiques en 42 appels. En simulation, Bird 73 reconnaît 5/5 bilans positifs, contre 0/5 auparavant. Le classement reste inchangé.
+
 [Même poids par tâche](../bench/campaign/random20/method72.md) · Terminal 40,74 % sur 9 tâches, DeepSWE 0 % sur 11. Macro descriptive 20,37 % avec essais manquants. Bird 52 obtient 19,05 % sur les 16 tâches complètes communes. Aucun rang officiel. Le prototype 72 est évalué séparément.
 
 [Hors ligne · 70 → 71](../bench/campaign/random20/idle-review.md) · Cinq rappels ciblés en simulation. [Tests Git fixes](../bench/campaign/random20/controls71.csv) · 32/32 décisions de branche inchangées. [69 → 70](../bench/campaign/random20/read-index.md) · 7,20 % de jetons d’entrée en moins sur 444 envois comparés localement. Aucun nouveau verdict Qwen.

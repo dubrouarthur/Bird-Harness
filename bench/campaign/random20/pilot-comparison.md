@@ -54,6 +54,7 @@ Ces trois essais utilisent à chaque fois le même modèle en FP8, effort élev�
 | 57 | 3/3 | 43 | 102,5 s | 0,005051448 |
 | 58 | 3/3 | 52 | 114,2 s | 0,006688376 |
 | 67 | 3/3 | 47 | 102,5 s | 0,005711196 |
+| 72 | 3/3 | 42 | 140,2 s | 0,005152884 |
 
 [Mesures par essai](qa-comparison.csv). Un seul passage par tâche et par version. Ces cas courts vérifient le chemin de livraison. Ils ne permettent pas de prévoir le résultat d’un grand dépôt. Aucun n’entre dans le classement.
 

@@ -30,6 +30,8 @@ On the 16 tasks with all three grades for both versions, the two-suite mean for 
 
 [Three wins out of three](campaign/random20/scores.md#regularite) · Bird 35 → 52 · 14.29 % → 7.14 %. Mean score change -8.99 pp, paired 95% interval [-20.90, +2.38] pp.
 
+[Experiments 72 and 73](campaign/random20/sessions73.md) · Qwen passed three synthetic Git checks in 42 calls. In scripted sessions, Bird 73 recognized 5/5 positive reports, up from 0/5. No new leaderboard score.
+
 [Equal weight per task](campaign/random20/method72.md) · Terminal 40.74 % across 9 tasks, DeepSWE 0% across 11. Descriptive macro 20.37 % with missing trials. Bird 52 scored 19.05% on the 16 complete matched tasks. No official rank. Prototype 72 is evaluated separately.
 
 [Offline · 70 → 71](campaign/random20/idle-review.md) · Five targeted reminders in simulation. [Fixed Git tests](campaign/random20/controls71.csv) · 32/32 branch decisions unchanged. [69 → 70](campaign/random20/read-index.md) · 7.20% fewer local input tokens over 444 paired sends. No new Qwen verdicts.

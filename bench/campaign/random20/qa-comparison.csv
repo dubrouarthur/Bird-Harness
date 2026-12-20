@@ -8,3 +8,6 @@ series,slot,task,status,delivered,verified,calls,seconds,inference_usd
 67,1,range,pass,1,1,16,32.467,0.001752656
 67,2,order,pass,1,1,13,32.226,0.001695288
 67,3,money,pass,1,1,18,37.794,0.002263252
+72,1,range,pass,1,1,19,59.642,0.002285432
+72,2,order,pass,1,1,12,45.196,0.001373360
+72,3,money,pass,1,1,11,35.319,0.001494092
