@@ -117,3 +117,25 @@ Une correction effectuée par une commande shell pouvait prendre la dernière pl
 Sur 13 scénarios Git locaux à actions simulées, les deux tests bloqués après une modification se lancent désormais. L’un réussit et l’autre détecte une régression. Un changement de date ou une réécriture à l’identique ne débloque rien. Les six sorties réelles de Jest et Vitest couvrent succès, échec et tests ignorés. Les nouveaux cas Go et Cargo reposent sur des sorties simulées.
 
 Les [trois petits dépôts de contrôle](git-qa54.csv) ont aussi été testés sur des machines neuves avec Qwen4‑35B‑A3B en effort élevé, même route et même contrôle que pour la 0.1.6. Résultat inchangé de 3/3, avec 37 appels et 0,004750396 USD contre 38 appels et 0,003795620 USD. Aucun gain de résolution démontré. Empreinte SHA-256 des modules de la candidate `049be2ffe0a64d2fe33b0e2e3f3810fe3a0a1b900d417297603d97e8f1a9c0e1`.
+
+## Audit des historiques et de la remise après réparation
+
+La [mesure des arguments manquants](history52.csv) isole les champs obligatoires absents des propositions du modèle quand le diagnostic est disponible. La colonne des compactages compte les réductions légères du contexte. Une même réponse peut présenter plusieurs défauts, le compteur ne décrit que le premier détecté. La présence d’un compactage et d’une erreur dans un essai ne démontre aucun lien causal.
+
+La candidate 55 corrige deux interruptions reproduites sur le chemin du commit. Après une édition exacte et un nouveau test concluant, une deuxième revue du changement peut avoir lieu. Elle ne donne aucun droit de commit supplémentaire. Une première demande de test littérale dans un dépôt isolé peut également atteindre le moteur après les inspections, sans nouveau droit de rejeu. Sur cinq dépôts temporaires avec Git et unittest réels et des actions simulées, la version 54 refuse les deux tests ciblés. La 55 exécute les deux, détecte l’erreur injectée et livre uniquement le cas valide. Les trois contrôles de portée conservent leur résultat.
+
+### Reproduction sans modèle
+
+Depuis le dépôt installé, lancer `python3 -B bench/campaign/random20/schema_probe.py`. Le script compare 36 appels synthétiques initialement valides avec les appels restant visibles après réduction de l’historique. Une paire comprend un appel et son résultat. La version publiée conserve 23 exemples auxquels il manque un argument obligatoire. La candidate résume ces 23 paires complètes dans la vue du modèle. Elle conserve le registre original et n’exécute rien. Les 13 appels restants sont valides. Une paire incomplète ou ambiguë garde le traitement précédent. Le résumé ne certifie jamais qu’un fichier est correct.
+
+| Construction | Exemples invalides après réduction | Reprise sur contexte court | Décision |
+|---|---:|---|---|
+| 0.1.6 | 23/36 | Référence | Publiée |
+| 56 | 0/13 | 3 échecs sur les 3 contrôles de reprise ciblés | Écartée |
+| 57 | 0/13 | 3/3 réussis, avec les mêmes tests | Évaluation |
+
+La 56 réduisait le texte transmis au point de retarder la restauration des derniers fichiers et du plan. Elle avait pourtant réussi les [trois petits dépôts avec Qwen](git-qa56.csv), en 43 appels pour 0,006430116 USD. La 57 tient compte de l’historique précédent pour le seuil de reprise tout en gardant la vue réduite pour l’inférence. Un autre correctif consomme chaque identifiant de résultat explicite une seule fois dans les lots mixtes. Les trois ordres de réponses reproduits échouaient auparavant. Sur la 57, 1 527 contrôles du standalone et 2 172 contrôles côté application réussissent. Respectivement 3 et 27 contrôles sont ignorés. Les suites se recouvrent. Aucun de ces compteurs n’entre dans les scores.
+
+### Protocole de diagnostic 57
+
+Même calendrier ciblé que la 53, créneaux 3, 4, 7, 10, 12 et 18. Une tentative neuve par créneau, effort élevé, même fournisseur et mêmes vérificateurs, indépendamment du résultat précédent. Les tirs de diagnostic restent en dehors des 60 essais du panel. Le contrôleur vérifie aussi l’empreinte du diff dans la machine source avant comparaison avec les octets reçus. Il ne modifie ni la commande de collecte ni le correcteur. Il relève le nombre de requêtes montrant un argument de modification manquant dans l’historique sans stocker cet historique. Empreinte SHA-256 des modules `f8a4a040b6326ce0b142d9a593ffdab03fa0398327561b34c2527df8e3e38e68`.

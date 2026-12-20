@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="750" height="468" viewBox="0 0 750 468" role="img" aria-labelledby="title details" lang="en">
 <title id="title">Bird · Fixed draw of 20 tasks · Qwen4-35B-A3B</title>
-<desc id="details">Three attempts per task. 25 public references. No official rank. Terminal-Bench 2.1 · Cline, goose · 66.67 %. DeepSWE 1.1 · DeepSeek Harness · 72.73 %. Macro 50/50 · goose · 65.15 %. Bird 35 · Terminal-Bench 2.1 · Graded trials 25/27 · Pending. Bird 35 · DeepSWE 1.1 · Graded trials 33/33 · 3.03 % · 26/26. Bird 35 · Macro 50/50 · Graded trials 58/60 · Pending. Bird 52 · Terminal-Bench 2.1 · Graded trials 14/27 · Pending. Bird 52 · DeepSWE 1.1 · Graded trials 17/33 · Pending. Bird 52 · Macro 50/50 · Graded trials 31/60 · Pending</desc>
+<desc id="details">Three attempts per task. 25 public references. No official rank. Terminal-Bench 2.1 · Cline, goose · 66.67 %. DeepSWE 1.1 · DeepSeek Harness · 72.73 %. Macro 50/50 · goose · 65.15 %. Bird 35 · Terminal-Bench 2.1 · Graded trials 25/27 · Pending. Bird 35 · DeepSWE 1.1 · Graded trials 33/33 · 3.03 % · 26/26. Bird 35 · Macro 50/50 · Graded trials 58/60 · Pending. Bird 52 · Terminal-Bench 2.1 · Graded trials 20/27 · Pending. Bird 52 · DeepSWE 1.1 · Graded trials 24/33 · Pending. Bird 52 · Macro 50/50 · Graded trials 44/60 · Pending</desc>
 <rect width="100%" height="100%" rx="16" fill="white"/>
 <rect x=".75" y=".75" width="748.5" height="466.5" rx="16" fill="none" stroke="#d9e3ee" stroke-width="1.5"/>
 <g font-family="system-ui, sans-serif" font-variant-numeric="tabular-nums">
@@ -37,16 +37,16 @@
 <rect x="10" y="292" width="730" height="88" rx="10" fill="#eff5ff"/>
 <text x="58" y="344" text-anchor="middle" font-size="23" font-weight="750" fill="#102444">52</text>
 <rect x="120" y="314" width="100" height="10" rx="5" fill="#cedaeb"/>
-<rect x="120" y="314" width="51.85" height="10" rx="5" fill="#1e50b7"/>
-<text x="296" y="326" text-anchor="end" font-size="20" font-weight="700" fill="#1e50b7">14/27</text>
+<rect x="120" y="314" width="74.07" height="10" rx="5" fill="#1e50b7"/>
+<text x="296" y="326" text-anchor="end" font-size="20" font-weight="700" fill="#1e50b7">20/27</text>
 <text x="208" y="359" text-anchor="middle" font-size="19" font-weight="500" fill="#455d79">Pending</text>
 <rect x="332" y="314" width="100" height="10" rx="5" fill="#cedaeb"/>
-<rect x="332" y="314" width="51.52" height="10" rx="5" fill="#006e61"/>
-<text x="508" y="326" text-anchor="end" font-size="20" font-weight="700" fill="#006e61">17/33</text>
+<rect x="332" y="314" width="72.73" height="10" rx="5" fill="#006e61"/>
+<text x="508" y="326" text-anchor="end" font-size="20" font-weight="700" fill="#006e61">24/33</text>
 <text x="420" y="359" text-anchor="middle" font-size="19" font-weight="500" fill="#455d79">Pending</text>
 <rect x="544" y="314" width="100" height="10" rx="5" fill="#cedaeb"/>
-<rect x="544" y="314" width="51.67" height="10" rx="5" fill="#4435ac"/>
-<text x="720" y="326" text-anchor="end" font-size="20" font-weight="700" fill="#4435ac">31/60</text>
+<rect x="544" y="314" width="73.33" height="10" rx="5" fill="#4435ac"/>
+<text x="720" y="326" text-anchor="end" font-size="20" font-weight="700" fill="#4435ac">44/60</text>
 <text x="632" y="359" text-anchor="middle" font-size="19" font-weight="500" fill="#455d79">Pending</text>
 <path d="M20 390L730 390" stroke="#d9e3ee" stroke-width="1.5"/>
 <text x="22" y="420" text-anchor="start" font-size="19" font-weight="550" fill="#455d79">Bars show graded trials</text>

@@ -2,10 +2,10 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds,source,replaced,st
 19,deep-swe,task-task-graph-export,1,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,134,0.044371752,498.286,original,1,budget,0.000000000
 20,terminal-bench-2.1,gcode-to-text,1,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,129,0.040818068,474.622,original,1,budget,0.000000000
 21,terminal-bench-2.1,bn-fit-modify,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,59,0.015880092,464.443,original,1,budget,0.000000000
-22,terminal-bench-2.1,adaptive-rejection-sampler,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,6,0.028930192,440.787,original,0,budget,0.000000000
+22,terminal-bench-2.1,adaptive-rejection-sampler,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,6,0.028930192,440.787,original,1,budget,0.000000000
 29,deep-swe,clack-async-autocomplete-options,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,18,0.015119300,202.578,original,1,budget,0.000000000
-30,deep-swe,sqlite-utils-safe-import-checkpoints,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,41,0.014842808,200.752,original,0,budget,0.000000000
+30,deep-swe,sqlite-utils-safe-import-checkpoints,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,41,0.014842808,200.752,original,1,budget,0.000000000
 31,terminal-bench-2.1,query-optimize,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,6,0.000766724,277.865,original,0,budget,0.000000000
-32,deep-swe,eicrud-keyset-pagination-cursor,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,18,0.005984644,97.304,original,0,unknown,0.170000000
+32,deep-swe,eicrud-keyset-pagination-cursor,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,18,0.005984644,97.304,original,1,unknown,0.170000000
 33,terminal-bench-2.1,code-from-image,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,6,0.000547540,27.584,original,0,budget,0.000000000
-34,deep-swe,kgateway-consistent-hash-policy,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,0,0.000000000,1.217,original,0,budget,0.000000000
+34,deep-swe,kgateway-consistent-hash-policy,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,0,0.000000000,1.217,original,1,budget,0.000000000
