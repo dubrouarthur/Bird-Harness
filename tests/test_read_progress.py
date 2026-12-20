@@ -164,3 +164,31 @@ def test_clean_status_never_substitutes_for_the_verifier():
         assert not rules.status_ready({**state,"last_run":{**state["last_run"],**patch}}, "v")
     state["check_evidence"]={"command":{"head":"v","status":"failed"}}
     assert not rules.status_ready(state, "v")
+
+def test_first_search_nudge_is_scoped_and_contains_no_file_content():
+    log, project = rules.ReadProgress(), state()
+    args = {"command":"rg sample"}
+    project["last_run"] = dict(command=args["command"], head="tip", ok=True, complete=True, exit=0)
+    def scan(n):
+        log.observe(n, project, "project_run", args, "exit 0\nx:1:PRIVATE_VALUE", eligible=True)
+    scan(1)
+    assert "direct lookup" in log.advice(1, project, "en")
+    assert "PRIVATE_VALUE" not in repr(vars(log))
+    assert "absence" in log.advice(1, project, "fr")
+    assert not log.advice(1, {"head":"next"}, "en")
+    assert not log.advice(2, project, "en")
+    scan(2)
+    assert not log.advice(2, project, "en")
+    scan(3)
+    assert "Repeated inspection" in log.advice(3, project, "en")
+
+
+@pytest.mark.parametrize("patch", [{"unverified":True},{"error":"error"},{"head":"old"},
+    {"complete":False},{"exit":False},{"command":"cat x"},{"ok":False},{"timed_out":True},
+    {"changed_during_run":True},{"background":True}])
+def test_bad_receipt_never_supports_a_search_nudge(patch):
+    log, project = rules.ReadProgress(), state()
+    project["last_run"] = dict(command="grep term x", head="tip", ok=True, complete=True, exit=0)
+    project["last_run"].update(patch)
+    log.observe(1, project, "project_run", {"command":"grep term x"}, "exit 0\nx:1:match", eligible=True)
+    assert not log.advice(1, project, "en")

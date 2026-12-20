@@ -2191,11 +2191,14 @@ class ReadProgress:
         self.windows = []
         self.revision = None
         self.blocked = None
+        self.first_search = None
+        self.latest_search = None
 
     def observe(self, generation, project, name, args, body, *, eligible):
         head = project.get("head")
         # Count only complete, unambiguous project views. Never interpret shell
         # syntax as permission to run it. Do not retain arbitrary command output.
+        self.latest_search = None
         source = None
         if eligible and head and 0 < len(body) <= 14000:
             if name == "project_read" and body.startswith("Total lines: "):
@@ -2212,6 +2215,14 @@ class ReadProgress:
                         and re.fullmatch(r"(?:rg|grep|git grep|cat|sed|head|tail) [\w./ ,:'^*=\-]{1,512}", command)):
                     source = "shell:" + str(args.get("directory") or ".")
                     body = body[7:]
+                    # Prompt a decision once per segment. The visible tool result is
+                    # still untrusted and may cover only part of the search.
+                    if (self.first_search is None and command.startswith(("rg ", "grep ", "git grep "))
+                            and last.get("command") == command and type(last.get("exit")) is int
+                            and last["exit"] == 0 and not last.get("error")
+                            and body.strip() and self.blocked != generation):
+                        self.first_search = generation
+                        self.latest_search = (generation, head)
         if not isinstance(source, str) or not source or len(source) > 1024:
             self.windows.clear()
             self.blocked = generation
@@ -2237,6 +2248,19 @@ class ReadProgress:
                 keys.add(hashlib.blake2s(tag + line.encode("utf-8", "replace"), digest_size=12).digest())
 
     def advice(self, generation, project, lang):
+        if (self.latest_search == (generation, project.get("head"))
+                and self.blocked != generation and self.windows
+                and self.windows[-1][0] == generation and self.windows[-1][1]
+                and not (project.get("check_overflow") or pending(project, self.revision))):
+            return ("Pour une question précise, si le résultat visible donne la réponse sans ambiguïté, "
+                    "réponds maintenant dans le format demandé. N’élargis pas les recherches par précaution. "
+                    "Si des éléments manquent, utilise seulement les outils autorisés. Pour une modification, "
+                    "examine le code concerné et vérifie le changement. Un extrait ne prouve pas une absence."
+                    if lang == "fr" else
+                    "For a direct lookup, if a visible match answers the question unambiguously, "
+                    "answer now in exactly the requested format. Do not broaden the search just to confirm it. "
+                    "If evidence is missing, use only permitted tools. For a change, inspect the relevant code "
+                    "and verify the change. A partial view cannot establish absence.")
         if (len(self.windows) < 3 or generation != self.windows[-1][0]
                 or self.revision != project.get("head")):
             return ""
