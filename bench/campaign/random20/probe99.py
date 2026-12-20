@@ -12,6 +12,7 @@ import tomllib
 import urllib.request
 
 from audit99 import SLOTS, validate
+from net110 import task_network
 
 BASE = "https://raw.githubusercontent.com/datacurve-ai/deep-swe/0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea/tasks/"
 COPY = """set -eu
@@ -106,7 +107,7 @@ def check(slot):
     def sandbox(side):
         return Sandbox.create(
             image=conf["environment"]["docker_image"], token=token,
-            network="none", flavor="cpu-basic", idle_timeout=600, start_timeout=300,
+            network=task_network("deep-swe", conf), flavor="cpu-basic", idle_timeout=600, start_timeout=300,
             labels={"bird": "probe99", "part": side, "slot": str(slot)})
 
     def call(box, command, **kw):

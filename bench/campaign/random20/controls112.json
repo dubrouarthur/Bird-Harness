@@ -1,0 +1,341 @@
+{
+  "controls": [
+    {
+      "slot": 3,
+      "job": "6b282cfcb24e6835cb5c8326",
+      "policy": {
+        "allow": [
+          "127.0.0.1"
+        ]
+      },
+      "empty": {
+        "slot": 3,
+        "case": "empty",
+        "reward": 0,
+        "f2p_passed": 0,
+        "f2p_total": 17,
+        "p2p_passed": 7,
+        "p2p_total": 7
+      },
+      "reference": {
+        "slot": 3,
+        "case": "reference",
+        "reward": 1,
+        "f2p_passed": 17,
+        "f2p_total": 17,
+        "p2p_passed": 7,
+        "p2p_total": 7
+      }
+    },
+    {
+      "slot": 4,
+      "job": "6b282bda1ba84414f287eb2c",
+      "policy": {
+        "allow": [
+          "127.0.0.1"
+        ]
+      },
+      "empty": {
+        "slot": 4,
+        "case": "empty",
+        "reward": 0,
+        "f2p_passed": 0,
+        "f2p_total": 38,
+        "p2p_passed": 172,
+        "p2p_total": 172
+      },
+      "reference": {
+        "slot": 4,
+        "case": "reference",
+        "reward": 1,
+        "f2p_passed": 38,
+        "f2p_total": 38,
+        "p2p_passed": 172,
+        "p2p_total": 172
+      }
+    },
+    {
+      "slot": 7,
+      "job": "6b282bda1ba84414f287eb2a",
+      "policy": {
+        "allow": [
+          "127.0.0.1"
+        ]
+      },
+      "empty": {
+        "slot": 7,
+        "case": "empty",
+        "reward": 0,
+        "f2p_passed": 0,
+        "f2p_total": 69,
+        "p2p_passed": 282,
+        "p2p_total": 282
+      },
+      "reference": {
+        "slot": 7,
+        "case": "reference",
+        "reward": 1,
+        "f2p_passed": 69,
+        "f2p_total": 69,
+        "p2p_passed": 282,
+        "p2p_total": 282
+      }
+    },
+    {
+      "slot": 9,
+      "job": "6b282bda1ba84414f287eb2c",
+      "policy": {
+        "allow": [
+          "127.0.0.1"
+        ]
+      },
+      "empty": {
+        "slot": 9,
+        "case": "empty",
+        "reward": 0,
+        "f2p_passed": 0,
+        "f2p_total": 82,
+        "p2p_passed": 643,
+        "p2p_total": 643
+      },
+      "reference": {
+        "slot": 9,
+        "case": "reference",
+        "reward": 1,
+        "f2p_passed": 82,
+        "f2p_total": 82,
+        "p2p_passed": 643,
+        "p2p_total": 643
+      }
+    },
+    {
+      "slot": 10,
+      "job": "6b282bda1ba84414f287eb2a",
+      "policy": {
+        "allow": [
+          "127.0.0.1"
+        ]
+      },
+      "empty": {
+        "slot": 10,
+        "case": "empty",
+        "reward": 0,
+        "f2p_passed": 0,
+        "f2p_total": 60,
+        "p2p_passed": 1038,
+        "p2p_total": 1038
+      },
+      "reference": {
+        "slot": 10,
+        "case": "reference",
+        "reward": 1,
+        "f2p_passed": 60,
+        "f2p_total": 60,
+        "p2p_passed": 1038,
+        "p2p_total": 1038
+      }
+    },
+    {
+      "slot": 12,
+      "job": "6b28294b1ba84414f287e997",
+      "policy": {
+        "allow": [
+          "127.0.0.1"
+        ]
+      },
+      "empty": {
+        "slot": 12,
+        "case": "empty",
+        "reward": 0,
+        "f2p_passed": 0,
+        "f2p_total": 14,
+        "p2p_passed": 168,
+        "p2p_total": 168
+      },
+      "reference": {
+        "slot": 12,
+        "case": "reference",
+        "reward": 1,
+        "f2p_passed": 14,
+        "f2p_total": 14,
+        "p2p_passed": 168,
+        "p2p_total": 168
+      }
+    },
+    {
+      "slot": 14,
+      "job": "6b282c27b24e6835cb5c8224",
+      "policy": {
+        "allow": [
+          "127.0.0.1"
+        ]
+      },
+      "empty": {
+        "slot": 14,
+        "case": "empty",
+        "reward": 0,
+        "f2p_passed": 0,
+        "f2p_total": 2,
+        "p2p_passed": 214,
+        "p2p_total": 214
+      },
+      "reference": {
+        "slot": 14,
+        "case": "reference",
+        "reward": 1,
+        "f2p_passed": 2,
+        "f2p_total": 2,
+        "p2p_passed": 214,
+        "p2p_total": 214
+      }
+    },
+    {
+      "slot": 15,
+      "job": "6b282bda1ba84414f287eb2a",
+      "policy": {
+        "allow": [
+          "127.0.0.1"
+        ]
+      },
+      "empty": {
+        "slot": 15,
+        "case": "empty",
+        "reward": 0,
+        "f2p_passed": 0,
+        "f2p_total": 137,
+        "p2p_passed": 3134,
+        "p2p_total": 3134
+      },
+      "reference": {
+        "slot": 15,
+        "case": "reference",
+        "reward": 1,
+        "f2p_passed": 137,
+        "f2p_total": 137,
+        "p2p_passed": 3134,
+        "p2p_total": 3134
+      }
+    },
+    {
+      "slot": 17,
+      "job": "6b282bda1ba84414f287eb2c",
+      "policy": {
+        "allow": [
+          "127.0.0.1"
+        ]
+      },
+      "empty": {
+        "slot": 17,
+        "case": "empty",
+        "reward": 0,
+        "f2p_passed": 0,
+        "f2p_total": 72,
+        "p2p_passed": 1286,
+        "p2p_total": 1286
+      },
+      "reference": {
+        "slot": 17,
+        "case": "reference",
+        "reward": 1,
+        "f2p_passed": 72,
+        "f2p_total": 72,
+        "p2p_passed": 1286,
+        "p2p_total": 1286
+      }
+    },
+    {
+      "slot": 18,
+      "job": "6b28294ab24e6835cb5c803d",
+      "policy": {
+        "allow": [
+          "127.0.0.1"
+        ]
+      },
+      "empty": {
+        "slot": 18,
+        "case": "empty",
+        "reward": 0,
+        "f2p_passed": 0,
+        "f2p_total": 47,
+        "p2p_passed": 13,
+        "p2p_total": 13
+      },
+      "reference": {
+        "slot": 18,
+        "case": "reference",
+        "reward": 1,
+        "f2p_passed": 47,
+        "f2p_total": 47,
+        "p2p_passed": 13,
+        "p2p_total": 13
+      }
+    },
+    {
+      "slot": 19,
+      "job": "6b282c27b24e6835cb5c8224",
+      "policy": {
+        "allow": [
+          "127.0.0.1"
+        ]
+      },
+      "empty": {
+        "slot": 19,
+        "case": "empty",
+        "reward": 0,
+        "f2p_passed": 0,
+        "f2p_total": 20,
+        "p2p_passed": 17,
+        "p2p_total": 17
+      },
+      "reference": {
+        "slot": 19,
+        "case": "reference",
+        "reward": 1,
+        "f2p_passed": 20,
+        "f2p_total": 20,
+        "p2p_passed": 17,
+        "p2p_total": 17
+      }
+    }
+  ],
+  "go111": [
+    {
+      "job": "6b282897b24e6835cb5c7f5a",
+      "arm": "off",
+      "linked_requests": 0,
+      "v": 111,
+      "slot": 19,
+      "calls": 127,
+      "elapsed": 526.73,
+      "nano": 37450080,
+      "input": 5347531,
+      "output": 30430,
+      "patch": 30974,
+      "digest": "dd51b197f54bfc8890a6636d3228bf999047b7cda4d25c7f53b9f3a8d7a246e2",
+      "reward": 1,
+      "f2p_passed": 20,
+      "f2p_total": 20,
+      "p2p_passed": 17,
+      "p2p_total": 17
+    },
+    {
+      "job": "6b2828971ba84414f287e8c5",
+      "arm": "on",
+      "linked_requests": 50,
+      "v": 111,
+      "slot": 19,
+      "calls": 130,
+      "elapsed": 658.93,
+      "nano": 43283052,
+      "input": 6332321,
+      "output": 44435,
+      "patch": 28331,
+      "digest": "5a322519724faaf0d7ec9f843b79109c3e7e81197c710bbbd8797d2c920301b5",
+      "reward": 0,
+      "f2p_passed": 19,
+      "f2p_total": 20,
+      "p2p_passed": 17,
+      "p2p_total": 17
+    }
+  ]
+}

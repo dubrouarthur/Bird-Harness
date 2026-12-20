@@ -187,10 +187,12 @@ def progress_panel(en, path):
             f"{1 + sum(c > solved for c in counts)}/26 · {counts.count(solved)}/25 | {remaining} |", "",
             tr(f"[Delivery, tool calls and 25 matched controls]({path}/audit110.md) · "
                "The second Go attempt failed, 19/20 new tests. The first attempt passed. "
-               "Bird 108 solved Python but missed Go and FastAPI.",
+               "Bird 108 solved Python but missed Go and FastAPI. The ofetch rerun passed 46/47 new and 13/13 existing tests, still a failure.",
                f"[Livraison, appels et 25 témoins appariés]({path}/audit110.md) · "
                "La seconde tentative Go échoue à 19/20 nouveaux tests après une première réussite. "
-               "Bird 108 résout Python mais échoue sur Go et FastAPI."), ""]
+               "Bird 108 résout Python mais échoue sur Go et FastAPI. La reprise ofetch échoue avec 46/47 nouveaux tests et 13/13 anciens."), "",
+            tr(f"[Bird 111 · Go experiment]({path}/audit110.md) · 20/20 new tests without turn continuity, 19/20 with it. These two runs are separate from the ranked comparison.",
+               f"[Bird 111 · Expérience Go]({path}/audit110.md) · 20/20 nouveaux tests sans continuité, 19/20 avec. Ces deux essais restent hors de la comparaison classée."), ""]
 
 
 def pilot_table(en, full=False):
@@ -199,9 +201,9 @@ def pilot_table(en, full=False):
     title = tr("Exploratory runs · raw", "Essais exploratoires · mesures brutes")
     lines = ["### " + title, "", tr(
         "Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 public controls on its own slots. "
-        "Local ranks use equal task weights and include ties. Bird 90 tests an optional offline branch policy.",
+        "Local ranks use equal task weights and include ties. Passes count trials. The percentage weights each task equally, even when it has multiple attempts.",
         "Essais notés uniquement. Chaque ligne compare une version à Bird 86 et à 25 harnais sur ses propres essais. "
-        "Rangs locaux avec ex æquo et poids égal par tâche. Les échantillons diffèrent. La 90 teste une option de branche hors ligne."), "",
+        "Rangs locaux avec ex æquo et poids égal par tâche. Les échantillons diffèrent. Le nombre de réussites porte sur les essais. Le pourcentage donne le même poids à chaque tâche, même répétée."), "",
         tr("| Version | Suite | Tasks | Passes | Calls | Bird 86 | Calls 86 | Local rank | Best public |",
            "| Version | Banc | Tâches | Réussites | Appels | Bird 86 | Appels 86 | Rang local | Meilleur public |"),
         "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
@@ -327,7 +329,7 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 19:22 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 19:37 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
              *first_panel(True), "## Paired coverage and resolution · common attempts only", "",

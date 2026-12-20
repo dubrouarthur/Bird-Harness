@@ -31,9 +31,49 @@ Les 113 manifestes de la [révision du dépôt DeepSWE](https://github.com/datac
 | [eicrud, échanges locaux](https://huggingface.co/jobs/adubrou/6b28294b1ba84414f287e997) | Vide | 0/14 | 168/168 | 0 |
 | eicrud, échanges locaux | Référence | 14/14 | 168/168 | **1** |
 
-Sur ofetch, les deux vérifications ont traité le même correctif de référence de 21 330 octets. Sur eicrud, le vérificateur attendait MongoDB pendant 90 secondes. Le [second contrôle à vide](https://huggingface.co/jobs/adubrou/6b2829131ba84414f287e961) donne également 0/14 et 168/168. La campagne sépare les relances avec échanges locaux sur [ofetch, essai 38](https://huggingface.co/jobs/adubrou/6b28297f1ba84414f287e9c2) et [eicrud, essai 52](https://huggingface.co/jobs/adubrou/6b282a79b24e6835cb5c80f3) de l’essai 32 où seule la révision Git avait été corrigée. Un contrôle positif ne donne aucun point à Bird. Même sur les autres tâches, l’absence d’erreur du banc reste à vérifier individuellement. Sur [Boa](https://huggingface.co/jobs/adubrou/6b282ae01ba84414f287eab2), le premier lancement ayant échoué avant l’inférence à la lecture d’un verrou de compilation Rust, la reprise exclut uniquement le cache incrémental après avoir contrôlé qu’aucun fichier suivi ne s’y trouve.
+Sur ofetch, les deux vérifications ont traité le même correctif de référence de 21 330 octets. Sur eicrud, le vérificateur attendait MongoDB pendant 90 secondes. Le [second contrôle à vide](https://huggingface.co/jobs/adubrou/6b2829131ba84414f287e961) donne également 0/14 et 168/168. La campagne sépare les relances avec échanges locaux sur [ofetch, essai 38](https://huggingface.co/jobs/adubrou/6b28297f1ba84414f287e9c2) et [eicrud, essai 52](https://huggingface.co/jobs/adubrou/6b282a79b24e6835cb5c80f3) de l’essai 32 où seule la révision Git avait été corrigée. Un contrôle positif ne donne aucun point à Bird. Sur [Boa](https://huggingface.co/jobs/adubrou/6b282ae01ba84414f287eab2), le premier lancement ayant échoué avant l’inférence à la lecture d’un verrou de compilation Rust, la reprise exclut uniquement le cache incrémental après avoir contrôlé qu’aucun fichier suivi ne s’y trouve.
 
-Pour rejouer les témoins, utiliser [calibrate111.py](calibrate111.py) avec Python 3.12, Git, `huggingface_hub==2.8.0`, `httpx` et un jeton HF d’exécution dans l’environnement de l’hôte. La commande `python calibrate111.py --slot 18 --run` crée trois espaces CPU facturés sans requête au modèle. Utiliser `--slot 12` pour eicrud. Avec `--reproduce-blocked`, un échec du contrôle est attendu. L’évaluation de la solution de référence se fait dans des espaces distincts des essais de Bird.
+Pour rejouer les témoins, utiliser [calibrate111.py](calibrate111.py) avec Python 3.12, Git, `huggingface_hub==2.8.0`, `httpx` et un jeton HF d’exécution dans l’environnement de l’hôte. La commande `python calibrate111.py --slot 18 --run` crée trois espaces CPU facturés sans requête au modèle. Choisir le numéro de tâche du tableau ci-dessous. Les deux tâches Go et la préparation de Rust utilisent une machine supplémentaire pour les dépendances. Avec `--reproduce-blocked`, un échec du contrôle est attendu. L’évaluation de la solution de référence se fait dans des espaces distincts des essais de Bird.
+
+### Calibration sur le tirage
+
+**11/11 tâches du tirage** avec deux témoins conformes sous la politique locale. Chaque ligne exige un échec du correctif vide, une réussite de la référence et tous les tests existants réussis dans les deux cas. Ces contrôles portent sur le vérificateur et son environnement. Ils ne mesurent pas la capacité du modèle à résoudre la tâche.
+
+| Tâche et journal | Vide · nouveaux | Référence · nouveaux | Existants dans les deux cas |
+|---|---:|---:|---:|
+| [3 · boa](https://huggingface.co/jobs/adubrou/6b282cfcb24e6835cb5c8326) | 0/17 | 17/17 | 7/7 |
+| [4 · koota](https://huggingface.co/jobs/adubrou/6b282bda1ba84414f287eb2c) | 0/38 | 38/38 | 172/172 |
+| [7 · bandit](https://huggingface.co/jobs/adubrou/6b282bda1ba84414f287eb2a) | 0/69 | 69/69 | 282/282 |
+| [9 · clack](https://huggingface.co/jobs/adubrou/6b282bda1ba84414f287eb2c) | 0/82 | 82/82 | 643/643 |
+| [10 · sqlite](https://huggingface.co/jobs/adubrou/6b282bda1ba84414f287eb2a) | 0/60 | 60/60 | 1038/1038 |
+| [12 · eicrud](https://huggingface.co/jobs/adubrou/6b28294b1ba84414f287e997) | 0/14 | 14/14 | 168/168 |
+| [14 · kgateway](https://huggingface.co/jobs/adubrou/6b282c27b24e6835cb5c8224) | 0/2 | 2/2 | 214/214 |
+| [15 · fastapi](https://huggingface.co/jobs/adubrou/6b282bda1ba84414f287eb2a) | 0/137 | 137/137 | 3134/3134 |
+| [17 · python](https://huggingface.co/jobs/adubrou/6b282bda1ba84414f287eb2c) | 0/72 | 72/72 | 1286/1286 |
+| [18 · ofetch](https://huggingface.co/jobs/adubrou/6b28294ab24e6835cb5c803d) | 0/47 | 47/47 | 13/13 |
+| [19 · task](https://huggingface.co/jobs/adubrou/6b282c27b24e6835cb5c8224) | 0/20 | 20/20 | 17/17 |
+
+### Réseau du banc et historique
+
+Le [protocole du Hub](https://huggingface.co/spaces/harness-hub/harness-leaderboard) conserve Internet depuis le shell pour Terminal-Bench 2.1. Sur DeepSWE 1.1 les nouveaux essais sont hors Internet depuis le 23 octobre 2026. Certaines références plus anciennes conservent leurs essais en ligne, les essais avec recherche de la solution ayant été rejoués. Les lignes publiques ne permettent pas d’établir une parité réseau essai par essai.
+
+* [Terminal-Bench 2.1](https://github.com/harbor-framework/terminal-bench-2-1/tree/d49e28f1e4ddd13d289e85a5f312a66750951932/tasks) indique `allow_internet = true` dans les 89 manifestes du dépôt, dont les neuf tâches tirées. Le Hub utilise 87 tâches. Les 12 lanceurs historiques inspectés (86, 87, 89 et 94) utilisent des Jobs HF pour Terminal-Bench sans désactiver Internet. L’option `none` du même fichier concerne la fonction DeepSWE. Les commandes archivées ne permettent pas d’affirmer que chaque destination répondait à l’époque. Un [contrôle HTTPS indépendant](https://huggingface.co/jobs/adubrou/6b282de41ba84414f287ec9f) dans l’image du créneau 1 a obtenu HTTP 200 depuis le shell sur cinq domaines publics et sur une adresse locale, sans fournir de jeton au conteneur. Aucun point ne provient de ce contrôle.
+* Les paramètres archivés de [Bird 86 sur ofetch](https://huggingface.co/jobs/adubrou/6b27eabe1ba84414f287af0a) et [eicrud](https://huggingface.co/jobs/adubrou/6b27eb561ba84414f287afc5), comme ceux de [Bird 87](https://huggingface.co/jobs/adubrou/6b27eabf1ba84414f287af0c) sur [ces deux cas](https://huggingface.co/jobs/adubrou/6b27eb561ba84414f287afc9), autorisaient déjà `127.0.0.1`. Le premier lot 107 avait perdu cette exception. Les incidents de ce lot n’expliquent donc pas les zéros de la 86. Sur Boa, le [lanceur 86](https://huggingface.co/jobs/adubrou/6b27fca6b24e6835cb5c53a2) préparait Rust 1.91.1, contre 1.92.0 dans l’image de référence.
+* Le [contrôle des manifestes](net110.py) refuse les suites inconnues, les autorisations contradictoires et les tâches absentes du tirage. Exécuter `python net110.py CHEMIN_DEEPSWE CHEMIN_TERMINAL_BENCH` sur les deux révisions indiquées. Le contrôle vérifie les déclarations, sans exécuter de tâche. La calibration et le diagnostic Git utilisent cette même sélection de politique. Le réseau des VM clients et la production AskBird restent inchangés.
+
+### Quand l’image contient Rust mais que la sandbox n’y a pas accès
+
+Le [premier étalonnage Boa](https://huggingface.co/jobs/adubrou/6b282c27b24e6835cb5c8222) s’est arrêté avant de noter le travail, avec le code 127. [Dans l’image officielle](https://huggingface.co/jobs/adubrou/6b282cb31ba84414f287ebe2), Cargo et rustc 1.92.0 sont disponibles pour l’utilisateur par défaut. [Dans la copie isolée](https://huggingface.co/jobs/adubrou/6b282c7c1ba84414f287eba1), l’utilisateur non privilégié ne trouvait ni Cargo ni rustc. La première tentative sur cette copie a été arrêtée sans note. Le [nouveau contrôle](https://huggingface.co/jobs/adubrou/6b282cfcb24e6835cb5c8326) prépare les outils depuis les distributions publiques et les dépendances du manifeste verrouillé, puis vérifie la version exacte du compilateur et la disponibilité des paquets hors ligne. Cette étape utilise une machine séparée sans correctif du modèle. L’agent et le vérificateur n’ont pas besoin d’une ouverture générale du Web. La disponibilité du compilateur ne suffit pas à valider le correcteur. Seuls les contrôles aboutis figurent dans le tableau. La référence passe les 17 nouveaux tests et les 7 anciens, le correctif vide en passe 0 et 7. [Reprise de Bird](https://huggingface.co/jobs/adubrou/6b282e8d1ba84414f287ed0d) après ces deux contrôles.
+
+Les [mesures](controls112.json) sont contrôlées par [controls112.py](controls112.py). Les deux vérifications sur ofetch et eicrud ont précédé l’élargissement du script aux autres tâches. Les images, tests, versions de dépôts et seuils de réussite restent ceux du tirage.
+
+### Résultats de reprise
+
+* Sur [ofetch](https://huggingface.co/jobs/adubrou/6b28297f1ba84414f287e9c2), Bird 107 remet 41 521 octets en 109 appels. Les 13 tests existants passent, ainsi que 46 tests nouveaux sur 47. Le verdict reste 0. Le diff est différent du premier, donc l’écart de 38 à 46 n’est pas une estimation causale.
+* Sur eicrud, la tentative 32 (révision Git confirmée, TCP toujours bloqué) enregistre 16 écritures, trois propositions de commit rejetées au décodage et zéro octet collecté. La vérification s’interrompt avec le code 1. Le motif détaillé des rejets n’était pas enregistré. Aucun score n’est imputé.
+
+
+[Bird 112](https://github.com/dubrouarthur/Bird-Harness/tree/8f62021846584238496f84fe01b374a7e4b21ca4) part de la 107. Le décodeur distingue les champs incorrects, le nombre de fichiers, les doublons, les chemins et le titre sans recopier de valeur rejetée. Pour un unique appel natif de commit sur une branche locale autorisée, la boucle peut demander une correction supplémentaire sous les garde-fous existants. Un lot refusé ne produit aucun effet. Le modèle doit proposer lui-même un appel valide. Un test local rejoue dans Git un titre invalide puis une liste en double. La 107 s’arrête avant la troisième proposition. La 112 crée un unique commit si la dernière proposition est valide et préserve le travail sans ajout à l’index si elle est invalide. Les [3 518 tests](https://huggingface.co/jobs/adubrou/6b282bc7b24e6835cb5c81d5) passent. [Essai Qwen sur eicrud](https://huggingface.co/jobs/adubrou/6b282cd3b24e6835cb5c8304). Cette reproduction synthétique ne permet pas de déduire les arguments des anciens appels.
 
 ### Adapter les mécanismes publics
 
@@ -46,6 +86,13 @@ Pour rejouer les témoins, utiliser [calibrate111.py](calibrate111.py) avec Pyth
 [Bird 111](https://github.com/dubrouarthur/Bird-Harness/tree/dfc4e673af6b2fa6427795b2d4f55891f87a3bfc) est une seconde branche issue directement de la 107. Dans l’évaluation isolée, cette expérience explicite ne rattache l’état qu’à une séquence identique, aux appels d’outils correspondants et au même modèle. La mémoire est bornée, locale au transport et effacée à la fin de la session. Le contenu n’entre ni dans les outils ni dans la trajectoire publiée. [3 526 tests logiciels](https://huggingface.co/jobs/adubrou/6b2827861ba84414f287e82d) ont réussi. L’option est désactivée par défaut.
 
 Le premier banc comptait les jetons côté hôte mais ne transmettait pas les totaux à Bird. Cela privait le contrôleur du calcul de densité réelle et de la détection du cache. [Le nouveau transport](wire111.py) limite les champs de mesure aux nombres attendus. Les deux bras emploient ce transport et la même échéance monotone. Le traitement ne change que l’option de continuité. Les essais [témoin](https://huggingface.co/jobs/adubrou/6b282897b24e6835cb5c7f5a) et [avec continuité](https://huggingface.co/jobs/adubrou/6b2828971ba84414f287e8c5) sont exploratoires. Un seul couple sur un cas connu ne permet pas de choisir une version de production.
+
+| Continuité Qwen · Go | Nouveaux | Existants | Appels | Requêtes avec état | Durée (s) | Inférence (USD) |
+|---|---:|---:|---:|---:|---:|---:|
+| [Désactivée](https://huggingface.co/jobs/adubrou/6b282897b24e6835cb5c7f5a) | 20/20 | 17/17 | 127 | 0 | 526,73 | 0,037450 |
+| [Activée](https://huggingface.co/jobs/adubrou/6b2828971ba84414f287e8c5) | 19/20 | 17/17 | 130 | 50 | 658,93 | 0,043283 |
+
+Le bras témoin a réussi en 127 appels. Le bras avec continuité échoue à un test près et consomme davantage sur cet essai. Les deux correctifs diffèrent, avec 30 974 et 28 331 octets. L’option reste désactivée. Les deux lignes sont isolées du classement et ne remplacent aucun premier essai.
 
 ### Comparaison sur les premiers essais 107 déjà notés
 
