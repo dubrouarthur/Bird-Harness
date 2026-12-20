@@ -74,7 +74,7 @@ def report(rows):
             lines.append(f"| {r['harness']} | {r['calls']} | {r['suite']} | {r.get('select',0)} | "
                          f"{r.get('go_build_run',0)} | {r['verdict']} |")
     data = p.experiments()
-    for v in (107,114,115,116,117,118):
+    for v in (107, *p.RECENT):
         if 19 not in data.get(v, {}):
             continue
         r = data[v][19]

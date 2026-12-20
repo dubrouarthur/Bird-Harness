@@ -6,7 +6,7 @@ if __package__:
 else:
     import paired88 as p
 
-VERSIONS = (86, 117, 118)
+COLORS = {86: "#506882", 117: "#235BAB", 118: "#006958", 119: "#743C96"}
 LABELS = {
     3: "Boa", 4: "Koota", 7: "Bandit", 9: "Clack", 10: "sqlite-utils",
     12: "eicrud", 14: "kgateway", 15: "FastAPI", 17: "python-statemachine",
@@ -19,6 +19,11 @@ def paired(pilots):
     arms = {86: baseline[86], 117: pilots.get(117, {}), 118: pilots.get(118, {})}
     ids = [i for i, t in sorted(p.PLAN.items()) if t["benchmark"] == "deep-swe"
            and t["attempt"] == "1" and all(i in runs for runs in arms.values())]
+    # Missing grades must not turn into zeroes or erase the existing comparison.
+    shared = [i for i in ids if i in pilots.get(119, {})]
+    if shared:
+        arms[119] = pilots[119]
+        ids = shared
     p.require(len(p.REFERENCE) == 25, "public controls")
     for i in ids:
         p.require(len({(a[i]["f2p_total"], a[i]["p2p_total"]) for a in arms.values()}) == 1,
@@ -31,7 +36,7 @@ def picture(en, path, pilots):
     ids, arms = paired(pilots)
     if not ids:
         return []
-    scores = " · ".join(f"H{v} {sum(arms[v][i]['reward'] for i in ids)}/{len(ids)}" for v in VERSIONS)
+    scores = " · ".join(f"H{v} {sum(arms[v][i]['reward'] for i in ids)}/{len(ids)}" for v in arms)
     label = "Same tasks, first attempts" if en else "Mêmes tâches, premiers essais"
     src = f"{path}/paired119-{'en' if en else 'fr'}.svg"
     return ["", f"![{label} · {scores}]({src})"]
@@ -45,7 +50,9 @@ def render(en, pilots=None):
     tr = lambda a, b: a if en else b
     refs = [sum(row[i] for i in ids) for row in p.REFERENCE.values()]
     ink, grey, teal = "#122B42", "#445B70", "#006958"
-    w, h = 948, 350 + 35 * n + 21 * (3 in ids)
+    offset = 37 * (len(arms) - 3)
+    columns = (276, 402, 528, 654) if len(arms) == 4 else (339, 496, 653)
+    w, h = 948, 350 + offset + 35 * n + 21 * (3 in ids)
     title = tr("DeepSWE 1.1 · Matched local results", "DeepSWE 1.1 · Résultats locaux appariés")
     desc = tr("Same tasks, one first attempt per version. Only a complete solution earns a point.",
               "Mêmes tâches, un premier essai par version. Seule une solution complète donne un point.")
@@ -70,7 +77,8 @@ def render(en, pilots=None):
     for x, label in ((595, tr("Local rank", "Rang local")), (722, tr("Calls", "Appels")),
                      (920, tr("Inference USD", "Inférence USD"))):
         text(x, 101, label, 15, grey, True, "end")
-    for row, (v, color) in enumerate(zip(VERSIONS, ("#506882", "#235BAB", teal), strict=True)):
+    for row, v in enumerate(arms):
+        color = COLORS[v]
         y = 131 + 37 * row
         runs = [arms[v][i] for i in ids]
         wins = sum(r["reward"] for r in runs)
@@ -85,15 +93,15 @@ def render(en, pilots=None):
         text(722, y, sum(r["calls"] for r in runs), 17, anchor="end")
         text(920, y, f"{cost:.4f}".replace(".", "." if en else ","), 17, anchor="end")
 
-    svg.append('<path d="M26 225H922" stroke="#C0CDDA"/>')
-    text(26, 251, tr("Task", "Tâche"), 15, grey, True)
-    for x, v in zip((339, 496, 653), VERSIONS, strict=True):
-        text(x, 251, f"H{v}", 15, grey, True, "middle")
-    text(920, 251, tr("Public passes", "Témoins en réussite"), 15, grey, True, "end")
+    svg.append(f'<path d="M26 {225+offset}H922" stroke="#C0CDDA"/>')
+    text(26, 251+offset, tr("Task", "Tâche"), 15, grey, True)
+    for x, v in zip(columns, arms, strict=True):
+        text(x, 251+offset, f"H{v}", 15, grey, True, "middle")
+    text(920, 251+offset, tr("Public passes", "Témoins en réussite"), 15, grey, True, "end")
     for j, i in enumerate(ids):
-        y = 281 + j * 35
+        y = 281 + offset + j * 35
         text(26, y, LABELS[i], 16, bold=True)
-        for x, v in zip((339, 496, 653), VERSIONS, strict=True):
+        for x, v in zip(columns, arms, strict=True):
             win = arms[v][i]["reward"]
             svg.append(f'<rect x="{x-55}" y="{y-19}" width="110" height="26" rx="6" '
                        f'fill="{"#D6F1E9" if win else "#E7ECF2"}"/>')
@@ -101,7 +109,7 @@ def render(en, pilots=None):
                  15, teal if win else grey, bool(win), "middle")
         text(920, y, f"{sum(row[i] for row in p.REFERENCE.values())}/25", anchor="end")
 
-    y = 307 + n * 35
+    y = 307 + offset + n * 35
     text(26, y, tr("Each Bird version vs. 25 controls · = denotes a tie · no official rank",
                    "Chaque version face à 25 témoins · = indique une égalité · aucun rang officiel"), 15, grey)
     text(26, y+21, tr("Bird via Pearl · Hub on a pinned FP8 endpoint · costs exclude compute and grading",

@@ -65,3 +65,26 @@ class Chart(TestCase):
             r for r in p.read() if r["v"] != 86 or r["slot"] != 15
         ]):
             self.assertNotIn("FastAPI", labels(c.render(True, pilots)))
+
+    def test_candidate_enters_only_with_a_common_first_attempt(self):
+        pilots = {117: self.base, 118: {i: self.base[i] for i in (15, 19)}}
+        unchanged = c.render(True, pilots)
+        # No verdict, an unrelated slot, a different benchmark and a repeat are all excluded.
+        pilots[119] = {}
+        self.assertEqual(unchanged, c.render(True, pilots))
+        pilots[119] = {4: self.base[4], 1: self.base[1], 35: dict(self.base[15], calls=9999)}
+        self.assertEqual(unchanged, c.render(True, pilots))
+        pilots[119][15] = dict(self.base[15], reward=1, calls=13)
+        ids, arms = c.paired(pilots)
+        self.assertEqual(ids, [15])
+        self.assertEqual(list(arms), [86, 117, 118, 119])
+        for en in (True, False):
+            values = labels(c.render(en, pilots))
+            self.assertIn("FastAPI", values)
+            self.assertNotIn("Go · graph export", values)
+            self.assertIn("13", values)
+            self.assertEqual(values.count("H119"), 2)
+            self.assertIn("H86 0/1 · H117 0/1 · H118 0/1 · H119 1/1", c.picture(en, ".", pilots)[-1])
+        pilots[119][15]["p2p_total"] += 1
+        with self.assertRaisesRegex(ValueError, "test population"):
+            c.render(True, pilots)

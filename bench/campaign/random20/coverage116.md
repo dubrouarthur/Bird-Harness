@@ -56,6 +56,12 @@ Sur les six premiers verdicts DeepSWE reçus (Koota, Clack, eicrud, FastAPI, ofe
 - **Mode d’exécution**. Le banc de développement donne au contrôleur une preuve de la base Git pour les copies hors ligne. La CLI communautaire isolée ne reçoit pas systématiquement cette preuve. La version 0.1.9 adapte la reprise à une base vérifiée localement. Les scores du tableau restent ceux des commits expérimentaux. Ils ne mesurent ni la version installable ni le service web.
 - **Incidents**. Pour H117, les premiers démarrages de Clack (75 appels mesurés, modèle non confirmé) et python-statemachine (25 appels, erreur 503) sont sans verdict. Pour H118, ofetch a rencontré une erreur 503 après 7 appels. Les redémarrages conservent leurs emplacements. La dépense des trois interruptions, 0,04023 USD mesuré hors hébergement, est distincte du coût des essais notés. Les échecs ayant un verdict restent des échecs.
 
+## Poursuite de la comparaison
+
+[H119](https://github.com/dubrouarthur/Bird-Harness/tree/afb246f8f5c07801cd3d7697d2a7079b1fe1395e) signale les changements répétés de révision pendant les tests. La présence d'un rappel ne prouve aucune correction. Sur Bandit, H117 passe 66/69 nouveaux tests et 281/282 tests existants en 142 appels. H119 en passe 64/69 et 277/282 en 228 appels. Les deux verdicts sont négatifs. Les autres résultats apparaissent dans le tableau une fois disponibles.
+
+Les erreurs d'infrastructure sans verdict restent distinctes des échecs fonctionnels. Une nouvelle exécution de Bandit a fourni le verdict H117 après une indisponibilité. Le délai d'inactivité de certaines VM a été porté de 600 à 1 800 secondes sans modifier le délai des tâches. Le coût affiché couvre l'inférence des essais notés. Les frais de VM et les essais interrompus ne sont pas inclus. DeepSWE 1.1 est exécuté hors ligne, avec accès à la boucle locale. Terminal-Bench 2.1 conserve Internet.
+
 ## Retester le comportement pendant les modifications
 
 Sur les 96 trajectoires publiques réussies, 49 présentent une première suite repérée après la première édition et une suite après la dernière édition. Une comparaison exigeant une mesure avant écriture ne couvre donc pas tous ces parcours.
@@ -75,16 +81,16 @@ Les catégories sont des indices lexicaux. Elles ne prouvent ni l’exécution n
 
 Chaque cellule indique les nouveaux tests réussis, les anciens tests préservés et le verdict. La note porte sur la tâche entière. Les tirets indiquent l’absence de verdict. H115 vise trois cas de développement sélectionnés sur les échecs de H114.
 
-| Tâche | H114 | H115 | H116 | H117 | H118 | Réussites publiques au même essai |
-|---|---|---|---|---|---|---:|
-| boa-hierarchical-evaluation-cancellation | 0/17 · 7/7 · diff vide | — | — | — | — | 16/25 |
-| koota-pair-relation-tracking | 24/38 · 172/172 · nouveaux tests incomplets | — | 0/38 · 172/172 · nouveaux tests incomplets | 0/38 · 172/172 · diff vide | — | 12/25 |
-| bandit-structured-nosec-directives | 67/69 · 282/282 · nouveaux tests incomplets | — | — | — | — | 4/25 |
-| clack-async-autocomplete-options | 65/82 · 643/643 · nouveaux tests incomplets | 78/82 · 617/643 · régression observée | 81/82 · 643/643 · nouveaux tests incomplets | 38/82 · 643/643 · nouveaux tests incomplets | 78/82 · 643/643 · nouveaux tests incomplets | 5/25 |
-| sqlite-utils-safe-import-checkpoints | 42/60 · 1038/1038 · nouveaux tests incomplets | — | 57/60 · 1038/1038 · nouveaux tests incomplets | — | — | 16/25 |
-| eicrud-keyset-pagination-cursor | 14/14 · 168/168 · résolu | — | 14/14 · 168/168 · résolu | 14/14 · 168/168 · résolu | 14/14 · 168/168 · résolu | 13/25 |
-| kgateway-consistent-hash-policy | 0/2 · 214/214 · nouveaux tests incomplets | — | 0/2 · 214/214 · nouveaux tests incomplets | — | — | 12/25 |
-| fastapi-deprecation-response-headers | 129/137 · 3134/3134 · nouveaux tests incomplets | 137/137 · 3134/3134 · résolu | 0/137 · 3134/3134 · diff vide | 137/137 · 3134/3134 · résolu | 137/137 · 3134/3134 · résolu | 17/25 |
-| python-statemachine-state-data-scoping | 45/72 · 1286/1286 · nouveaux tests incomplets | — | — | — | — | 5/25 |
-| ofetch-per-origin-circuit-breaker | 39/47 · 13/13 · nouveaux tests incomplets | — | 0/47 · 13/13 · diff vide | 47/47 · 13/13 · résolu | 47/47 · 13/13 · résolu | 19/25 |
-| task-task-graph-export | 19/20 · 17/17 · nouveaux tests incomplets | 20/20 · 17/17 · résolu | 19/20 · 17/17 · nouveaux tests incomplets | 20/20 · 17/17 · résolu | 20/20 · 17/17 · résolu | 21/25 |
+| Tâche | H114 | H115 | H116 | H117 | H118 | H119 | Réussites publiques au même essai |
+|---|---|---|---|---|---|---|---:|
+| boa-hierarchical-evaluation-cancellation | 0/17 · 7/7 · diff vide | — | 0/17 · 7/7 · diff vide | — | — | — | 16/25 |
+| koota-pair-relation-tracking | 24/38 · 172/172 · nouveaux tests incomplets | — | 0/38 · 172/172 · nouveaux tests incomplets | 0/38 · 172/172 · diff vide | — | — | 12/25 |
+| bandit-structured-nosec-directives | 67/69 · 282/282 · nouveaux tests incomplets | — | — | 66/69 · 281/282 · régression observée | — | 64/69 · 277/282 · régression observée | 4/25 |
+| clack-async-autocomplete-options | 65/82 · 643/643 · nouveaux tests incomplets | 78/82 · 617/643 · régression observée | 81/82 · 643/643 · nouveaux tests incomplets | 38/82 · 643/643 · nouveaux tests incomplets | 78/82 · 643/643 · nouveaux tests incomplets | — | 5/25 |
+| sqlite-utils-safe-import-checkpoints | 42/60 · 1038/1038 · nouveaux tests incomplets | — | 57/60 · 1038/1038 · nouveaux tests incomplets | — | — | — | 16/25 |
+| eicrud-keyset-pagination-cursor | 14/14 · 168/168 · résolu | — | 14/14 · 168/168 · résolu | 14/14 · 168/168 · résolu | 14/14 · 168/168 · résolu | — | 13/25 |
+| kgateway-consistent-hash-policy | 0/2 · 214/214 · nouveaux tests incomplets | — | 0/2 · 214/214 · nouveaux tests incomplets | 0/2 · 214/214 · nouveaux tests incomplets | — | — | 12/25 |
+| fastapi-deprecation-response-headers | 129/137 · 3134/3134 · nouveaux tests incomplets | 137/137 · 3134/3134 · résolu | 0/137 · 3134/3134 · diff vide | 137/137 · 3134/3134 · résolu | 137/137 · 3134/3134 · résolu | — | 17/25 |
+| python-statemachine-state-data-scoping | 45/72 · 1286/1286 · nouveaux tests incomplets | — | 60/72 · 1286/1286 · nouveaux tests incomplets | — | 52/72 · 1286/1286 · nouveaux tests incomplets | — | 5/25 |
+| ofetch-per-origin-circuit-breaker | 39/47 · 13/13 · nouveaux tests incomplets | — | 0/47 · 13/13 · diff vide | 47/47 · 13/13 · résolu | 47/47 · 13/13 · résolu | — | 19/25 |
+| task-task-graph-export | 19/20 · 17/17 · nouveaux tests incomplets | 20/20 · 17/17 · résolu | 19/20 · 17/17 · nouveaux tests incomplets | 20/20 · 17/17 · résolu | 20/20 · 17/17 · résolu | — | 21/25 |

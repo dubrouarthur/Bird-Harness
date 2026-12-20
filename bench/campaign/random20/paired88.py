@@ -122,10 +122,10 @@ PILOTS = {
     115: "c02048c4297095897fffba5998c2f04b84615cf9",
     116: "dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9",
     117: "06e45ea12e91f2983c06eac7454f66e09a5588fa",
-118: "2ef567a92e8104d07662a935ae322a5f917f5bb1",
-118: "2ef567a92e8104d07662a935ae322a5f917f5bb1",
-118: "2ef567a92e8104d07662a935ae322a5f917f5bb1",
+    118: "2ef567a92e8104d07662a935ae322a5f917f5bb1",
+    119: "afb246f8f5c07801cd3d7697d2a7079b1fe1395e",
 }
+RECENT = tuple(v for v in PILOTS if v >= 114)
 
 
 def experiments():
@@ -184,12 +184,12 @@ def recent_grades(en, path):
     for suite in ("deep-swe", "terminal-bench-2.1"):
         first = sorted(i for i, t in PLAN.items() if t["benchmark"] == suite and t["attempt"] == "1")
         if suite == "terminal-bench-2.1":
-            if not any(i in data.get(v, {}) for i in first for v in (114, 115, 116, 117, 118)):
+            if not any(i in data.get(v, {}) for i in first for v in RECENT):
                 continue
             lines += ["", tr("### Terminal-Bench 2.1 · Experimental results", "### Terminal-Bench 2.1 · Résultats expérimentaux"),
                       "", tr("Internet enabled. First attempts with verifier results on the fixed draw of 9/87 tasks.",
                              "Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches sur 87."), "", *headers]
-        for v in (114, 115, 116, 117, 118):
+        for v in RECENT:
             ids = [i for i in first if i in data.get(v, {})]
             if not ids:
                 continue
@@ -200,7 +200,7 @@ def recent_grades(en, path):
             solved = sum(x["reward"] for x in r)
             rank = 1 + sum(x > solved for x in refs.values())
             tie = "=" if solved in refs.values() else ""
-            lines.append(f"| [H{v}](https://github.com/dubrouarthur/Bird-Harness/tree/{PILOTS[v]}) | {n}/{3 if v == 115 and suite == "deep-swe" else len(first)} | "
+            lines.append(f"| [H{v}](https://github.com/dubrouarthur/Bird-Harness/tree/{PILOTS[v]}) | {n}/{3 if v == 115 and suite == 'deep-swe' else len(first)} | "
                          f"{100*n/SUITES[suite][1]:.1f}% | {solved}/{n} | {tie}{rank}/26 | {top}/{n} | "
                          f"{sum(x['calls'] for x in r)} | {sum(x['nano'] for x in r)/1e9:.4f} |")
         if suite == "deep-swe":

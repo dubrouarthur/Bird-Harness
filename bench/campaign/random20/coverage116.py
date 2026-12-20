@@ -53,14 +53,14 @@ def report():
               "Chaque cellule indique les nouveaux tests réussis, les anciens tests préservés et le verdict. "
               "La note porte sur la tâche entière. Les tirets indiquent l’absence de verdict. "
               "H115 vise trois cas de développement sélectionnés sur les échecs de H114.", "",
-              "| Tâche | H114 | H115 | H116 | H117 | H118 | Réussites publiques au même essai |",
-              "|---|---|---|---|---|---|---:|"]
+              "| Tâche | " + " | ".join(f"H{v}" for v in p.RECENT) + " | Réussites publiques au même essai |",
+              "|---|" + "---|" * len(p.RECENT) + "---:|"]
     data = p.experiments()
     for i, t in sorted(p.PLAN.items()):
         if t["benchmark"] != "deep-swe" or t["attempt"] != "1":
             continue
         cells = [t["task"]]
-        for v in (114, 115, 116, 117, 118):
+        for v in p.RECENT:
             r = data.get(v, {}).get(i)
             cells.append("—" if not r else f"{r['f2p_passed']}/{r['f2p_total']} · "
                          f"{r['p2p_passed']}/{r['p2p_total']} · {failure(r)}")

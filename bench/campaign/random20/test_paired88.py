@@ -98,3 +98,32 @@ class RecentResults(unittest.TestCase):
         self.assertIn("1/11 | 0.9% | 0/1", scores[0])
         self.assertIn("1/9 | 1.1% | 1/1", scores[1])
         self.assertIn("| 22 |", scores[1])
+
+    def test_candidate_is_pinned_and_only_graded_first_attempts_are_ranked(self):
+        from unittest.mock import patch
+        if __package__:
+            from . import coverage116
+        else:
+            import coverage116
+
+        revision = "afb246f8f5c07801cd3d7697d2a7079b1fe1395e"
+        rows = [dict(p.experiments()[117][15], v=119, revision=revision)]
+        data = p.group(rows, versions=p.PILOTS, matched=False)[0]
+        with self.assertRaisesRegex(ValueError, "revision"):
+            p.group([dict(rows[0], revision=p.PILOTS[117])], versions=p.PILOTS, matched=False)
+        with patch.object(p, "experiments", return_value={119: {}}):
+            self.assertNotIn("[H119]", "\n".join(p.recent_grades(True, ".")))
+            self.assertNotIn("137/137", coverage116.report())
+        with patch.object(p, "experiments", return_value=data):
+            report = coverage116.report()
+            header = next(line for line in report.splitlines() if line.startswith("| Tâche"))
+            self.assertIn("H119", header)
+            task_rows = [line for line in report.splitlines() if line.startswith("| " + p.PLAN[15]["task"])]
+            self.assertEqual(len(task_rows), 1)
+            self.assertEqual(task_rows[0].count("|"), header.count("|"))
+            self.assertIn("137/137 · 3134/3134 · résolu", task_rows[0])
+            for en in (True, False):
+                scores = [line for line in p.recent_grades(en, ".") if line.startswith("| [H119]")]
+                self.assertEqual(len(scores), 1)
+                self.assertIn(revision, scores[0])
+                self.assertIn("1/11 | 0.9% | 1/1", scores[0])
