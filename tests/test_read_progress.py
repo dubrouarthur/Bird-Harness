@@ -253,3 +253,74 @@ def test_partial_overlap_requires_consecutive_measured_reads_without_a_change_or
                footer="\nNext page: project_read start=16" if break_at_three == "page" else "")
     _slice(log, project, 4)
     assert not log.advice(4, project, "en")
+
+
+def _batch(log, mem, project, gen, ranges, *, size=None, fault=None):
+    batch = rules.ReadBatch(len(ranges) if size is None else size)
+    for i, (path, start, end) in enumerate(ranges):
+        args = {"path": path, "start": start, "to_line": end}
+        rows = "\n".join(f"{n}: private_line_{n}" for n in range(start, end + 1))
+        body = "Total lines: 999\n" + rows
+        if i == 1 and fault == "page":
+            body += "\nNext page: project_read start=100"
+        if i == 1 and fault == "malformed":
+            body += "\nunknown footer"
+        coverage = rules.native_window(mem, args, body, batch=batch)
+        log.observe(gen, project, "project_read", args, body, eligible=not (i == 1 and fault == "error"),
+                    coverage=coverage, batch=batch)
+        if i + 1 < batch.size:
+            assert "read rounds" not in log.advice(gen, project, "en")
+    return batch
+
+
+def test_distinct_path_and_row_union_for_three_coincident_ranges():
+    log, mem, project = rules.ReadProgress(), {}, state()
+    for gen in range(1, 5):
+        a = 1 + (gen - 1) * 2
+        # The second path aliases the first. The third is a separate
+        # file with identical text. Exactly four of twenty rows are new.
+        batch = _batch(log, mem, project, gen, [
+            ("private.py", a, a + 8), ("./private.py", a + 1, a + 9), ("other.py", a, a + 9)
+        ])
+        assert len(batch.rows) == 20
+        assert sum(batch.rows.values()) == (20 if gen == 1 else 4)
+        assert "private" not in repr(vars(batch)) + repr(vars(log))
+        note = log.advice(gen, project, "en")
+        if gen < 4:
+            assert not note
+    assert "Only 12 of 60 source lines were new across the last three read rounds" in note
+    assert "séries de lectures" in log.advice(4, project, "fr")
+    assert not log.advice(5, project, "en")
+
+
+def test_sibling_overlap_cannot_dilute_novelty():
+    log, mem, project = rules.ReadProgress(), {}, state()
+    for gen in range(1, 6):
+        a = 1 + (gen - 1) * 3
+        # Three fresh rows / ten distinct. Counting both ranges in full
+        # would give three / eighteen, a false signal of low novelty.
+        _batch(log, mem, project, gen, [("x.py", a, a + 8), ("x.py", a + 1, a + 9)])
+        assert not log.advice(gen, project, "en")
+
+
+@pytest.mark.parametrize("reason", [
+    "missing", "page", "malformed", "error", "revision", "edit", "check", "large", "overflow",
+])
+def test_one_unusable_batch_cannot_complete_a_series(reason):
+    log, mem, project = rules.ReadProgress(), {}, state()
+    for gen in range(1, 5):
+        ranges = [("a.py", gen, gen + 9), ("b.py", gen, gen + 9)]
+        if gen == 4:
+            if reason == "revision":
+                project["head"] = "tip2"
+            if reason == "edit":
+                project["made"] = ["tip"]
+            if reason == "check":
+                project["check_evidence"] = {"cmd": {"head": "tip", "status": "ok"}}
+            if reason == "overflow":
+                project["check_overflow"] = True
+        if reason == "large":
+            ranges = [("a.py", gen, gen + 194), ("b.py", gen, gen + 194)]
+        _batch(log, mem, project, gen, ranges, size=3 if reason == "missing" and gen == 4 else 2,
+               fault=reason if gen == 4 else None)
+        assert "read rounds" not in log.advice(gen, project, "en")

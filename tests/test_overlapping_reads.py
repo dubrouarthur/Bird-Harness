@@ -53,9 +53,11 @@ def simulate(monkeypatch, plan, *, track=True, hook=None):
         if n > len(plan):
             assert n <= len(plan) + 8
             return {"choices": [{"message": {"content": "Stopped."}, "finish_reason": "stop"}]}
-        name, args = plan[n - 1]
-        call = {"id": f"tool{n}", "type": "function", "function": {"name": name, "arguments": args}}
-        return {"choices": [{"message": {"tool_calls": [call]}, "finish_reason": "tool_calls"}]}
+        item = plan[n - 1]
+        group = item if isinstance(item, list) else [item]
+        calls = [{"id": f"tool{n}_{i}", "type": "function", "function": {"name": name, "arguments": args}}
+                 for i, (name, args) in enumerate(group)]
+        return {"choices": [{"message": {"tool_calls": calls}, "finish_reason": "tool_calls"}]}
 
     original = work.Loop.run
 
@@ -209,4 +211,21 @@ def test_sliding_ranges_keep_every_read_and_do_not_dispatch_an_action(monkeypatc
     report, counts = simulate(monkeypatch, plan, track=track, hook=capture)
     assert notices == ([5] if track else [])
     assert counts["project_read"] == len(plan) and not report.get("read_overlaps")
+    assert not counts["project_run"] and not counts["project_write"]
+
+
+@pytest.mark.parametrize("width,track", [(2, True), (3, True), (2, False)])
+def test_complete_read_batches_are_one_decision_per_generation(monkeypatch, width, track):
+    notices = []
+
+    def capture(n, payload):
+        if "source lines were new across the last three read rounds" in str(payload["messages"]):
+            notices.append(n)
+            assert f"Only {3 * width} of {33 * width} " in payload["messages"][-1]["content"]
+            assert "def sample_14():" in payload["messages"][-2]["content"]
+
+    plan = [[read(n, n + 10, f"source_{i}.py") for i in range(width)] for n in range(1, 7)]
+    report, counts = simulate(monkeypatch, plan, track=track, hook=capture)
+    assert notices == ([5] if track else [])
+    assert counts["project_read"] == width * len(plan) and not report.get("read_overlaps")
     assert not counts["project_run"] and not counts["project_write"]

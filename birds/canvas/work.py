@@ -2844,6 +2844,13 @@ class Loop:
                 mem["idle"] = 0 if progress else mem["idle"] + 1
             wrote_now = False
             batch_size, refused_checks = (len(queue), 0)
+            # One generation, not one decision per file. Never carry partial
+            # counts across a pause, a mixed batch or a subsequent generation.
+            read_batch = (
+                work_evidence.ReadBatch(batch_size)
+                if not resume and 2 <= batch_size <= 3 and all(c["name"] == "project_read" for c in queue)
+                else None
+            )
             while queue:
                 if hooks.cancel is not None and hooks.cancel.is_set():
                     return finish("stopped", content)
@@ -3445,7 +3452,7 @@ class Loop:
                         ):
                             work_evidence.exploration_turn(mem, gen, head)
                         if measured_read:
-                            coverage = work_evidence.native_window(mem, args, measured_result)
+                            coverage = work_evidence.native_window(mem, args, measured_result, batch=read_batch)
                         if coverage is not None and coverage[1] == 0:
                             mem["read_overlaps"] = mem.get("read_overlaps", 0) + 1
                             if (
@@ -3830,7 +3837,8 @@ class Loop:
                     hooks.on_step_end(len(run.steps) - 1, step)
                 read_progress.observe(
                     gen, self.project, name, args, measured_result,
-                    coverage=coverage if batch_size == 1 and not resume else None,
+                    coverage=coverage if read_batch is not None or (batch_size == 1 and not resume) else None,
+                    batch=read_batch,
                     eligible=(tool.origin == "project" and step.decision == "allow"
                               and not (step.error or step.flags or c.get("gate") or clipped or run.flagged
                                        or policy.tainted or policy.ask_runs or self.extra.get("page"))

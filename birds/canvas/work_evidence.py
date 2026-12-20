@@ -1633,7 +1633,7 @@ def repeated_read(mem, args, result):
     return evidence is not None and evidence[1] == 0
 
 
-def native_window(mem, args, result):
+def native_window(mem, args, result, *, batch=None):
     """Count (visible, new) nonblank rows using the same index as source_window."""
     path = args.get("path")
     start = args.get("start", 1)
@@ -1657,7 +1657,7 @@ def native_window(mem, args, result):
         if not row.startswith(f"{n}: ") or "[line clipped" in row:
             return None
         lines.append((n, row.partition(": ")[2]))
-    return _record_source(mem, path, lines)
+    return _record_source(mem, path, lines, batch=batch)
 
 
 def literal_source(command, directory):
@@ -1924,7 +1924,7 @@ def source_window(project, mem, head, args, result):
     return _record_source(mem, path, lines)
 
 
-def _record_source(mem, path, lines):
+def _record_source(mem, path, lines, *, batch=None):
     """Compare native pages and literal shell reads in the same bounded index."""
     seen = mem.get("source_window_rows", {})
     pending = {}
@@ -1939,6 +1939,10 @@ def _record_source(mem, path, lines):
             key.update(b"\0" + str(line).encode())
         stamp = key.hexdigest()[:24]
         fresh += stamp not in seen and stamp not in pending
+        if batch is not None:
+            # Preserve the first sighting even if a sibling reads the same
+            # line again through a different range or an equivalent path.
+            batch.rows.setdefault(stamp, stamp not in seen)
         pending[stamp] = pending[content_key] = True
     if not total:
         return None
@@ -2185,6 +2189,20 @@ def save_plan(st, args):
         f" {busy} items are in_progress: keep one at a time." if busy > 1 else "") + rest
 
 
+class ReadBatch:
+    """One local generation of up to three native reads, each at most 199 rows.
+
+    Only row fingerprints and first-seen flags survive until the queue drains.
+    Measuring a result does not admit it. Every expected read must separately
+    pass the same guards as a single read before the union is usable.
+    """
+
+    def __init__(self, size):
+        self.size = size
+        self.accepted = 0
+        self.rows = {}
+
+
 class ReadProgress:
     """A bounded decision aid. No tool authorizations, retries or proof of task completion.
 
@@ -2203,7 +2221,7 @@ class ReadProgress:
         self.sliding = []
         self.sliding_notice = None
 
-    def observe(self, generation, project, name, args, body, *, eligible, coverage=None):
+    def observe(self, generation, project, name, args, body, *, eligible, coverage=None, batch=None):
         head = project.get("head")
         if self.starting_head is None:
             self.starting_head = head
@@ -2269,16 +2287,25 @@ class ReadProgress:
                 or (name == "project_read" and body.rsplit("\n", 1)[-1].startswith("Next page:"))):
             self.sliding.clear()
             return
-        total, added = coverage
+        if batch is not None:
+            if name != "project_read" or not 2 <= batch.size <= 3:
+                self.sliding.clear()
+                return
+            batch.accepted += 1
+            if batch.accepted != batch.size:
+                return
+            total, added = len(batch.rows), sum(batch.rows.values())
+        else:
+            total, added = coverage
         if not (10 <= total <= 384 and 0 < 5 * added <= total):
             self.sliding.clear()
             return
         if not previous or (self.sliding and generation != self.sliding[-1][0] + 1):
             self.sliding.clear()
-        self.sliding.append((generation, total, added))
+        self.sliding.append((generation, total, added, batch is not None))
         if len(self.sliding) == 3:
-            self.sliding_notice = (generation, head, sum(t for _, t, _ in self.sliding),
-                                   sum(n for _, _, n in self.sliding))
+            self.sliding_notice = (generation, head, sum(s[1] for s in self.sliding),
+                                   sum(s[2] for s in self.sliding), any(s[3] for s in self.sliding))
 
     def advice(self, generation, project, lang):
         if (self.latest_search == (generation, project.get("head"))
@@ -2300,12 +2327,14 @@ class ReadProgress:
         if (self.sliding_notice and self.sliding_notice[:2] == (generation, self.revision)
                 and not (project.get("made") or project.get("check_evidence")
                          or project.get("check_overflow") or project.get("script_diagnostic"))):
-            total, added = self.sliding_notice[2:]
-            return (f"Sur les trois dernières lectures, seules {added} lignes sur {total} étaient nouvelles. "
+            total, added, grouped = self.sliding_notice[2:]
+            return (f"Sur les trois dernières {'séries de lectures' if grouped else 'lectures'}, "
+                    f"seules {added} lignes sur {total} étaient nouvelles. "
                     "Si les éléments suffisent, reproduis le problème sur un cas précis, corrige sa cause et "
                     "vérifie le résultat. Sinon, cible le fait manquant au lieu de décaler encore la même plage."
                     if lang == "fr" else
-                    f"Only {added} of {total} source lines were new across the last three reads. "
+                    f"Only {added} of {total} source lines were new across the last three "
+                    f"{'read rounds' if grouped else 'reads'}. "
                     "If ready, exercise one requested behavior the current code misses, make a focused change "
                     "and verify it. Otherwise target the missing fact instead of shifting the same range.")
         known = set()
