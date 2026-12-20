@@ -20,8 +20,8 @@ Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer
 | Banc | Tirage | Tâches couvertes | Essais notés | Réussis | Score |
 |---|---:|---:|---:|---:|---:|
 | Terminal-Bench 2.1 | 9/87 · 10,34 % | 6/87 · 6,90 % | 23/27 | 11 | 47,83 % |
-| DeepSWE 1.1 | 11/108 · 10,19 % | 8/108 · 7,41 % | 30/33 | 0 | 0,00 % |
-| **Ensemble** | 20/195 · 10,26 % | 14/195 · 7,18 % | 53/60 | 11 | — |
+| DeepSWE 1.1 | 11/108 · 10,19 % | 10/108 · 9,26 % | 32/33 | 0 | 0,00 % |
+| **Ensemble** | 20/195 · 10,26 % | 16/195 · 8,21 % | 55/60 | 11 | — |
 
 Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. [Incidents techniques exclus](../bench/campaign/random20/incidents35.csv) · 10 remplacés, 4 en attente. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
 
@@ -107,7 +107,7 @@ Effort élevé · 585 essais par harnais · 18 ex æquo dans le premier groupe d
 
 **Panel élargi à 24 tâches.** OpenHands SDK obtient le meilleur total observé sur cette sélection Terminal-Bench et DeepSWE avec 56/72. Bird n’a pas encore de résultat comparable sur 72 essais.
 
-La CLI 0.1.5 conserve la boucle évaluée en version 0.1.4 (série 35). Les changements du terminal ne donnent pas lieu à un nouveau score.
+La CLI 0.1.6 signale les régressions après modification et limite l’identité Git temporaire aux commits demandés dans les dépôts isolés. La série 35 évalue la 0.1.4. La 0.1.6 reste sans classement.
 
 [25 harnais et scores par tâche](../bench/campaign/twelve/leaderboard.md) · [Courbes par benchmark](../bench/campaign/trends/README.md) · [24 tâches et 25 harnais](../bench/campaign/next24/comparison.md) · [Itération 34](../bench/campaign/diagnostics34/README.md) · [Coûts et méthode](../bench/campaign/twelve/README.md) · [36 essais](../bench/campaign/twelve/trials.csv) · [Correction Git](../bench/campaign/git-review/README.md) · [Historique et bureautique](../bench/campaign/README.md)
 
@@ -120,7 +120,7 @@ La CLI 0.1.5 conserve la boucle évaluée en version 0.1.4 (série 35). Les chan
 Prévoyez Python 3.11 ou plus récent sous Linux, macOS ou WSL. Pour essayer la démo sans installer de commande permanente, utilisez `uvx`.
 
 ```bash
-uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.5 bird demo
+uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.6 bird demo
 ```
 
 La démo compare une correction Python et repère un graphique manquant dans un classeur. Elle crée ses propres exemples et les supprime à la fin.

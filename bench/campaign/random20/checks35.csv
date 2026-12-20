@@ -11,6 +11,7 @@ slot,stop,passed,total,preserved,regressions_total,patch_bytes
 11,answer,4,6,,,
 12,no_progress,4,14,164,168,10262
 13,answer,2,2,,,
+14,no_progress,0,2,214,214,12955
 15,empty_output,0,137,3134,3134,0
 17,no_progress,0,72,1286,1286,0
 18,no_progress,0,47,13,13,0
@@ -32,6 +33,7 @@ slot,stop,passed,total,preserved,regressions_total,patch_bytes
 34,no_progress,0,2,214,214,0
 35,no_progress,56,137,0,3134,66807
 37,empty_output,0,72,1286,1286,0
+39,no_progress,0,20,17,17,0
 40,no_progress,1,2,,,
 41,answer,9,9,,,
 42,answer,9,9,,,

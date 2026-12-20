@@ -20,8 +20,8 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 | Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |
 |---|---:|---:|---:|---:|---:|
 | Terminal-Bench 2.1 | 9/87 · 10.34 % | 6/87 · 6.90 % | 23/27 | 11 | 47.83 % |
-| DeepSWE 1.1 | 11/108 · 10.19 % | 8/108 · 7.41 % | 30/33 | 0 | 0.00 % |
-| **Overall** | 20/195 · 10.26 % | 14/195 · 7.18 % | 53/60 | 11 | — |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 10/108 · 9.26 % | 32/33 | 0 | 0.00 % |
+| **Overall** | 20/195 · 10.26 % | 16/195 · 8.21 % | 55/60 | 11 | — |
 
 A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](bench/campaign/random20/incidents35.csv) · 10 replaced, 4 unresolved. Inference charges are incomplete. No cost or combined ranking.
 
@@ -107,7 +107,7 @@ High effort · 585 trials per harness · 18 harnesses tied in the first resoluti
 
 **Expanded reference · 24 tasks.** OpenHands SDK led this development subset with 56/72 across Terminal-Bench and DeepSWE. Bird has no comparable 72-trial result.
 
-CLI 0.1.5 keeps the agent loop measured in 0.1.4 (#35). The terminal changes carry no new benchmark score.
+CLI 0.1.6 flags regressions after edits and scopes an anonymous Git identity to explicit local commits in isolated repositories. Series 35 measures 0.1.4. No ranking is inferred for 0.1.6.
 
 [25 harnesses and task scores](bench/campaign/twelve/leaderboard.md) · [Trends by benchmark](bench/campaign/trends/README.md) · [24 tasks and 25 harnesses](bench/campaign/next24/comparison.md) · [Iteration 34](bench/campaign/diagnostics34/README.md) · [Costs and method](bench/campaign/twelve/README.md) · [36 attempts](bench/campaign/twelve/trials.csv) · [Git fix](bench/campaign/git-review/README.md) · [History and Office](bench/campaign/README.md)
 
@@ -120,7 +120,7 @@ CLI 0.1.5 keeps the agent loop measured in 0.1.4 (#35). The terminal changes car
 Use Python 3.11+ on Linux, macOS or WSL. To try the demo without installing a persistent command, run this once.
 
 ```bash
-uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.5 bird demo
+uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@v0.1.6 bird demo
 ```
 
 The demo compares a Python fix and catches a missing chart in a spreadsheet. It creates and removes its own sample files.

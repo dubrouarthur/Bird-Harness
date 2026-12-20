@@ -309,6 +309,12 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
     # cannot authorize executing it automatically after another edit.
     if receipt.get("changed_during_run") or checks.get(key, {}).get("no_replay"):
         row["no_replay"] = True
+    # Track only matching, positive suite evidence from before the first
+    # change. Keep no test output or file names. An ambiguous retry never
+    # becomes evidence of a regression, nor does it authorize a command.
+    previous = checks.get(key, {})
+    if previous.get("baseline"):
+        row["baseline"] = previous["baseline"]
     checks[key] = row
     if (receipt.get("complete") is not True or receipt.get("unverified") or receipt.get("timed_out")
             or type(receipt.get("exit")) is not int or not row["head"]):
@@ -342,6 +348,18 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
                     or (runner.endswith("unittest") and _UNIT_RUN.search(text)
                         and re.search(r"(?m)^OK$", text) and not _NEGATIVE.search(text))):
                 row["confirmed_summary"] = True
+    if (scoped == cmd and not wrapper and not row.get("no_replay") and receipt.get("head") == project.get("head")
+            and _ENV_PLAIN.fullmatch(cmd) and not project.get("check_overflow")):
+        made = project.get("made") or []
+        if not made:
+            if row.get("confirmed_summary"):
+                row["baseline"] = row["head"]
+            else:
+                row.pop("baseline", None)
+        elif (row.get("baseline") and row["baseline"] != row["head"] and made[-1] == row["head"]
+              and row["status"] == "failed" and receipt["exit"] > 0 and receipt.get("ok") is False
+              and not receipt.get("empty_suite") and not _EMPTY.search(output)):
+            row["regression"] = receipt["regression"] = True
     if scoped == cmd and not wrapper and not row.get("no_replay") and replayable(receipt):
         row.update(command=cmd, directory=cwd)
 
@@ -396,8 +414,12 @@ def summary(project: dict, head, lang: str) -> str:
               **{i: suite_notice({"suite_issue": i}, lang) for i in ("skipped", "conflict")}}
     lines = []
     outstanding = pending(project, head)
+    # Show possible regressions first. Keep the replay order untouched.
+    outstanding.sort(key=lambda r: (not r.get("regression"), r["status"] != "failed", r["head"] != head))
     for row in outstanding[:4]:
         status = labels.get(row["status"], "")
+        if row.get("regression") and row["status"] == "failed":
+            status += ", régression possible" if fr else ", possible regression"
         if row["head"] != head and row["status"] != "changed":
             status = (status + ", " if status else "") + ("version antérieure" if fr else "earlier revision")
         lines.append(f"{row['runner']} ({status})")

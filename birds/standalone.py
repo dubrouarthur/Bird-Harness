@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-VERSION = "0.1.5"
+VERSION = "0.1.6"
 DEFAULT_MODEL = "Qwen/Qwen4-35B-A3B:pearl-research"
 HF_ROUTER = "https://router.huggingface.co/v1"
 _CSI = re.compile(r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
@@ -168,10 +168,45 @@ def _save(a):
             except FileNotFoundError:pass
     return dict(output='Wrote %s (%d bytes)'%(a['path'],size))
 
+def _anonymous_commit(a,env):
+    # Only a single literal commit, at the isolated worker's original root.
+    # Never supply identity to other commands, nested repos or shell programs.
+    cmd=a.get('command')
+    base=a.get('_isolated_base')
+    if (a.get('_isolated_git') is not True or a.get('directory') not in (None,'','.')
+            or a.get('background') or not isinstance(cmd,str) or len(cmd)>1024
+            or not isinstance(base,str) or not re.fullmatch(r'[a-f0-9]{40}|[a-f0-9]{64}',base)
+            or not re.fullmatch(r'''git +commit +(?:--allow-empty +)?-m +(?:[\w.-]+|'[\w .,:/()#+!?-]+'|"[\w .,:/()#+!?'\-]+")(?: +--(?: +[\w./-]+)+)?''',cmd)):
+        return False
+    import shlex
+    words=shlex.split(cmd)
+    msg=words.index('-m')+1
+    if (not words[msg].strip() or any(p.startswith(('/','-')) or '..' in p.split('/')
+                                      for p in words[msg+2:])):
+        return False
+    if any(k in env for k in ('GIT_CONFIG_COUNT','GIT_CONFIG_PARAMETERS','GIT_AUTHOR_NAME',
+               'GIT_AUTHOR_EMAIL','GIT_COMMITTER_NAME','GIT_COMMITTER_EMAIL','EMAIL','GIT_CONFIG',
+               'GIT_DIR','GIT_WORK_TREE','GIT_COMMON_DIR','GIT_INDEX_FILE')):
+        return False
+    def check(*args):
+        return subprocess.run(['git','--no-optional-locks','--git-dir=.git',*args],stdin=subprocess.DEVNULL,
+                              stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3).returncode
+    try:
+        return (P('.git').is_dir() and not P('.git').is_symlink()
+                and check('merge-base','--is-ancestor',base,'HEAD')==0
+                and check('config','--includes','--name-only','--get-regexp',
+                    r'^(user|author|committer)\.(name|email|useconfigonly)$|^core\.worktree$')==1)
+    except (OSError,subprocess.TimeoutExpired):
+        return False
+
 def run(a):
     # Match the shared runner. Avoid generating stale bytecode across same-size
     # repairs saved within the same timestamp second. Explicit shell overrides work.
     env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1')
+    if _anonymous_commit(a,env):
+        # EMAIL alone would still let Git infer a name from the OS account.
+        env.update(GIT_CONFIG_COUNT='2',GIT_CONFIG_KEY_0='user.name',GIT_CONFIG_VALUE_0='Bird Agent',
+                   GIT_CONFIG_KEY_1='user.email',GIT_CONFIG_VALUE_1='bird-agent@example.invalid')
     p=subprocess.Popen(['/bin/sh','-c',a['command']],cwd=target(a.get('directory') or '.'),env=env,
         stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)
     data=bytearray()
@@ -385,6 +420,7 @@ def _edit_refusal(error):
 class Project:
     def __init__(self, prefix, records):
         self.prefix = prefix
+        self.isolated_base = ""
         self.records = records
         self.state = {"made": [], "head": self.rpc("head", {})["head"]}
 
@@ -393,6 +429,15 @@ class Project:
 
         clean = {"HOME": os.environ.get("HOME", "/tmp"), "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                  "LANG": "C.UTF-8"}
+        if name == "project_run":
+            # Never accept this control from model arguments or from disk.
+            base = self.isolated_base
+            # The in-place worker receives a scrubbed environment. Respect an
+            # existing override without forwarding private values to the shell.
+            if not self.prefix and any(k == "EMAIL" or k.startswith(("GIT_CONFIG", "GIT_AUTHOR_", "GIT_COMMITTER_"))
+                                       for k in os.environ):
+                base = ""
+            args = {**args, "_isolated_git": bool(base), "_isolated_base": base}
         if self.prefix:
             clean = None  # docker exec does not forward the client process environment
         try:
@@ -700,8 +745,15 @@ def _post_completion(http, url, payload, timeout):
 def commit_requested(task):
     """Recognize an explicit Git deliverable. This never authorizes or executes a write."""
     text = " ".join(task.lower().split()).replace("’", "'")
+    if re.search(
+        r"\b(?:when i (?:say|ask|approve)|after (?:my |your )?(?:approval|permission|confirmation)|"
+        r"wait for (?:my |your )?(?:approval|permission|confirmation)|commit to \w+ing|"
+        r"apr[eè]s (?:ma |mon )?(?:validation|accord|confirmation)|attends? (?:ma |mon )?(?:validation|accord|confirmation))\b",
+        text,
+    ):
+        return False
     if re.search(r"\b(?:never|without|avoid|don't|do not|not to|no|skip|sans|ne pas|pas de|aucun|"
-                 r"n'effectue pas|n'enregistre pas|ne crée pas|ne commite pas|ne committe pas)\b.{0,80}\bcommit", text):
+                 r"n'effectue pas|n'enregistre pas|ne crée pas|ne commite pas|ne committe pas)\b(?:(?![.!?] ).){0,80}\bcommit", text):
         return False
     if re.search(r"\bcommit (?:message|template|example|history|hash|id|log|de démonstration)\b", text):
         return False
@@ -710,7 +762,7 @@ def commit_requested(task):
     return bool(re.search(
         r"(?:^|[.!;,] |\b(?:and|then|please|et|puis) )(?:(?:git|finally|also) )?"
         r"(?:commit(?: (?:everything|all|it|them|(?:your|the|these) (?:changes|fix|files|patch)))?"
-        r"(?:$|[.,!;]| when | to | on | and )|(?:make|create|crée|fais) (?:a|un) (?:git )?commit\b"
+        r"(?: locally)?(?:$|[.,!;]| when | to | on | and )|(?:make|create|crée|fais) (?:a|un) (?:git )?commit\b"
         r"|committ?e (?:les|tes|tout)\b)", text))
 
 
@@ -790,6 +842,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
     initial = git_state() if commit_requested(task) else {}
     track_commit = initial.get("status") == "clean" and bool(initial.get("oid"))
+    docker = (len(prefix) == 4 and list(prefix[:3]) == ["docker", "exec", "-i"]
+              and isinstance(prefix[3], str) and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", prefix[3]))
+    if track_commit and (docker or external_limits is True):
+        project.isolated_base = initial["oid"]
     new_branch = bool(re.search(r"\b(?:new branch|nouvelle branche)\b", task, re.I))
 
     def git_check():
@@ -887,6 +943,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                       "inspection and group related shell checks. Reserve commands for testing, reviewing the "
                       "diff and committing only the requested files. Confirm the final commit and status. "
                       "Never add unrelated changes or push without permission.")
+            if project.isolated_base:
+                guide += (" In this isolated repository, run git add -- PATHS and git commit -m 'message' -- PATHS "
+                          "as separate commands at the root. List only the intended paths. Do not configure "
+                          "a personal identity. Check the commit result before continuing.")
             if not external_limits:
                 guide += f" You have at most {policy.execs} shell commands across {max_steps} steps."
         if history:

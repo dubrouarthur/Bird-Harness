@@ -63,3 +63,15 @@ Sur le créneau 50 de SQLite, la version évaluée en série 35 conserve 375 des
 - [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/2f97f60455605e915b8176d9170cae337bfedcc6/packages/guard/repeat-tool-reminder/src/index.ts#L36-L53) introduit des avertissements pour les appels répétés. Une lecture nouvelle ne se traite pas comme un nouvel essai du même appel.
 
 La prochaine comparaison sur d’autres modèles attend une version stable et une première place démontrée sur un critère comparable de Qwen. L’ordre prévu commence par DeepSeek‑V4.1‑Flash en effort élevé, puis faible, puis GLM‑5.3‑Flash. Les niveaux d’effort sont des configurations distinctes du même modèle.
+
+## Vérification de la version 0.1.6 avec Qwen
+
+Les [neuf essais de livraison](git-release.csv) utilisent trois petits projets Python synthétiques dans des sandboxes distinctes, avec Qwen4‑35B‑A3B en effort élevé chez Pearl Research. Ils portent sur les bornes d’un entier, la déduplication ordonnée et les arrondis monétaires. Le contrôle final exige la branche demandée, une branche principale inchangée, un diff limité au fichier demandé et des vérifications supplémentaires sur une copie du fichier commité. Ces projets ne font pas partie de DeepSWE.
+
+| Version | Projets réussis | Contrôle Git du harnais activé | Appels | Inférence USD |
+|---|---:|---:|---:|---:|
+| 0.1.5 | 3/3 | 0/3 | 39 | 0,004046 |
+| 0.1.6 intermédiaire | 3/3 | 0/3 | 34 | 0,003568 |
+| 0.1.6 | 3/3 | 3/3 | 38 | 0,003796 |
+
+Le modèle réussissait ces trois petits projets même sans le contrôle du harnais. La formulation « commit your changes locally » empêchait ce contrôle de s’activer. La correction distingue la demande de commit local d’une interdiction de publier. Les neuf essais ne permettent pas de conclure à un gain général de coût ou de résolution. Une suite qui passait avant une modification et échoue ensuite déclenche aussi une alerte de régression. Le test d’alerte utilise vingt exécutions locales de Node et pytest, distinctes des essais du modèle.

@@ -12,6 +12,7 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds
 11,terminal-bench-2.1,query-optimize,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,52,0.011972800,860.849
 12,deep-swe,eicrud-keyset-pagination-cursor,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,158,0.040217604,424.513
 13,terminal-bench-2.1,code-from-image,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,62,0.010365332,198.501
+14,deep-swe,kgateway-consistent-hash-policy,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,395,0.156266596,1080.356
 15,deep-swe,fastapi-deprecation-response-headers,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,17,0.006109156,70.707
 16,terminal-bench-2.1,tune-mjcf,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,0,0.000000000,0.383
 17,deep-swe,python-statemachine-state-data-scoping,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,51,0.009929132,135.726
@@ -35,6 +36,7 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds
 35,deep-swe,fastapi-deprecation-response-headers,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,539,0.209147636,1625.033
 36,terminal-bench-2.1,tune-mjcf,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,159,0.060382360,900
 37,deep-swe,python-statemachine-state-data-scoping,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,6,0.000765896,17.199
+39,deep-swe,task-task-graph-export,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,261,0.067005716,725.267
 40,terminal-bench-2.1,gcode-to-text,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,169,0.055355812,555.734
 41,terminal-bench-2.1,bn-fit-modify,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,30,0.008038904,128.15
 42,terminal-bench-2.1,adaptive-rejection-sampler,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,31,0.043003792,872.153

@@ -8,8 +8,8 @@
 | Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |
 |---|---:|---:|---:|---:|---:|
 | Terminal-Bench 2.1 | 9/87 · 10.34 % | 6/87 · 6.90 % | 23/27 | 11 | 47.83 % |
-| DeepSWE 1.1 | 11/108 · 10.19 % | 8/108 · 7.41 % | 30/33 | 0 | 0.00 % |
-| **Overall** | 20/195 · 10.26 % | 14/195 · 7.18 % | 53/60 | 11 | — |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 10/108 · 9.26 % | 32/33 | 0 | 0.00 % |
+| **Overall** | 20/195 · 10.26 % | 16/195 · 8.21 % | 55/60 | 11 | — |
 
 A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](campaign/random20/incidents35.csv) · 10 replaced, 4 unresolved. Inference charges are incomplete. No cost or combined ranking.
 
@@ -95,7 +95,7 @@ High effort · 585 trials per harness · 18 harnesses tied in the first resoluti
 
 **Expanded reference · 24 tasks.** OpenHands SDK led this development subset with 56/72 across Terminal-Bench and DeepSWE. Bird has no comparable 72-trial result.
 
-CLI 0.1.5 keeps the agent loop measured in 0.1.4 (#35). The terminal changes carry no new benchmark score.
+CLI 0.1.6 flags regressions after edits and scopes an anonymous Git identity to explicit local commits in isolated repositories. Series 35 measures 0.1.4. No ranking is inferred for 0.1.6.
 
 [25 harnesses and task scores](campaign/twelve/leaderboard.md) · [Trends by benchmark](campaign/trends/README.md) · [24 tasks and 25 harnesses](campaign/next24/comparison.md) · [Iteration 34](campaign/diagnostics34/README.md) · [Costs and method](campaign/twelve/README.md) · [36 attempts](campaign/twelve/trials.csv) · [Git fix](campaign/git-review/README.md) · [History and Office](campaign/README.md)
 

@@ -9,8 +9,8 @@ Chaque version conserve les mêmes 9 tâches de terminal et 11 tâches de dépô
 | Série | Banc | Couverture | Réussis / notés | Taux | Position indicative | Meilleur score public sur le tirage |
 |---|---|---:|---:|---:|---:|---|
 | [Bird 35](trials35.csv) | terminal-bench-2.1 | 6/87 · 6,90 % | 11/23 | 47,83 % | — | 66,67 % · Cline, goose |
-| [Bird 35](trials35.csv) | deep-swe | 8/108 · 7,41 % | 0/30 | 0,00 % | — | 72,73 % · DeepSeek Harness |
-| [Bird 35](trials35.csv) | Macro | 14/195 · 7,18 % | — | — | — | 65,15 % · goose |
+| [Bird 35](trials35.csv) | deep-swe | 10/108 · 9,26 % | 0/32 | 0,00 % | — | 72,73 % · DeepSeek Harness |
+| [Bird 35](trials35.csv) | Macro | 16/195 · 8,21 % | — | — | — | 65,15 % · goose |
 
 Chaque position insère Bird parmi 25 harnais sur les mêmes tâches, avant arrondi. Le signe = indique une égalité. La macro fait la moyenne des deux taux. Les résultats publics proviennent des archives [Terminal-Bench](../qwen-terminal-bench-2.1.csv) et [DeepSWE](../qwen-deep-swe.csv) de Harness Hub 0.1.19. Les essais de Bird passent par Pearl Research et les sandboxes Hugging Face, avec un contrôleur indépendant. Les mesures ne constituent pas un classement officiel.
 
@@ -20,9 +20,9 @@ Chaque position insère Bird parmi 25 harnais sur les mêmes tâches, avant arro
 
 ### Combien de changements sont arrivés au vérificateur de dépôts ?
 
-**Bird 35** · 5/30 correctifs non vides. 25 comparaisons Git vides. Arrêts sur tous les essais de dépôt notés, toutes causes de livraison confondues, dont 11 sorties inexploitables et 19 arrêts pour absence de progrès.
+**Bird 35** · 6/32 correctifs non vides. 26 comparaisons Git vides. Arrêts sur tous les essais de dépôt notés, toutes causes de livraison confondues, dont 11 sorties inexploitables et 21 arrêts pour absence de progrès.
 
-Si tous les essais en attente réussissaient, la moyenne de Bird 35 sur le tirage atteindrait au plus **32,32 %**. Cette borne arithmétique ne prédit pas le score final.
+Si tous les essais en attente réussissaient, la moyenne de Bird 35 sur le tirage atteindrait au plus **29,29 %**. Cette borne arithmétique ne prédit pas le score final.
 
 ## Bird 35 · les 20 tâches
 
@@ -58,10 +58,10 @@ Réserve supplémentaire sur l’ensemble des essais · 0.170000000 USD. Le mont
 | `clack-async-autocomplete-options` | × 0/82 · 643/643 existants · correctif vide · sans progrès | × 0/82 · 643/643 existants · correctif vide · sortie vide | × 54/82 · 617/643 existants · sans progrès | 700 | 0,24293 |
 | `sqlite-utils-safe-import-checkpoints` | × 0/60 · 1038/1038 existants · correctif vide · sans progrès | × 0/60 · 1038/1038 existants · correctif vide · sans progrès | × 0/60 · 375/1038 existants · sans progrès | 639 | 0,18561 |
 | `eicrud-keyset-pagination-cursor` | × 4/14 · 164/168 existants · sans progrès | × 8/14 · 164/168 existants · sans progrès | × 0/14 · 168/168 existants · correctif vide · sortie vide | 538 | 0,11749 |
-| `kgateway-consistent-hash-policy` | — | × 0/2 · 214/214 existants · correctif vide · sans progrès | × 0/2 · 214/214 existants · correctif vide · sortie vide | 263 | 0,14355 |
+| `kgateway-consistent-hash-policy` | × 0/2 · 214/214 existants · sans progrès | × 0/2 · 214/214 existants · correctif vide · sans progrès | × 0/2 · 214/214 existants · correctif vide · sortie vide | 658 | 0,29982 |
 | `fastapi-deprecation-response-headers` | × 0/137 · 3134/3134 existants · correctif vide · sortie vide | × 56/137 · 0/3134 existants · sans progrès | × 0/137 · 3134/3134 existants · correctif vide · sans progrès | 806 | 0,27367 |
 | `python-statemachine-state-data-scoping` | × 0/72 · 1286/1286 existants · correctif vide · sans progrès | × 0/72 · 1286/1286 existants · correctif vide · sortie vide | × 0/72 · 1286/1286 existants · correctif vide · sortie vide | 318 | 0,08035 |
 | `ofetch-per-origin-circuit-breaker` | × 0/47 · 13/13 existants · correctif vide · sans progrès | — | × 0/47 · 13/13 existants · correctif vide · sans progrès | 419 | 0,11429 |
-| `task-task-graph-export` | × 0/20 · 17/17 existants · correctif vide · sans progrès | — | × 0/20 · 17/17 existants · correctif vide · sortie vide | 155 | 0,04355 |
+| `task-task-graph-export` | × 0/20 · 17/17 existants · correctif vide · sans progrès | × 0/20 · 17/17 existants · correctif vide · sans progrès | × 0/20 · 17/17 existants · correctif vide · sortie vide | 416 | 0,11055 |
 
 Appels et montant d’inférence cumulés sur les essais notés de chaque ligne, hors hébergement. Les contrôles partiels ne rapportent aucun point de résolution.

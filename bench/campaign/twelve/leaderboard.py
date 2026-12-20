@@ -256,8 +256,8 @@ def short(en, link, a, b, added, total):
         rows.append(f"| {label} | {r['passes']}/{r['trials']} | {num(r['usd'],5)} | {num(r['seconds_per_trial'],1)} |")
     rows += ["", lang("**Expanded reference · 24 tasks.** OpenHands SDK led this development subset with 56/72 across Terminal-Bench and DeepSWE. Bird has no comparable 72-trial result.",
                      "**Panel élargi à 24 tâches.** OpenHands SDK obtient le meilleur total observé sur cette sélection Terminal-Bench et DeepSWE avec 56/72. Bird n’a pas encore de résultat comparable sur 72 essais."), ""]
-    rows += [lang("CLI 0.1.5 keeps the agent loop measured in 0.1.4 (#35). The terminal changes carry no new benchmark score.",
-                      "La CLI 0.1.5 conserve la boucle évaluée en version 0.1.4 (série 35). Les changements du terminal ne donnent pas lieu à un nouveau score."), "",
+    rows += [lang("CLI 0.1.6 flags regressions after edits and scopes an anonymous Git identity to explicit local commits in isolated repositories. Series 35 measures 0.1.4. No ranking is inferred for 0.1.6.",
+                      "La CLI 0.1.6 signale les régressions après modification et limite l’identité Git temporaire aux commits demandés dans les dépôts isolés. La série 35 évalue la 0.1.4. La 0.1.6 reste sans classement."), "",
              " · ".join(f"[{title}]({link}/{url})" for title, url in [
                  (lang("25 harnesses and task scores", "25 harnais et scores par tâche"), "twelve/leaderboard.md"),
                  (lang("Trends by benchmark", "Courbes par benchmark"), "trends/README.md"),

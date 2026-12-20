@@ -2484,6 +2484,12 @@ class Loop:
                     ):
                         if checked := work_evidence.reviewed_head(self.project, args, result, prior_check):
                             mem["checked_before_inspection"] = checked
+                    if observed.get("regression"):
+                        result += (
+                            "\n[Cette même suite réussissait avant les modifications. Compare le diff à la première erreur. Corrige le code, conserve le test et relance la même suite.]"
+                            if lang == "fr"
+                            else "\n[This suite passed before the edits. Check the first failure against your diff. Fix the code, keep the test intact and run the same suite again.]"
+                        )
                     if reason := work_evidence.suite_notice(observed, lang):
                         result += (
                             f"\n[Tests à vérifier — {reason}.]"
