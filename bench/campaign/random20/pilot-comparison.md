@@ -9,8 +9,8 @@ Les six tâches portent sur des demandes de modification de dépôts. Koota est 
 | boa-hierarchical-evaluation-cancellation | ✗ 0/17 · 7/7 · vide | incident | incident | — | — |
 | koota-pair-relation-tracking | ✗ 0/38 · 172/172 · vide | incident | incident | — | — |
 | bandit-structured-nosec-directives | ✗ 0/69 · 282/282 | incident | incident | — | — |
-| sqlite-utils-safe-import-checkpoints | ✗ 0/60 · 1038/1038 · vide | incident | — | — | — |
-| eicrud-keyset-pagination-cursor | ✗ 0/14 · 168/168 · vide | incident | — | — | — |
+| sqlite-utils-safe-import-checkpoints | ✗ 0/60 · 1038/1038 · vide | incident | ✗ 0/60 · 1038/1038 | — | — |
+| eicrud-keyset-pagination-cursor | ✗ 0/14 · 168/168 · vide | incident | ✗ 0/14 · 168/168 · vide | — | — |
 | ofetch-per-origin-circuit-breaker | ✗ 0/47 · 13/13 · vide | incident | — | — | — |
 
 [Compteurs par essai noté](pilot-comparison.csv)
@@ -25,6 +25,6 @@ Chaque créneau désigne une tâche fixée avant exécution. Le premier essai de
 
 | Série | Résolus / notés | Diff non vide / notés | Incidents | Appels notés | Durée cumulée notée | Inférence notée |
 |---|---:|---:|---:|---:|---:|---:|
-| 57 | — | — | 3 | — | — | — |
+| 57 | 0/2 | 1/2 | 3 | 1410 | 3860,4 s | 0,502012 USD |
 
 [Journal des pilotes sur dépôts](deep-pilots.csv). Les durées additionnent les temps agent. Un tiret indique une donnée absente ou une facture en attente. Les frais de machines restent à part.

@@ -309,3 +309,55 @@ Sur les 32 cas de la 65, 12 livraisons sont conformes, 18 commits sont suspendus
 Les prototypes 64 et 65 passent chacun 1 734 tests du standalone et 2 379 tests sur la copie AskBird. Trois et vingt-sept tests sont respectivement ignorés. Deux avertissements subsistent dans la suite AskBird. Les 34 modules comparés correspondent après régénération. Ces preuves permettent de préparer une évaluation réelle. Aucun de ces prototypes n’a de score de classement.
 
 Empreinte SHA-256 des modules de la 65 dans cette expérience hors ligne · `0c5086aa59e7700c8f462da5100f3f11b2c513e6c48fdc3df9af565e8138ceca`.
+
+## De l’inspection à la livraison · 66 et 67
+
+[Pourquoi les correctifs n’arrivent pas au vérificateur](delivery-comparison.md) · [Lectures](windows67.csv) · [Réactions aux tests](transitions67.csv) · [Réparations](repair67.csv)
+
+Le premier pilote 57 terminé sur un dépôt illustre le problème. Sur Eicrud, la 52 obtient 0/14 nouveaux contrôles en 61 appels et 0,011101452 USD d’inférence. La 57 obtient 0/14 en 717 appels et 0,267460816 USD. Les deux préservent 168/168 contrôles existants. Les refus liés au compteur d’inactivité passent de 15 à zéro, les opérations de réduction du contexte de 3 à 590. Trois modifications natives sont acceptées sur la 57. La copie de travail est modifiée au dernier relevé et le diff entre commits est vide. Ce résultat ne suffit pas à attribuer l’échec à la réduction du contexte ou aux lectures. [Mesures des pilotes](pilot-comparison.md).
+
+### Lectures redondantes
+
+Sur 500 propositions de lecture de sous-plages, les versions 66 et 67 reconnaissent les lignes déjà affichées par deux formes de commande courantes, y compris après numérotation. Les résultats restent visibles. Seule l’estimation des informations nouvelles change. Une commande dont la sortie est ambiguë ne reçoit aucun traitement spécial.
+
+| Cas simulé | 65 | 66 | 67 |
+|---|---:|---:|---:|
+| Lectures exécutées, lignes numérotées | 499 | 9 | 9 |
+| Lectures exécutées, sortie de cat filtrée | 499 | 9 | 9 |
+| Générations dans chaque boucle | 502 | 10 | 10 |
+| Lectures disjointes, avant puis après une édition | 30/30, 30/30 | 30/30, 30/30 | 30/30, 30/30 |
+
+Chaque boucle répétitive reste inachevée. La réduction des appels simulés ne donne ni victoire, ni estimation de coût réel. Le témoin préserve les 90 lignes utiles dans les deux cas. Deux exercices complémentaires mêlant six inspections, une édition, un test réel puis la livraison Git vérifient que l’agent peut encore changer d’approche.
+
+### Le bon signal au bon moment
+
+Dans les dépôts supervisés où l’utilisateur demande un commit, le modèle reçoit une indication lors d’un changement d’état vérifié. Elle distingue le test en échec, le retest d’une autre révision, la revue et la préparation de la livraison. Le harnais ne crée pas de commit automatiquement.
+
+Sur huit suites d’actions identiques avec Git et unittest, la 66 ne signalait l’échec qu’après la commande suivante, prenait une erreur masquée pour un ajout réussi et répétait deux fois le rappel après un commit. La 67 signale l’échec dès le tour suivant, retire le faux signal d’ajout et ne montre qu’un rappel. Cette précision a un coût. Sur les huit suites, les contrôles de dépôt en lecture seule passent de 46 en 65 à 60 en 66 puis 56 en 67.
+
+### Après un échec et une réparation
+
+On rejoue les mêmes 12 séquences que dans la comparaison 60 et 61. Le contrôleur réapplique chaque diff sur une copie saine et teste le nouveau comportement et l’ancien à une autre valeur. Les propositions du modèle sont simulées. La 67 suspend les commandes simples d’ajout et de commit si un échec de test explicite est confirmé sur les fichiers courants. Une modification ultérieure rend le résultat antérieur obsolète. Un contrôle incomplet reste à signaler.
+
+| Observation | 60 | 61 | 67 |
+|---|---:|---:|---:|
+| Commits incorrects empêchés | 2/4 | 4/4 | 4/4 |
+| Livraisons fonctionnelles après réapplication | 8/12 | 4/12 | 8/12 |
+| Parmi elles, contrôles du harnais encore incomplets | 4 | 0 | 4 |
+
+Cette règle couvre des résumés d’échec précis de unittest et pytest, sur des commandes simples à la racine. Elle ne garantit pas le traitement de tous les formats et commandes composées. Aucun droit supplémentaire, aucun test implicite et aucune autorisation de publication à distance. Les 32 contrôles de branche et les huit scénarios à deux commits restent satisfaits pour les deux prototypes.
+
+| Prototype | Tests standalone | Tests sur copie AskBird | Empreinte SHA-256 du paquet Python |
+|---|---:|---:|---|
+| 66 | 1 810 | 2 455 | `306338cf7c2a653664bb0a2ad7d18be4b5fc996e3f457fe08aa828ab87257b64` |
+| 67 | 1 825 | 2 470 | `bf061f591e6548220ef772c43160bf8de6a21dfa72ccd71c854f78f558bee3a1` |
+
+À chaque passage, trois tests sont ignorés côté standalone et 27 côté AskBird, avec deux avertissements côté AskBird. Les 34 modules communs contrôlés après régénération sont identiques. Ces prototypes restent expérimentaux. Les chiffres de cette section ne donnent aucun score Qwen à la 66 ou la 67.
+
+### Extension du tirage
+
+Le [calendrier de 40 tâches](../random40/) préserve les 60 premiers créneaux. Parmi les 20 tâches supplémentaires, 17 sont admissibles, soit 51 créneaux. Le contrôle privé des empreintes porte sur 122 fichiers issus de 111 objets Git distincts. Trois tâches exclues n’ont pas été remplacées. Le total potentiel de 37/195 tâches ne compte pas dans la couverture mesurée.
+
+Le deuxième résultat clos de la 57 concerne sqlite-utils. Le diff transmis, 51 697 octets, passe 0/60 contrôles nouveaux et 1 038/1 038 contrôles existants. La 52 avait transmis un diff vide sur cette tentative. Les 693 appels de la 57 contre 32 en 52 n’ont pas amélioré le verdict. Il faut donc aussi contrôler le comportement du correctif après sa livraison.
+
+La 67 doit commencer par les trois mêmes dépôts synthétiques que la 58, dans l’ordre range, order et money, avec la même route Qwen et les mêmes vérificateurs. Toute évaluation ciblée ultérieure sur les six dépôts garde les créneaux 3, 4, 7, 10, 12 et 18 du calendrier initial. Les essais de mise au point restent hors tirage et ne servent jamais à remplir les verdicts manquants.

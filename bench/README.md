@@ -28,6 +28,10 @@ Same task and attempt number with two grades. Cost includes failed trials. Hosti
 
 On the 16 tasks with all three grades for both versions, the two-suite mean for Bird 35 → 52 is 28.04 % · 26/26 → 19.05 % · 26/26. Best reference on these tasks · DeepSeek Harness 67.99 %. Incomplete tasks are excluded from this diagnostic only.
 
+[DeepSWE delivery](campaign/random20/delivery-comparison.md) · On nine complete tasks, Bird 52 solved 0/27 trials (26/26), DeepSeek Harness 20/27. Local comparison.
+
+[Prototype 67](campaign/random20/experiments.md) · Scripted inspections fell from 499 to 9. Four incorrect commits stopped, eight valid patches retained. No ranking impact.
+
 [Branch checks · 65](campaign/random20/experiments.md) · 13/13 decisions on scripted Git cases, with and without a configured identity. No Qwen result for 65.
 
 [Offline Git checks · 60 → 61](campaign/random20/experiments.md) · Incorrect commits blocked 2/4 → 4/4. Valid patches delivered 8/12 → 4/12. No rollout.

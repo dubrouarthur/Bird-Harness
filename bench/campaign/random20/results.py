@@ -151,6 +151,10 @@ def table(en, link):
     from random20 import complete
     lines.extend(complete.brief(en))
     if series == "52":
+        lines.extend([tr(f"[DeepSWE delivery]({link}/random20/delivery-comparison.md) · On nine complete tasks, Bird 52 solved 0/27 trials (26/26), DeepSeek Harness 20/27. Local comparison.",
+                         f"[Livraison DeepSWE]({link}/random20/delivery-comparison.md) · Sur neuf tâches complètes, Bird 52 réussit 0/27 essais (26/26), DeepSeek Harness 20/27. Comparaison locale."), "",
+                      tr(f"[Prototype 67]({link}/random20/experiments.md) · Scripted inspections fell from 499 to 9. Four incorrect commits stopped, eight valid patches retained. No ranking impact.",
+                         f"[Prototype 67]({link}/random20/experiments.md) · Les lectures simulées passent de 499 à 9. Quatre commits incorrects bloqués, huit correctifs valides conservés. Aucun effet sur le classement."), ""])
         lines.extend([tr(f"[Branch checks · 65]({link}/random20/experiments.md) · 13/13 decisions on scripted Git cases, with and without a configured identity. No Qwen result for 65.",
                          f"[Contrôles de branche · 65]({link}/random20/experiments.md) · 13/13 décisions correctes sur scénarios Git simulés, avec et sans identité configurée. Aucun verdict Qwen pour la 65."), ""])
         lines.extend([tr(f"[Offline Git checks · 60 → 61]({link}/random20/experiments.md) · Incorrect commits blocked 2/4 → 4/4. Valid patches delivered 8/12 → 4/12. No rollout.",
