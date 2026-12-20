@@ -108,7 +108,7 @@ class PublicTraces(unittest.TestCase):
     def test_go_observations(self):
         rows = pinned(
             "go102.csv",
-            "04665ab08dcde2bd8762c8e08748849b8b56d12870c91e318e62cca4c423eaab",
+            "9631ec3c04e54b5050d1bb7cc93867a39e0b0a813871ca1a74e1c3cf507d7fa1",
         )
         traces = [r for r in phases.read() if r["slot"] == "19"]
         self.assertEqual(len(rows), 199)
@@ -123,6 +123,31 @@ class PublicTraces(unittest.TestCase):
         )
         self.assertEqual(sum(int(r["repeated"]) for r in rows), 7)
         matched = Counter()
+        self.assertEqual(
+            [
+                sum(int(r[k]) for r in rows)
+                for k in (
+                    "tail",
+                    "head",
+                    "has_pipe",
+                    "has_view_word",
+                    "prefix_cd",
+                    "has_redirect",
+                    "output_filter",
+                    "simple_tail",
+                )
+            ],
+            [121, 61, 186, 196, 169, 193, 184, 2],
+        )
+        self.assertEqual(
+            Counter((r["signal"], r["output_filter"]) for r in rows),
+            {
+                ("ok", "1"): 75,
+                ("unknown", "1"): 55,
+                ("fail", "1"): 54,
+                ("unknown", "0"): 15,
+            },
+        )
         recovered = Counter()
         for row in traces:
             tests = [
@@ -197,3 +222,25 @@ class PublicTraces(unittest.TestCase):
             )
         zeros = [r for r in rows if int(r["offset_zero"])]
         self.assertEqual((len(zeros), len({r["slot"] for r in zeros})), (15, 9))
+
+    def test_koota_progress(self):
+        rows = pinned(
+            "koota105.csv",
+            "a6eeaa6d22fe8cec104f20702d90e4f2a87e50a4b93c64e0f39e5233fa41af07",
+        )
+        self.assertEqual([int(r["calls"]) for r in rows], [1, *range(20, 681, 20)])
+        self.assertTrue(all(not r["first_commit_observed"] for r in rows))
+        keys = (
+            "input",
+            "output",
+            "project_read",
+            "project_run",
+            "write_ok",
+            "seen_command",
+        )
+        previous = [0] * len(keys)
+        for row in rows:
+            values = [int(row[k]) for k in keys]
+            self.assertTrue(all(a <= b for a, b in zip(previous, values)))
+            previous = values
+        self.assertEqual(previous, [115438567, 202187, 345, 320, 117, 43])

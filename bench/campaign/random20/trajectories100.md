@@ -44,6 +44,21 @@ Dans les **17 trajectoires** où un marqueur d’échec est visible, on voit ens
 
 Le contrôle plus strict recherche, après une édition, une commande au texte identique avec les mêmes arguments explicites de répertoire. Il retrouve ce motif après un échec dans **6 des 17** trajectoires. Ces six ont ensuite un marqueur positif pour cette commande, et réussissent au vérificateur. Sur 199 commandes, seules sept répètent exactement une précédente de la même trajectoire. Les variations de syntaxe, les répertoires implicites et les nouveaux filtres limitent cette analyse. Un changement de commande peut être utile pour préciser une erreur. Il n’équivaut pas à une validation du test initial.
 
+## Koota et le coût du contexte sur une trajectoire longue
+
+Les [35 points de mesure](koota105.csv) proviennent du même essai Koota de la [100](https://github.com/dubrouarthur/Bird-Harness/tree/dc5f01d93907b690c97b99af37446b1877ea8c12). Le segment s’arrête au 680ᵉ appel pour permettre une comparaison des compteurs. Il ne représente ni un nouvel essai ni un verdict. Les jetons sont les cumuls déclarés par le fournisseur, y compris les entrées répétées. Ils ne mesurent ni la quantité d’information nouvelle, ni le volume réellement recalculé en présence d’un cache.
+
+| Appels | Entrée moyenne par appel | Sortie moyenne par appel | Lectures de fichier | Commandes | Écritures réussies | Commandes déjà vues |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 à 200 | 74 462 | 509 | 101 | 87 | 45 | 2 |
+| 201 à 400 | 158 277 | 205 | 94 | 105 | 27 | 10 |
+| 401 à 600 | 227 034 | 217 | 115 | 85 | 31 | 25 |
+| 601 à 680 | 293 551 | 199 | 35 | 43 | 14 | 6 |
+
+Les entrées moyennes par appel ont presque quadruplé. À l’appel 680, la 100 atteint 115 438 567 jetons en entrée et 202 187 en sortie, contre 40 040 668 et 196 497 pour le [premier essai réussi de DeepSeek Harness](calls99.csv) en 194 appels. Bird n’a pas encore observé de commit. Les deux rejets de lots mixtes et le rejet de lecture sont tous antérieurs au 100ᵉ appel. Ils n’expliquent pas directement les centaines de tours suivants. Les commandes déjà vues peuvent être des tests légitimement relancés après correction.
+
+Une expérience pertinente consiste à regrouper les lectures réellement indépendantes, conserver les références des fichiers et les résultats de tests pertinents, et sortir du contexte actif les anciennes sorties qui n’ont pas changé. Pour comparer à charge identique, mesurer les appels jusqu’au premier échec reproductible, le coût d’entrée cumulé jusqu’au premier commit, les retours à un test précédemment échoué et le verdict externe.
+
 ## Contre-exemple sur Koota
 
 Sur les 27 essais publics Qwen du problème `koota-pair-relation-tracking`, 16 réussissent. Leur médiane est de 180 appels au modèle, contre 147 pour les échecs. Sur Go, les 25 réussites ont une médiane de 76 appels. Une limite fixe à la médiane de Go écarterait les **16 réussites** de Koota, dont la plus courte demande 106 appels.
@@ -131,11 +146,23 @@ La 100 termine avec 12 contrôles ouverts dont 10 attachés à des révisions an
 
 Le [test de régression](https://github.com/dubrouarthur/Bird-Harness/blob/641c512cd4d0575dadcb27838c19af9e5dfe1a03/tests/test_late_evidence104.py) injecte des reçus synthétiques structurés, change de révision, enregistre une suite complète, puis revalide chaque contrôle sur la nouvelle révision. La 103 échoue avec 12, 13, 35 et 127 contrôles préalables, alors que le cas à 11 passe. La [104](https://github.com/dubrouarthur/Bird-Harness/commit/641c512cd4d0575dadcb27838c19af9e5dfe1a03) reconnaît le résumé positif après les revalidations. Le stockage de commandes au-delà des douze premières reste interdit, ainsi que leur relance automatique. Une erreur, un changement de fichiers pendant le test, une sortie ambiguë ou une ancienne révision ne peut pas valider le scénario. Les 237 tests ciblés et les 3 373 tests de la suite complète passent. Ce défaut de suivi est reproductible. Les compteurs de la 100 et de la 102 s’arrêtent à douze contrôles distincts et ne démontrent pas qu’elles l’ont rencontré.
 
+### Quand l’agent suit le conseil de Bird et reste bloqué
+
+Les [199 commandes Go publiques](go102.csv) contiennent 186 fois le caractère `|`. Dans 184 cas, le motif correspond à un filtre de sortie tel que `head`, `tail`, `grep`, `sed` ou `awk`. On détecte `cd` dans 169 commandes. Ces motifs peuvent se chevaucher et ne constituent pas une analyse syntaxique du shell.
+
+Chez Bird 102, sur 58 requêtes de commande, 57 contiennent un terme d’inspection et 28 contiennent `go test`. Par inclusion-exclusion, 27 au minimum contiennent les deux. Ce compteur ne permet pas de savoir lesquelles emploient un filtre. Les journaux ne conservent pas les chaînes de commande. Les douze contrôles périmés de la 102 ne peuvent donc pas être imputés à ce mécanisme.
+
+Le [conseil de Bird](https://github.com/dubrouarthur/Bird-Harness/blob/641c512cd4d0575dadcb27838c19af9e5dfe1a03/birds/canvas/work_evidence.py#L1280-L1296) invite à retirer le filtre de sortie pour obtenir le vrai code de retour du test. Nous avons reproduit un cas avec `go test -v ./... 2>&1 | tail -20`, puis `go test -v ./...` dans le même dossier. Le premier contrôle restait en attente après le succès vérifié du second, car les deux commandes avaient des empreintes distinctes.
+
+La [105](https://github.com/dubrouarthur/Bird-Harness/commit/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) rattache l’incertitude créée par le filtre à l’empreinte de la commande directe attendue. Elle attend une nouvelle exécution explicite, sur les fichiers actuels et dans le même dossier. La sortie doit contenir un résumé Go complet et cohérent. Un test ciblé n’atteste pas le succès de toute la suite. Les contrôles sans rapport restent ouverts. Le code n’exécute pas la commande pour l’agent. [Treize scénarios échouaient auparavant](https://github.com/dubrouarthur/Bird-Harness/blob/2d0e917bb76413b5af4e3148a81ab7d17cc9e917/tests/test_go_recheck105.py). Les 330 tests ciblés et les 3 421 tests de la suite complète passent.
+
+La grammaire expérimentale est volontairement étroite. Elle reconnaît le filtre final simple sur seulement deux des 199 commandes publiques, avant même d’exiger la preuve de relance. La mesure de 184 filtres ne représente donc pas 184 réparations. Une expérience plus générale devrait séparer l’exécution du test et la lecture paginée de la sortie pour conserver un statut fiable sans réinterpréter un programme shell.
+
 Le code des autres harnais établit ce qu’ils savent faire. Il ne prouve pas qu’un mécanisme particulier a causé une réussite. Les changements Bird sont expérimentaux. La prochaine comparaison doit conserver les mêmes tâches, les mêmes essais et le même fournisseur, avec des rejouages sur des tâches de contrôle distinctes. Les nouveaux tests réussis, les régressions et les refus expliquent le résultat. Seul le verdict indépendant compte pour le classement.
 
 ## Périmètre et reproduction
 
-La 103 et la 104 ont été vérifiées par les tests du logiciel uniquement. Aucune des deux ne reçoit de rang ni de score DeepSWE à ce stade.
+Les versions 103 à 105 ont été vérifiées par les tests du logiciel uniquement. Aucune d’elles ne reçoit de rang ni de score DeepSWE à ce stade.
 
 Cinq interruptions d’authentification sans verdict ont touché les essais 87 sur Go et Boa, 98 et 99 sur Koota, et un contrôle mini-swe-agent sur Koota. Elles sont exclues des taux. Les appels avant incident ne sont pas inclus dans les coûts des essais notés. Les reçus ne constituent donc pas une facture. Le dernier rang comparable est celui des versions avec un panel commun dans le [tableau des résultats](paired88.md).
 
@@ -143,6 +170,7 @@ Depuis la racine, avec un environnement Python de test de Bird et Git, les analy
 
 ```sh
 d=bench/campaign/random20
+export PYTHONPATH="$PWD/bench:$PWD/bench/campaign"
 python -B "$d/phases100.py"
 python -B "$d/graph102.py"
 python -B -m unittest discover -s "$d" -q
@@ -155,6 +183,7 @@ set -eu
 d=bench/campaign/random20
 out=$(mktemp -d)
 export PYTHONPATH="$PWD/bench:$PWD/bench/campaign"
+python -B "$d/audit99.py" --refresh
 for name in sequence100 models100 go102 offsets104
 do
   python -B "$d/$name.py" > "$out/$name.csv"

@@ -10,6 +10,11 @@ import time
 
 from random20 import sequence100 as seq, phases100 as panel
 
+VIEW = re.compile(r"\b(?:rg|git grep|grep|cat|sed -n|awk|head|tail|ls|find|wc|nl)\b")
+DISPLAY = re.compile(
+    r"(?P<base>go test(?: [a-zA-Z0-9_./:=,+-]+)*)(?: 2>&1)?[ \t]*\|[ \t]*(?:head|tail)"
+    r"(?:[ \t]+-(?:n[ \t]*)?[1-9][0-9]{0,4})?"
+)
 FOCUS = re.compile(r"\bgo\s+test\b[^\n;|]*\s-run(?:\s|=)")
 FAIL = re.compile(
     r"(?:^|\n)[ \t]*(?:--- FAIL:|FAIL(?:[ \t]|\r?\n|$)|# \S+ \[\S+\.test\])"
@@ -66,6 +71,18 @@ def observations(steps):
         yield dict(
             turn=n,
             focused=focus,
+            prefix_cd=int(bool(re.search(r"\bcd\s", key[0]))),
+            has_redirect=int("2>&1" in key[0]),
+            tail=int(bool(re.search(r"\|\s*tail\b", key[0]))),
+            head=int(bool(re.search(r"\|\s*head\b", key[0]))),
+            has_view_word=int(bool(VIEW.search(key[0]))),
+            has_pipe=int("|" in key[0]),
+            simple_tail=int(
+                len(key[0].strip()) <= 512 and bool(DISPLAY.fullmatch(key[0].strip()))
+            ),
+            output_filter=int(
+                bool(re.search(r"\|[ \t]*(?:head|tail|grep|sed|awk)\b", key[0]))
+            ),
             linked=linked,
             signal=signal,
             next_edit=edit,
