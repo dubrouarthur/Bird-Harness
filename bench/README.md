@@ -19,11 +19,7 @@ Each version faces 25 public harnesses on the same trials. = indicates a tie. 11
 
 [Results, ties and costs](campaign/random20/paired88.md) · [Code audit](campaign/random20/competitors88.md)
 
-<details><summary>Paired chart</summary>
-
-![Paired scores](campaign/random20/paired88.svg)
-
-</details>
+![Paired scores and DeepSWE history](campaign/random20/paired88.svg)
 
 ### Exploratory runs
 

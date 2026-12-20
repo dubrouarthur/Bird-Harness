@@ -35,11 +35,7 @@ Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un e
 
 [Résultats, ex æquo et coûts](../bench/campaign/random20/paired88.md) · [Audit du code](../bench/campaign/random20/competitors88.md)
 
-<details><summary>Graphique des essais appariés</summary>
-
-![Scores par banc](../bench/campaign/random20/paired88.svg)
-
-</details>
+![Scores par banc et évolution sur DeepSWE](../bench/campaign/random20/paired88.svg)
 
 ### Essais exploratoires
 

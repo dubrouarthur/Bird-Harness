@@ -2,7 +2,7 @@
 
 ![Observed scores on matched tasks](paired88.svg)
 
-Snapshot 20 December 2026 at 16:10 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
+Snapshot 20 December 2026 at 16:21 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
 
 ## Coverage and resolution
 

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="402" viewBox="0 0 800 402" role="img">
-<title>Bird 86 and 87 compared with the best public score on paired slots</title>
-<rect width="800" height="402" fill="#F6F8FC" rx="14"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="902" viewBox="0 0 800 902" role="img">
+<title>Bird vs public controls, with a separate three-task DeepSWE comparison</title>
+<rect width="800" height="902" fill="#F6F8FC" rx="14"/>
 <g fill="#13243a" font-family="system-ui,sans-serif" font-size="15">
 <text x="24" y="34" font-size="21" font-weight="700">Qwen4-35B-A3B · Paired trials / Essais appariés</text>
 <text x="24" y="60">Local · 18/195 tasks · 24/585 trials · No official rank / Hors classement</text>
@@ -44,4 +44,68 @@
 <rect x="302" y="331" width="274.444" height="13" fill="#67738B"/>
 <text x="772" y="343" text-anchor="end">70.4%</text>
 <text x="24" y="384" fill="#44546b">Equal task weights within suites · Poids égal par tâche dans chaque banc</text>
+<path d="M24 404 H776" stroke="#CAD3E0"/>
+<text x="24" y="440" font-size="21" font-weight="700">DeepSWE · Koota, Clack, sqlite-utils</text>
+<text x="24" y="466">First attempt only / Premier essai · Different providers / Fournisseurs différents</text>
+<text x="24" y="494" font-weight="700">Best public / Meilleur public · 3/3</text>
+<text x="24" y="578" font-weight="700">Solved</text>
+<text x="24" y="600">Tâches résolues</text>
+<path d="M200 538H765 M200 588H765 M200 638H765" stroke="#D3DAE6" fill="none"/>
+<path d="M223,638 L310,638 L396,638 L483,638 L570,638 L656,638 L743,638" stroke="#144E94" stroke-width="3" fill="none"/>
+<rect x="189" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="223" cy="638" r="5" fill="#144E94"/>
+<text x="223" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="276" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="310" cy="638" r="5" fill="#144E94"/>
+<text x="310" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="362" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="396" cy="638" r="5" fill="#144E94"/>
+<text x="396" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="449" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="483" cy="638" r="5" fill="#144E94"/>
+<text x="483" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="536" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="570" cy="638" r="5" fill="#144E94"/>
+<text x="570" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="622" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="656" cy="638" r="5" fill="#144E94"/>
+<text x="656" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="709" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="743" cy="638" r="5" fill="#144E94"/>
+<text x="743" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<text x="24" y="725" font-weight="700">New tests</text>
+<text x="24" y="747">Nouveaux tests</text>
+<path d="M200 685H765 M200 735H765 M200 785H765" stroke="#D3DAE6" fill="none"/>
+<path d="M223,756 L310,785 L396,785 L483,785 L570,785 L656,744 L743,695" stroke="#006755" stroke-width="3" fill="none"/>
+<rect x="189" y="730" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="223" cy="756" r="5" fill="#006755"/>
+<text x="223" y="745" text-anchor="middle" fill="#006755" font-weight="700">53/180</text>
+<rect x="276" y="759" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="310" cy="785" r="5" fill="#006755"/>
+<text x="310" y="774" text-anchor="middle" fill="#006755" font-weight="700">0/180</text>
+<rect x="362" y="759" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="396" cy="785" r="5" fill="#006755"/>
+<text x="396" y="774" text-anchor="middle" fill="#006755" font-weight="700">0/180</text>
+<rect x="449" y="759" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="483" cy="785" r="5" fill="#006755"/>
+<text x="483" y="774" text-anchor="middle" fill="#006755" font-weight="700">0/180</text>
+<rect x="536" y="759" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="570" cy="785" r="5" fill="#006755"/>
+<text x="570" y="774" text-anchor="middle" fill="#006755" font-weight="700">0/180</text>
+<rect x="622" y="718" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="656" cy="744" r="5" fill="#006755"/>
+<text x="656" y="733" text-anchor="middle" fill="#006755" font-weight="700">73/180</text>
+<rect x="709" y="669" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="743" cy="695" r="5" fill="#006755"/>
+<text x="743" y="684" text-anchor="middle" fill="#006755" font-weight="700">162/180</text>
+<text x="223" y="815" font-weight="700" text-anchor="middle">v86</text>
+<text x="310" y="815" font-weight="700" text-anchor="middle">v87</text>
+<text x="396" y="815" font-weight="700" text-anchor="middle">v92</text>
+<text x="483" y="815" font-weight="700" text-anchor="middle">v93</text>
+<text x="570" y="815" font-weight="700" text-anchor="middle">v94</text>
+<text x="656" y="815" font-weight="700" text-anchor="middle">v95</text>
+<text x="743" y="815" font-weight="700" text-anchor="middle">v96</text>
+<text x="24" y="815" font-weight="700">Bird</text>
+<text x="24" y="857" fill="#44546b">Only solved tasks count toward the score. Partial tests help diagnose each change.</text>
+<text x="24" y="881" fill="#44546b">Seules les tâches résolues comptent. Les tests partiels aident à diagnostiquer les écarts.</text>
 </g></svg>

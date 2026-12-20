@@ -57,3 +57,18 @@ class Paired(unittest.TestCase):
             p.group([pilot, pilot], versions=p.PILOTS, matched=False)
         self.assertEqual(set(p.panel(p.read())["macro"]["bird"]), {86, 87})
         self.assertIn("receipts89.json", p.details())
+
+    def test_matched_pilot_plot_is_derived_from_complete_verdicts(self):
+        points = ElementTree.fromstring(p.chart()).findall(".//{*}text")
+        arms = {**p.group(p.read())[0], **p.experiments()}
+        common = {v: [d[i] for i in (4, 9, 10)] for v, d in sorted(arms.items()) if {4,9,10} <= d.keys()}
+        self.assertEqual([x.text for x in points if x.text.startswith("v")], [f"v{v}" for v in common])
+        for key, total in [("reward", 3), ("f2p_passed", 180)]:
+            labels = [x.text for x in points if x.text.endswith(f"/{total}") and x.text[0].isdigit()]
+            self.assertEqual(labels, [f"{sum(r[key] for r in runs)}/{total}" for runs in common.values()])
+
+    def test_partial_pilot_never_adds_a_zero(self):
+        from unittest.mock import patch
+        with patch.object(p, "experiments", return_value={99: {4: {}, 10: {}}}):
+            self.assertNotIn(">v99<", p.chart())
+            self.assertNotIn("| Bird 99 |", "\n".join(p.matched_diagnostics(True)))

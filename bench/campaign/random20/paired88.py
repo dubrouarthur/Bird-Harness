@@ -106,6 +106,7 @@ PILOTS = {
     95: "c5143475c6f02167c2ca53de2b032a7dbc8fa75a",
     96: "345f6785dd04d23f915d7413bd1d1b3430c13e19",
     97: "147aa007902fccfc2aa5ff9435998efcba2fff39",
+    98: "08032bbd9790cb35d2ec58642a29fea3054fe1ed",
 }
 
 
@@ -218,8 +219,7 @@ def brief(en, link):
                     f"{a['calls']} → {b['calls']} appels. Fournisseur différent. Poids égal par tâche dans chaque banc."), "",
              f"[{tr('Results, ties and costs', 'Résultats, ex æquo et coûts')}]({path}/paired88.md) · "
              f"[{tr('Code audit', 'Audit du code')}]({path}/competitors88.md)", "",
-             f"<details><summary>{tr('Paired chart', 'Graphique des essais appariés')}</summary>", "",
-             f"![{tr('Paired scores', 'Scores par banc')}]({path}/paired88.svg)", "", "</details>", ""]
+             f"![{tr('Paired scores and DeepSWE history', 'Scores par banc et évolution sur DeepSWE')}]({path}/paired88.svg)", ""]
     return rows + pilot_table(en)
 
 
@@ -229,7 +229,7 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 16:10 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 16:21 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
              "## Coverage and resolution", "",
@@ -297,11 +297,48 @@ def details():
     return "\n".join(lines)
 
 
+def pilot_chart():
+    """Only join complete attempts across versions, with raw denominators."""
+    slots = (4, 9, 10)
+    arms = {**group(read())[0], **experiments()}
+    data = [(v, [arm[s] for s in slots]) for v, arm in sorted(arms.items()) if all(s in arm for s in slots)]
+    require(len(data) >= 2, "need two versions with all three tasks")
+    span = max(520, (len(data)-1) * 74)
+    require(all(tuple(t["f2p_total"] for t in runs) == (38, 82, 60) for _, runs in data), "new test suites changed")
+    best = max(sum(control[s] for s in slots) for control in REFERENCE.values())
+    doc = ['<path d="M24 404 H776" stroke="#CAD3E0"/>',
+           '<text x="24" y="440" font-size="21" font-weight="700">DeepSWE · Koota, Clack, sqlite-utils</text>',
+           '<text x="24" y="466">First attempt only / Premier essai · Different providers / Fournisseurs différents</text>',
+           f'<text x="24" y="494" font-weight="700">Best public / Meilleur public · {best}/3</text>']
+    xs = [round(223+i*span/(len(data)-1)) for i in range(len(data))]
+    def plot(title, denominator, key, color, y):
+        vals = [sum(t[key] for t in runs) for _, runs in data]
+        ys = [round(y+100-100*v/denominator) for v in vals]
+        pts = "M" + " L".join(f"{x},{at}" for x, at in zip(xs, ys))
+        doc.extend([f'<text x="24" y="{y+40}" font-weight="700">{title[0]}</text>',
+                    f'<text x="24" y="{y+62}">{title[1]}</text>',
+                    f'<path d="M200 {y}H{span+245} M200 {y+50}H{span+245} M200 {y+100}H{span+245}" stroke="#D3DAE6" fill="none"/>',
+                    f'<path d="{pts}" stroke="{color}" stroke-width="3" fill="none"/>'])
+        for x,at,v in zip(xs,ys,vals):
+            doc.extend([f'<rect x="{x-34}" y="{at-26}" width="68" height="19" fill="#F6F8FC"/>',
+                        f'<circle cx="{x}" cy="{at}" r="5" fill="{color}"/>',
+                        f'<text x="{x}" y="{at-11}" text-anchor="middle" fill="{color}" font-weight="700">{v}/{denominator}</text>'])
+    plot(("Solved", "Tâches résolues"), 3, "reward", "#144E94", 538)
+    plot(("New tests", "Nouveaux tests"), 180, "f2p_passed", "#006755", 685)
+    for x,(version,_) in zip(xs,data):
+        doc.append(f'<text x="{x}" y="815" font-weight="700" text-anchor="middle">v{version}</text>')
+    doc.extend(['<text x="24" y="815" font-weight="700">Bird</text>',
+                '<text x="24" y="857" fill="#44546b">Only solved tasks count toward the score. Partial tests help diagnose each change.</text>',
+                '<text x="24" y="881" fill="#44546b">Seules les tâches résolues comptent. Les tests partiels aident à diagnostiquer les écarts.</text>'])
+    return span + 280, doc
+
+
 def chart():
     p = panel(read())
-    doc = ['<svg xmlns="http://www.w3.org/2000/svg" width="800" height="402" viewBox="0 0 800 402" role="img">',
-           '<title>Bird 86 and 87 compared with the best public score on paired slots</title>',
-           '<rect width="800" height="402" fill="#F6F8FC" rx="14"/>',
+    width, pilots = pilot_chart()
+    doc = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="902" viewBox="0 0 {width} 902" role="img">',
+           '<title>Bird vs public controls, with a separate three-task DeepSWE comparison</title>',
+           f'<rect width="{width}" height="902" fill="#F6F8FC" rx="14"/>',
            '<g fill="#13243a" font-family="system-ui,sans-serif" font-size="15">',
            '<text x="24" y="34" font-size="21" font-weight="700">Qwen4-35B-A3B · Paired trials / Essais appariés</text>',
            f'<text x="24" y="60">Local · {p["macro"]["n"]}/195 tasks · {p["macro"]["trials"]}/585 trials · No official rank / Hors classement</text>']
@@ -314,5 +351,5 @@ def chart():
             doc += [f'<text x="205" y="{v}">{label}</text>',f'<rect x="302" y="{v-12}" width="390" height="13" fill="#DEE4EE"/>',
                     f'<rect x="302" y="{v-12}" width="{390*float(val):.3f}" height="13" fill="{color}"/>',
                     f'<text x="772" y="{v}" text-anchor="end">{pct(val)}</text>']
-    doc += ['<text x="24" y="384" fill="#44546b">Equal task weights within suites · Poids égal par tâche dans chaque banc</text>', '</g></svg>']
+    doc += ['<text x="24" y="384" fill="#44546b">Equal task weights within suites · Poids égal par tâche dans chaque banc</text>', *pilots, '</g></svg>']
     return "\n".join(doc)+"\n"
