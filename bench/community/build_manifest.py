@@ -16,7 +16,7 @@ import tomllib
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
-REV = "b440a1d965b6a02f991521321de96a6c56d5c76d"
+REV = "c331c58f2a3852711c2bd3d901e3d295bda7014f"
 ROOT = Path(__file__).resolve().parents[2]
 CLI_PATH = "birds/standalone.py"
 
@@ -45,14 +45,14 @@ DEFAULT_HOMEPAGE = "https://github.com/dubrouarthur/Bird-Harness"
 # Only these upstream files are needed to check the schema and render every public route.
 VALIDATOR_SHA256 = {
     "hlb/__init__.py": "154220e61e92dfb6043d1f2f31c4c189c89b6a71232f3dc7da892b96f86eeb2d",
-    "hlb/config.py": "34f48de2f635e3970ebce9cfc09b39c5dd2704874748002c139630aa4ca8df6c",
+    "hlb/config.py": "f5e185910bcbf99fb55b3620a5a439d1aed5f78748f2f0fa3560f079fb4da8b4",
     "hlb/community.py": "63846f138d009ba4b3b1abd70855de889db2764ebd6a278189b191078b39abdf",
     "hlb/conformity.py": "30adc2a372076163b47d7e3c31179b4789082cc69aed23a4cf875fa2075cb0ed",
-    "hlb/wiring.py": "729db41ca947ae1c91c2c8455fb0bb218cda9fe1d451b20d118fda51c85d624f",
-    "hlb/data/harnesses.json": "0d9b376a177fc94ca289bac048b1a85a0e2ad7c87631d11feab3413bc4ce2f5f",
-    "hlb/data/models.json": "8ccc5c80da35676547959e68e06e5dafdd3912a922926f2c7a0212c0d06e291c",
-    "hlb/data/staged_releases.json": "5287cd6eb7b62786ae5a59c633b7bea1646bdc716a161bfa1a7d9a1814c61c92",
-    "pyproject.toml": "32c51ac61c2e092dfcb02536a257bd7d8e76e3fa7d6c6894fe4ad38a50537e78",
+    "hlb/wiring.py": "359472005c430146acd193056610b23d1683c3b8dd5631b63c14714f1ec28aea",
+    "hlb/data/harnesses.json": "833463aa6177db69705692ec477e1030af55ee3124cec3a6726357b46a0584f2",
+    "hlb/data/models.json": "adeb819bd1d4661b6062b720731d4adc55ab52c4d9cdaa9531af286096a5c9b4",
+    "hlb/data/staged_releases.json": "8e30373128b57a7605eb77b1934945a1c94ac69d24e083b72ee326e06416a198",
+    "pyproject.toml": "3eee9d2c93266fbabc825cad0a0b80d0e86f1c2d3e82a08c1dcff317c67faeae",
 }
 
 

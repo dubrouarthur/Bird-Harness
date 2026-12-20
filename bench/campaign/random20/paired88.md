@@ -2,7 +2,7 @@
 
 ![Observed scores on matched tasks](paired88.svg)
 
-Snapshot 20 December 2026 at 17:43 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
+Snapshot 20 December 2026 at 18:35 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
 
 ## Qwen4-35B-A3B · First attempt on all 20 sampled tasks
 
@@ -80,22 +80,24 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 
 | Version | Suite | Tasks | Passes | Calls | Bird 86 | Calls 86 | Local rank | Best public |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | Terminal-Bench 2.1 | 3/87 | 3/3 · 100.0% | 138 | 3/3 | 67 | =1/26 | 100.0% |
-| [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | DeepSWE 1.1 | 2/108 | 0/3 · 0.0% | 1143 | 0/3 | 912 | =21/26 | 100.0% |
-| [Bird 90](https://github.com/dubrouarthur/Bird-Harness/tree/107d6fb2d50fde265ebb4198a84a4756efce925e) | DeepSWE 1.1 | 2/108 | 0/2 · 0.0% | 390 | 0/2 | 267 | =19/26 | 100.0% |
-| [Bird 91](https://github.com/dubrouarthur/Bird-Harness/tree/9f88e563bf97ce106d905b967e40f7829f5e9fda) | DeepSWE 1.1 | 2/108 | 0/2 · 0.0% | 501 | 0/2 | 403 | =21/26 | 100.0% |
-| [Bird 92](https://github.com/dubrouarthur/Bird-Harness/tree/513b101a908ee91b6f16e16b575c9c25aa9c62d2) | DeepSWE 1.1 | 5/108 | 0/5 · 0.0% | 1482 | 0/5 | 631 | =25/26 | 80.0% |
-| [Bird 93](https://github.com/dubrouarthur/Bird-Harness/tree/67f5b41060133125ff333125caddb27a69e1d810) | DeepSWE 1.1 | 5/108 | 0/5 · 0.0% | 847 | 0/5 | 631 | =25/26 | 80.0% |
-| [Bird 94](https://github.com/dubrouarthur/Bird-Harness/tree/0baece829f60b6ece3b83e2a845a6da0b51f1f30) | Terminal-Bench 2.1 | 3/87 | 2/3 · 66.7% | 87 | 3/3 | 67 | =3/26 | 100.0% |
-| [Bird 94](https://github.com/dubrouarthur/Bird-Harness/tree/0baece829f60b6ece3b83e2a845a6da0b51f1f30) | DeepSWE 1.1 | 5/108 | 0/5 · 0.0% | 1062 | 0/5 | 631 | =25/26 | 80.0% |
-| [Bird 95](https://github.com/dubrouarthur/Bird-Harness/tree/c5143475c6f02167c2ca53de2b032a7dbc8fa75a) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 565 | 0/3 | 444 | =22/26 | 100.0% |
-| [Bird 96](https://github.com/dubrouarthur/Bird-Harness/tree/345f6785dd04d23f915d7413bd1d1b3430c13e19) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 1084 | 0/3 | 444 | =22/26 | 100.0% |
-| [Bird 97](https://github.com/dubrouarthur/Bird-Harness/tree/147aa007902fccfc2aa5ff9435998efcba2fff39) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 1123 | 0/3 | 444 | =22/26 | 100.0% |
-| [Bird 98](https://github.com/dubrouarthur/Bird-Harness/tree/08032bbd9790cb35d2ec58642a29fea3054fe1ed) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 452 | 0/1 | 41 | =6/26 | 100.0% |
-| [Bird 99](https://github.com/dubrouarthur/Bird-Harness/tree/f4bca7d539e5dad64399cdb52cad5e0309eeab67) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 214 | 0/1 | 958 | =22/26 | 100.0% |
-| [Bird 100](https://github.com/dubrouarthur/Bird-Harness/tree/dc5f01d93907b690c97b99af37446b1877ea8c12) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 201 | 0/1 | 958 | =22/26 | 100.0% |
-| [Bird 101](https://github.com/dubrouarthur/Bird-Harness/tree/67c2b5a625f0d6a1d841a01b0ee56ecfd9eb9d9f) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 39 | 0/1 | 958 | =22/26 | 100.0% |
-| [Bird 102](https://github.com/dubrouarthur/Bird-Harness/tree/bfc9a958e6172aeb90321c9d9ff4611dc4b8992f) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 108 | 0/1 | 958 | =22/26 | 100.0% |
+| [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | Terminal-Bench 2.1 | 3/87 · 3.4% | 3/3 · 100.0% | 138 | 3/3 | 67 | =1/26 | 100.0% |
+| [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | DeepSWE 1.1 | 2/108 · 1.9% | 0/3 · 0.0% | 1143 | 0/3 | 912 | =21/26 | 100.0% |
+| [Bird 90](https://github.com/dubrouarthur/Bird-Harness/tree/107d6fb2d50fde265ebb4198a84a4756efce925e) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 390 | 0/2 | 267 | =19/26 | 100.0% |
+| [Bird 91](https://github.com/dubrouarthur/Bird-Harness/tree/9f88e563bf97ce106d905b967e40f7829f5e9fda) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 501 | 0/2 | 403 | =21/26 | 100.0% |
+| [Bird 92](https://github.com/dubrouarthur/Bird-Harness/tree/513b101a908ee91b6f16e16b575c9c25aa9c62d2) | DeepSWE 1.1 | 5/108 · 4.6% | 0/5 · 0.0% | 1482 | 0/5 | 631 | =25/26 | 80.0% |
+| [Bird 93](https://github.com/dubrouarthur/Bird-Harness/tree/67f5b41060133125ff333125caddb27a69e1d810) | DeepSWE 1.1 | 5/108 · 4.6% | 0/5 · 0.0% | 847 | 0/5 | 631 | =25/26 | 80.0% |
+| [Bird 94](https://github.com/dubrouarthur/Bird-Harness/tree/0baece829f60b6ece3b83e2a845a6da0b51f1f30) | Terminal-Bench 2.1 | 3/87 · 3.4% | 2/3 · 66.7% | 87 | 3/3 | 67 | =3/26 | 100.0% |
+| [Bird 94](https://github.com/dubrouarthur/Bird-Harness/tree/0baece829f60b6ece3b83e2a845a6da0b51f1f30) | DeepSWE 1.1 | 5/108 · 4.6% | 0/5 · 0.0% | 1062 | 0/5 | 631 | =25/26 | 80.0% |
+| [Bird 95](https://github.com/dubrouarthur/Bird-Harness/tree/c5143475c6f02167c2ca53de2b032a7dbc8fa75a) | DeepSWE 1.1 | 3/108 · 2.8% | 0/3 · 0.0% | 565 | 0/3 | 444 | =22/26 | 100.0% |
+| [Bird 96](https://github.com/dubrouarthur/Bird-Harness/tree/345f6785dd04d23f915d7413bd1d1b3430c13e19) | DeepSWE 1.1 | 3/108 · 2.8% | 0/3 · 0.0% | 1084 | 0/3 | 444 | =22/26 | 100.0% |
+| [Bird 97](https://github.com/dubrouarthur/Bird-Harness/tree/147aa007902fccfc2aa5ff9435998efcba2fff39) | DeepSWE 1.1 | 3/108 · 2.8% | 0/3 · 0.0% | 1123 | 0/3 | 444 | =22/26 | 100.0% |
+| [Bird 98](https://github.com/dubrouarthur/Bird-Harness/tree/08032bbd9790cb35d2ec58642a29fea3054fe1ed) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 452 | 0/1 | 41 | =6/26 | 100.0% |
+| [Bird 99](https://github.com/dubrouarthur/Bird-Harness/tree/f4bca7d539e5dad64399cdb52cad5e0309eeab67) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 214 | 0/1 | 958 | =22/26 | 100.0% |
+| [Bird 100](https://github.com/dubrouarthur/Bird-Harness/tree/dc5f01d93907b690c97b99af37446b1877ea8c12) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 1027 | 0/2 | 1090 | =24/26 | 100.0% |
+| [Bird 101](https://github.com/dubrouarthur/Bird-Harness/tree/67c2b5a625f0d6a1d841a01b0ee56ecfd9eb9d9f) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 39 | 0/1 | 958 | =22/26 | 100.0% |
+| [Bird 102](https://github.com/dubrouarthur/Bird-Harness/tree/bfc9a958e6172aeb90321c9d9ff4611dc4b8992f) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 108 | 0/1 | 958 | =22/26 | 100.0% |
+| [Bird 105](https://github.com/dubrouarthur/Bird-Harness/tree/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 357 | 0/2 | 1080 | =24/26 | 100.0% |
+| [Bird 106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 415 | 0/2 | 1080 | =24/26 | 100.0% |
 
 | Version | Slot | Task | Verdict | Calls | Model USD | Patch bytes | New tests |
 |---|---:|---|---|---:|---:|---:|---:|
@@ -138,9 +140,14 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | 97 | 10 | sqlite-utils-safe-import-checkpoints | fail | 327 | 0.110476 | 60481 | 24/60 |
 | 98 | 9 | clack-async-autocomplete-options | fail | 452 | 0.323412 | 52706 | 73/82 |
 | 99 | 19 | task-task-graph-export | fail | 214 | 0.076006 | 0 | 0/20 |
+| 100 | 4 | koota-pair-relation-tracking | fail | 826 | 0.694235 | 70640 | 27/38 |
 | 100 | 19 | task-task-graph-export | fail | 201 | 0.067712 | 28015 | 19/20 |
 | 101 | 19 | task-task-graph-export | fail | 39 | 0.011235 | 0 | 0/20 |
 | 102 | 19 | task-task-graph-export | fail | 108 | 0.030258 | 26749 | 17/20 |
+| 105 | 19 | task-task-graph-export | fail | 299 | 0.112487 | 34021 | 19/20 |
+| 105 | 17 | python-statemachine-state-data-scoping | fail | 58 | 0.015400 | 0 | 0/72 |
+| 106 | 17 | python-statemachine-state-data-scoping | fail | 216 | 0.083855 | 28428 | 47/72 |
+| 106 | 19 | task-task-graph-export | fail | 199 | 0.067766 | 32040 | 19/20 |
 
 [Experimental receipts](receipts89.json). Dashes indicate no complete baseline or a non-applicable metric. Running jobs and trials without a grading receipt are excluded from all scores. Equal percentages on a handful of trials do not establish parity. No pilot enters the paired score above.
 

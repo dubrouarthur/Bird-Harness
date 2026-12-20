@@ -111,6 +111,8 @@ PILOTS = {
     100: "dc5f01d93907b690c97b99af37446b1877ea8c12",
     101: "67c2b5a625f0d6a1d841a01b0ee56ecfd9eb9d9f",
     102: "bfc9a958e6172aeb90321c9d9ff4611dc4b8992f",
+    105: "2d0e917bb76413b5af4e3148a81ab7d17cc9e917",
+    106: "2674608bf2c817c08e30b7239d24f2ddfff3fa8e",
 }
 
 
@@ -179,7 +181,7 @@ def pilot_table(en, full=False):
             wins = sum(r["reward"] for r in runs)
             ref = f'{sum(r["reward"] for r in common)}/{len(common)}' if complete else "—"
             ref_calls = str(sum(r["calls"] for r in common)) if complete else "—"
-            lines.append(f'| [Bird {v}]({url}) | {label} | {n}/{total} | {wins}/{len(runs)} · {pct(value)} '
+            lines.append(f'| [Bird {v}]({url}) | {label} | {n}/{total} · {pct(n / total)} | {wins}/{len(runs)} · {pct(value)} '
                          f'| {sum(r["calls"] for r in runs)} | {ref} | {ref_calls} | {tie}{rank}/26 | {pct(max(controls))} |')
             for r in runs:
                 verdict = "pass" if r["reward"] else "fail"
@@ -283,7 +285,7 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 17:43 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 18:35 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
              *first_panel(True), "## Paired coverage and resolution · common attempts only", "",

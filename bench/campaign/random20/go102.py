@@ -94,7 +94,7 @@ def observations(steps):
         )
 
 
-def extract(item):
+def extract(item, inspect_steps=None):
     r, expected = item
     for attempt in range(3):
         try:
@@ -106,7 +106,10 @@ def extract(item):
             time.sleep(2**attempt)
     if hashlib.sha256(blob).hexdigest() != expected["sha256"]:
         raise ValueError("trajectory changed")
-    result = list(observations(json.loads(blob)["steps"]))
+    steps = json.loads(blob)["steps"]
+    if inspect_steps is not None:
+        inspect_steps(steps)
+    result = list(observations(steps))
     if len(result) != int(expected["go_test"]):
         raise ValueError("test count changed")
     return expected, result

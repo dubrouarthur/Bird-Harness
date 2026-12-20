@@ -21,11 +21,25 @@ The optional release URL overrides the default GitHub release URL. For a public 
 
 ## Validate and review
 
-Set `HLB_CHECKOUT` to a trusted local checkout of the [upstream Space at b440a1d9](https://huggingface.co/spaces/harness-hub/harness-leaderboard/tree/b440a1d965b6a02f991521321de96a6c56d5c76d). The validator checks hashes of the relevant upstream files, invokes the official schema and cross-model conformity checks, and renders plans for every released model and effort. The upstream registry also contains deprecated and additional configurations. Each rendered plan is a dry run. Verify actual installation, a noninteractive task and ATIF output in a fresh disposable sandbox before requesting external evaluation.
+Set `HLB_CHECKOUT` to a trusted local checkout of the [upstream Space at c331c58f](https://huggingface.co/spaces/harness-hub/harness-leaderboard/tree/c331c58f2a3852711c2bd3d901e3d295bda7014f). The validator checks hashes of the relevant upstream files, invokes the official schema and cross-model conformity checks, and renders plans for every released model and effort. The upstream registry also contains deprecated and additional configurations. Each rendered plan is a dry run. Verify actual installation, a noninteractive task and ATIF output in a fresh disposable sandbox before requesting external evaluation.
 
-Once the maintainers open submissions, propose only `bench/community/bird/manifest.json` and `bench/community/bird/logo.svg` under `community/bird/` through their announced channel. Do not send the generator, tests, credentials, task logs or local checkout. The worker passes its own sandbox key through `BIRD_API_KEY` and supplies the metered route, model, effort, context window and output limit. The `--isolated` switch signals that the caller already provided a disposable environment. It does not create an OS security boundary.
+For a reviewed contribution, propose only `bench/community/bird/manifest.json` and `bench/community/bird/logo.svg` under `community/bird/` through their announced channel. Do not send the generator, tests, credentials, task logs or local checkout. The worker passes its own sandbox key through `BIRD_API_KEY` and supplies the metered route, model, effort, context window and output limit. The `--isolated` switch signals that the caller already provided a disposable environment. It does not create an OS security boundary.
 
 The board maintainers review the release. If accepted, a [community evaluation](https://harness-hub-harness-leaderboard.hf.space/community) is a separate, billable action. Check the current process and obtain approval before scheduling it.
+
+### What the community run measures
+
+The [frozen light evaluation](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/c331c58f2a3852711c2bd3d901e3d295bda7014f/hlb/data/community_light.json) dated 2026-12-18b runs one attempt on 87 Terminal-Bench 2.1 tasks and 50 DeepSWE tasks for each of three setups.
+
+| Setup | Effort | Attempts |
+|---|---|---:|
+| GLM-5.3-Flash | Low | 137 |
+| DeepSeek-V4.1-Flash | Low | 137 |
+| Inkling 2 Mini via DeepInfra | Max | 137 |
+
+The 411 attempts have a combined router estimate of about USD 35. Check the current plan and caps before launching. The initial evaluation excludes Qwen4. The [promotion code](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/c331c58f2a3852711c2bd3d901e3d295bda7014f/hlb/community_eval.py) requires a complete run in the first statistical group to advance. A local diagnostic, a valid recipe and a light evaluation are all distinct from a full leaderboard result. The full Qwen4 panel uses 87 + 108 tasks and three attempts per task.
+
+A local source archive of Bird 0.1.7 passed the pinned schema and conformity checks and rendered 10 route plans. The validator does not download the release asset or demonstrate a live trial. Bird has no official result in this report.
 
 ## Which limits apply
 

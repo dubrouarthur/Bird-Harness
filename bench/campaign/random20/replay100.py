@@ -1,4 +1,4 @@
-"""Read-only cross-protocol replay. Run with an exact clean 99 or 100 checkout.
+"""Read-only cross-protocol replay. Run with an exact clean 99, 100 or 107 checkout.
 
 PYTHONPATH=/path/to/revision:bench:bench/campaign python -B bench/campaign/random20/replay100.py
 No tool is executed. Do not copy model messages, commands, replacement text or paths into output.
@@ -17,6 +17,7 @@ from random20 import sequence100 as seq, phases100 as panel
 from birds import standalone as cli
 
 REVISIONS = {
+    "81c4a029d3c9694d92ef9defbf726e01bbb5bcc7": 107,
     "f4bca7d539e5dad64399cdb52cad5e0309eeab67": 99,
     "dc5f01d93907b690c97b99af37446b1877ea8c12": 100,
 }
@@ -42,11 +43,14 @@ def convert(tool):
     return {"path": path, "edits": [{"old": a[old], "new": a[new]}]}
 
 
-def project(pair, relative):
+def project(pair, relative, *, attested=False):
     args = [convert(t) for t in pair]
     if not all(args):
         return "format"
-    if relative:
+    # For 107 the worker, not a harness-specific preprocessor, binds the root.
+    # No command, tool or workspace from a public trace is executed.
+    opts = {"worker_root_digest": hashlib.sha256(b"/app").hexdigest()} if attested else {}
+    if relative and not attested:
         for a in args:
             if a["path"].startswith("/app/"):
                 a["path"] = a["path"][5:]
@@ -62,7 +66,7 @@ def project(pair, relative):
         "choices": [{"finish_reason": "tool_calls", "message": {"tool_calls": calls}}]
     }
     meta = cli.decode_response(
-        reply, native=True, repo_tools=True, commit_tool=True, diagnostics=True
+        reply, native=True, repo_tools=True, commit_tool=True, diagnostics=True, **opts
     )[2]
     dispatched = meta.get("validated_calls")
     if not dispatched:
@@ -71,13 +75,15 @@ def project(pair, relative):
     if len(dispatched.calls) != 1 or dispatched.calls[0]["name"] != "project_edit":
         raise ValueError("unexpected dispatch shape")
     expected = {"path": args[0]["path"], "edits": args[0]["edits"] + args[1]["edits"]}
+    if attested and expected["path"].startswith("/app/"):
+        expected["path"] = expected["path"][5:]
     if dispatched.calls[0]["arguments"] != expected:
         raise ValueError("proposal not preserved")
     return "admitted"
 
 
 def extract(item):
-    ref, expected = item
+    ref, expected, attested = item
     for attempt in range(3):
         try:
             blob = seq.ap.fetch(ref)
@@ -94,7 +100,7 @@ def extract(item):
         if not seq.pair_counts([pair])["explicit_pairs"]:
             continue
         same = seq.pair_counts([pair])["same_file"]
-        result.append((same, project(pair, False), project(pair, True)))
+        result.append((same, project(pair, False), project(pair, True, attested=attested)))
     if len(result) != int(expected["explicit_pairs"]):
         raise ValueError("pair count changed")
     return expected, result
@@ -115,7 +121,7 @@ def main():
         (r["harness"], int(r["slot"]), int(r["attempt"])): r for r in panel.read()
     }
     inputs = [
-        (r, by_key[r["harness"], seq.TASKS[r["task"]], int(r["attempt"])])
+        (r, by_key[r["harness"], seq.TASKS[r["task"]], int(r["attempt"])], REVISIONS[revision] == 107)
         for r, _ in seq.sources()
     ]
     writer = csv.writer(sys.stdout, lineterminator="\n")

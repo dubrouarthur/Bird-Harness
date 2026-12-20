@@ -6,6 +6,71 @@
 
 Pour le contexte, voir le [tirage et les 8 100 verdicts publics](deepswe99.md). Sur 11 tâches DeepSWE sur 108 (10,19 %), Bird 86 obtient 0/11 au premier essai, OpenHands SDK 10/11 et DeepSeek Harness 9/11. L’échantillon ne paraît pas exceptionnellement difficile pour les 25 contrôles. Les essais suivants servent au développement. Ils ne constituent ni un nouveau passage complet ni un classement officiel.
 
+## Livraison et qualité des corrections
+
+Les [reçus des versions 86 et 87](receipts88.json) et les [essais exploratoires](receipts89.json) contiennent **58 essais DeepSWE notés sur 11 tâches** avant la 105. Les variantes et les tentatives se recouvrent. On ne peut pas les additionner pour obtenir le score d’une seule version.
+
+* **40 correctifs vides** représentent 8 013 des 15 481 appels. Dans 21 cas, le répertoire avait encore des changements. Il était propre dans 18 cas. L’information manque pour le dernier. Un fichier local peut être un brouillon ou un fichier de test. Sa présence ne prouve pas qu’une solution existait.
+* **18 correctifs non vides** sont parvenus au vérificateur. Sur 16 essais, au moins une nouvelle assertion passe. Sur quatre essais, des tests existants ne passent plus tous. Ces catégories se recoupent. Le total de tâches entièrement réussies reste nul avant la 105.
+
+### Deux tâches de diagnostic
+
+Un seul passage par version et par tâche, avec Qwen4-35B-A3B en effort élevé chez Pearl Research. L’export Go a servi au développement. La tâche Python a permis d’identifier un défaut lié à la branche de départ. Le tirage initial comportait ces deux tâches. Elles ne suffisent pas à estimer le taux de réussite sur les 108 tâches du banc. Les 25 contrôles du Hub ont le même numéro d’essai, avec une autre infrastructure. Les coûts ci-dessous sont ceux de l’inférence déclarée, hors exécution et vérification. Seuls les verdicts rendus figurent dans ce tableau.
+
+| Tâche | Bird | Appels | Diff en octets | Nouveaux tests | Tests existants | Inférence USD | Verdict | Autres harnais ayant réussi |
+|---|---:|---:|---:|---:|---:|---:|---|---:|
+| Python · portée des données | [105](https://github.com/dubrouarthur/Bird-Harness/tree/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) | 58 | 0 | 0/72 | 1286/1286 | 0,015400 | Échec | 5/25 |
+| Python · portée des données | [106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) | 216 | 28428 | 47/72 | 1286/1286 | 0,083855 | Échec | 5/25 |
+| Go · export du graphe | [105](https://github.com/dubrouarthur/Bird-Harness/tree/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) | 299 | 34021 | 19/20 | 17/17 | 0,112487 | Échec | 21/25 |
+| Go · export du graphe | [106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) | 199 | 32040 | 19/20 | 17/17 | 0,067766 | Échec | 21/25 |
+
+### Une branche absente désactive deux mécanismes
+
+Sur [python-statemachine](https://github.com/datacurve-ai/deep-swe/tree/0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea/tasks/python-statemachine-state-data-scoping), la consigne demande de partir de `main`. Dans une nouvelle copie de l’image officielle, `git for-each-ref` donne une seule branche locale, `develop`. Elle pointe sur `8d17ba9f6ba8420cf05fddb94013bc221ed9a222`, la révision complète du manifeste. Le répertoire est propre, sans dépôt distant. Le collecteur compare cette révision à `HEAD`.
+
+La [105](https://github.com/dubrouarthur/Bird-Harness/blob/2d0e917bb76413b5af4e3148a81ab7d17cc9e917/birds/standalone.py#L1919-L1930) conditionne l’outil de commit **et** la conservation du contexte long à la présence de la branche demandée au bon commit. Dans un dépôt synthétique, à fichiers et commit identiques, ajouter la référence manquante rétablit l’outil, et la retirer le désactive. Sur le véritable essai Python, l’outil n’a jamais été proposé. Après trois écritures, treize compressions partielles et 58 appels, l’arrêt pour absence de progrès laisse un fichier non suivi. Il n’y a aucun changement de fichier suivi à la collecte. Les agrégats ne permettent pas d’attribuer l’arrêt lui-même à Git.
+
+La [106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) sépare le suivi des vérifications et du contexte de l’autorisation de commit. Elle reprend l’attestation de la 90, qui ne couvrait que le couple `main` et `master`. Pour une copie isolée sans dépôt distant, l’hôte peut fournir la révision complète du manifeste et la branche par défaut observée avant le premier appel. Bird exige une seule branche, un état propre, la concordance des révisions et une branche de travail distincte. La différence de nom reste signalée. Aucune référence manquante n’est créée. Le modèle ne peut pas activer ce mode par son message. Les sessions ordinaires gardent leurs contrôles.
+
+Les [tests de livraison](https://github.com/dubrouarthur/Bird-Harness/blob/2674608bf2c817c08e30b7239d24f2ddfff3fa8e/tests/test_snapshot_base.py) couvrent notamment une autre branche créée en cours de tâche, une base déplacée, un dépôt distant ajouté et un fichier étranger. Une branche de départ attestée permet la remise d’un travail vérifié par Git. Elle ne démontre ni l’équivalence d’une branche absente ni la justesse du code.
+
+### Quand le travail se transforme en répétition
+
+Sur les [traces publiques](sequence100.csv) de neuf harnais et trois tentatives par tâche, les 25 réussites Go ont une médiane de 76 appels, sept commandes contenant `go test` et zéro contenant `go run` (maximum 14). Les cinq réussites Python ont une médiane de 203 appels. Les deux populations diffèrent des 25 harnais à une tentative du tableau. Une limite universelle d’appels masquerait cette différence.
+
+La 106 invite à traduire les exemples manuels répétés en assertions vérifiables. Elle conserve le conseil de réparation après un test échoué, même si Git demande aussi une intervention. Un filtre de sortie peut masquer le code de retour du test. La présence d’une commande dans une trace ne donne aucun point.
+
+### Vérifier le correcteur indépendamment de Bird
+
+Nous avons isolé le correcteur dans une copie distincte après la collecte, sans lui demander d’évaluer une réponse du modèle. En appliquant la solution de référence dans le dépôt et en la collectant par Git, puis en évaluant aussi un correctif vide, on obtient les résultats suivants.
+
+| Contrôle | Nouveaux tests avec référence | Nouveaux tests sans correctif | Tests existants dans les deux cas |
+|---|---:|---:|---:|
+| [Python](https://huggingface.co/jobs/adubrou/6b281bc81ba84414f287dec3) | 72/72 | 0/72 | 1 286/1 286 |
+| [Go](https://huggingface.co/jobs/adubrou/6b281bc9b24e6835cb5c73fd) | 20/20 | 0/20 | 17/17 |
+
+Le vérificateur distingue les deux cas sur ces deux tâches. Ces quatre contrôles ne valident pas les autres images, la génération ni l’équivalence de notre infrastructure avec celle du Hub. Le [modèle du Hub](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/c331c58f2a3852711c2bd3d901e3d295bda7014f/hlb/data/models.json) utilise Qwen4-35B-A3B en FP8 sur SGLang. Nos appels passent par une autre route. Nous n’avons pas établi l’identité des poids servis et de la configuration de décodage. Aucun taux de ce tableau ne constitue un classement officiel.
+
+Sur Python, la 106 a produit un commit à l’appel 199. Le correctif collecté mesure 28 428 octets. Il réussit 47 des 72 tests nouveaux, contre zéro pour la 105. Sur Go, la 106 termine en 199 appels contre 299 mais reste à 19 tests sur 20. Les compteurs ne permettent pas de conclure que le même test manque. Sur les deux tâches, la 106 reste à **0/2**. Avec un seul essai par condition, on ne peut pas attribuer toute la variation à une modification de code.
+
+Sur Go, 74 commandes de la 106 reconnues comme tests contiennent un caractère de tube. Les [autres harnais](go102.csv) utilisent aussi des filtres dans 184 des 199 commandes étudiées. Une chaîne de caractères ne prouve ni le statut du processus de test ni la cause du dernier échec. Il faut relever le statut séparément et revoir les cas que les exemples de l’agent ne couvrent pas.
+
+### Ce que les tests internes mesurent
+
+La [106](https://huggingface.co/jobs/adubrou/6b2819681ba84414f287dd4c) a échoué à trois tests internes sur 3 483. La [107](https://huggingface.co/jobs/adubrou/6b281b1c1ba84414f287de53) a réussi les 3 501 tests de sa suite. Les contrôles portent notamment sur la portée du contexte et sur les conseils après une édition refusée. Ces résultats ne remplacent pas le vérificateur DeepSWE.
+
+Le [rejeu de la 107](rpv107.csv) présente 818 paires d’appels au décodeur. Sur 542 paires convertibles concernant le même fichier, 17 passent avec les chemins bruts et 541 quand le processus de travail confirme son répertoire racine. Aucune des 223 paires portant sur deux fichiers distincts ne passe. Le gain de 524 admissions mesure la compatibilité des appels. Ce rejeu n’écrit aucun fichier et n’attribue aucun point à une tâche.
+
+### Vérifier le résultat avant de poursuivre
+
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db/packages/shell/tool-bash/src/index.ts#L250-L256) demande de lire le code de sortie de chaque action. [OpenHands SDK](https://github.com/OpenHands/software-agent-sdk/blob/504a88cab0fb48ee5226238ad7b8f1d865fa84a8/openhands-sdk/openhands/sdk/conversation/stuck_detector.py#L225-L305) distingue une action répétée avec le même résultat de plusieurs appels invalides dans une même réponse. Une sortie filtrée qui masque la première erreur peut ainsi perturber à la fois le diagnostic et la détection des répétitions. Ce mécanisme reste une hypothèse sur le parcours Go.
+
+La [108](https://github.com/dubrouarthur/Bird-Harness/tree/06b8f62f271abfb0f4bdd1934070584ffa0abcea) exécute une seule fois les commandes de test simples terminées par `tail`. Quand Bash est disponible et que l’environnement le permet, `pipefail` signale un échec même si le filtre réussit. La sortie ne permet jamais de valider la suite entière. Un échec du filtre ne devient pas un échec d’assertion. Les commandes plus complexes et `head`, qui peut fermer le tube avant la fin des tests, conservent leur sémantique habituelle.
+
+Sur les 199 commandes publiques Go, 121 utilisent `tail`. Le [détecteur réel](go108.py) reconnaît 46 commandes sur ces 121. Le décompte est lexical et ne mesure aucune résolution. Les [3 524 tests internes](https://huggingface.co/jobs/adubrou/6b281ea4b24e6835cb5c7609) comprennent 23 cas ciblés. Pour reproduire le décompte, depuis la racine du dépôt, `PYTHONPATH=bench:bench/campaign python -B bench/campaign/random20/go108.py CHEMIN_108` attend une copie Git à la révision `06b8f62f271abfb0f4bdd1934070584ffa0abcea`. Le script lit les traces publiques et contrôle leurs empreintes sans exécuter leurs commandes.
+
+[Recalcul hors ligne](diagnose106.py) avec `python -B bench/campaign/random20/diagnose106.py`. Les contrôles utilisent les reçus de chaque version et les empreintes des séries de référence. Les variantes expérimentales restent séparées de la production.
+
 ## Un même problème, plusieurs trajectoires
 
 Tâche publique `task-task-graph-export`, premier essai de chaque version. Les appels et les octets proviennent des [reçus de vérification](receipts89.json).
@@ -16,13 +81,15 @@ Tâche publique `task-task-graph-export`, premier essai de chaque version. Les a
 | 100 | 201 | 29 | 156 | 13 | 28015 | 19/20 | 17/17 | Non |
 | 101 | 39 | 32 | — | 0 | 0 | 0/20 | 17/17 | Non |
 | 102 | 108 | 29 | 45 | 28 | 26749 | 17/20 | 17/17 | Non |
+| 105 | 299 | 26 | 41 | 76 | 34021 | 19/20 | 17/17 | Non |
+| 106 | 199 | 33 | 74 | 74 | 32040 | 19/20 | 17/17 | Non |
 
 * **99** effectue 17 écritures. On compte 114 commandes contenant au moins un des termes `go build`, `go run`, `go test` ou `go list`. Le détecteur de suite ne repère aucun `go test` littéral. Il y a trois lots mixtes refusés, 16 exécutions refusées et un dépassement de délai. La révision finale n’incorpore pas les deux fichiers non suivis et les trois modifications non indexées. Le vérificateur reçoit zéro octet. Ces données ne permettent pas de mesurer la qualité du travail resté sur disque.
 * **100** effectue 15 commandes contenant `go build` et 13 contenant `go test`, dont huit ciblées par `-run`. Le premier test arrive après 77 % des appels. Quatre refus de `project_commit` indiquent un désaccord sur le fichier. Un commit en ligne de commande échoue faute d’identité. Un autre aboutit. Le diff fait 28 015 octets, l’arbre est propre et un nouveau test échoue. La version n’a fusionné aucune paire d’éditions sur cet essai. On ne peut pas attribuer les 19 tests réussis au regroupement.
 * **101** s’arrête avec `empty_output` et un fichier non suivi. Les compteurs indiquent cinq rejets liés à la lecture et deux lots mixtes avec une commande. Aucun appel Go détecté. L’incitation à passer des compilations répétées à un test ciblé n’a jamais été déclenchée. L’essai ne dit donc rien sur son efficacité. Les agrégats ne permettent pas de reconstituer le dernier appel invalide.
 * **102** produit un commit local vérifié au premier appel à l’outil dédié. Le compteur relève 28 commandes contenant `go test`, dont 24 ciblées. Le premier test arrive à l’appel 45. La 102 consomme 108 appels, 4 616 428 jetons d’entrée cumulés et 0,030258 USD d’inférence déclarée, contre 201 appels, 13 304 965 jetons et 0,067712 USD pour la 100. Soit 46,3 % d’appels et 55,3 % de coût d’inférence en moins sur cet essai. La couverture des nouveaux tests descend toutefois de 19 à 17 sur 20. Le compteur de relance restreinte ne se déclenche pas. Un seul rejet de lecture est observé, sans indice de borne initiale inférieure à 1. La première vérification précède le seuil de trois compilations. Cette comparaison ne permet donc pas d’attribuer l’économie à ces modifications.
 
-**Décision** · Aucune promotion sur ce résultat. Les nouvelles versions ont été testées sur un cas connu. La 102 est plus rapide ici (376 s contre 789 s hors vérificateur). La 100 passe davantage de tests indépendants. Les deux obtiennent zéro tâche résolue. Les montants excluent la machine, le vérificateur et les essais interrompus.
+**Décision** · Aucune promotion sur ce résultat. Cette comparaison des versions 100 et 102 porte sur un cas connu. La 102 est plus rapide ici (376 s contre 789 s hors vérificateur). La 100 passe davantage de tests indépendants. Les deux obtiennent zéro tâche résolue. Les montants excluent la machine, le vérificateur et les essais interrompus.
 
 Les classes de commandes se chevauchent. Un compteur indique la présence de texte dans une commande proposée à l’exécuteur. Il ne prouve ni l’exécution d’un test ni son succès. Le compteur de la 99 cherche un espace littéral dans `go test`. Depuis la 100, les compteurs par verbe acceptent tout espace blanc. Les étapes publiques ci-dessous sont numérotées par tour avec outil. Un tour peut contenir plusieurs actions et leur nombre est distinct du nombre d’appels au modèle.
 
@@ -55,7 +122,7 @@ Les [35 points de mesure](koota105.csv) proviennent du même essai Koota de la [
 | 401 à 600 | 227 034 | 217 | 115 | 85 | 31 | 25 |
 | 601 à 680 | 293 551 | 199 | 35 | 43 | 14 | 6 |
 
-Les entrées moyennes par appel ont presque quadruplé. À l’appel 680, la 100 atteint 115 438 567 jetons en entrée et 202 187 en sortie, contre 40 040 668 et 196 497 pour le [premier essai réussi de DeepSeek Harness](calls99.csv) en 194 appels. Bird n’a pas encore observé de commit. Les deux rejets de lots mixtes et le rejet de lecture sont tous antérieurs au 100ᵉ appel. Ils n’expliquent pas directement les centaines de tours suivants. Les commandes déjà vues peuvent être des tests légitimement relancés après correction.
+Les entrées moyennes par appel ont presque quadruplé. À l’appel 680, la 100 atteint 115 438 567 jetons en entrée et 202 187 en sortie, contre 40 040 668 et 196 497 pour le [premier essai réussi de DeepSeek Harness](calls99.csv) en 194 appels. À ce point intermédiaire, Bird n’avait pas encore observé de commit. Les deux rejets de lots mixtes et le rejet de lecture sont tous antérieurs au 100ᵉ appel. Ils n’expliquent pas directement les centaines de tours suivants. Les commandes déjà vues peuvent être des tests légitimement relancés après correction.
 
 Une expérience pertinente consiste à regrouper les lectures réellement indépendantes, conserver les références des fichiers et les résultats de tests pertinents, et sortir du contexte actif les anciennes sorties qui n’ont pas changé. Pour comparer à charge identique, mesurer les appels jusqu’au premier échec reproductible, le coût d’entrée cumulé jusqu’au premier commit, les retours à un test précédemment échoué et le verdict externe.
 
@@ -70,8 +137,9 @@ Sur les 27 essais publics Qwen du problème `koota-pair-relation-tracking`, 16 r
 | Claude Code | 141 | — | — | Échec |
 | Bird 96 | 418 | 31/38 | 172/172 | Échec |
 | Bird 97 | 539 | 22/38 | 172/172 | Échec |
+| Bird 100 | 826 | 27/38 | 172/172 | Échec |
 
-Les nombres de tests par catégorie ne sont pas extraits pour les harnais publics. Les 27 trajectoires publiques contiennent une commande de commit détectable, y compris les onze échecs.  La priorité est de repérer une boucle qui ne produit plus de nouvelle observation, en distinguant les véritables changements de code, les tests dont le périmètre change et les répétitions à résultat identique.
+Les nombres de tests par catégorie ne sont pas extraits pour les harnais publics. Les 27 trajectoires publiques contiennent une commande de commit détectable, y compris les onze échecs. Sur le passage de la 100, le premier signal de test intervient à l’appel 41 et la première demande d’écriture à l’appel 42. Le vérificateur a reçu un diff de 70 640 octets. Le premier commit est observé à l’appel 826. Bird passe 27 nouveaux tests contre 31 pour la 96, en ayant utilisé presque deux fois plus d’appels (826 contre 418). Au terme de l’essai, 39 des 41 contrôles suivis se rapportent à des versions précédentes des fichiers. La priorité est de repérer une boucle qui ne produit plus de nouvelle observation, en distinguant les véritables changements de code, les tests dont le périmètre change et les répétitions à résultat identique.
 
 ## Comparer à tâche et harnais constants
 
@@ -162,7 +230,7 @@ Le code des autres harnais établit ce qu’ils savent faire. Il ne prouve pas q
 
 ## Périmètre et reproduction
 
-Les versions 103 à 105 ont été vérifiées par les tests du logiciel uniquement. Aucune d’elles ne reçoit de rang ni de score DeepSWE à ce stade.
+Les versions 103 et 104 ont été vérifiées par les tests du logiciel uniquement. Aucune d’elles ne reçoit de rang ni de score DeepSWE à ce stade.
 
 Cinq interruptions d’authentification sans verdict ont touché les essais 87 sur Go et Boa, 98 et 99 sur Koota, et un contrôle mini-swe-agent sur Koota. Elles sont exclues des taux. Les appels avant incident ne sont pas inclus dans les coûts des essais notés. Les reçus ne constituent donc pas une facture. Le dernier rang comparable est celui des versions avec un panel commun dans le [tableau des résultats](paired88.md).
 
@@ -189,7 +257,7 @@ do
   python -B "$d/$name.py" > "$out/$name.csv"
   cmp "$out/$name.csv" "$d/$name.csv"
 done
-for item in 99-f4bca7d539e5dad64399cdb52cad5e0309eeab67 100-dc5f01d93907b690c97b99af37446b1877ea8c12
+for item in 99-f4bca7d539e5dad64399cdb52cad5e0309eeab67 100-dc5f01d93907b690c97b99af37446b1877ea8c12 107-81c4a029d3c9694d92ef9defbf726e01bbb5bcc7
 do
   version=${item%%-*}
   commit=${item#*-}
