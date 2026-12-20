@@ -361,3 +361,7 @@ Le [calendrier de 40 tâches](../random40/) préserve les 60 premiers créneaux.
 Le deuxième résultat clos de la 57 concerne sqlite-utils. Le diff transmis, 51 697 octets, passe 0/60 contrôles nouveaux et 1 038/1 038 contrôles existants. La 52 avait transmis un diff vide sur cette tentative. Les 693 appels de la 57 contre 32 en 52 n’ont pas amélioré le verdict. Il faut donc aussi contrôler le comportement du correctif après sa livraison.
 
 La 67 doit commencer par les trois mêmes dépôts synthétiques que la 58, dans l’ordre range, order et money, avec la même route Qwen et les mêmes vérificateurs. Toute évaluation ciblée ultérieure sur les six dépôts garde les créneaux 3, 4, 7, 10, 12 et 18 du calendrier initial. Les essais de mise au point restent hors tirage et ne servent jamais à remplir les verdicts manquants.
+
+## Vérification des comportements et attribution des résumés
+
+[Mesures et limites des prototypes 68 et 69](verification.md). Sur les 18 mêmes scénarios, 8 corrections partielles sont encore livrées. La version 69 retire deux affirmations erronées de réussite quand les tests demandés n’ont pas été lancés. Les 221 occurrences du résumé généré passent du rôle utilisateur au rôle assistant. Cette mesure hors ligne ne modifie aucun verdict du tirage.
