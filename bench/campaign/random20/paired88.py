@@ -157,6 +157,40 @@ def matched_diagnostics(en):
     return lines + [""]
 
 
+def current_panel(en, path):
+    """First attempts only, identical slots for controls and both experimental revisions."""
+    data = experiments()
+    new = data.get(114, {})
+    first = sorted(i for i, t in PLAN.items() if t["benchmark"] == "deep-swe" and t["attempt"] == "1")
+    graded = [i for i in first if i in new]
+    pair = [i for i in graded if i in data.get(107, {}) and i not in (12, 18)]
+    if not graded or not pair:
+        return []
+    tr = lambda a, b: a if en else b
+    lines = [tr("### DeepSWE 1.1 · H114 experiment", "### DeepSWE 1.1 · Expérience H114"), "",
+             tr(f"First attempts graded **{len(graded)}/11** on the 11/108 draw (10.2%). H107 and H114 share {len(pair)} comparable tasks. "
+                f"[All grades and exclusions]({path}/diagnostic114.md). Trials without a grade and repeated attempts do not count here.",
+                f"Premiers essais notés **{len(graded)}/11** sur le tirage de 11/108 (10,2 %). H107 et H114 ont {len(pair)} tâches comparables. "
+                f"[Verdicts et exclusions]({path}/diagnostic114.md). Les essais sans verdict et les reprises sont exclus."), "",
+             tr("| Same tasks | Solved | New tests | Calls | Inference USD | Local rank |",
+                "| Même sélection | Résolues | Nouveaux tests | Appels | Inférence USD | Rang local |"),
+             "|---|---:|---:|---:|---:|---:|"]
+    refs = {h: sum(r[s] for s in pair) for h, r in REFERENCE.items()}
+    for v in (107, 114):
+        r = [data[v][s] for s in pair]
+        solved = sum(x["reward"] for x in r)
+        rank = 1 + sum(n > solved for n in refs.values())
+        tie = "=" if solved in refs.values() else ""
+        lines.append(f"| H{v} | {solved}/{len(r)} | {sum(t['f2p_passed'] for t in r)}/{sum(t['f2p_total'] for t in r)} | "
+                     f"{sum(t['calls'] for t in r)} | {sum(t['nano'] for t in r)/1e9:.4f} | {tie}{rank}/26 |")
+    leaders = sorted(h for h, n in refs.items() if n == max(refs.values()))
+    leader = ", ".join(leaders[:3]) + (f" +{len(leaders)-3}" if len(leaders)>3 else "")
+    return lines + ["", tr(f"Best observed on these tasks **{max(refs.values())}/{len(pair)}** ({leader}). "
+                           "Each Bird revision is compared separately with the 25 public controls. Bird uses Pearl, the Hub uses a pinned FP8 endpoint. No official rank.",
+                           f"Meilleur résultat sur ces tâches **{max(refs.values())}/{len(pair)}** ({leader}). "
+                           "Chaque version de Bird est comparée séparément aux 25 témoins publics. Bird passe par Pearl, le Hub par un serveur FP8 à révision fixe. Aucun rang officiel."), ""]
+
+
 def progress_panel(en, path):
     """Report partial first attempts without ranking an unfinished panel."""
     tr = lambda a, b: a if en else b
@@ -325,7 +359,7 @@ def brief(en, link):
         rows += [f"[{tr('Go graph export', 'Export du graphe Go')}]({path}/go102.svg) · "
                  + tr("New tests passed", "Nouveaux tests réussis") + " · " + observations + ". "
                  + tr("Fully solved first attempts", "Premiers essais entièrement réussis") + f" {wins}/{len(go)}.", ""]
-    return progress_panel(en, path) + first_panel(en) + rows + pilot_table(en)
+    return current_panel(en, path) + progress_panel(en, path) + first_panel(en) + rows + pilot_table(en)
 
 
 def details():

@@ -2,6 +2,8 @@
 
 Relevé du 20 décembre 2026 avec Qwen4-35B-A3B, effort élevé. **Parmi les huit tâches de l’[audit fixe H107](errors113.md), quatre échouent malgré un correctif livré, car des cas demandés restent sans solution.** Bird en résout 2/8, OpenHands SDK 7/8 et DeepSeek Harness 6/8. Récupérer intégralement les deux livraisons incomplètes donnerait au mieux 4/8 sur ce groupe. Le [tableau actualisé](audit110.md) inclut les autres premiers essais dès qu’ils ont un verdict valide. Les comparaisons restent locales, sans rang officiel.
 
+**Comparabilité limitée.** Le [fichier modèle du Hub](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/c331c58f2a3852711c2bd3d901e3d295bda7014f/hlb/data/models.json#L2211) fixe `Qwen/Qwen4-35B-A3B-FP8`, révision `7e689cc8aa1658cac9c3186dacd502852f312385`, sur un serveur SGLang dédié. Nos essais passent par `Qwen/Qwen4-35B-A3B:pearl-research`. Nous contrôlons le nom renvoyé, l’effort élevé et les options de contexte. Les poids exacts et le serveur ne sont pas attestés identiques. Les rangs situent les résultats observés sur ces tâches. Ils ne permettent pas d’isoler l’effet du harnais entre fournisseurs.
+
 ## Échecs et observations sur les huit essais fixes de H107
 
 * Modifications hors commit · 1/8
@@ -26,13 +28,31 @@ Sur les 4 échecs avec diff propre et tests existants préservés, 3181 tests ex
 
 ## H114 expérimentale, premiers essais
 
-1/11 verdicts enregistrés sur le tirage de 11/108 tâches. Les essais absents sont sans verdict dans ce relevé. Les reprises 52 sont exclues.
+3/11 verdicts enregistrés sur le tirage de 11/108 tâches. Les essais absents sont sans verdict dans ce relevé. Les reprises 52 sont exclues.
 
 | Tâche | Nouveaux | Existants | Appels | Verdict |
 |---|---:|---:|---:|---|
 | clack-async-autocomplete-options | 65/82 | 643/643 | 111 | nouveaux tests incomplets |
+| fastapi-deprecation-response-headers | 129/137 | 3134/3134 | 148 | nouveaux tests incomplets |
+| task-task-graph-export | 19/20 | 17/17 | 161 | nouveaux tests incomplets |
 
-H114 résout 0/1. Meilleure référence sur ces mêmes essais 1/1. Rang local 6/26 avec 20 autre(s) harnais à égalité.
+H114 résout 0/3. Meilleure référence sur ces mêmes essais 3/3. Rang local 25/26 avec 1 autre(s) harnais à égalité.
+
+## Trois premiers verdicts communs, du 20 décembre
+
+| Tâche | H107 | H114 | Harnais publics ayant réussi au premier essai |
+|---|---:|---:|---:|
+| Clack | 66/82 | 65/82 | 5/25 |
+| FastAPI | 137/137 | 129/137 | 17/25 |
+| Export de graphe Go | 20/20 | 19/20 | 21/25 |
+
+Les fractions des deux premières colonnes indiquent les tests de nouveau comportement. Sur ce trio, H107 résout 2/3 et H114 0/3. OpenHands SDK et DeepSeek Harness réussissent chacun 3/3. Les 3 794 tests existants passent dans les deux versions de Bird. L’échantillon contient deux tâches relativement souvent réussies ailleurs. Les correctifs H114 ont été collectés et les trois arbres de travail sont propres. Les 26 messages d’échec sont classés par motif comme des écarts d’assertion. Ce constat est compatible avec des fonctionnalités incomplètes. Il ne révèle pas les entrées fautives.
+
+Les appels diminuent de 672 à 420 et l’inférence de 0,29078 à 0,16252 USD, mais deux points entiers sont perdus. Ne pas promouvoir la variante intégrale sur ce signal. La répétition 39 de H107 sur Go avait déjà manqué un test. Le modèle varie entre générations et le seul comptage des tests ne permet pas de dire si le cas manqué est le même.
+
+Parmi les 48 contrôles internes encore ouverts de H114, 43 se rapportent à un état antérieur des fichiers. Sur Go, 13 des 18 commandes repérées comme `go test` utilisent un filtre `-run`. Les 10 contrôles enregistrés datent tous d’une ancienne révision, même avec quatre sorties directes de statut zéro après écriture. Sur FastAPI, les 15 contrôles sont anciens. Le mécanisme de suivi distingue une commande réussie d’une vérification sur la version finale. Il faut relever au prochain essai si le test lui-même modifie des fichiers, si la sélection diffère ou si une autre édition a rendu le résultat caduc. Une sortie zéro seule ne doit pas effacer l’alerte.
+
+[Reproduction sur trois projets temporaires](artifact115.py) avec le vrai processus pytest. Un test qui ne change rien est confirmé. Si ce même test écrit un rapport dans le projet ou modifie une source, la commande sort toujours avec le code zéro, mais le contrôle reste ouvert. Ce mécanisme évite de certifier un fichier modifié pendant le contrôle. Il ne prouve pas qu’un rapport est la cause des 43 contrôles antérieurs. On ne peut pas ignorer les écritures à l’aveugle.
 
 ## Clack, premier verdict H114
 
@@ -59,5 +79,11 @@ Deux essais distincts sur eicrud, emplacement 32, gardent H114, la tâche, les o
 La [CLI 0.1.8](https://github.com/dubrouarthur/Bird-Harness/tree/88ce3ada58d69c83f445a581128355244291ddf3) reprend sur la base de production les corrections de remontée des échecs de tests avec `tail`, de rapprochement avec une relance directe et de détection des lectures répétées sans progression. Un rappel cible le contrôle en échec, incomplet ou obsolète. Il n’autorise aucune commande supplémentaire et n’effectue aucun commit automatique. [Vérification de la CLI et de l’installation](https://huggingface.co/jobs/adubrou/6b2834f0b24e6835cb5c893a) · 3 086 tests. Les mesures de la branche expérimentale complète ne sont pas des scores de la CLI.
 
 [OpenHands SDK](https://github.com/OpenHands/software-agent-sdk/blob/504a88cab0fb48ee5226238ad7b8f1d865fa84a8/openhands-sdk/openhands/sdk/context/prompts/sections/static.py#L246-L264) demande de reproduire un défaut, d’emprunter le vrai chemin de code et de tester les limites. [Notre audit](errors113.md) compare aussi les statuts de processus de deux autres terminaux. L’expérience suivante distingue une suite qui passait déjà d’une preuve du changement demandé. Une commande et un nombre de tests identiques ne garantissent pas des assertions identiques. Il faut vérifier un exemple qui distingue les deux versions, puis une limite ou un cas négatif avec un résultat attendu observable.
+
+## H115, validation en cours
+
+[Branche expérimentale](https://github.com/dubrouarthur/Bird-Harness/tree/c02048c4297095897fffba5998c2f04b84615cf9) · [3 661 tests réussis](https://huggingface.co/jobs/adubrou/6b283a04b24e6835cb5c8ce1). Les compteurs de tests déjà réussis avant l’édition couvrent désormais les rapports complets de Go, Cargo, Jest, Vitest et npm avec Node. Les 48 cas ciblés passent contre 35 avec H114. La comparaison exige des rapports compatibles et une même sélection. Elle donne un indice au modèle, sans confirmer automatiquement le changement. Les sorties partielles restent exclues.
+
+Les essais ciblés [Clack et Go](https://huggingface.co/jobs/adubrou/6b283b11b24e6835cb5c8dc7) et [FastAPI](https://huggingface.co/jobs/adubrou/6b283b12b24e6835cb5c8dc9) conservent le transport de H114 pour éviter de modifier simultanément le harnais et son interface. Ils comptent aussi les changements de révision durant une commande apparentée à un test, les nouvelles sélections après écriture et les répétitions à sélection identique. Ces tâches ont été choisies après observation des échecs. Elles servent au développement et ne suffisent pas à démontrer un gain sur le banc. La version stable reste distincte.
 
 Depuis ce dossier, exécuter `python -B causes114.py` pour recalculer les tableaux à partir des [verdicts locaux](receipts89.json), du tirage et des actions publiques. `python -B -m unittest test_causes114` contrôle également les correspondances entre les tâches, les essais et les verdicts.

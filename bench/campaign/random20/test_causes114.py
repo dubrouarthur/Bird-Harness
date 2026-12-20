@@ -34,6 +34,22 @@ class Diagnoses(unittest.TestCase):
         self.assertEqual((r["last_write_ok"], r["last_diff_or_status"], r["first_commit_observed"],
                           r["last_test_command"]), (98, 101, 104, 110))
 
+    def test_three_common_first_attempts(self):
+        from unittest.mock import patch
+        a = c.p.experiments()
+        rows = [a[114][s] for s in (9, 15, 19)]
+        self.assertEqual(sum(r["p2p_passed"] for r in rows), 3794)
+        self.assertEqual(sum(r["postgrade_classes"]["assertion"] for r in rows), 26)
+        self.assertEqual(sum(r["counters"]["stale_checks"] for r in rows), 43)
+        self.assertEqual(sum(r["counters"]["open_checks"] for r in rows), 48)
+        short = {s: a[114][s] for s in (9, 15, 19)}
+        # Add an affected first attempt and a repeat. Neither goes into this pair.
+        with patch.object(c.p, "experiments", return_value={107: a[107], 114: {**short, 18:{}, 52:{}}}):
+            panel = "\n".join(c.p.current_panel(True, "bench"))
+            self.assertIn("4/11", panel)
+            self.assertIn("H107 | 2/3 | 223/239 | 672 | 0.2908 | =4/26", panel)
+            self.assertIn("H114 | 0/3 | 213/239 | 420 | 0.1625 | =25/26", panel)
+
     def test_diagnostic_stays_separate(self):
         row = c.p.experiments()[113][52]
         self.assertEqual((row["calls"], row["f2p_passed"], row["f2p_total"], row["p2p_passed"],

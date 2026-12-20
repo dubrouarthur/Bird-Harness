@@ -3,6 +3,17 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
+### DeepSWE 1.1 · Expérience H114
+
+Premiers essais notés **3/11** sur le tirage de 11/108 (10,2 %). H107 et H114 ont 3 tâches comparables. [Verdicts et exclusions](campaign/random20/diagnostic114.md). Les essais sans verdict et les reprises sont exclus.
+
+| Même sélection | Résolues | Nouveaux tests | Appels | Inférence USD | Rang local |
+|---|---:|---:|---:|---:|---:|
+| H107 | 2/3 | 223/239 | 672 | 0.2908 | =4/26 |
+| H114 | 0/3 | 213/239 | 420 | 0.1625 | =25/26 |
+
+Meilleur résultat sur ces tâches **3/3** (deepseek-harness, mini-swe-agent, openhands-sdk). Chaque version de Bird est comparée séparément aux 25 témoins publics. Bird passe par Pearl, le Hub par un serveur FP8 à révision fixe. Aucun rang officiel.
+
 ### Bird 107 · Premiers essais DeepSWE
 
 Les 11 mêmes tâches que Bird 86. Seuls les verdicts indépendants comptent. Les différentes tentatives figurent à part. Ce sous-ensemble ne donne aucun rang officiel.
@@ -49,7 +60,7 @@ Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un e
 
 ![Scores par banc et évolution sur DeepSWE](campaign/random20/paired88.svg)
 
-[Export du graphe Go](campaign/random20/go102.svg) · Nouveaux tests réussis · Bird 99 0/20 · Bird 100 19/20 · Bird 101 0/20 · Bird 102 17/20 · Bird 105 19/20 · Bird 106 19/20 · Bird 107 20/20 · Bird 108 19/20 · Bird 109 18/20. Premiers essais entièrement réussis 1/9.
+[Export du graphe Go](campaign/random20/go102.svg) · Nouveaux tests réussis · Bird 99 0/20 · Bird 100 19/20 · Bird 101 0/20 · Bird 102 17/20 · Bird 105 19/20 · Bird 106 19/20 · Bird 107 20/20 · Bird 108 19/20 · Bird 109 18/20 · Bird 114 19/20. Premiers essais entièrement réussis 1/10.
 
 ### Essais exploratoires · mesures brutes
 
@@ -80,7 +91,7 @@ Essais notés uniquement. Chaque ligne compare une version à Bird 86 et à 25 h
 | [Bird 109](https://github.com/dubrouarthur/Bird-Harness/tree/1c32aec976f3f18f7216efee6cd9895c2d8d865e) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 117 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 112](https://github.com/dubrouarthur/Bird-Harness/tree/8f62021846584238496f84fe01b374a7e4b21ca4) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 469 | — | — | =18/26 | 100.0% |
 | [Bird 113](https://github.com/dubrouarthur/Bird-Harness/tree/c54d7af927f25a40891dbd6c564c9d797e7f4f42) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 158 | — | — | =18/26 | 100.0% |
-| [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 111 | 0/1 | 41 | =6/26 | 100.0% |
+| [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 3/108 · 2.8% | 0/3 · 0.0% | 420 | 0/3 | 1144 | =25/26 | 100.0% |
 
 ### DeepSWE · Trois tâches communes
 
