@@ -10,7 +10,7 @@ from birds import standalone as cli
 
 @pytest.mark.parametrize("case", [
     "tracked", "edit", "new", "staged", "duplicate", "missing", "no-request", "initial-dirty",
-    "wrong-branch", "ordinary", "contract", "wrong-path", "title", "extra", "modified", "partial",
+    "wrong-branch", "ordinary", "contract", "wrong-path", "title", "extra", "modified", "partial", "formatted", "oversize", "second-drift",
     "shell-only", "repeat", "no-prefix", "changed-branch", "append", "hard-link", "dot-path",
 ])
 def test_local_delivery(tmp_path, monkeypatch, case):
@@ -65,6 +65,14 @@ def test_local_delivery(tmp_path, monkeypatch, case):
         actions.append(shell("ln calc.py .git/other"))
     if case == "modified":
         actions.append(shell("echo modified > calc.py"))
+    if case == "formatted":
+        actions.append(shell("printf 'value=2\\n' > calc.py"))
+    if case == "oversize":
+        actions.append(shell("head -c 1000001 /dev/zero > calc.py"))
+    if case == "second-drift":
+        paths.append("tests/test_calc.py")
+        actions.append(("project_write", dict(path=paths[1], content="value = 1\n")))
+        actions.append(shell("printf 'value=1\\n' > tests/test_calc.py"))
     if case == "append":
         actions.append(("project_write", dict(path="calc.py", content="# extra\n", append=True)))
     if case == "changed-branch":
@@ -112,3 +120,13 @@ def test_local_delivery(tmp_path, monkeypatch, case):
         if case == "partial":
             assert git("show", ":calc.py") == "value = 2"
             assert Path("calc.py").read_text() == "value = 3\n"
+
+        if case in ("modified","formatted","second-drift"):
+            pos = 2 if case == "second-drift" else 1
+            assert any(f"File content changed at item {pos}." in s
+                       and "Reading does not refresh" in s and "Do not repeat" in s for s in notes)
+            assert not git("diff", "--cached", "--name-only")
+        if case in ("hard-link","oversize"):
+            assert any("File safety check failed at item 1." in s for s in notes)
+            assert not any("File content changed at item" in s for s in notes)
+            assert not git("diff", "--cached", "--name-only")

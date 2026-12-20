@@ -352,7 +352,7 @@ def submit(a):
     try:
         branch()
         blobs={}
-        for path in names:
+        for number,path in enumerate(names,1):
             if (not re.fullmatch(r'[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,159}',path)
                     or any(not part or part.startswith('.') for part in path.split('/'))
                     or P(path).resolve()!=P.cwd()/path or any((folder/'.git').exists()
@@ -360,9 +360,16 @@ def submit(a):
                 raise ValueError('Use literal regular files in this repository.')
             info=os.lstat(path)
             if (not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or info.st_size>1000000
-                    or info.st_mode&(stat.S_ISUID|stat.S_ISGID)
-                    or hashlib.sha256(P(path).read_bytes()).hexdigest()!=a['_saved'][path]):
-                raise ValueError('File content differs from the saved edit. Review it again.')
+                    or info.st_mode&(stat.S_ISUID|stat.S_ISGID)):
+                raise ValueError('File safety check failed at item %d. Stop and review file type, links, size and mode. No staging attempted.' % number)
+            if hashlib.sha256(P(path).read_bytes()).hexdigest()!=a['_saved'][path]:
+                # A shell command or formatter may change the saved bytes. A read
+                # alone cannot establish authorship or renew an edit receipt.
+                raise ValueError('File content changed at item %d. No staging attempted. Do not repeat project_commit unchanged. '
+                    'Reading does not refresh the saved edit. Review status, the index and the current diff, including new files. '
+                    'Preserve external changes. If authorship or scope is unclear, stop and ask. '
+                    'Only for your own reviewed changes and a requested commit, use separate Git steps on explicit paths, '
+                    'then check HEAD and status. Never overwrite a file just to refresh it.' % number)
             blobs[path]=git('hash-object','--no-filters','--',path).strip()
         rows=git('status','--porcelain=v1','-z','--untracked-files=all','--ignore-submodules=none').split(b'\0')
         expected=sorted(n.encode() for n in names)
