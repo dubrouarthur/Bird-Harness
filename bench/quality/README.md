@@ -17,6 +17,15 @@ Trois verdicts, échecs compris, rendent une tâche comparable. Les scores reste
 
 [Comparaison](../campaign/random20/scores.md) · [Audit Git et variantes](../campaign/random20/experiments.md) · [Tirage figé](../campaign/random20/) · [Essais Bird 52](../campaign/random20/trials52.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
 
+**Bird 35 → 52 à essais identiques**
+
+| Banc | Réussis | Gagnés | Perdus | Inférence par réussite en USD |
+|---|---:|---:|---:|---:|
+| Terminal-Bench | 11/21 → 8/21 | 2 | 5 | 0,0473 → 0,0524 |
+| DeepSWE | 1/28 → 0/28 | 0 | 1 | 2,0073 → — |
+
+Même tâche et même numéro d’essai, avec deux verdicts. Le coût inclut les échecs et exclut l’hébergement et les incidents. Un tiret indique zéro réussite ou une facture en attente.
+
 ### Pilote de développement · mêmes tâches pour les deux versions
 
 | Bird | Part du terminal | Part du total | Réussis | Score | Appels | Inférence USD |

@@ -134,6 +134,8 @@ def table(en, link):
                      "Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final.") + " " + note,
               "", tr(f"[Comparison]({link}/random20/scores.md) · [Git audit and pilots]({link}/random20/experiments.md) · [Frozen draw]({link}/random20/) · [Bird {series} receipts]({link}/random20/trials{series}.csv) · Independent runs on Hugging Face. No official rank.",
                      f"[Comparaison]({link}/random20/scores.md) · [Audit Git et variantes]({link}/random20/experiments.md) · [Tirage figé]({link}/random20/) · [Essais Bird {series}]({link}/random20/trials{series}.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel."), ""]
+    from random20 import paired
+    lines.extend(paired.latest(en))
     return lines
 
 

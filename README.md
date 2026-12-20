@@ -29,6 +29,15 @@ A task requires three verdicts, including failures. The 60-trial evaluation is p
 
 [Comparison](bench/campaign/random20/scores.md) · [Git audit and pilots](bench/campaign/random20/experiments.md) · [Frozen draw](bench/campaign/random20/) · [Bird 52 receipts](bench/campaign/random20/trials52.csv) · Independent runs on Hugging Face. No official rank.
 
+**Bird 35 → 52 on matched trials**
+
+| Suite | Solved | Gained | Lost | Inference USD per solve |
+|---|---:|---:|---:|---:|
+| Terminal-Bench | 11/21 → 8/21 | 2 | 5 | 0.0473 → 0.0524 |
+| DeepSWE | 1/28 → 0/28 | 0 | 1 | 2.0073 → — |
+
+Same task and attempt number with two grades. Cost includes failed trials. Hosting and technical incidents are excluded. A dash means no success or an unsettled charge.
+
 ### Development pilot · same tasks for both versions
 
 | Bird | Terminal coverage | Full coverage | Passed | Score | Calls | Inference USD |

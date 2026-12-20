@@ -1,0 +1,10 @@
+channel,fixture,stop_57,generations_57,reads_57,request_bytes_57,stop_58,generations_58,reads_58,request_bytes_58
+native,repeat,no_progress,10,7,109982,no_progress,10,7,110112
+native,shrinking,answer,98,96,4170331,no_progress,10,9,269001
+native,slide,answer,98,96,3395942,no_progress,10,9,131644
+native,alias,answer,98,96,3773630,no_progress,10,9,102359
+native,fresh,answer,98,96,3267976,answer,98,96,3267976
+shell,nested,answer,98,96,4073439,no_progress,10,9,281288
+shell,sliding,answer,98,96,3183451,answer,98,96,2396462
+shell,new,answer,98,96,3157582,answer,98,96,2387484
+shell,mixed,answer,98,96,3265270,no_progress,10,9,119889

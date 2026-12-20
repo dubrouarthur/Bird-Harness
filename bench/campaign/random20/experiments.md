@@ -154,3 +154,29 @@ Le retour HTTP 429 sur la série 52 a suspendu les appels de plusieurs tâches e
 | 57 · trois essais | 290 | 0,087806944 | 295 | 16 | 253 | 2 |
 
 La répétition exacte compare la commande et le répertoire depuis la dernière proposition d’édition native. Un même appel peut proposer plusieurs actions. Une lecture avec code de sortie zéro peut être utile ou redondante. Sur le créneau 4 du pilote 57, on observe 142 sorties de ce type, 155 commandes proposées et aucune édition native acceptée. Il faut tester si des commandes différentes qui affichent les mêmes lignes donnent à tort un signal de progrès. Les durées d’observation diffèrent et ces neuf essais ne permettent pas de comparer les deux versions.
+
+### Diagnostic 58 · comment distinguer une nouvelle lecture d’une répétition
+
+Bird 57 pouvait interpréter deux commandes différentes comme deux avancées alors qu’elles affichaient les mêmes lignes. La 58 compare les lignes effectivement reçues par le lecteur de fichiers et le terminal. Elle conserve temporairement des empreintes bornées par fichier, ligne et contenu. Une modification ou une ligne supplémentaire reste visible. Une lecture autorisée s’exécute avant le contrôle. Le harnais garde la sortie et peut rappeler l’action qui reste à vérifier. Il ne valide aucune tâche et ne lance aucun commit de lui-même.
+
+Dans la vue envoyée au modèle, les séries de lectures anciennes dont les résultats ont déjà été effacés deviennent une courte mention. Les erreurs et les résultats récents restent visibles. Le journal de travail ne change pas.
+
+**Contrôle local avec fournisseur simulé**. Chaque scénario propose 96 lectures indépendamment des réponses du harnais. Le modèle simulé ignore les avertissements. Les octets comptent toutes les requêtes JSON, y compris l’historique répété. Ils ne mesurent ni les jetons facturés ni le temps de calcul. [Neuf comparaisons détaillées](read-probe58.csv).
+
+| Scénario | Appels 57 → 58 | Lectures 57 → 58 | Variation du volume transmis |
+|---|---:|---:|---:|
+| Lecteur · même appel | 10 → 10 | 7 → 7 | +0,12 % |
+| Lecteur · intervalles réduits | 98 → 10 | 96 → 9 | -93,55 % |
+| Lecteur · sous-plages connues | 98 → 10 | 96 → 9 | -96,12 % |
+| Lecteur · alias du chemin | 98 → 10 | 96 → 9 | -97,29 % |
+| Lecteur · nouvelles lignes | 98 → 98 | 96 → 96 | 0 % |
+| Terminal · intervalles réduits | 98 → 10 | 96 → 9 | -93,09 % |
+| Terminal · une ligne nouvelle à chaque pas | 98 → 98 | 96 → 96 | -24,72 % |
+| Terminal · nouvelles lignes | 98 → 98 | 96 → 96 | -24,39 % |
+| Terminal · extraits sed et recherches grep recouvrants | 98 → 10 | 96 → 9 | -96,33 % |
+
+Sur cinq scénarios sans ligne nouvelle après la première lecture, le contrôleur signale une stagnation après dix appels. L’arrêt économise des appels mais ne résout aucune tâche de programmation. Sur les trois scénarios qui continuent d’apporter de l’information, les 96 lectures vont au bout. Un appel déjà répété à l’identique avant la modification coûte 130 octets supplémentaires sur l’ensemble du scénario.
+
+**Vérification de l’intégration**. 1 623 tests du standalone réussissent et 3 sont ignorés. Côté application, 2 268 réussissent et 27 sont ignorés. Les suites se recouvrent. Les 34 modules communs ont été régénérés sans divergence. Sept parcours supplémentaires utilisent des dépôts Git temporaires et des actions prédéfinies. Deux livrent le changement attendu, deux détectent le défaut sans commit, les trois témoins conservent les restrictions d’origine. La nouvelle politique de lecture est expérimentale et reste limitée au mode supervisé avec dépôt initialement propre et demande explicite de commit. Elle n’est pas activée sur AskBird.
+
+**Protocole avant essais Qwen**. Vérifier d’abord les trois petits dépôts de contrôle. En cas de réussite, utiliser les six mêmes créneaux 3, 4, 7, 10, 12 et 18 que pour la 57, une fois chacun, route et effort identiques. La vérification du transfert précède la notation. Publier les résultats et incidents séparément du tirage principal. Un gain sur les volumes simulés n’autorise aucune promotion. Empreinte SHA-256 des modules `4353c8d4d3beb99b4a8f0f13909a69b44d7c3f5a43900f9c31429db008324a88`.

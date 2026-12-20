@@ -59,3 +59,46 @@ def report():
                     "Une facture en attente masque les deux coûts de la ligne. Les incidents et l’hébergement "
                     "ne sont pas compris. Une durée moindre peut aussi indiquer un arrêt prématuré.", ""])
     return out
+
+
+def brief(en, first, second, previous, current, pending):
+    """One line per suite. Keep the base rate and the actual intersection visible."""
+    tr = lambda a, b: a if en else b
+    def price(rows):
+        count = sum(r["status"] == "pass" for r in rows)
+        if not count or any(r["slot"] in pending for r in rows):
+            return "—"
+        number = f"{sum(D(r['usd']) for r in rows)/count:.4f}"
+        return number if en else number.replace(".", ",")
+
+    lines = []
+    for bench, name in zip(draw.SIZES, ["Terminal-Bench", "DeepSWE"], strict=True):
+        pairs = match(previous, current, bench)
+        if not pairs:
+            continue
+        n = len(pairs)
+        gained, lost, retained, _ = movement(pairs)
+        old, new = zip(*pairs)
+        cost = "—" if any(r["slot"] in pending for r in old) else f"{price(old)} → {price(new)}"
+        lines.append(f"| {name} | {retained+lost}/{n} → {retained+gained}/{n} | {gained} | {lost} | {cost} |")
+    if not lines:
+        return []
+    return [
+        tr(f"**Bird {first} → {second} on matched trials**", f"**Bird {first} → {second} à essais identiques**"), "",
+        tr("| Suite | Solved | Gained | Lost | Inference USD per solve |",
+           "| Banc | Réussis | Gagnés | Perdus | Inférence par réussite en USD |"),
+        "|---|---:|---:|---:|---:|", *lines, "",
+        tr("Same task and attempt number with two grades. Cost includes failed trials. Hosting and technical incidents are excluded. A dash means no success or an unsettled charge.",
+           "Même tâche et même numéro d’essai, avec deux verdicts. Le coût inclut les échecs et exclut l’hébergement et les incidents. Un tiret indique zéro réussite ou une facture en attente."), "",
+    ]
+
+
+def latest(en):
+    keys = [key for key, _ in results.entries()]
+    if len(keys) < 2:
+        return []
+    x, y = keys[-2:]
+    old, new = [results.read(results.HERE/f"trials{s}.csv") for s in (x,y)]
+    pending = {r["slot"] for s,rows in ((x,old),(y,new)) for r in diagnostics.incidents(s,rows)
+               if r["replaced"] == "0" and D(r["reserved_usd"])}
+    return brief(en, x, y, old, new, pending)
