@@ -1348,6 +1348,7 @@ class Loop:
 
         read_progress = work_evidence.ReadProgress()
         motion = work_evidence.ReadMotion()
+        drift = work_evidence.RevisionDrift()
         history_length = 0
         cache_seen = False
         windows = []
@@ -2030,6 +2031,7 @@ class Loop:
                 "delivery_review",
                 "finish_review",
                 "idle_finish_review",
+                "revision_reviews",
                 "after_commit_review",
                 "first_check_prompt",
                 "build_test_hint",
@@ -2040,6 +2042,8 @@ class Loop:
             ):
                 if counter in mem:
                     run.report["work"][counter] = mem[counter]
+            if drift.events:
+                run.report["work"].update(revision_events=drift.events, revision_probes=drift.probes)
             if self.project.get("check_evidence"):
                 head = self.project.get("head")
                 rows = self.project["check_evidence"].values()
@@ -2502,7 +2506,9 @@ class Loop:
                             if (run.steps and run.steps[-1].tool == "project_run"
                                     and run.steps[-1].decision == "allow"
                                     and not (run.steps[-1].flags or run.steps[-1].error)):
-                                guidance = work_evidence.behavior_probe(self.project, mem)
+                                guidance = drift.review(
+                                    self.project, mem, gen, self.live.get("unsubmitted")
+                                ) or work_evidence.behavior_probe(self.project, mem)
                             if not guidance:
                                 note = work_evidence.repo_transition(self.project, mem)
                             if (
@@ -3901,6 +3907,10 @@ class Loop:
                             )
                         )
                     ):
+                        if (not c.get("gate") and not step.flags and not resume and validating()
+                                and self.live.get("repo_milestones") is True
+                                and callable(self.live.get("unsubmitted"))):
+                            drift.observe(self.project, head, args, gen)
                         if (
                             delivery_candidate
                             and (not c.get("gate"))

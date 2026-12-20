@@ -2256,6 +2256,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     if k in {"gates", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
+                             "revision_events", "revision_probes", "revision_reviews",
                              "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry",
                              "microcompactions", "compactions", "piped_check_prompt", "writes", "runs"}
                     and type(v) is int}

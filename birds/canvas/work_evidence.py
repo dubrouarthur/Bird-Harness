@@ -1403,6 +1403,63 @@ def _example_hint(project, mem, generation, cmd, last):
             "affected tests directly, then the relevant suite. Keep all earlier failures visible.")
 
 
+class RevisionDrift:
+    """Notice shell-driven revision churn across changing selections and editor-free turns.
+
+    Only turn numbers and counts survive. A read-only host probe can request review, never
+    authorize Git, replay a command, refresh a test or reset the idle budget.
+    """
+
+    def __init__(self):
+        self.turns = []
+        self.last_turn = 0
+        self.events = 0
+        self.probes = 0
+
+    def observe(self, project, before, args, generation):
+        last = project.get("last_run") or {}
+        head = project.get("head")
+        made = project.get("made")
+        cmd = args.get("command")
+        if (not head or not before or before == head or not made or made[-1] != head
+                or not isinstance(cmd, str) or not cmd.strip() or last.get("command") != cmd.strip()
+                or (last.get("directory") or "") != (args.get("directory") or "")
+                or last.get("head") != before or last.get("changed_during_run") is not True
+                or last.get("complete") is not True or type(last.get("exit")) is not int
+                or last.get("ok") is not (last["exit"] == 0) or args.get("background")
+                or any(last.get(k) for k in ("timed_out", "unverified", "background", "capture_incomplete"))
+                or type(generation) is not int or generation <= self.last_turn):
+            return
+        self.last_turn = generation
+        self.events += 1
+        if self.probes < 2:
+            self.turns = [*self.turns[-4:], generation]
+
+    def review(self, project, mem, generation, unsubmitted):
+        if (not self.turns or self.turns[-1] != generation or not callable(unsubmitted)
+                or not project.get("check_evidence") or project.get("check_overflow")
+                or project.get("save_error") or project.get("save_uncertain")
+                or any(mem.get(k) for k in ("steer_pending", "steer_seen", "partial", "resuming_empty",
+                                            "delivered_at_limit", "read_retry_only", "asset_recovery"))):
+            return ""
+        recent = [t for t in self.turns if t > max(generation - 12, mem.get("wrote_at") or 0)]
+        if len(recent) < (5 if self.probes else 3):
+            return ""
+        self.turns.clear()
+        self.probes += 1
+        if unsubmitted(project["head"]) is not True:
+            return ""
+        mem["revision_reviews"] = mem.get("revision_reviews", 0) + 1
+        return (
+            f"Workspace drift: the revision changed during {len(recent)} recent commands without an editor save. "
+            "Git confirms uncommitted changes. Earlier results are stale. Inspect git status --short and both diffs "
+            "before more probes. Separate the intended patch from generated files. Preserve unrelated work. "
+            "Keep scratch reports out of the source tree. Run the affected tests directly without a filter "
+            "on stable files, keeping the required selection. If blocked, report what remains unverified. "
+            "Review the requested branch and scope before any local commit."
+        )
+
+
 def first_check_hint(project, mem, generation, action):
     """Explain a missing observation once. No shell text, replay or change to verification."""
     head = project.get("head")
