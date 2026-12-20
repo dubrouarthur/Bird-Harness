@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="872" height="902" viewBox="0 0 872 902" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="902" viewBox="0 0 1020 902" role="img">
 <title>Bird vs public controls, with a separate three-task DeepSWE comparison</title>
-<rect width="872" height="902" fill="#F6F8FC" rx="14"/>
+<rect width="1020" height="902" fill="#F6F8FC" rx="14"/>
 <g fill="#13243a" font-family="system-ui,sans-serif" font-size="15">
 <text x="24" y="34" font-size="21" font-weight="700">Qwen4-35B-A3B · Paired trials / Essais appariés</text>
 <text x="24" y="60">Local · 18/195 tasks · 24/585 trials · No official rank / Hors classement</text>
@@ -50,8 +50,8 @@
 <text x="24" y="494" font-weight="700">Best public / Meilleur public · 3/3</text>
 <text x="24" y="578" font-weight="700">Solved</text>
 <text x="24" y="600">Tâches résolues</text>
-<path d="M200 538H837 M200 588H837 M200 638H837" stroke="#D3DAE6" fill="none"/>
-<path d="M223,638 L297,638 L371,638 L445,638 L519,638 L593,638 L667,638 L741,638 L815,638" stroke="#144E94" stroke-width="3" fill="none"/>
+<path d="M200 538H985 M200 588H985 M200 638H985" stroke="#D3DAE6" fill="none"/>
+<path d="M223,638 L297,638 L371,638 L445,638 L519,638 L593,638 L667,638 L741,638 L815,638 L889,638 L963,638" stroke="#144E94" stroke-width="3" fill="none"/>
 <rect x="189" y="612" width="68" height="19" fill="#F6F8FC"/>
 <circle cx="223" cy="638" r="5" fill="#144E94"/>
 <text x="223" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
@@ -79,10 +79,16 @@
 <rect x="781" y="612" width="68" height="19" fill="#F6F8FC"/>
 <circle cx="815" cy="638" r="5" fill="#144E94"/>
 <text x="815" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="855" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="889" cy="638" r="5" fill="#144E94"/>
+<text x="889" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="929" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="963" cy="638" r="5" fill="#144E94"/>
+<text x="963" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
 <text x="24" y="725" font-weight="700">New tests</text>
 <text x="24" y="747">Nouveaux tests</text>
-<path d="M200 685H837 M200 735H837 M200 785H837" stroke="#D3DAE6" fill="none"/>
-<path d="M223,756 L297,785 L371,785 L445,785 L519,785 L593,744 L667,695 L741,732 L815,720" stroke="#006755" stroke-width="3" fill="none"/>
+<path d="M200 685H985 M200 735H985 M200 785H985" stroke="#D3DAE6" fill="none"/>
+<path d="M223,756 L297,785 L371,785 L445,785 L519,785 L593,744 L667,695 L741,732 L815,720 L889,712 L963,708" stroke="#006755" stroke-width="3" fill="none"/>
 <rect x="189" y="730" width="68" height="19" fill="#F6F8FC"/>
 <circle cx="223" cy="756" r="5" fill="#006755"/>
 <text x="223" y="745" text-anchor="middle" fill="#006755" font-weight="700">53/180</text>
@@ -110,6 +116,12 @@
 <rect x="781" y="694" width="68" height="19" fill="#F6F8FC"/>
 <circle cx="815" cy="720" r="5" fill="#006755"/>
 <text x="815" y="709" text-anchor="middle" fill="#006755" font-weight="700">117/180</text>
+<rect x="855" y="686" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="889" cy="712" r="5" fill="#006755"/>
+<text x="889" y="701" text-anchor="middle" fill="#006755" font-weight="700">131/180</text>
+<rect x="929" y="682" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="963" cy="708" r="5" fill="#006755"/>
+<text x="963" y="697" text-anchor="middle" fill="#006755" font-weight="700">138/180</text>
 <text x="223" y="815" font-weight="700" text-anchor="middle">v86</text>
 <text x="297" y="815" font-weight="700" text-anchor="middle">v87</text>
 <text x="371" y="815" font-weight="700" text-anchor="middle">v92</text>
@@ -119,6 +131,8 @@
 <text x="667" y="815" font-weight="700" text-anchor="middle">v96</text>
 <text x="741" y="815" font-weight="700" text-anchor="middle">v97</text>
 <text x="815" y="815" font-weight="700" text-anchor="middle">v107</text>
+<text x="889" y="815" font-weight="700" text-anchor="middle">v114</text>
+<text x="963" y="815" font-weight="700" text-anchor="middle">v116</text>
 <text x="24" y="815" font-weight="700">Bird</text>
 <text x="24" y="857" fill="#44546b">Only solved tasks count toward the score. Partial tests help diagnose each change.</text>
 <text x="24" y="881" fill="#44546b">Seules les tâches résolues comptent. Les tests partiels aident à diagnostiquer les écarts.</text>

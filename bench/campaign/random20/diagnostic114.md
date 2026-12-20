@@ -29,13 +29,15 @@ Sur les 4 échecs avec diff propre et tests existants préservés, 3181 tests ex
 
 ## H114 expérimentale, premiers essais
 
-9/11 verdicts enregistrés sur le tirage de 11/108 tâches. Les essais absents sont sans verdict dans ce relevé. Les reprises 52 sont exclues.
+11/11 verdicts enregistrés sur le tirage de 11/108 tâches. Les essais absents sont sans verdict dans ce relevé. Les reprises 52 sont exclues.
 
 | Tâche | Nouveaux | Existants | Appels | Verdict |
 |---|---:|---:|---:|---|
+| boa-hierarchical-evaluation-cancellation | 0/17 | 7/7 | 365 | diff vide |
 | koota-pair-relation-tracking | 24/38 | 172/172 | 379 | nouveaux tests incomplets |
 | bandit-structured-nosec-directives | 67/69 | 282/282 | 339 | nouveaux tests incomplets |
 | clack-async-autocomplete-options | 65/82 | 643/643 | 111 | nouveaux tests incomplets |
+| sqlite-utils-safe-import-checkpoints | 42/60 | 1038/1038 | 636 | nouveaux tests incomplets |
 | eicrud-keyset-pagination-cursor | 14/14 | 168/168 | 310 | résolu |
 | kgateway-consistent-hash-policy | 0/2 | 214/214 | 89 | nouveaux tests incomplets |
 | fastapi-deprecation-response-headers | 129/137 | 3134/3134 | 148 | nouveaux tests incomplets |
@@ -43,9 +45,7 @@ Sur les 4 échecs avec diff propre et tests existants préservés, 3181 tests ex
 | ofetch-per-origin-circuit-breaker | 39/47 | 13/13 | 294 | nouveaux tests incomplets |
 | task-task-graph-export | 19/20 | 17/17 | 161 | nouveaux tests incomplets |
 
-H114 résout 1/9. Meilleure référence sur ces mêmes essais 8/9. Rang local 25/26 avec 1 autre(s) harnais à égalité.
-
-[Suivi H114–H117, verdicts par tâche et comparaison des trajectoires](coverage116.md)
+H114 résout 1/11. Meilleure référence sur ces mêmes essais 10/11. Rang local 25/26 avec 1 autre(s) harnais à égalité.
 
 ## Trois premiers verdicts communs, du 20 décembre
 

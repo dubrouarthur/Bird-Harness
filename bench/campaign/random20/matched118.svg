@@ -1,80 +1,98 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="990" height="667" viewBox="0 0 990 667" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="779" viewBox="0 0 990 779" role="img">
 <title>DeepSWE 1.1 · H107 and H114 · Paired first attempts</title>
 <rect width="100%" height="100%" fill="#F8FAFC" rx="14"/>
 <g font-family="system-ui, sans-serif" fill="#17253D" font-size="16">
 <text x="32" y="42" fill="#17253D" font-weight="700" font-size="25">DeepSWE 1.1 · Bird · Qwen4-35B-A3B</text>
-<text x="32" y="72" fill="#17253D" font-weight="400" font-size="17">7 tâches communes · premiers essais · meilleur témoin public 6/7 · hors classement officiel</text>
-<text x="366" y="120" fill="#245BA7" font-weight="700" font-size="21">H107    2/7 résolues</text>
-<text x="366" y="149" fill="#245BA7" font-weight="500" font-size="16">286/420 nouveaux tests</text>
-<text x="675" y="120" fill="#007161" font-weight="700" font-size="21">H114    0/7 résolues</text>
-<text x="675" y="149" fill="#007161" font-weight="500" font-size="16">349/420 nouveaux tests</text>
+<text x="32" y="72" fill="#17253D" font-weight="400" font-size="17">9 tâches communes · premiers essais · meilleur témoin public 8/9 · hors classement officiel</text>
+<text x="366" y="120" fill="#245BA7" font-weight="700" font-size="21">H107    2/9 résolues</text>
+<text x="366" y="149" fill="#245BA7" font-weight="500" font-size="16">337/497 nouveaux tests</text>
+<text x="675" y="120" fill="#007161" font-weight="700" font-size="21">H114    0/9 résolues</text>
+<text x="675" y="149" fill="#007161" font-weight="500" font-size="16">391/497 nouveaux tests</text>
 <text x="32" y="148" fill="#17253D" font-weight="600" font-size="17">Nouveaux tests réussis</text>
-<text x="32" y="191" fill="#17253D" font-weight="500" font-size="18">koota</text>
-<text x="32" y="211" fill="#44546B" font-weight="400" font-size="13">12/25 témoins ont résolu la tâche</text>
+<text x="32" y="191" fill="#17253D" font-weight="500" font-size="18">boa</text>
+<text x="32" y="211" fill="#44546B" font-weight="400" font-size="13">16/25 témoins ont résolu la tâche</text>
 <rect x="366" y="180" width="165" height="13" rx="4" fill="#DAE2EB"/>
-<text x="542" y="191" fill="#245BA7" font-weight="600" font-size="16">0/38</text>
+<text x="542" y="191" fill="#245BA7" font-weight="600" font-size="16">0/17</text>
 <text x="366" y="212" fill="#17253D" font-weight="500" font-size="14">Échec</text>
 <rect x="675" y="180" width="165" height="13" rx="4" fill="#DAE2EB"/>
-<rect x="675" y="180" width="104.21" height="13" rx="4" fill="#007161"/>
-<text x="851" y="191" fill="#007161" font-weight="600" font-size="16">24/38</text>
+<text x="851" y="191" fill="#007161" font-weight="600" font-size="16">0/17</text>
 <text x="675" y="212" fill="#17253D" font-weight="500" font-size="14">Échec</text>
-<text x="32" y="247" fill="#17253D" font-weight="500" font-size="18">bandit</text>
-<text x="32" y="267" fill="#44546B" font-weight="400" font-size="13">4/25 témoins ont résolu la tâche</text>
+<text x="32" y="247" fill="#17253D" font-weight="500" font-size="18">koota</text>
+<text x="32" y="267" fill="#44546B" font-weight="400" font-size="13">12/25 témoins ont résolu la tâche</text>
 <rect x="366" y="236" width="165" height="13" rx="4" fill="#DAE2EB"/>
-<text x="542" y="247" fill="#245BA7" font-weight="600" font-size="16">0/69</text>
+<text x="542" y="247" fill="#245BA7" font-weight="600" font-size="16">0/38</text>
 <text x="366" y="268" fill="#17253D" font-weight="500" font-size="14">Échec</text>
 <rect x="675" y="236" width="165" height="13" rx="4" fill="#DAE2EB"/>
-<rect x="675" y="236" width="160.22" height="13" rx="4" fill="#007161"/>
-<text x="851" y="247" fill="#007161" font-weight="600" font-size="16">67/69</text>
+<rect x="675" y="236" width="104.21" height="13" rx="4" fill="#007161"/>
+<text x="851" y="247" fill="#007161" font-weight="600" font-size="16">24/38</text>
 <text x="675" y="268" fill="#17253D" font-weight="500" font-size="14">Échec</text>
-<text x="32" y="303" fill="#17253D" font-weight="500" font-size="18">clack</text>
-<text x="32" y="323" fill="#44546B" font-weight="400" font-size="13">5/25 témoins ont résolu la tâche</text>
+<text x="32" y="303" fill="#17253D" font-weight="500" font-size="18">bandit</text>
+<text x="32" y="323" fill="#44546B" font-weight="400" font-size="13">4/25 témoins ont résolu la tâche</text>
 <rect x="366" y="292" width="165" height="13" rx="4" fill="#DAE2EB"/>
-<rect x="366" y="292" width="132.80" height="13" rx="4" fill="#245BA7"/>
-<text x="542" y="303" fill="#245BA7" font-weight="600" font-size="16">66/82</text>
+<text x="542" y="303" fill="#245BA7" font-weight="600" font-size="16">0/69</text>
 <text x="366" y="324" fill="#17253D" font-weight="500" font-size="14">Échec</text>
 <rect x="675" y="292" width="165" height="13" rx="4" fill="#DAE2EB"/>
-<rect x="675" y="292" width="130.79" height="13" rx="4" fill="#007161"/>
-<text x="851" y="303" fill="#007161" font-weight="600" font-size="16">65/82</text>
+<rect x="675" y="292" width="160.22" height="13" rx="4" fill="#007161"/>
+<text x="851" y="303" fill="#007161" font-weight="600" font-size="16">67/69</text>
 <text x="675" y="324" fill="#17253D" font-weight="500" font-size="14">Échec</text>
-<text x="32" y="359" fill="#17253D" font-weight="500" font-size="18">kgateway</text>
-<text x="32" y="379" fill="#44546B" font-weight="400" font-size="13">12/25 témoins ont résolu la tâche</text>
+<text x="32" y="359" fill="#17253D" font-weight="500" font-size="18">clack</text>
+<text x="32" y="379" fill="#44546B" font-weight="400" font-size="13">5/25 témoins ont résolu la tâche</text>
 <rect x="366" y="348" width="165" height="13" rx="4" fill="#DAE2EB"/>
-<text x="542" y="359" fill="#245BA7" font-weight="600" font-size="16">0/2</text>
+<rect x="366" y="348" width="132.80" height="13" rx="4" fill="#245BA7"/>
+<text x="542" y="359" fill="#245BA7" font-weight="600" font-size="16">66/82</text>
 <text x="366" y="380" fill="#17253D" font-weight="500" font-size="14">Échec</text>
 <rect x="675" y="348" width="165" height="13" rx="4" fill="#DAE2EB"/>
-<text x="851" y="359" fill="#007161" font-weight="600" font-size="16">0/2</text>
+<rect x="675" y="348" width="130.79" height="13" rx="4" fill="#007161"/>
+<text x="851" y="359" fill="#007161" font-weight="600" font-size="16">65/82</text>
 <text x="675" y="380" fill="#17253D" font-weight="500" font-size="14">Échec</text>
-<text x="32" y="415" fill="#17253D" font-weight="500" font-size="18">fastapi</text>
-<text x="32" y="435" fill="#44546B" font-weight="400" font-size="13">17/25 témoins ont résolu la tâche</text>
+<text x="32" y="415" fill="#17253D" font-weight="500" font-size="18">sqlite</text>
+<text x="32" y="435" fill="#44546B" font-weight="400" font-size="13">16/25 témoins ont résolu la tâche</text>
 <rect x="366" y="404" width="165" height="13" rx="4" fill="#DAE2EB"/>
-<rect x="366" y="404" width="165.00" height="13" rx="4" fill="#245BA7"/>
-<text x="542" y="415" fill="#245BA7" font-weight="600" font-size="16">137/137</text>
-<text x="366" y="436" fill="#17253D" font-weight="500" font-size="14">Résolue</text>
+<rect x="366" y="404" width="140.25" height="13" rx="4" fill="#245BA7"/>
+<text x="542" y="415" fill="#245BA7" font-weight="600" font-size="16">51/60</text>
+<text x="366" y="436" fill="#17253D" font-weight="500" font-size="14">Échec</text>
 <rect x="675" y="404" width="165" height="13" rx="4" fill="#DAE2EB"/>
-<rect x="675" y="404" width="155.36" height="13" rx="4" fill="#007161"/>
-<text x="851" y="415" fill="#007161" font-weight="600" font-size="16">129/137</text>
+<rect x="675" y="404" width="115.50" height="13" rx="4" fill="#007161"/>
+<text x="851" y="415" fill="#007161" font-weight="600" font-size="16">42/60</text>
 <text x="675" y="436" fill="#17253D" font-weight="500" font-size="14">Échec</text>
-<text x="32" y="471" fill="#17253D" font-weight="500" font-size="18">python-statemachine</text>
-<text x="32" y="491" fill="#44546B" font-weight="400" font-size="13">5/25 témoins ont résolu la tâche</text>
+<text x="32" y="471" fill="#17253D" font-weight="500" font-size="18">kgateway</text>
+<text x="32" y="491" fill="#44546B" font-weight="400" font-size="13">12/25 témoins ont résolu la tâche</text>
 <rect x="366" y="460" width="165" height="13" rx="4" fill="#DAE2EB"/>
-<rect x="366" y="460" width="144.38" height="13" rx="4" fill="#245BA7"/>
-<text x="542" y="471" fill="#245BA7" font-weight="600" font-size="16">63/72</text>
+<text x="542" y="471" fill="#245BA7" font-weight="600" font-size="16">0/2</text>
 <text x="366" y="492" fill="#17253D" font-weight="500" font-size="14">Échec</text>
 <rect x="675" y="460" width="165" height="13" rx="4" fill="#DAE2EB"/>
-<rect x="675" y="460" width="103.12" height="13" rx="4" fill="#007161"/>
-<text x="851" y="471" fill="#007161" font-weight="600" font-size="16">45/72</text>
+<text x="851" y="471" fill="#007161" font-weight="600" font-size="16">0/2</text>
 <text x="675" y="492" fill="#17253D" font-weight="500" font-size="14">Échec</text>
-<text x="32" y="527" fill="#17253D" font-weight="500" font-size="18">task</text>
-<text x="32" y="547" fill="#44546B" font-weight="400" font-size="13">21/25 témoins ont résolu la tâche</text>
+<text x="32" y="527" fill="#17253D" font-weight="500" font-size="18">fastapi</text>
+<text x="32" y="547" fill="#44546B" font-weight="400" font-size="13">17/25 témoins ont résolu la tâche</text>
 <rect x="366" y="516" width="165" height="13" rx="4" fill="#DAE2EB"/>
 <rect x="366" y="516" width="165.00" height="13" rx="4" fill="#245BA7"/>
-<text x="542" y="527" fill="#245BA7" font-weight="600" font-size="16">20/20</text>
+<text x="542" y="527" fill="#245BA7" font-weight="600" font-size="16">137/137</text>
 <text x="366" y="548" fill="#17253D" font-weight="500" font-size="14">Résolue</text>
 <rect x="675" y="516" width="165" height="13" rx="4" fill="#DAE2EB"/>
-<rect x="675" y="516" width="156.75" height="13" rx="4" fill="#007161"/>
-<text x="851" y="527" fill="#007161" font-weight="600" font-size="16">19/20</text>
+<rect x="675" y="516" width="155.36" height="13" rx="4" fill="#007161"/>
+<text x="851" y="527" fill="#007161" font-weight="600" font-size="16">129/137</text>
 <text x="675" y="548" fill="#17253D" font-weight="500" font-size="14">Échec</text>
-<text x="32" y="622" fill="#17253D" font-weight="600" font-size="16">Les barres mesurent les tests du correctif. Seul le verdict de la tâche entière donne un point.</text>
-<text x="32" y="647" fill="#17253D" font-weight="400" font-size="14">Contrôleurs distincts · Bird via Pearl · témoins du Hub sur serveur FP8 · eicrud et ofetch exclus du duel</text>
+<text x="32" y="583" fill="#17253D" font-weight="500" font-size="18">python-statemachine</text>
+<text x="32" y="603" fill="#44546B" font-weight="400" font-size="13">5/25 témoins ont résolu la tâche</text>
+<rect x="366" y="572" width="165" height="13" rx="4" fill="#DAE2EB"/>
+<rect x="366" y="572" width="144.38" height="13" rx="4" fill="#245BA7"/>
+<text x="542" y="583" fill="#245BA7" font-weight="600" font-size="16">63/72</text>
+<text x="366" y="604" fill="#17253D" font-weight="500" font-size="14">Échec</text>
+<rect x="675" y="572" width="165" height="13" rx="4" fill="#DAE2EB"/>
+<rect x="675" y="572" width="103.12" height="13" rx="4" fill="#007161"/>
+<text x="851" y="583" fill="#007161" font-weight="600" font-size="16">45/72</text>
+<text x="675" y="604" fill="#17253D" font-weight="500" font-size="14">Échec</text>
+<text x="32" y="639" fill="#17253D" font-weight="500" font-size="18">task</text>
+<text x="32" y="659" fill="#44546B" font-weight="400" font-size="13">21/25 témoins ont résolu la tâche</text>
+<rect x="366" y="628" width="165" height="13" rx="4" fill="#DAE2EB"/>
+<rect x="366" y="628" width="165.00" height="13" rx="4" fill="#245BA7"/>
+<text x="542" y="639" fill="#245BA7" font-weight="600" font-size="16">20/20</text>
+<text x="366" y="660" fill="#17253D" font-weight="500" font-size="14">Résolue</text>
+<rect x="675" y="628" width="165" height="13" rx="4" fill="#DAE2EB"/>
+<rect x="675" y="628" width="156.75" height="13" rx="4" fill="#007161"/>
+<text x="851" y="639" fill="#007161" font-weight="600" font-size="16">19/20</text>
+<text x="675" y="660" fill="#17253D" font-weight="500" font-size="14">Échec</text>
+<text x="32" y="734" fill="#17253D" font-weight="600" font-size="16">Les barres mesurent les tests du correctif. Seul le verdict de la tâche entière donne un point.</text>
+<text x="32" y="759" fill="#17253D" font-weight="400" font-size="14">Contrôleurs distincts · Bird via Pearl · témoins du Hub sur serveur FP8 · eicrud et ofetch exclus du duel</text>
 </g></svg>

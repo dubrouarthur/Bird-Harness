@@ -45,7 +45,16 @@ Premier essai, mêmes tâches. Les appels viennent des [profils publics](action-
 
 ### Campagne suivante
 
-[H118](https://github.com/dubrouarthur/Bird-Harness/tree/2ef567a92e8104d07662a935ae322a5f917f5bb1) passe [3 702 tests logiciels](https://huggingface.co/jobs/adubrou/6b28448ab24e6835cb5c9617). Le nouveau diagnostic de répétition conserve le compteur d’échecs, demande un changement de méthode et refuse de valider une sortie filtrée seule. Les essais indépendants en cours sont [Go, Clack, statemachine](https://huggingface.co/jobs/adubrou/6b2845b01ba84414f287fc52), [ofetch, Koota, kgateway](https://huggingface.co/jobs/adubrou/6b2845b0b24e6835cb5c96fc), [FastAPI](https://huggingface.co/jobs/adubrou/6b2845b11ba84414f287fc54) et [eicrud, Bandit, sqlite-utils, Boa](https://huggingface.co/jobs/adubrou/6b2845b1b24e6835cb5c96ff). Aucun résultat de test logiciel n’entre dans le score du banc.
+[H118](https://github.com/dubrouarthur/Bird-Harness/tree/2ef567a92e8104d07662a935ae322a5f917f5bb1) passe [3 702 tests logiciels](https://huggingface.co/jobs/adubrou/6b28448ab24e6835cb5c9617). Le nouveau diagnostic de répétition conserve le compteur d’échecs, demande un changement de méthode et refuse de valider une sortie filtrée seule. Les essais indépendants sont [Go, Clack, statemachine](https://huggingface.co/jobs/adubrou/6b2845b01ba84414f287fc52), [ofetch, Koota, kgateway](https://huggingface.co/jobs/adubrou/6b2845b0b24e6835cb5c96fc), [FastAPI](https://huggingface.co/jobs/adubrou/6b2845b11ba84414f287fc54) et [eicrud, Bandit, sqlite-utils, Boa](https://huggingface.co/jobs/adubrou/6b2845b1b24e6835cb5c96ff). Aucun résultat de test logiciel n’entre dans le score du banc.
+
+### Lecture du point de contrôle H117
+
+Sur les six premiers verdicts DeepSWE reçus (Koota, Clack, eicrud, FastAPI, ofetch et Task), H117 résout quatre tâches. H86 en résout zéro sur les mêmes emplacements. DeepSeek Harness et OpenHands SDK en résolvent six. Les quatre succès ne suffisent donc pas pour prendre la tête. Le graphique porte sur l’intersection des trois séries H86, H117 et H118, qui évolue à chaque verdict.
+
+- **Koota** termine sans correctif livré après 567 appels, dont 270 commandes. Les 43 contrôles encore ouverts portent sur des révisions périmées. Sur 200 commandes identifiées par une signature de test, 128 ont coïncidé avec un changement de révision. Ces signatures ne prouvent pas que 200 suites ont tourné. La trace ne distingue pas un fichier généré d’une modification intentionnelle.
+- **Clack** passe 38/82 nouveaux tests et 643/643 anciens. H118 y atteint 78/82 sans résoudre la tâche. Cette progression justifie de conserver les diagnostics pour analyse.
+- **Mode d’exécution**. Le banc de développement donne au contrôleur une preuve de la base Git pour les copies hors ligne. La CLI communautaire isolée ne reçoit pas systématiquement cette preuve. La version 0.1.9 adapte la reprise à une base vérifiée localement. Les scores du tableau restent ceux des commits expérimentaux. Ils ne mesurent ni la version installable ni le service web.
+- **Incidents**. Pour H117, les premiers démarrages de Clack (75 appels mesurés, modèle non confirmé) et python-statemachine (25 appels, erreur 503) sont sans verdict. Pour H118, ofetch a rencontré une erreur 503 après 7 appels. Les redémarrages conservent leurs emplacements. La dépense des trois interruptions, 0,04023 USD mesuré hors hébergement, est distincte du coût des essais notés. Les échecs ayant un verdict restent des échecs.
 
 ## Retester le comportement pendant les modifications
 
@@ -68,14 +77,14 @@ Chaque cellule indique les nouveaux tests réussis, les anciens tests préservé
 
 | Tâche | H114 | H115 | H116 | H117 | H118 | Réussites publiques au même essai |
 |---|---|---|---|---|---|---:|
-| boa-hierarchical-evaluation-cancellation | — | — | — | — | — | 16/25 |
-| koota-pair-relation-tracking | 24/38 · 172/172 · nouveaux tests incomplets | — | 0/38 · 172/172 · nouveaux tests incomplets | — | — | 12/25 |
+| boa-hierarchical-evaluation-cancellation | 0/17 · 7/7 · diff vide | — | — | — | — | 16/25 |
+| koota-pair-relation-tracking | 24/38 · 172/172 · nouveaux tests incomplets | — | 0/38 · 172/172 · nouveaux tests incomplets | 0/38 · 172/172 · diff vide | — | 12/25 |
 | bandit-structured-nosec-directives | 67/69 · 282/282 · nouveaux tests incomplets | — | — | — | — | 4/25 |
-| clack-async-autocomplete-options | 65/82 · 643/643 · nouveaux tests incomplets | 78/82 · 617/643 · régression observée | — | — | — | 5/25 |
-| sqlite-utils-safe-import-checkpoints | — | — | — | — | — | 16/25 |
-| eicrud-keyset-pagination-cursor | 14/14 · 168/168 · résolu | — | — | — | — | 13/25 |
-| kgateway-consistent-hash-policy | 0/2 · 214/214 · nouveaux tests incomplets | — | — | — | — | 12/25 |
-| fastapi-deprecation-response-headers | 129/137 · 3134/3134 · nouveaux tests incomplets | 137/137 · 3134/3134 · résolu | 0/137 · 3134/3134 · diff vide | 137/137 · 3134/3134 · résolu | — | 17/25 |
+| clack-async-autocomplete-options | 65/82 · 643/643 · nouveaux tests incomplets | 78/82 · 617/643 · régression observée | 81/82 · 643/643 · nouveaux tests incomplets | 38/82 · 643/643 · nouveaux tests incomplets | 78/82 · 643/643 · nouveaux tests incomplets | 5/25 |
+| sqlite-utils-safe-import-checkpoints | 42/60 · 1038/1038 · nouveaux tests incomplets | — | 57/60 · 1038/1038 · nouveaux tests incomplets | — | — | 16/25 |
+| eicrud-keyset-pagination-cursor | 14/14 · 168/168 · résolu | — | 14/14 · 168/168 · résolu | 14/14 · 168/168 · résolu | 14/14 · 168/168 · résolu | 13/25 |
+| kgateway-consistent-hash-policy | 0/2 · 214/214 · nouveaux tests incomplets | — | 0/2 · 214/214 · nouveaux tests incomplets | — | — | 12/25 |
+| fastapi-deprecation-response-headers | 129/137 · 3134/3134 · nouveaux tests incomplets | 137/137 · 3134/3134 · résolu | 0/137 · 3134/3134 · diff vide | 137/137 · 3134/3134 · résolu | 137/137 · 3134/3134 · résolu | 17/25 |
 | python-statemachine-state-data-scoping | 45/72 · 1286/1286 · nouveaux tests incomplets | — | — | — | — | 5/25 |
-| ofetch-per-origin-circuit-breaker | 39/47 · 13/13 · nouveaux tests incomplets | — | 0/47 · 13/13 · diff vide | 47/47 · 13/13 · résolu | — | 19/25 |
-| task-task-graph-export | 19/20 · 17/17 · nouveaux tests incomplets | — | 19/20 · 17/17 · nouveaux tests incomplets | 20/20 · 17/17 · résolu | — | 21/25 |
+| ofetch-per-origin-circuit-breaker | 39/47 · 13/13 · nouveaux tests incomplets | — | 0/47 · 13/13 · diff vide | 47/47 · 13/13 · résolu | 47/47 · 13/13 · résolu | 19/25 |
+| task-task-graph-export | 19/20 · 17/17 · nouveaux tests incomplets | 20/20 · 17/17 · résolu | 19/20 · 17/17 · nouveaux tests incomplets | 20/20 · 17/17 · résolu | 20/20 · 17/17 · résolu | 21/25 |

@@ -122,6 +122,9 @@ PILOTS = {
     115: "c02048c4297095897fffba5998c2f04b84615cf9",
     116: "dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9",
     117: "06e45ea12e91f2983c06eac7454f66e09a5588fa",
+118: "2ef567a92e8104d07662a935ae322a5f917f5bb1",
+118: "2ef567a92e8104d07662a935ae322a5f917f5bb1",
+118: "2ef567a92e8104d07662a935ae322a5f917f5bb1",
 }
 
 
@@ -162,9 +165,13 @@ def matched_diagnostics(en):
 
 def recent_grades(en, path):
     """Provisional scope by revision. Repeats never count as additional tasks."""
+    if __package__:
+        from . import chart119
+    else:
+        import chart119
+
     tr = lambda a, b: a if en else b
     data = experiments()
-    first = sorted(i for i, t in PLAN.items() if t["benchmark"] == "deep-swe" and t["attempt"] == "1")
     lines = [tr("### DeepSWE 1.1 · Experimental results", "### DeepSWE 1.1 · Résultats expérimentaux"), "",
              tr("Qwen4-35B-A3B, high effort. First attempts with a verdict. The fixed draw covers 11/108 tasks (10.2%). H115 is a targeted diagnostic. "
                 "Each row uses its own tasks. Ranks compare Bird with 25 public controls on those same slots, not the full leaderboard.",
@@ -173,22 +180,33 @@ def recent_grades(en, path):
              tr("| Version | Graded | Coverage | Solved | Local rank | Best public | Calls | Model USD |",
                 "| Version | Notées | Couverture | Résolues | Rang local | Meilleur public | Appels | Modèle USD |"),
              "|---|---:|---:|---:|---:|---:|---:|---:|"]
-    for v in (114, 115, 116, 117, 118):
-        ids = [i for i in first if i in data.get(v, {})]
-        if not ids:
-            continue
-        r = [data[v][i] for i in ids]
-        refs = {h: sum(d[i] for i in ids) for h, d in REFERENCE.items()}
-        top = max(refs.values())
-        n = len(ids)
-        solved = sum(x["reward"] for x in r)
-        rank = 1 + sum(x > solved for x in refs.values())
-        tie = "=" if solved in refs.values() else ""
-        lines.append(f"| [H{v}](https://github.com/dubrouarthur/Bird-Harness/tree/{PILOTS[v]}) | {n}/{3 if v == 115 else 11} | "
-                     f"{100*n/108:.1f}% | {solved}/{n} | {tie}{rank}/26 | {top}/{n} | "
-                     f"{sum(x['calls'] for x in r)} | {sum(x['nano'] for x in r)/1e9:.4f} |")
-    return lines + ["", tr(f"[Read the action audit and compare first attempts]({path}/trace118.md) · [Paired figure]({path}/matched118.svg)",
-                           f"[Étude des actions et comparaison des premiers essais]({path}/trace118.md) · [Graphique apparié]({path}/matched118.svg)"), "", tr(f"[Task verdicts and analysis of 165 public trajectories]({path}/coverage116.md). Compare revisions on the same tasks only. Inference excludes compute.",
+    headers = lines[-2:]
+    for suite in ("deep-swe", "terminal-bench-2.1"):
+        first = sorted(i for i, t in PLAN.items() if t["benchmark"] == suite and t["attempt"] == "1")
+        if suite == "terminal-bench-2.1":
+            if not any(i in data.get(v, {}) for i in first for v in (114, 115, 116, 117, 118)):
+                continue
+            lines += ["", tr("### Terminal-Bench 2.1 · Experimental results", "### Terminal-Bench 2.1 · Résultats expérimentaux"),
+                      "", tr("Internet enabled. First attempts with verifier results on the fixed draw of 9/87 tasks.",
+                             "Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches sur 87."), "", *headers]
+        for v in (114, 115, 116, 117, 118):
+            ids = [i for i in first if i in data.get(v, {})]
+            if not ids:
+                continue
+            r = [data[v][i] for i in ids]
+            refs = {h: sum(d[i] for i in ids) for h, d in REFERENCE.items()}
+            top = max(refs.values())
+            n = len(ids)
+            solved = sum(x["reward"] for x in r)
+            rank = 1 + sum(x > solved for x in refs.values())
+            tie = "=" if solved in refs.values() else ""
+            lines.append(f"| [H{v}](https://github.com/dubrouarthur/Bird-Harness/tree/{PILOTS[v]}) | {n}/{3 if v == 115 and suite == "deep-swe" else len(first)} | "
+                         f"{100*n/SUITES[suite][1]:.1f}% | {solved}/{n} | {tie}{rank}/26 | {top}/{n} | "
+                         f"{sum(x['calls'] for x in r)} | {sum(x['nano'] for x in r)/1e9:.4f} |")
+        if suite == "deep-swe":
+            lines += chart119.picture(en, path, data)
+    return lines + ["", tr(f"[Read the action audit and compare first attempts]({path}/trace118.md) · [H107 vs H114]({path}/matched118.svg)",
+                           f"[Étude des actions et comparaison des premiers essais]({path}/trace118.md) · [H107 et H114]({path}/matched118.svg)"), "", tr(f"[Task verdicts and analysis of 165 public trajectories]({path}/coverage116.md). Compare revisions on the same tasks only. Inference excludes compute.",
                            f"[Verdicts par tâche et analyse de 165 trajectoires publiques]({path}/coverage116.md). Comparer les versions uniquement à tâches identiques. Les montants excluent la location des machines."), ""]
 
 

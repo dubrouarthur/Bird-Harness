@@ -84,3 +84,17 @@ class Paired(unittest.TestCase):
                 self.assertEqual(p.first_panel(en), result)
             with patch.object(p, "read", return_value=[r for r in rows if r["v"] != 86 or r["slot"] != 3]):
                 self.assertNotIn("Bird 86", "\n".join(p.first_panel(en)))
+
+
+class RecentResults(unittest.TestCase):
+    def test_terminal_first_attempt_does_not_change_deepswe(self):
+        from unittest.mock import patch
+        rows = {117: {4: dict(reward=0, calls=90, nano=23), 1: dict(reward=1, calls=22, nano=61),
+                      21: dict(reward=0, calls=9, nano=9)}}
+        with patch.object(p, "experiments", return_value=rows):
+            lines = p.recent_grades(True, ".")
+        scores = [s for s in lines if s.startswith("| [H117]")]
+        self.assertEqual(len(scores), 2)
+        self.assertIn("1/11 | 0.9% | 0/1", scores[0])
+        self.assertIn("1/9 | 1.1% | 1/1", scores[1])
+        self.assertIn("| 22 |", scores[1])
