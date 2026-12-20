@@ -7,11 +7,11 @@
 
 | Banc | Tirage | Tâches couvertes | Essais notés | Réussis | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10,34 % | 6/87 · 6,90 % | 21/27 | 11 | 52,38 % |
-| DeepSWE 1.1 | 11/108 · 10,19 % | 2/108 · 1,85 % | 23/33 | 0 | 0,00 % |
-| **Ensemble** | 20/195 · 10,26 % | 8/195 · 4,10 % | 44/60 | 11 | — |
+| Terminal-Bench 2.1 | 9/87 · 10,34 % | 6/87 · 6,90 % | 23/27 | 11 | 47,83 % |
+| DeepSWE 1.1 | 11/108 · 10,19 % | 8/108 · 7,41 % | 30/33 | 0 | 0,00 % |
+| **Ensemble** | 20/195 · 10,26 % | 14/195 · 7,18 % | 53/60 | 11 | — |
 
-Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. [Incidents techniques exclus](campaign/random20/incidents35.csv) · 6 remplacés, 6 en attente. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
+Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. [Incidents techniques exclus](campaign/random20/incidents35.csv) · 10 remplacés, 4 en attente. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
 
 [Comparaison](campaign/random20/scores.md) · [Audit Git et variantes](campaign/random20/experiments.md) · [Tirage figé](campaign/random20/) · [Essais Bird 35](campaign/random20/trials35.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
 

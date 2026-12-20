@@ -17,7 +17,25 @@ Le 19 décembre 2026, sur les onze images de dépôts du tirage, Bird a essayé 
 | Série 49, commande ordinaire passée par la boucle avec un modèle simulé, changement retrouvé | 11/11 |
 | Configuration de départ conservée après la série 49 | 11/11 |
 
-La série 49 fournit une identité technique temporaire dans le processus isolé quand la tâche demande un commit et que le dépôt est propre. Elle laisse intactes les identités configurées. Elle ne décide pas de créer un commit, de choisir les fichiers ou de publier des modifications. Le test vérifie la présence du texte attendu dans la différence binaire. Les essais Qwen doivent déterminer si l’agent remet des corrections utilisables. L’absence d’identité ne suffit pas à expliquer chaque échec.
+La série 49 testait une identité temporaire dans les sous-processus du projet. Elle a été écartée. Un contrôle supplémentaire avec deux dépôts a montré qu’elle pouvait masquer une identité propre à un sous-répertoire. Sur Eicrud, l’agent a détecté 16 révisions mais a laissé les fichiers modifiés sans commit. Un fichier modifié ne constitue pas un correctif livré.
+
+La série 50 limite cette identité à une commande simple de commit demandée dans un environnement isolé, dans le dépôt initial et sans identité existante. Ni les tests, ni les commandes composées, ni les sous-dépôts n’en bénéficient. Le harnais ne choisit aucun fichier et ne lance aucun commit de lui-même. [Les onze nouvelles vérifications](git-isolated50.csv) confirment la remise du fichier synthétique et la conservation de la configuration.
+
+## Où les tentatives se sont arrêtées
+
+Le premier pointage sur 30 essais DeepSWE notés de la série 35 donne 25 différences Git vides et 5 correctifs appliqués. Aucun des cinq ne passe tous les nouveaux contrôles. Aucun ne conserve tous les anciens. Les résultats complets par essai figurent dans [le tableau de vérification](scores.md).
+
+Les [compteurs de la boucle](delivery35.csv) sont disponibles sur 18 des 30 premiers verdicts. Les cases vides indiquent une donnée absente. La collecte a commencé en cours de campagne.
+
+| Observation sur ces 18 essais | Nombre |
+|---|---:|
+| Commandes exécutées | 1 172 |
+| Commandes refusées par le contrôleur | 591 |
+| Arrêts pour stagnation | 13 |
+| Arrêts après deux réponses successives au mauvais format | 5 |
+| Correctifs vides malgré au moins une opération d’écriture comptabilisée | 13 sur 14 vides |
+
+Parmi les quatre correctifs non vides dont on connaît ces compteurs, 240 commandes sur 647 ont été refusées. Ces quatre essais se terminent tous pour stagnation, sans revue finale déclenchée par le harnais. Les compteurs seuls ne disent ni combien de refus étaient nécessaires ni combien de tâches auraient été résolues en les levant. Une opération d’écriture comptabilisée peut aussi avoir échoué.
 
 ## Comparaisons avec Qwen4‑35B‑A3B
 
@@ -33,7 +51,8 @@ Les pilotes sont des diagnostics ciblés. Ils n’ajoutent aucun point au tirage
 | 46 | Nouvelle demande ciblée après deux lots rejetés sans exécution | Sur Koota, 106 appels, modifications non enregistrées et correctif vide. |
 | 47 | Un outil de commande, échéance externe et contrôle des répétitions, sans couper les commandes après huit lectures | Sur Koota, 263 appels et correctif vide. Le changement de protocole et celui du compteur sont évalués ensemble. |
 | 48 | Alerte de régression si un même test passait avant modification | Vingt exécutions locales réelles avec Node et pytest. Aucun point de classement. |
-| 49 | Identité Git limitée au processus, isolée des autres changements expérimentaux | Vérification de la remise et de la qualité par les tests externes. |
+| 49 | Identité Git temporaire | Abandonnée après un contrôle à deux dépôts. |
+| 50 | Identité limitée au commit, appels séquentiels, suivi des nouvelles lectures et des régressions | Pilote séparé sur les trois mêmes tâches. Une alerte de régression reste prioritaire après un commit. |
 
 Sur le créneau 50 de SQLite, la version évaluée en série 35 conserve 375 des 1 038 tests existants et échoue aux 60 nouvelles exigences. Sur une machine neuve sans correction, le même vérificateur conserve les 1 038 tests et échoue aux 60 nouvelles exigences. Réussir un commit ne garantit donc pas la qualité du travail.
 

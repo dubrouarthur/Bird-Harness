@@ -5,9 +5,11 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds,source,replaced,st
 19,deep-swe,task-task-graph-export,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,430,0.102244136,1128.486,original,1,budget,0.000000000
 25,terminal-bench-2.1,fix-ocaml-gc,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,91,0.021518884,1660.891,original,1,budget,0.000000000
 30,deep-swe,sqlite-utils-safe-import-checkpoints,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,127,0.039751272,648.331,original,1,budget,0.000000000
-31,terminal-bench-2.1,query-optimize,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,3,0.000830400,80.167,original,0,budget,0.000000000
-36,terminal-bench-2.1,tune-mjcf,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,127,0.041593344,900,original,0,local_deadline,0.170000000
+31,terminal-bench-2.1,query-optimize,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,3,0.000830400,80.167,original,1,budget,0.000000000
+36,terminal-bench-2.1,tune-mjcf,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,127,0.041593344,900,original,1,local_deadline,0.170000000
+36,terminal-bench-2.1,tune-mjcf,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,159,0.060382360,900,replacement,0,local_deadline,0.000000000
 50,deep-swe,sqlite-utils-safe-import-checkpoints,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,59,0.016798716,185.246,original,1,budget,0.000000000
-51,terminal-bench-2.1,query-optimize,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,10,0.002170032,479.966,original,0,budget,0.000000000
-52,deep-swe,eicrud-keyset-pagination-cursor,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,68,0.012023476,159.696,original,0,budget,0.000000000
+51,terminal-bench-2.1,query-optimize,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,10,0.002170032,479.966,original,1,budget,0.000000000
+51,terminal-bench-2.1,query-optimize,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,35,0.009247520,900,replacement,0,local_deadline,0.000000000
+52,deep-swe,eicrud-keyset-pagination-cursor,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,68,0.012023476,159.696,original,1,budget,0.000000000
 53,terminal-bench-2.1,code-from-image,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,164,0.047705388,470.401,original,1,budget,0.000000000

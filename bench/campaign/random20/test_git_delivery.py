@@ -42,3 +42,27 @@ class Diagnostics(unittest.TestCase):
             self.assertEqual(row["status"] == "pass", done)
             if done and row["patch_bytes"]:
                 self.assertGreater(int(row["patch_bytes"]), 0)
+
+    def test_scored_delivery_counters(self):
+        trials = {r["slot"]: r for r in read("trials35.csv")
+                  if r["benchmark"] == "deep-swe" and r["status"] in {"pass","fail"}}
+        checks = {r["slot"]:r for r in read("checks35.csv")}
+        rows = read("delivery35.csv")
+        self.assertEqual(len(rows), len(trials))
+        self.assertEqual({r["slot"] for r in rows}, set(trials))
+        for row in rows:
+            check = checks[row["slot"]]
+            self.assertEqual(row["patch_bytes"], check["patch_bytes"])
+            self.assertEqual(row["stop"], check["stop"])
+            self.assertIn(row["detail"], ("","idle","replays","flip","same_check"))
+            self.assertIn(row["last_two_schema_errors"], ("","0","1"))
+            for k in ("runs","runs_refused","gates","writes","malformed_calls","compactions"):
+                self.assertTrue(row[k] == "" or row[k].isdigit())
+
+    def test_isolated_git_on_same_images(self):
+        original = {r["slot"]:r["task"] for r in read("git-delivery.csv")}
+        rows = read("git-isolated50.csv")
+        self.assertEqual(len(rows), len(original))
+        self.assertEqual({r["slot"]:r["task"] for r in rows}, original)
+        for row in rows:
+            self.assertTrue(all(row[k] == "1" for k in ("identity","commit","collected","clean","config_intact")))

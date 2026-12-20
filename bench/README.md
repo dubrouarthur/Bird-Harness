@@ -7,11 +7,11 @@
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10.34 % | 6/87 · 6.90 % | 21/27 | 11 | 52.38 % |
-| DeepSWE 1.1 | 11/108 · 10.19 % | 2/108 · 1.85 % | 23/33 | 0 | 0.00 % |
-| **Overall** | 20/195 · 10.26 % | 8/195 · 4.10 % | 44/60 | 11 | — |
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 6/87 · 6.90 % | 23/27 | 11 | 47.83 % |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 8/108 · 7.41 % | 30/33 | 0 | 0.00 % |
+| **Overall** | 20/195 · 10.26 % | 14/195 · 7.18 % | 53/60 | 11 | — |
 
-A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](campaign/random20/incidents35.csv) · 6 replaced, 6 unresolved. Inference charges are incomplete. No cost or combined ranking.
+A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](campaign/random20/incidents35.csv) · 10 replaced, 4 unresolved. Inference charges are incomplete. No cost or combined ranking.
 
 [Comparison](campaign/random20/scores.md) · [Git audit and pilots](campaign/random20/experiments.md) · [Frozen draw](campaign/random20/) · [Bird 35 receipts](campaign/random20/trials35.csv) · Independent runs on Hugging Face. No official rank.
 
