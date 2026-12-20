@@ -2,7 +2,7 @@
 
 ![Observed scores on matched tasks](paired88.svg)
 
-Snapshot 20 December 2026 at 14:57 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
+Snapshot 20 December 2026 at 15:00 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
 
 ## Coverage and resolution
 
@@ -62,7 +62,7 @@ Graded attempts only. Different subsets, no ranking. Bird 90 tests an optional o
 |---|---|---:|---:|---:|---:|
 | [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | Terminal-Bench 2.1 | 3/3 | 138 | 3/3 | 67 |
 | [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | DeepSWE 1.1 | 0/2 | 660 | — | — |
-| [Bird 90](https://github.com/dubrouarthur/Bird-Harness/tree/107d6fb2d50fde265ebb4198a84a4756efce925e) | DeepSWE 1.1 | 0/1 | 157 | 0/1 | 122 |
+| [Bird 90](https://github.com/dubrouarthur/Bird-Harness/tree/107d6fb2d50fde265ebb4198a84a4756efce925e) | DeepSWE 1.1 | 0/2 | 390 | 0/2 | 267 |
 
 | Version | Slot | Task | Verdict | Calls | Model USD |
 |---|---:|---|---|---:|---:|
@@ -71,6 +71,7 @@ Graded attempts only. Different subsets, no ranking. Bird 90 tests an optional o
 | 89 | 8 | configure-git-webserver | pass | 50 | 0.012758 |
 | 89 | 4 | koota-pair-relation-tracking | fail | 469 | 0.125948 |
 | 89 | 24 | koota-pair-relation-tracking | fail | 191 | 0.043716 |
+| 90 | 15 | fastapi-deprecation-response-headers | fail | 233 | 0.050562 |
 | 90 | 17 | python-statemachine-state-data-scoping | fail | 157 | 0.036757 |
 
 [Experimental receipts](receipts89.json). Dashes indicate no complete baseline for that row. Running jobs and trials without a grading receipt are excluded from all scores.

@@ -15,7 +15,9 @@ Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer
 <!-- bird-progress -->
 ## Bird 86 → 87 · Essais appariés · Qwen4-35B-A3B
 
-**10/195 tâches (5,13 %) · 3 avec trois paires · 16/585 essais par version.** Comparaison locale provisoire, hors classement officiel.
+**10/195 tâches observées (5,13 %) · 3/195 complètes (1,54 %) · 16/585 essais par version.** Comparaison locale provisoire, hors classement officiel.
+
+Le panel prévu compte 20 tâches et 3 essais par tâche. Les vérificateurs ont rendu 16/60 paires de verdicts, dont 3/20 tâches avec trois essais.
 
 | Banc | Tâches | Bird 86 · score · rang | Bird 87 · score · rang | Meilleur score public ici |
 |---|---:|---:|---:|---:|
@@ -41,7 +43,7 @@ Essais notés uniquement. Échantillons différents, sans classement. La 90 test
 |---|---|---:|---:|---:|---:|
 | [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | Terminal-Bench 2.1 | 3/3 | 138 | 3/3 | 67 |
 | [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | DeepSWE 1.1 | 0/2 | 660 | — | — |
-| [Bird 90](https://github.com/dubrouarthur/Bird-Harness/tree/107d6fb2d50fde265ebb4198a84a4756efce925e) | DeepSWE 1.1 | 0/1 | 157 | 0/1 | 122 |
+| [Bird 90](https://github.com/dubrouarthur/Bird-Harness/tree/107d6fb2d50fde265ebb4198a84a4756efce925e) | DeepSWE 1.1 | 0/2 | 390 | 0/2 | 267 |
 
 ## Bird 85 → 86 · Tests internes
 

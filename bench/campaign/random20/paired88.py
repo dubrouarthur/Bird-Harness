@@ -152,8 +152,10 @@ def brief(en, link):
     percent = lambda val: pct(val) if en else pct(val).replace(".", ",").replace("%", " %")
     complete = all_["complete"]
     rows = [f"## Bird 86 → 87 · {title} · Qwen4-35B-A3B", "",
-            tr(f"**{n}/195 tasks ({100*n/195:.2f}%) · {complete} with three pairs · {m}/585 trials per version.** Local snapshot. No official rank.",
-               f"**{n}/195 tâches ({format(100*n/195, '.2f').replace('.', ',')} %) · {complete} avec trois paires · {m}/585 essais par version.** Comparaison locale provisoire, hors classement officiel."), "",
+            tr(f"**{n}/195 tasks observed ({100*n/195:.2f}%) · {complete}/195 complete ({100*complete/195:.2f}%) · {m}/585 trials per version.** Local snapshot. No official rank.",
+               f"**{n}/195 tâches observées ({format(100*n/195, '.2f').replace('.', ',')} %) · {complete}/195 complètes ({format(100*complete/195, '.2f').replace('.', ',')} %) · {m}/585 essais par version.** Comparaison locale provisoire, hors classement officiel."), "",
+            tr(f"The development panel targets 20 tasks × 3 attempts. {m}/60 pairs have verdicts, including {complete}/20 tasks with all three attempts.",
+               f"Le panel prévu compte 20 tâches et 3 essais par tâche. Les vérificateurs ont rendu {m}/60 paires de verdicts, dont {complete}/20 tâches avec trois essais."), "",
             tr("| Suite | Tasks | Bird 86 · score · rank | Bird 87 · score · rank | Best public score here |",
                "| Banc | Tâches | Bird 86 · score · rang | Bird 87 · score · rang | Meilleur score public ici |"),
             "|---|---:|---:|---:|---:|"]
@@ -179,7 +181,7 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 14:57 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 15:00 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
              "## Coverage and resolution", "",
