@@ -1370,6 +1370,8 @@ class Loop:
         history_length = 0
         cache_seen = False
         windows = []
+        whole_reads = []
+        uncached = resume is None
         reminders = {}
         delivery_notice = ""
         pre_edit_roles = set()
@@ -1408,6 +1410,22 @@ class Loop:
                 )
             ):
                 rows = work_focus.project_windows(rows, windows)
+            # A bounded read ending at EOF can equal an open-ended read. Collapse
+            # only adjacent, intact copies in the wire view. Keep both receipts.
+            if (uncached and len(whole_reads) >= 2 and not (run.flagged or policy.tainted
+                    or policy.ask_runs or mem.get("steer_seen") or mem.get("steer_pending"))):
+                for (left, bounded), (right, limited) in zip(whole_reads, whole_reads[1:]):
+                    i, j = left[0], right[0]
+                    if (j != i + 2 or j >= len(rows) or left[1:] != right[1:] or bounded == limited
+                            or rows[i].get("role") != "tool" or rows[j].get("role") != "tool"):
+                        continue
+                    body = rows[i].get("content")
+                    if (not isinstance(body, str) or body != rows[j].get("content")
+                            or hashlib.sha256(body.encode("utf-8", "replace")).hexdigest() != left[4]):
+                        continue
+                    if rows is before_windows:
+                        rows = list(rows)
+                    rows[i] = {**rows[i], "content": "[Identical file contents in the following read.]"}
             view = _history_view(rows)
             indexed = False
             if (
@@ -1739,8 +1757,9 @@ class Loop:
                     if k in out
                 }
             )
-            nonlocal cache_seen
+            nonlocal cache_seen, uncached
             cache_seen = cache_seen or bool(out.get("cached_tokens"))
+            uncached = uncached and type(out.get("cached_tokens")) is int and out["cached_tokens"] == 0
             if focus:
                 details = out.get("prompt_tokens_details")
                 if out.get("cached_tokens") or (isinstance(details, dict) and details.get("cached_tokens")):
@@ -1842,6 +1861,7 @@ class Loop:
             mem["reads"] = [[r[0] + shift, *r[1:]] for r in mem["reads"] if r[0] >= last_a]
             messages[:] = new
             reminders.clear()
+            whole_reads.clear()
             comp["n"], comp["at"] = (comp["n"] + 1, gen)
             return True
 
@@ -3964,8 +3984,10 @@ class Loop:
                         step.error or step.flags or (not result.startswith(guard.wrap_untrusted("", run.lang)))
                     ):
                         observed["unverified"] = True
+                    take_go = self.live.get("take_go_summary")
                     work_evidence.observe(
                         self.project, args, observed, measured_result,
+                        host_go_summary=callable(take_go) and take_go(observed, measured_result),
                         long_repository=self.live.get("retain_repository_context") is True,
                     )
                     if (
@@ -4008,6 +4030,11 @@ class Loop:
                             if lang == "fr"
                             else f"\n[Tests to verify — {reason}.]"
                         )
+                    elif (self.live.get("repo_milestones") is True and not c.get("gate")
+                            and not (run.flagged or policy.tainted or policy.ask_runs or resume
+                                     or step.error or step.flags or mem.get("steer_pending") or mem.get("steer_seen"))
+                            and (advice := work_evidence.go_observation_notice(observed, mem, lang))):
+                        result += f"\n[{advice}]"
                 if name == "project_run" and (not step.error):
                     last = self.project.get("last_run") or {}
                     failures = command_failure_count(mem["errors"], last, args)
@@ -4221,16 +4248,24 @@ class Loop:
                     and (not (step.error or step.flags or mem.get("steer_seen") or mem.get("steer_pending")))
                     and (step.decision == "allow")
                     and (self.project.get("head") == head)
-                    and validating()
-                    and (self.live.get("repo_milestones") is True)
-                    and callable(self.live.get("git_check"))
                 ):
-                    entry = work_focus.read_window(
-                        len(messages) - 1, args, head, result, guard.wrap_untrusted("", run.lang)
-                    )
-                    if entry:
-                        windows.append(entry)
-                        del windows[:-24]
+                    repository = (validating() and self.live.get("repo_milestones") is True
+                                  and callable(self.live.get("git_check")))
+                    standalone = (uncached and self.live.get("output_pages") is True
+                                  and batch_size == 1 and tool.read_only and tool.sandboxed
+                                  and not (clipped or c.get("gate") or self.extra.get("page")))
+                    if repository or standalone:
+                        entry = work_focus.read_window(
+                            len(messages) - 1, args, head, result, guard.wrap_untrusted("", run.lang)
+                        )
+                        if entry and repository:
+                            windows.append(entry)
+                            del windows[:-24]
+                        # A nonempty footer means the read stopped before EOF.
+                        if (entry and standalone and not entry[6]
+                                and guard.redact(args["path"]) == args["path"]):
+                            whole_reads.append((entry, "to_line" in args))
+                            del whole_reads[:-24]
                 if (
                     focus
                     and name == "project_run"

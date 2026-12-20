@@ -320,13 +320,16 @@ def _local_pytest_pass(lines):
     return seen == total
 
 
+_GO_SUITE = re.compile(r"go test(?: -(?:race|count=1))* -v(?: -(?:race|count=1))*(?: [\w.][\w./-]*)*")
+
+
 def _other_pass(cmd, output, receipt):
     if (len(cmd) > 512 or len(output) > 8192 or receipt.get("ok") is not True
             or any(receipt.get(k) for k in ("suite_issue", "truncated", "clipped", "omitted", "error"))):
         return False
     js = _JS_VERIFY.fullmatch(_runner_command(cmd))
     cargo = re.fullmatch(r"cargo test(?: --(?:workspace|lib|bins|tests|locked|offline|release|all-features))*", cmd)
-    go = re.fullmatch(r"go test(?: -(?:race|count=1))* -v(?: -(?:race|count=1))*(?: [\w.][\w./-]*)*", cmd)
+    go = _GO_SUITE.fullmatch(cmd)
     npm = cmd == "npm test"
     local = re.fullmatch(r"(?:env )?PYTHONPATH=\. (?:python3? -m )?pytest -q", cmd)
     if (npm or local) and (receipt.get("directory") not in (None, "", ".") or receipt.get("capture_incomplete")):
@@ -665,7 +668,7 @@ def _focused_go_observed(cmd, output):
     return not package or (all(package.split("/")) and ("/" + lines[-1].split()[1]).endswith("/" + package))
 
 
-def _go_recheck(project, checks, key, scope, cmd, row, receipt, output):
+def _go_recheck(project, checks, key, scope, cmd, row, receipt, output, host_go_summary):
     """Retire only an earlier display-only uncertainty, never execute a command.
 
     The filter gets no result or replay rights. Only an independently observed
@@ -682,13 +685,14 @@ def _go_recheck(project, checks, key, scope, cmd, row, receipt, output):
         row["go_display_of"] = hashlib.sha256(json.dumps([scope, display["base"]]).encode()).hexdigest()[:32]
         return
     older = [k for k, item in checks.items() if k != key and item.get("runner") == "go test"
-             and item.get("status") == "unknown" and item.get("go_display_of") == key]
+             and item.get("status") == "unknown" and item.get("go_display_of") == key
+             and (not host_go_summary or item.get("head") == row["head"])]
     if not older or len(output) > 8192:
         return
     if _GO_ONE_CASE.fullmatch(cmd):
         if not _focused_go_observed(cmd, output):
             return
-    elif not _other_pass(cmd, output, receipt):
+    elif not host_go_summary and not _other_pass(cmd, output, receipt):
         return
     for old in older:
         del checks[old]
@@ -738,7 +742,7 @@ def _display_recheck(project, checks, key, scope, cmd, row, receipt, output):
 
 
 def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
-            long_repository: bool = False) -> None:
+            long_repository: bool = False, host_go_summary: bool = False) -> None:
     """Record only a matching receipt. A lost result revokes an earlier pass."""
     # The host can parse a raw report before the secret filter masks Go's PASS line.
     # Consume this one-shot hint separately. Never let it retire a filtered check.
@@ -806,9 +810,16 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
     if (receipt.get("complete") is not True or receipt.get("unverified") or receipt.get("timed_out")
             or type(receipt.get("exit")) is not int or not row["head"]):
         return
+    # This bit arrives out of band from the live host. Ignore similarly named
+    # arguments, printed markers, saved receipts and focused-case hints.
+    host_go_summary = (host_go_summary is True and long_repository is True and _GO_SUITE.fullmatch(cmd)
+                       and receipt is project.get("last_run") and receipt.get("ok") is True
+                       and receipt["exit"] == 0 and not receipt.get("checked_tail")
+                       and not receipt.get("suite_issue") and not receipt.get("error")
+                       and 0 < len(output) <= 8192)
     if scoped == cmd and not wrapper:
         if long_repository is True:
-            _go_recheck(project, checks, key, scope, cmd, row, receipt, output)
+            _go_recheck(project, checks, key, scope, cmd, row, receipt, output, host_go_summary)
         if receipt.get("checked_tail") is True:
             _display_recheck(project, checks, key, scope, cmd, row, receipt, output)
     if receipt.get("checked_tail") is True:
@@ -854,7 +865,7 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
         )
         if (scoped == cmd and row["head"] == project.get("head") and summary_eligible
                 and not receipt.get("capture_incomplete") and not project.get("check_overflow")
-                and _other_pass(cmd, output, receipt)):
+                and (host_go_summary or _other_pass(cmd, output, receipt))):
             row["confirmed_summary"] = True
         elif not wrapper:
             text = _COLOR.sub("", output[-8192:]).replace("\r\n", "\n")
@@ -2868,3 +2879,46 @@ PRE_EDIT_HINT = (
     "from the current one and a nearby case that should stay unchanged. If permitted and feasible, "
     "observe the expected failure first. Keep existing tests intact and stay within the requested scope."
 )
+
+
+def go_observation_notice(receipt, mem, lang):
+    """Explain an uncertain Go observation once. No inference of status, scope or replay rights."""
+    cmd = receipt.get("command")
+    if (not isinstance(cmd, str) or not cmd.isascii() or len(cmd) > 1024
+            or receipt.get("complete") is not True or receipt.get("ok") is not True
+            or type(receipt.get("exit")) is not int or receipt["exit"] != 0
+            or any(receipt.get(k) for k in ("timed_out", "background", "capture_incomplete", "error",
+                                             "unverified", "checked_tail", "suite_issue", "empty_suite"))
+            or re.search(r"[;\n\r<>$&]", cmd.replace("2>&1", "").replace(" && ", "", 1))):
+        return ""
+    cd = _CD_SUITE.match(cmd)
+    if cd:
+        if ".." in cd["path"].split("/") or cd["path"].startswith(("-", '"', "'")):
+            return ""
+        cmd = cmd[cd.end():]
+    if "&&" in cmd or not re.match(r"go[ \t]+test(?:[ \t]|$)", cmd):
+        return ""
+    if receipt.get("changed_during_run"):
+        if (mem.get("go_report_hint") or "|" in cmd
+                or not re.search(r"[ \t]-coverprofile(?:=|[ \t]+)[\w./-]+(?:[ \t]|$)", cmd)):
+            return ""
+        mem["go_report_hint"] = 1
+        return ("La révision a changé pendant le test. Le rapport de couverture peut y contribuer. "
+                "Vérifie les modifications. Si son emplacement est libre, un dossier temporaire autorisé "
+                "hors du projet évite ce conflit." if lang == "fr" else
+                "The revision changed during the test. The coverage report may contribute. "
+                "Inspect changes. If its location is optional, use a permitted scratch directory outside the project.")
+    if mem.get("go_filter_hint") or mem.get("piped_check_prompt"):
+        return ""
+    # No shell rewriting. Only identify simple literal displays missed by first_check_hint.
+    simple = re.sub(r"'[A-Za-z0-9_./:=,+@%|^() -]+'", "arg", cmd)
+    if not re.fullmatch(r"go[ \t]+test[A-Za-z0-9_./:=,+@% \t-]*(?:2>&1)?[ \t]*"
+                        r"(?:\|[ \t]*(?:grep|rg|awk|sed|head|tail)\b[A-Za-z0-9_./:=,+@% \t-]*){1,4}", simple):
+        return ""
+    if not re.search(r"\|\s*(?:grep|rg|awk|sed)\b",simple) and not re.search(r"\s-run(?:[ =])",simple):
+        return ""
+    mem["go_filter_hint"] = 1
+    return ("Le filtre peut masquer un échec. Le code de sortie zéro ne valide pas les tests. "
+            "Pour vérifier, si autorisé, garde la même sélection et le même dossier sans filtre." if lang == "fr" else
+            "A filter can hide a failure. The zero exit does not verify the tests. "
+            "If permitted, check the same selection in the same directory without filtering.")

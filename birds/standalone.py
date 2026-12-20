@@ -898,6 +898,7 @@ class Project:
         self.submit_ref = None
         self.committed_snapshot = None
         self.review_after_save = None
+        self._go_summary = None
         self.saved_blobs = {}
         self.records = records
         self.state = {"made": [], "head": self.rpc("head", {})["head"]}
@@ -952,8 +953,48 @@ class Project:
             return "Tests to verify — could not confirm the final workspace revision."
         return work_evidence.summary(self.state, head, "en")
 
+    @staticmethod
+    def _go_binding(receipt, shown):
+        import hashlib
+
+        return hashlib.sha256(json.dumps([receipt, shown], sort_keys=True).encode()).digest()
+
+    @staticmethod
+    def _go_summary_scope(task, receipt):
+        """A narrow run must not satisfy a wider request just because both use Go."""
+        if receipt.get("directory") not in (None, "", "."):
+            return False
+        # The host has already checked the full command grammar. Compare only,
+        # never construct or run a command from a request. Extra verbosity and
+        # disabling the cache do not change a package selection.
+        words = receipt["command"].split()
+        mentions = list(re.finditer(r"(?i)\bgo[ \t]+test\b", task))
+        if not mentions:
+            return [w for w in words if w not in ("-v", "-count=1")] == ["go", "test", "./..."]
+        if len(mentions) != 1:
+            return False
+        start = mentions[0].start()
+        if re.search(r"(?:&&|[|;])\s*[`'\"]?$", task[:start]):
+            return False
+        request = task[start:]
+        for omit in ((), ("-v",), ("-count=1",), ("-v", "-count=1")):
+            literal = " ".join(w for w in words if w not in omit)
+            if request.startswith(literal) and re.match(
+                    r"(?:$|[\n`'\",;!?]|\.(?:\s|$)|[ \t]+(?i:and|then|et|puis)\b)", request[len(literal):]):
+                return True
+        return False
+
+    def take_go_summary(self, receipt, shown, task):
+        """One host observation bound to the exact receipt and sanitized tool result."""
+        proof, self._go_summary = self._go_summary, None
+        return bool(proof and proof[0] is receipt is self.state.get("last_run")
+                    and proof[1] == self._go_binding(receipt, shown)
+                    and self._go_summary_scope(task, receipt))
+
     def execute(self, name, args):
         from birds.harness import guard
+
+        self._go_summary = None
 
         try:
             text = self._perform(name, args)
@@ -1062,14 +1103,19 @@ class Project:
                 self.note_switch()
             from birds.canvas import work_evidence
 
-            # The secret filter masks Go's "--- PASS: TestName". Match locally first,
-            # keep only a bit for advice, and leave the actual model output redacted.
-            focused_go = (not args.get("background") and head == previous
-                          and type(result["exit"]) is int and result["exit"] == 0
-                          and not any(result.get(k) for k in ("timed_out", "checked_tail", "omitted", "capture_incomplete",
-                                                             "page_archive", "page_capture", "truncated", "clipped"))
-                          and args["command"].strip().startswith("go test ")
-                          and work_evidence._focused_go_observed(args["command"].strip(), result["output"]))
+            # Match Go's "--- PASS: TestName" before redaction. A single focused
+            # case remains advisory. Only the original full-report grammar can
+            # yield a separate host observation, never supplied by worker JSON.
+            cmd = args["command"].strip()
+            direct_go = (cmd.startswith("go test ") and not args.get("background") and head == previous
+                         and type(result["exit"]) is int and result["exit"] == 0
+                         and not any(result.get(k) for k in ("timed_out", "checked_tail", "omitted", "capture_incomplete",
+                                                            "page_archive", "page_capture", "truncated", "clipped")))
+            focused_go = direct_go and work_evidence._focused_go_observed(cmd, result["output"])
+            go_summary = (self.submit_ref and direct_go and cmd.isascii() and len(result["output"]) <= 8192
+                          and not any(result.get(k) for k in ("background", "unverified", "changed_during_run",
+                                                             "empty_suite", "suite_issue", "error"))
+                          and work_evidence._other_pass(cmd, "exit 0\n" + result["output"], {"ok": True}))
             saved = self.pages.keep(result, command=args["command"] if head == previous else "")
             # Sanitize before recording a run, not only on delivery to the model.
             text = work.unforge(guard.defang(guard.redact(result["output"])))
@@ -1110,6 +1156,9 @@ class Project:
                 # Put the fixed explanation first so truncated stderr cannot hide it.
                 text = help_text + "\n" + text
             text = f"exit {result['exit']}" + (" (timeout)" if result["timed_out"] else "") + "\n" + saved + text
+            if go_summary and not saved and len(text) <= 8192:
+                last = self.state["last_run"]
+                self._go_summary = (last, self._go_binding(last, text))
         return text
 
     def tools(self, *, plan=False):
@@ -2194,6 +2243,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     # A clean, independently attested snapshot qualifies without a synthetic ref.
                     if named and entry and origin:
                         live["retain_repository_context"] = True
+                        live["take_go_summary"] = lambda last, shown: project.take_go_summary(last, shown, task)
                     live["unsubmitted"] = unsubmitted
                     if origin and named and entry:
                         from birds.harness.extras import ExtraTool
