@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="948" height="525" viewBox="0 0 948 525" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="948" height="595" viewBox="0 0 948 595" role="img" aria-labelledby="title description">
 <title id="title">DeepSWE 1.1 · Résultats locaux appariés</title><desc id="description">Mêmes tâches, un premier essai par version. Seule une solution complète donne un point.</desc>
 <rect width="100%" height="100%" fill="#F7FAFC" rx="14"/>
 <g font-family="system-ui, sans-serif" fill="#122B42">
 <text x="26" y="37" text-anchor="start" font-size="23" font-weight="700" fill="#122B42">DeepSWE 1.1 · Résultats locaux appariés</text>
 <text x="920" y="36" text-anchor="end" font-size="17" font-weight="400" fill="#445B70">Qwen4-35B-A3B · high</text>
-<text x="26" y="66" text-anchor="start" font-size="16" font-weight="400" fill="#445B70">5/108 tâches · premiers essais · meilleur des 25 témoins publics sur ces tâches 5/5</text>
+<text x="26" y="66" text-anchor="start" font-size="16" font-weight="400" fill="#445B70">7/108 tâches · premiers essais · meilleur des 25 témoins publics sur ces tâches 7/7</text>
 <text x="26" y="101" text-anchor="start" font-size="15" font-weight="700" fill="#445B70">Bird</text>
 <text x="134" y="101" text-anchor="start" font-size="15" font-weight="700" fill="#445B70">Tâches résolues</text>
 <text x="595" y="101" text-anchor="end" font-size="15" font-weight="700" fill="#445B70">Rang local</text>
@@ -12,70 +12,86 @@
 <text x="920" y="101" text-anchor="end" font-size="15" font-weight="700" fill="#445B70">Inférence USD</text>
 <text x="26" y="131" text-anchor="start" font-size="18" font-weight="700" fill="#506882">H86</text>
 <rect x="134" y="117" width="238" height="15" rx="4" fill="#DCE5ED"/>
-<text x="450" y="131" text-anchor="end" font-size="18" font-weight="700" fill="#506882">0/5</text>
+<text x="450" y="131" text-anchor="end" font-size="18" font-weight="700" fill="#506882">0/7</text>
 <text x="595" y="131" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">26/26</text>
-<text x="722" y="131" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">1926</text>
-<text x="920" y="131" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">0,8078</text>
+<text x="722" y="131" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">2220</text>
+<text x="920" y="131" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">0,8811</text>
 <text x="26" y="168" text-anchor="start" font-size="18" font-weight="700" fill="#235BAB">H117</text>
 <rect x="134" y="154" width="238" height="15" rx="4" fill="#DCE5ED"/>
-<rect x="134" y="154" width="190.40" height="15" rx="4" fill="#235BAB"/>
-<text x="450" y="168" text-anchor="end" font-size="18" font-weight="700" fill="#235BAB">4/5</text>
-<text x="595" y="168" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">=3/26</text>
-<text x="722" y="168" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">989</text>
-<text x="920" y="168" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">0,4276</text>
+<rect x="134" y="154" width="136.00" height="15" rx="4" fill="#235BAB"/>
+<text x="450" y="168" text-anchor="end" font-size="18" font-weight="700" fill="#235BAB">4/7</text>
+<text x="595" y="168" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">=4/26</text>
+<text x="722" y="168" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">1515</text>
+<text x="920" y="168" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">0,7346</text>
 <text x="26" y="205" text-anchor="start" font-size="18" font-weight="700" fill="#006958">H118</text>
 <rect x="134" y="191" width="238" height="15" rx="4" fill="#DCE5ED"/>
-<rect x="134" y="191" width="190.40" height="15" rx="4" fill="#006958"/>
-<text x="450" y="205" text-anchor="end" font-size="18" font-weight="700" fill="#006958">4/5</text>
-<text x="595" y="205" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">=3/26</text>
-<text x="722" y="205" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">1048</text>
-<text x="920" y="205" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">0,4063</text>
+<rect x="134" y="191" width="136.00" height="15" rx="4" fill="#006958"/>
+<text x="450" y="205" text-anchor="end" font-size="18" font-weight="700" fill="#006958">4/7</text>
+<text x="595" y="205" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">=4/26</text>
+<text x="722" y="205" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">1602</text>
+<text x="920" y="205" text-anchor="end" font-size="17" font-weight="400" fill="#122B42">0,6632</text>
 <path d="M26 225H922" stroke="#C0CDDA"/>
 <text x="26" y="251" text-anchor="start" font-size="15" font-weight="700" fill="#445B70">Tâche</text>
-<text x="339" y="251" text-anchor="middle" font-size="15" font-weight="700" fill="#445B70">H86</text>
-<text x="496" y="251" text-anchor="middle" font-size="15" font-weight="700" fill="#445B70">H117</text>
-<text x="653" y="251" text-anchor="middle" font-size="15" font-weight="700" fill="#445B70">H118</text>
+<text x="327" y="251" text-anchor="middle" font-size="15" font-weight="700" fill="#445B70">H86</text>
+<text x="484" y="251" text-anchor="middle" font-size="15" font-weight="700" fill="#445B70">H117</text>
+<text x="641" y="251" text-anchor="middle" font-size="15" font-weight="700" fill="#445B70">H118</text>
 <text x="920" y="251" text-anchor="end" font-size="15" font-weight="700" fill="#445B70">Témoins en réussite</text>
 <text x="26" y="281" text-anchor="start" font-size="16" font-weight="700" fill="#122B42">Clack</text>
-<rect x="284" y="262" width="110" height="26" rx="6" fill="#E7ECF2"/>
-<text x="339" y="281" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
-<rect x="441" y="262" width="110" height="26" rx="6" fill="#E7ECF2"/>
-<text x="496" y="281" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
-<rect x="598" y="262" width="110" height="26" rx="6" fill="#E7ECF2"/>
-<text x="653" y="281" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
+<rect x="272" y="262" width="110" height="26" rx="6" fill="#E7ECF2"/>
+<text x="327" y="281" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
+<rect x="429" y="262" width="110" height="26" rx="6" fill="#E7ECF2"/>
+<text x="484" y="281" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
+<rect x="586" y="262" width="110" height="26" rx="6" fill="#E7ECF2"/>
+<text x="641" y="281" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
 <text x="920" y="281" text-anchor="end" font-size="16" font-weight="400" fill="#122B42">5/25</text>
 <text x="26" y="316" text-anchor="start" font-size="16" font-weight="700" fill="#122B42">eicrud</text>
-<rect x="284" y="297" width="110" height="26" rx="6" fill="#E7ECF2"/>
-<text x="339" y="316" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
-<rect x="441" y="297" width="110" height="26" rx="6" fill="#D6F1E9"/>
-<text x="496" y="316" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
-<rect x="598" y="297" width="110" height="26" rx="6" fill="#D6F1E9"/>
-<text x="653" y="316" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
+<rect x="272" y="297" width="110" height="26" rx="6" fill="#E7ECF2"/>
+<text x="327" y="316" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
+<rect x="429" y="297" width="110" height="26" rx="6" fill="#D6F1E9"/>
+<text x="484" y="316" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
+<rect x="586" y="297" width="110" height="26" rx="6" fill="#D6F1E9"/>
+<text x="641" y="316" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
 <text x="920" y="316" text-anchor="end" font-size="16" font-weight="400" fill="#122B42">13/25</text>
-<text x="26" y="351" text-anchor="start" font-size="16" font-weight="700" fill="#122B42">FastAPI</text>
-<rect x="284" y="332" width="110" height="26" rx="6" fill="#E7ECF2"/>
-<text x="339" y="351" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
-<rect x="441" y="332" width="110" height="26" rx="6" fill="#D6F1E9"/>
-<text x="496" y="351" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
-<rect x="598" y="332" width="110" height="26" rx="6" fill="#D6F1E9"/>
-<text x="653" y="351" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
-<text x="920" y="351" text-anchor="end" font-size="16" font-weight="400" fill="#122B42">17/25</text>
-<text x="26" y="386" text-anchor="start" font-size="16" font-weight="700" fill="#122B42">ofetch</text>
-<rect x="284" y="367" width="110" height="26" rx="6" fill="#E7ECF2"/>
-<text x="339" y="386" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
-<rect x="441" y="367" width="110" height="26" rx="6" fill="#D6F1E9"/>
-<text x="496" y="386" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
-<rect x="598" y="367" width="110" height="26" rx="6" fill="#D6F1E9"/>
-<text x="653" y="386" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
-<text x="920" y="386" text-anchor="end" font-size="16" font-weight="400" fill="#122B42">19/25</text>
-<text x="26" y="421" text-anchor="start" font-size="16" font-weight="700" fill="#122B42">Go · graph export</text>
-<rect x="284" y="402" width="110" height="26" rx="6" fill="#E7ECF2"/>
-<text x="339" y="421" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
-<rect x="441" y="402" width="110" height="26" rx="6" fill="#D6F1E9"/>
-<text x="496" y="421" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
-<rect x="598" y="402" width="110" height="26" rx="6" fill="#D6F1E9"/>
-<text x="653" y="421" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
-<text x="920" y="421" text-anchor="end" font-size="16" font-weight="400" fill="#122B42">21/25</text>
-<text x="26" y="482" text-anchor="start" font-size="15" font-weight="400" fill="#445B70">Chaque version face à 25 témoins · = indique une égalité · aucun rang officiel</text>
-<text x="26" y="503" text-anchor="start" font-size="15" font-weight="400" fill="#445B70">Bird via Pearl · Hub sur serveur FP8 fixe · coûts hors machines et correction</text>
+<text x="26" y="351" text-anchor="start" font-size="16" font-weight="700" fill="#122B42">kgateway</text>
+<rect x="272" y="332" width="110" height="26" rx="6" fill="#E7ECF2"/>
+<text x="327" y="351" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
+<rect x="429" y="332" width="110" height="26" rx="6" fill="#E7ECF2"/>
+<text x="484" y="351" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
+<rect x="586" y="332" width="110" height="26" rx="6" fill="#E7ECF2"/>
+<text x="641" y="351" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
+<text x="920" y="351" text-anchor="end" font-size="16" font-weight="400" fill="#122B42">12/25</text>
+<text x="26" y="386" text-anchor="start" font-size="16" font-weight="700" fill="#122B42">FastAPI</text>
+<rect x="272" y="367" width="110" height="26" rx="6" fill="#E7ECF2"/>
+<text x="327" y="386" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
+<rect x="429" y="367" width="110" height="26" rx="6" fill="#D6F1E9"/>
+<text x="484" y="386" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
+<rect x="586" y="367" width="110" height="26" rx="6" fill="#D6F1E9"/>
+<text x="641" y="386" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
+<text x="920" y="386" text-anchor="end" font-size="16" font-weight="400" fill="#122B42">17/25</text>
+<text x="26" y="421" text-anchor="start" font-size="16" font-weight="700" fill="#122B42">python-statemachine</text>
+<rect x="272" y="402" width="110" height="26" rx="6" fill="#E7ECF2"/>
+<text x="327" y="421" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
+<rect x="429" y="402" width="110" height="26" rx="6" fill="#E7ECF2"/>
+<text x="484" y="421" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
+<rect x="586" y="402" width="110" height="26" rx="6" fill="#E7ECF2"/>
+<text x="641" y="421" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
+<text x="920" y="421" text-anchor="end" font-size="16" font-weight="400" fill="#122B42">5/25</text>
+<text x="26" y="456" text-anchor="start" font-size="16" font-weight="700" fill="#122B42">ofetch</text>
+<rect x="272" y="437" width="110" height="26" rx="6" fill="#E7ECF2"/>
+<text x="327" y="456" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
+<rect x="429" y="437" width="110" height="26" rx="6" fill="#D6F1E9"/>
+<text x="484" y="456" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
+<rect x="586" y="437" width="110" height="26" rx="6" fill="#D6F1E9"/>
+<text x="641" y="456" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
+<text x="920" y="456" text-anchor="end" font-size="16" font-weight="400" fill="#122B42">19/25</text>
+<text x="26" y="491" text-anchor="start" font-size="16" font-weight="700" fill="#122B42">Go · graph export</text>
+<rect x="272" y="472" width="110" height="26" rx="6" fill="#E7ECF2"/>
+<text x="327" y="491" text-anchor="middle" font-size="15" font-weight="400" fill="#445B70">Échec</text>
+<rect x="429" y="472" width="110" height="26" rx="6" fill="#D6F1E9"/>
+<text x="484" y="491" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
+<rect x="586" y="472" width="110" height="26" rx="6" fill="#D6F1E9"/>
+<text x="641" y="491" text-anchor="middle" font-size="15" font-weight="700" fill="#006958">Résolue</text>
+<text x="920" y="491" text-anchor="end" font-size="16" font-weight="400" fill="#122B42">21/25</text>
+<text x="26" y="552" text-anchor="start" font-size="15" font-weight="400" fill="#445B70">Chaque version face à 25 témoins · = indique une égalité · aucun rang officiel</text>
+<text x="26" y="573" text-anchor="start" font-size="15" font-weight="400" fill="#445B70">Bird via Pearl · Hub sur serveur FP8 fixe · coûts hors machines et correction</text>
 </g></svg>

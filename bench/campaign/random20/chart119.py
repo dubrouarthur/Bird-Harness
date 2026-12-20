@@ -6,7 +6,7 @@ if __package__:
 else:
     import paired88 as p
 
-COLORS = {86: "#506882", 117: "#235BAB", 118: "#006958", 119: "#743C96"}
+COLORS = {86: "#506882", 117: "#235BAB", 118: "#006958", 119: "#743C96", 120: "#984418"}
 LABELS = {
     3: "Boa", 4: "Koota", 7: "Bandit", 9: "Clack", 10: "sqlite-utils",
     12: "eicrud", 14: "kgateway", 15: "FastAPI", 17: "python-statemachine",
@@ -16,14 +16,18 @@ LABELS = {
 
 def paired(pilots):
     baseline, _ = p.group(p.read(), matched=False)
-    arms = {86: baseline[86], 117: pilots.get(117, {}), 118: pilots.get(118, {})}
+    arms = {86: baseline[86], 117: pilots.get(117, {})}
     ids = [i for i, t in sorted(p.PLAN.items()) if t["benchmark"] == "deep-swe"
            and t["attempt"] == "1" and all(i in runs for runs in arms.values())]
     # Missing grades must not turn into zeroes or erase the existing comparison.
-    shared = [i for i in ids if i in pilots.get(119, {})]
-    if shared:
-        arms[119] = pilots[119]
-        ids = shared
+    # Add candidates chronologically, independent of their scores and of input order.
+    for version in sorted(COLORS.keys() - arms.keys()):
+        shared = [i for i in ids if i in pilots.get(version, {})]
+        if shared:
+            arms[version] = pilots[version]
+            ids = shared
+    if len(arms) < 3:
+        return [], arms
     p.require(len(p.REFERENCE) == 25, "public controls")
     for i in ids:
         p.require(len({(a[i]["f2p_total"], a[i]["p2p_total"]) for a in arms.values()}) == 1,
@@ -51,7 +55,10 @@ def render(en, pilots=None):
     refs = [sum(row[i] for i in ids) for row in p.REFERENCE.values()]
     ink, grey, teal = "#122B42", "#445B70", "#006958"
     offset = 37 * (len(arms) - 3)
-    columns = (276, 402, 528, 654) if len(arms) == 4 else (339, 496, 653)
+    # Leave room for the longest task name and the French controls heading.
+    step = min(157, 506 // len(arms))
+    columns = [484 + (2 * i + 1 - len(arms)) * step // 2 for i in range(len(arms))]
+    half = min(55, (step - 14) // 2)
     w, h = 948, 350 + offset + 35 * n + 21 * (3 in ids)
     title = tr("DeepSWE 1.1 · Matched local results", "DeepSWE 1.1 · Résultats locaux appariés")
     desc = tr("Same tasks, one first attempt per version. Only a complete solution earns a point.",
@@ -103,7 +110,7 @@ def render(en, pilots=None):
         text(26, y, LABELS[i], 16, bold=True)
         for x, v in zip(columns, arms, strict=True):
             win = arms[v][i]["reward"]
-            svg.append(f'<rect x="{x-55}" y="{y-19}" width="110" height="26" rx="6" '
+            svg.append(f'<rect x="{x-half}" y="{y-19}" width="{2*half}" height="26" rx="6" '
                        f'fill="{"#D6F1E9" if win else "#E7ECF2"}"/>')
             text(x, y, tr("Solved", "Résolue") if win else tr("Failed", "Échec"),
                  15, teal if win else grey, bool(win), "middle")

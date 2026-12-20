@@ -124,6 +124,7 @@ PILOTS = {
     117: "06e45ea12e91f2983c06eac7454f66e09a5588fa",
     118: "2ef567a92e8104d07662a935ae322a5f917f5bb1",
     119: "afb246f8f5c07801cd3d7697d2a7079b1fe1395e",
+    120: "0d9c53b8ca40648e802adb2fe405e78b411ef922",
 }
 RECENT = tuple(v for v in PILOTS if v >= 114)
 
@@ -180,6 +181,9 @@ def recent_grades(en, path):
              tr("| Version | Graded | Coverage | Solved | Local rank | Best public | Calls | Model USD |",
                 "| Version | Notées | Couverture | Résolues | Rang local | Meilleur public | Appels | Modèle USD |"),
              "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    latest = "https://github.com/dubrouarthur/Bird-Harness/blob/" + PILOTS[120] + "/docs/experiment-120.md"
+    lines[2:2] = [tr(f"[H120 experiment]({latest}) · 20 tasks selected across both suites. Only graded tasks enter the tables.",
+                     f"[Expérience H120]({latest}) · 20 tâches tirées sur les deux bancs. Seuls les verdicts reçus entrent dans les scores."), ""]
     headers = lines[-2:]
     for suite in ("deep-swe", "terminal-bench-2.1"):
         first = sorted(i for i, t in PLAN.items() if t["benchmark"] == suite and t["attempt"] == "1")
