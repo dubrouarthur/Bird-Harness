@@ -593,7 +593,7 @@ def schema(name, description, required, **properties):
 
 
 SCHEMAS = [
-    schema("project_run", "Run a shell command at the workspace root. Inspect files, run programs and verify tests. "
+    schema("project_run", "Run a shell command at the workspace root. Send alone in one tool call. Wait for its result before any other action. "
            "For a test use the direct command, no pipe or tail. Read saved diagnostics via project_output when offered. "
            "Optional project subdirectory and timeout in seconds (default 60, max 300).",
            ["command"], command="string", directory="string", timeout_s="integer"),
@@ -2009,6 +2009,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
     class Client(Agent):
         single_repair = False
+        recover_reads = False
         provider_requests = 0
 
         def _window(self):
@@ -2022,6 +2023,21 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             # dispatch and serialize RPCs even for three independent file reads.
             planning = track_commit and any(t.get("function", {}).get("name") == "todo_write"
                                             for t in payload.get("tools", ()))
+            # After a rejected read + shell group, ask for a new independent
+            # read. Do not select or replay any member of the rejected group.
+            recover_reads = self.recover_reads and planning
+            self.recover_reads = False
+            if recover_reads:
+                payload["tools"] = [t for t in payload["tools"] if t["function"]["name"] == "project_read"]
+                payload["messages"].append({"role": "user", "content": work.harness_note(
+                    "The mixed batch did not run. For this recovery turn, request one independent "
+                    "project_read with a project-relative path. All authorized tools return next turn."
+                )})
+            elif self.single_repair and planning:
+                payload["messages"].append({"role": "user", "content": work.harness_note(
+                    "Send just one fresh tool call. Choose one operation and wait for its result. "
+                    "No part of the rejected batch ran."
+                )})
             if self.single_repair and payload.get("tools"):
                 payload["parallel_tool_calls"] = False
             if effort and effort != "default":
@@ -2037,11 +2053,17 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             answer, reason, recovery = decode_response(
                 data, diagnostics=True, saved_output=bool(project.pages.items), repo_tools=planning,
                 worker_root_digest=initial.get("root_digest"),
-                read_only=read_only, native=bool(project.submit_ref and planning), commit_tool=planning and any(
+                read_only=read_only or recover_reads, native=bool(project.submit_ref and planning), commit_tool=planning and any(
                     t.get("function", {}).get("name") == "project_commit" for t in payload["tools"]))
             admitted = recovery.pop("validated_calls", None)
             self.single_repair = ((recovery.get("batch_issue") or {}).get("kind") == "mixed_actions"
                                   or bool(project.submit_ref and recovery.get("incomplete_tool_batch")))
+            if (not recover_reads and planning and project.submit_ref
+                    and (recovery.get("batch_issue") or {}).get("kind") == "mixed_actions"):
+                # The decoder already validated every schema and UTF-8 argument.
+                # Only retain the category, never provider arguments or paths.
+                calls = data["choices"][0]["message"]["tool_calls"]
+                self.recover_reads = {c["function"]["name"] for c in calls} == {"project_read", "project_run"}
             if trajectory and not recovery:
                 calls = data["choices"][0]["message"].get("tool_calls") or []
                 # Record actual dispatches, including a coalesced single-file edit.
