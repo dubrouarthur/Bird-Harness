@@ -146,8 +146,10 @@ def table(en, link):
     from random20 import complete
     lines.extend(complete.brief(en))
     if series == "52":
-        lines.extend([tr(f"[Git checks · dev59]({link}/random20/experiments.md) · 1,661 standalone tests passed, 3 skipped. Scripted actions, no DeepSWE score for this candidate.",
-                         f"[Contrôles Git · dev59]({link}/random20/experiments.md) · 1 661 tests du standalone réussis, 3 ignorés. Actions simulées, aucun score DeepSWE pour cette candidate."), ""])
+        lines.extend([tr(f"[Offline Git checks · 60 → 61]({link}/random20/experiments.md) · Incorrect commits blocked 2/4 → 4/4. Valid patches delivered 8/12 → 4/12. No rollout.",
+                         f"[Contrôles Git hors ligne · 60 → 61]({link}/random20/experiments.md) · Commits erronés bloqués 2/4 → 4/4. Correctifs valides livrés 8/12 → 4/12. Aucun déploiement."),
+                      tr(f"[Qwen repository pilots, separate from the draw]({link}/random20/pilot-comparison.md)",
+                         f"[Pilotes Qwen sur dépôts, hors tirage]({link}/random20/pilot-comparison.md)"), ""])
     return lines
 
 

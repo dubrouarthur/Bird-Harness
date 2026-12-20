@@ -28,7 +28,8 @@ Same task and attempt number with two grades. Cost includes failed trials. Hosti
 
 On the 15 tasks with all three grades for both versions, the two-suite mean for Bird 35 → 52 is 32.41 % · 26/26 → 22.22 % · 26/26. Best reference on these tasks · DeepSeek Harness 70.37 %. Incomplete tasks are excluded from this diagnostic only.
 
-[Git checks · dev59](campaign/random20/experiments.md) · 1,661 standalone tests passed, 3 skipped. Scripted actions, no DeepSWE score for this candidate.
+[Offline Git checks · 60 → 61](campaign/random20/experiments.md) · Incorrect commits blocked 2/4 → 4/4. Valid patches delivered 8/12 → 4/12. No rollout.
+[Qwen repository pilots, separate from the draw](campaign/random20/pilot-comparison.md)
 
 ### Development pilot · same tasks for both versions
 

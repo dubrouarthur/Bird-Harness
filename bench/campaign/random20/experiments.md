@@ -241,3 +241,45 @@ Le [barème public](https://huggingface.co/spaces/harness-hub/harness-leaderboar
 Sur les trois correctifs reçus, le créneau 7 conserve 282/282 tests mais n’en passe aucun des 69 nouveaux. Le créneau 15 en passe 73/137 et casse 1 test sur 3 134. Le créneau 58 en passe 0/47 et casse 6 tests sur 13. Les 28 différences vides ne fournissent aucune preuve sur la qualité des changements locaux absents. La priorité est donc double. Bird doit livrer le changement testé et vérifier le comportement sur une version finale cohérente.
 
 Dans le code public de DeepSeek Harness, le [compactage des sorties](https://github.com/deepseek-ai/deepseek-harness/blob/2f97f60455605e915b8176d9170cae337bfedcc6/packages/compaction/compaction-tool-result-pruner/src/index.ts#L77-L159) préserve l’ordre des blocs et remplace la partie centrale des longues sorties. Le [contrôle des délais](https://github.com/deepseek-ai/deepseek-harness/blob/2f97f60455605e915b8176d9170cae337bfedcc6/packages/guard/timeout-policy/src/index.ts#L21-L64) distingue l’expiration locale de l’annulation par l’appelant. Ces mécanismes sont vérifiables dans les sources. Leur effet propre sur le rang du harnais reste inconnu.
+
+## Livraison et régression · essais hors ligne 59 à 61
+
+Les propositions d’outils sont simulées. Les commandes Git, les tests Python et la réapplication des changements s’exécutent réellement. Ces variantes portent sur **une même règle de livraison**. Elles ne mesurent ni Qwen ni un taux de réussite DeepSWE.
+
+### Une livraison peut casser une fonction existante
+
+Dans un dépôt synthétique, les frais de port standard doivent passer à zéro dès 5 000 centimes. Le tarif express doit rester à 1 200 centimes. Deux changements proposés passent le test du seuil, mais un seul conserve le tarif express. On réapplique le diff de la branche sur une copie propre, on compare les arbres Git puis on teste séparément les deux tarifs à 6 750 centimes.
+
+| Version | Diff livré après huit inspections proposées | Deux exigences satisfaites | Témoin sans inspection, livré puis accepté |
+|---|---:|---:|---:|
+| 52 | 0/6 | 0/6 | 2/2 puis 1/2 |
+| 58 | 2/6 | 1/6 | 2/2 puis 1/2 |
+| 59 | 6/6 | 3/6 | 2/2 puis 1/2 |
+
+Les [24 exécutions](delivery-probe59.csv) couvrent une édition dans le terminal, une édition native, une modification de deux fichiers et le témoin. Elles produisent quatre diffs distincts. Les 14 diffs livrés donnent le même arbre après réapplication. Sept passent le test ciblé et laissent une régression sans alerte.
+
+### Laisser le modèle proposer un test plus large
+
+En version 60, après la réussite d’un test ciblé, le harnais peut accepter une vérification explicite du même module à la limite des inspections. Il maintient les autorisations, le temps disponible et les quotas. Dans la [comparaison avec la 59](module-probe60.csv), le module entier s’exécute deux fois sur deux contre zéro sur deux après huit inspections. Le changement complet passe et le défaut du changement partiel est détecté. Les deux versions livrent une solution valide sur deux. Les quatre propositions sans rapport restent bloquées à cette limite. Quand le modèle omet le test élargi, la régression reste possible.
+
+Sur [neuf parcours de lecture](read-probe60.csv), une modification séparée regroupe les anciennes lectures dont le contenu a déjà été retiré du contexte. Pour 96 lectures natives successives d’un même fichier, le volume cumulé des requêtes passe de 3 267 976 à 2 363 713 octets, soit −27,7 % pour les mêmes 98 appels. Les huit autres parcours sont inchangés. Le volume en octets ne permet pas de déduire le coût en jetons.
+
+### Après l’échec du module
+
+Dans la [comparaison 60 et 61](repair-probe61.csv), le modèle simulé propose les mêmes commandes avec ou sans huit inspections. La 61 suspend les commandes Git simples d’ajout et de commit après l’échec du module tant que les deux tests ne sont pas confirmés sur la nouvelle révision. Ce mécanisme concerne les dépôts supervisés. Il ne couvre pas toutes les syntaxes Git.
+
+| Observation sur 12 séquences par version | 60 | 61 |
+|---|---:|---:|
+| Commits erronés bloqués | 2/4 | 4/4 |
+| Changements corrects, vérifiés et livrés | 4/4 | 4/4 |
+| Réparations correctes livrées sans revalidation complète | 4/4 | 0/4 |
+| **Livraisons satisfaisant les deux exigences externes** | **8/12** | **4/12** |
+
+La 61 évite deux commits fautifs, mais laisse quatre réparations valides dans le dossier de travail. Les résultats montrent une régression de livraison. La candidate reste écartée. L’étape à vérifier est une reprise de la validation après réparation, avec preuve du résultat avant la livraison.
+
+Les suites du standalone donnent 1 710 tests réussis et 3 ignorés pour la 60, puis 1 737 réussis et 3 ignorés pour la 61. Le nombre de tests varie avec les nouveaux contrôles. Sur la copie de travail AskBird, 2 382 tests réussissent, 27 sont ignorés et deux avertissements subsistent. La régénération retrouve les 34 modules comparés à l’identique. Aucune de ces versions n’est déployée.
+
+| Prototype | SHA-256 des modules |
+|---|---|
+| 60 | `6514ddb602661ce7d4cc4299ed15bea9e6105382e415cc21d07378d3d92ab7b5` |
+| 61 | `a807fae456f421f4b2bdc6d46739ff02ac2a2f0cfffaeb0eca1f6e3eba77cc0a` |

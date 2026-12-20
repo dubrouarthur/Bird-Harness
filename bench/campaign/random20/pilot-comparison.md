@@ -2,20 +2,20 @@
 
 [Tirage de référence](scores.md) · [Méthode et limites](experiments.md)
 
-Les six tâches portent sur des demandes de modification de dépôts. Koota est l’un de ces dépôts. Les essais 53, 57 et 58 servent à diagnostiquer les échecs. Leurs résultats restent hors classement. Les chiffres indiquent les tests réussis sur les nouvelles exigences, puis les tests existants préservés. Un seul test en échec suffit à invalider la tâche. Une case vide indique un verdict indisponible.
+Les six tâches portent sur des demandes de modification de dépôts. Koota est l’un de ces dépôts. Les essais 53, 57, 58 et 59 servent à diagnostiquer les échecs. Leurs résultats restent hors classement. Les chiffres indiquent les tests réussis sur les nouvelles exigences, puis les tests existants préservés. Un seul test en échec suffit à invalider la tâche. Une case vide indique un verdict indisponible.
 
-| Tâche | Bird 52 | Pilote 53 | Pilote 57 | Pilote 58 |
-|---|---|---|---|---|
-| boa-hierarchical-evaluation-cancellation | ✗ 0/17 · 7/7 · vide | incident | incident | — |
-| koota-pair-relation-tracking | ✗ 0/38 · 172/172 · vide | incident | incident | — |
-| bandit-structured-nosec-directives | ✗ 0/69 · 282/282 | incident | incident | — |
-| sqlite-utils-safe-import-checkpoints | ✗ 0/60 · 1038/1038 · vide | incident | — | — |
-| eicrud-keyset-pagination-cursor | ✗ 0/14 · 168/168 · vide | incident | — | — |
-| ofetch-per-origin-circuit-breaker | ✗ 0/47 · 13/13 · vide | incident | — | — |
+| Tâche | Bird 52 | Pilote 53 | Pilote 57 | Pilote 58 | Pilote 59 |
+|---|---|---|---|---|---|
+| boa-hierarchical-evaluation-cancellation | ✗ 0/17 · 7/7 · vide | incident | incident | — | — |
+| koota-pair-relation-tracking | ✗ 0/38 · 172/172 · vide | incident | incident | — | — |
+| bandit-structured-nosec-directives | ✗ 0/69 · 282/282 | incident | incident | — | — |
+| sqlite-utils-safe-import-checkpoints | ✗ 0/60 · 1038/1038 · vide | incident | — | — | — |
+| eicrud-keyset-pagination-cursor | ✗ 0/14 · 168/168 · vide | incident | — | — | — |
+| ofetch-per-origin-circuit-breaker | ✗ 0/47 · 13/13 · vide | incident | — | — | — |
 
 [Compteurs par essai noté](pilot-comparison.csv)
 
-La mention « vide » indique une différence Git de zéro octet. Le nouveau contrôle de transmission et les compteurs d’historique des requêtes sont disponibles sur les pilotes 57 et 58. Un compteur absent ne vaut pas zéro. Les premières exécutions du pilote 53, interrompues sans verdict, figurent dans les [incidents du pilote](pilots.csv).
+La mention « vide » indique une différence Git de zéro octet. Le nouveau contrôle de transmission et les compteurs d’historique des requêtes sont disponibles sur les pilotes 57, 58 et 59. Un compteur absent ne vaut pas zéro. Les premières exécutions du pilote 53, interrompues sans verdict, figurent dans les [incidents du pilote](pilots.csv).
 
 [Activité et coût de chaque tentative 58 terminée](attempts58.csv). Les contrôles qa58 utilisent trois dépôts synthétiques et restent distincts des six essais run58. Les colonnes vides indiquent une mesure indisponible. Les réserves ne sont pas des dépenses confirmées.
 
