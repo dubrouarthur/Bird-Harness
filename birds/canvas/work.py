@@ -2088,6 +2088,11 @@ class Loop:
                     or (tool.kind == "read" and step.tool != "check_page")
                 ):
                     continue
+                # A missing receipt is resolved by the standalone worker's
+                # version check. Leave ordinary interruption guards intact.
+                if (step.tool == "project_write" and step.arguments.get("append") is True
+                        and step.info.get("studio", {}).get("failed", {}).get("code") == "append_pending"):
+                    continue
                 if tool.kind == "write" and (not step.error):
                     effects = _after_change(effects, step.arguments)
                 path = step.arguments.get("path") if tool.kind == "write" else None

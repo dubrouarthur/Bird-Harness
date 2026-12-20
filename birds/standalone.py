@@ -113,6 +113,21 @@ def _destination(path,create):
 def _version(info):
     return (info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns,info.st_nlink)
 
+def _append_version(info):
+    return hashlib.sha256(repr(_version(info) if info else None).encode()).hexdigest()
+
+def _append_probe(path):
+    # Project-relative identity, including absolute spellings of the same path.
+    p=P(path)
+    if p.is_absolute():p=p.relative_to(P.cwd())
+    key=hashlib.sha256(os.fsencode(str(p))).hexdigest()
+    try:
+        directory,name=_destination(p,False)
+        try:info=os.stat(name,dir_fd=directory,follow_symlinks=False)
+        finally:os.close(directory)
+    except FileNotFoundError:info=None
+    return dict(target=key,version=_append_version(info))
+
 def _save(a):
     import fcntl,shutil
     from contextlib import ExitStack
@@ -130,6 +145,10 @@ def _save(a):
             except FileNotFoundError:return None
         before=current()
         changed='file changed, read again'
+        # Even a delayed first worker and a replacement worker must compare
+        # under the same directory lock, before either may append.
+        if append and '_append_version' in a and a['_append_version']!=_append_version(before):
+            raise ValueError(changed)
         if before is None:
             if expected is not None:raise ValueError(changed)
         else:
@@ -431,6 +450,7 @@ def submit(a):
 def main(name,a):
     if name=='project_commit':return submit(a)
     if name=='head':return {}
+    if name=='append_probe':return _append_probe(a['path'])
     if name=='git_receipt':
         # Read-only receipt. Only the host may specify a literal, project-relative path.
         # Repo data, branch names and file contents never go into diagnostics.
@@ -551,6 +571,10 @@ def main(name,a):
     if name=='project_read':
         if not p.is_file() or p.stat().st_size>1000000:raise ValueError('not a text file under 1 MB')
         # Keep the original UTF-8 bytes round-trippable for the optimistic edit check.
+        review=None
+        if a.get('_append_review'):
+            try:review=_append_probe(a['path'])
+            except (OSError,ValueError):pass
         text=p.read_bytes().decode('utf-8')
         if a.get('full'):return dict(output=text)
         start=a.get('start',1)
@@ -561,12 +585,14 @@ def main(name,a):
         start=max(1,start)
         lines=text.splitlines()
         stop=min(len(lines),a.get('to_line',len(lines)))
+        clipped=False
         rows=['Total lines: %d'%len(lines)]
         size=len(rows[0])+1
         for n in range(start-1,min(stop,start+198)):
             row='%d: %s'%(n+1,lines[n])
             if size+len(row)>13600:
                 if n==start-1:
+                    clipped=True
                     rows.append(row[:12000]+' [line clipped, inspect a smaller slice with project_run]')
                 break
             rows.append(row)
@@ -579,7 +605,11 @@ def main(name,a):
             rows.append('Range complete. To read on: project_read start=%d'%nxt)
         elif start>len(lines) and 'to_line' in a:
             rows.append('Start is past the end of the file.')
-        return dict(output='\n'.join(rows))
+        result=dict(output='\n'.join(rows))
+        if (review and not clipped and start<=max(1,len(lines)) and nxt>len(lines)
+                and review==_append_probe(a['path'])):
+            result.update(review)
+        return result
     raise ValueError('unsupported operation')
 try:r=main(*json.load(sys.stdin))
 except Exception as e:r=dict(error=str(e)[:600])
@@ -899,10 +929,52 @@ class Project:
         self.committed_snapshot = None
         self.review_after_save = None
         self.saved_blobs = {}
+        # Turn-local opaque target and metadata fingerprints. Never store
+        # paths, appended bytes or an extra journal in the workspace.
+        self._pending_appends = {}
         self.records = records
         self.state = {"made": [], "head": self.rpc("head", {})["head"]}
 
     def rpc(self, name, args):
+        from birds.harness import guard
+
+        if name == "project_write" and args.get("_guard_append") and args.get("append") is True:
+            probe = self._dispatch("append_probe", {"path": args["path"]})
+            key, version = probe.get("target"), probe.get("version")
+            if not all(isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v) for v in (key, version)):
+                raise guard.ToolError("Could not check the file. Append not attempted.")
+            if key in self._pending_appends and self._pending_appends[key][0] != version:
+                self._pending_appends[key] = (None, False)
+                self.state["head"] = probe["head"]
+                error = guard.ToolError("Append skipped. The file changed after an uncertain append. "
+                                        "Read its end with project_read and verify what remains first.")
+                error.code = "append_pending"
+                raise error
+            if key not in self._pending_appends and len(self._pending_appends) >= 16:
+                observed = next((k for k, (_, reviewed) in self._pending_appends.items() if reviewed), None)
+                if observed is None:
+                    raise guard.ToolError("Append skipped. Review earlier uncertain appends first.")
+                self._pending_appends.pop(observed)
+            try:
+                result = self._dispatch(name, dict(args, _append_version=version))
+            except guard.ToolError as err:
+                if getattr(err, "code", "") == "append_pending":
+                    self._pending_appends[key] = (version, False)
+                    self.saved_blobs.pop(args["path"], None)
+                raise
+            self._pending_appends.pop(key, None)
+            return result
+        if name == "project_read" and self._pending_appends and not args.get("full"):
+            result = self._dispatch(name, dict(args, _append_review=True))
+            key, version = result.pop("target", None), result.pop("version", None)
+            if (isinstance(key, str) and key in self._pending_appends
+                    and isinstance(version, str) and re.fullmatch("[a-f0-9]{64}", version)):
+                # A fresh proposal may now append to this observed version.
+                self._pending_appends[key] = (version, True)
+            return result
+        return self._dispatch(name, args)
+
+    def _dispatch(self, name, args):
         from birds.harness import guard
 
         clean = {"HOME": os.environ.get("HOME", "/tmp"), "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
@@ -924,9 +996,19 @@ class Project:
                                input=json.dumps([name, args]), text=True, capture_output=True, timeout=6 if name == "head" and hasattr(self, "state") else 320,
                                env=clean)
             reply = json.loads(r.stdout)
-            if not isinstance(reply.get("head"), str):
+            if not isinstance(reply, dict) or not isinstance(reply.get("head"), str) or not reply["head"]:
                 raise ValueError("no revision")
+            if args.get("_guard_append"):
+                field = "error" if "error" in reply else "output"
+                if (r.returncode or not isinstance(reply.get(field), str) or not reply[field]
+                        or ("error" in reply and "output" in reply)):
+                    raise ValueError("no append receipt")
         except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+            if name == "project_write" and args.get("_guard_append"):
+                error = guard.ToolError("Append receipt missing. The file may have changed. "
+                                        "Read its end with project_read before deciding whether to append.")
+                error.code = "append_pending"
+                raise error from e
             raise guard.ToolError("Sandbox unavailable or no valid receipt") from e
         if "error" in reply:
             # A rejected stale edit can reveal an external change. Invalidate
@@ -1026,8 +1108,14 @@ class Project:
             preview = exactedit.feedback(updated, guard.redact)
             result = self.rpc("project_write", {"path": args["path"], "content": content,
                                                "expected": hashlib.sha256(old.encode()).hexdigest()})
+        elif name == "project_write" and args.get("append") is True:
+            result = self.rpc(name, dict(args, _guard_append=True))
         else:
             result = self.rpc(name, args)
+        if name == "project_read" and self._pending_appends:
+            # Observing an uncertain effect does not establish authorship.
+            self.state["head"] = result["head"]
+            return result["output"]
         if self.submit_ref and name in ("project_edit", "project_write"):
             if args.get("append"):
                 self.saved_blobs.pop(args["path"], None)
@@ -2280,6 +2368,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         run = loop.run([{"role": "system", "content": guide}, *history, {"role": "user", "content": task}])
         outstanding = (project.final_checks() if run.stop_reason == "answer" else
                        work_evidence.summary(project.state, project.state["head"], "en"))
+        if any(not reviewed for _, reviewed in project._pending_appends.values()):
+            outstanding = " ".join(filter(None, ["Append unverified. Inspect the file before retrying.", outstanding]))
         if destination and (status := receipt()) != "present":
             message = ("Office file missing or invalid." if status == "missing"
                        else "Office file could not be verified.")
