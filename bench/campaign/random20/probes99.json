@@ -1,0 +1,345 @@
+[
+  {
+    "task": "boa-hierarchical-evaluation-cancellation",
+    "copy": {
+      "slot": 3,
+      "root": true,
+      "clean": true,
+      "main": true,
+      "identity": false,
+      "write_app": true,
+      "cargo": false,
+      "unstaged_empty": true,
+      "staged_empty": true,
+      "collected": true,
+      "diff_sha256": "00bec41b8e041118194ddc6e3c61ec3bb233fd63dc133c5325675dbce47ae57d",
+      "collect_match": true
+    },
+    "native": {
+      "slot": 3,
+      "writable": true,
+      "git": false,
+      "owned_git": false,
+      "rev": false,
+      "lock": false,
+      "nonroot": true,
+      "logs": false,
+      "root_owned": false
+    }
+  },
+  {
+    "task": "koota-pair-relation-tracking",
+    "copy": {
+      "slot": 4,
+      "root": true,
+      "clean": true,
+      "main": true,
+      "identity": false,
+      "write_app": true,
+      "node_app_path": false,
+      "node_bins": {
+        "tsc": "copy"
+      },
+      "external_links": 0,
+      "unstaged_empty": true,
+      "staged_empty": true,
+      "collected": true,
+      "diff_sha256": "c894b2c2917b0d56588d34e12c1924af71526e7d87220c7a0d38605ed6f2d99f",
+      "collect_match": true
+    },
+    "native": {
+      "slot": 4,
+      "writable": true,
+      "git": false,
+      "owned_git": false,
+      "rev": false,
+      "lock": false,
+      "nonroot": true,
+      "logs": false,
+      "root_owned": false
+    }
+  },
+  {
+    "task": "bandit-structured-nosec-directives",
+    "copy": {
+      "slot": 7,
+      "root": true,
+      "clean": true,
+      "main": true,
+      "identity": false,
+      "write_app": true,
+      "python_c": "copy",
+      "script": "image",
+      "script_path": "copy",
+      "unstaged_empty": true,
+      "staged_empty": true,
+      "collected": true,
+      "diff_sha256": "c894b2c2917b0d56588d34e12c1924af71526e7d87220c7a0d38605ed6f2d99f",
+      "collect_match": true
+    },
+    "native": {
+      "slot": 7,
+      "writable": true,
+      "git": false,
+      "owned_git": false,
+      "rev": false,
+      "lock": false,
+      "nonroot": true,
+      "logs": false,
+      "root_owned": false
+    }
+  },
+  {
+    "task": "clack-async-autocomplete-options",
+    "copy": {
+      "slot": 9,
+      "root": true,
+      "clean": true,
+      "main": true,
+      "identity": false,
+      "write_app": true,
+      "node_app_path": false,
+      "node_bins": {
+        "tsc": "copy"
+      },
+      "external_links": 0,
+      "unstaged_empty": true,
+      "staged_empty": true,
+      "collected": true,
+      "diff_sha256": "c894b2c2917b0d56588d34e12c1924af71526e7d87220c7a0d38605ed6f2d99f",
+      "collect_match": true
+    },
+    "native": {
+      "slot": 9,
+      "writable": true,
+      "git": false,
+      "owned_git": false,
+      "rev": false,
+      "lock": false,
+      "nonroot": true,
+      "logs": false,
+      "root_owned": false
+    }
+  },
+  {
+    "task": "sqlite-utils-safe-import-checkpoints",
+    "copy": {
+      "slot": 10,
+      "root": true,
+      "clean": true,
+      "main": true,
+      "identity": false,
+      "write_app": true,
+      "python_c": "copy",
+      "script": "absent",
+      "script_path": "copy",
+      "pytest": "absent",
+      "pytest_path": "copy",
+      "pytest_module": "copy",
+      "unstaged_empty": true,
+      "staged_empty": true,
+      "collected": true,
+      "diff_sha256": "c894b2c2917b0d56588d34e12c1924af71526e7d87220c7a0d38605ed6f2d99f",
+      "collect_match": true
+    },
+    "native": {
+      "slot": 10,
+      "writable": true,
+      "git": false,
+      "owned_git": false,
+      "rev": false,
+      "lock": false,
+      "nonroot": true,
+      "logs": false,
+      "root_owned": false
+    }
+  },
+  {
+    "task": "eicrud-keyset-pagination-cursor",
+    "copy": {
+      "slot": 12,
+      "root": true,
+      "clean": true,
+      "main": false,
+      "identity": false,
+      "write_app": true,
+      "node_app_path": true,
+      "node_bins": {
+        "jest": "copy",
+        "tsc": "copy"
+      },
+      "external_links": 1,
+      "unstaged_empty": true,
+      "staged_empty": true,
+      "collected": true,
+      "diff_sha256": "c894b2c2917b0d56588d34e12c1924af71526e7d87220c7a0d38605ed6f2d99f",
+      "collect_match": true
+    },
+    "native": {
+      "slot": 12,
+      "writable": true,
+      "git": false,
+      "owned_git": false,
+      "rev": false,
+      "lock": false,
+      "nonroot": true,
+      "logs": false,
+      "root_owned": false
+    }
+  },
+  {
+    "task": "kgateway-consistent-hash-policy",
+    "copy": {
+      "slot": 14,
+      "root": true,
+      "clean": true,
+      "main": true,
+      "identity": false,
+      "write_app": true,
+      "go_root": "copy",
+      "unstaged_empty": true,
+      "staged_empty": true,
+      "collected": true,
+      "diff_sha256": "fa8533555a7408c6fd821131b445904b2bd36891b58a5cb4aa023384695100a8",
+      "collect_match": true
+    },
+    "native": {
+      "slot": 14,
+      "writable": true,
+      "git": false,
+      "owned_git": false,
+      "rev": false,
+      "lock": false,
+      "nonroot": true,
+      "logs": false,
+      "root_owned": false
+    }
+  },
+  {
+    "task": "fastapi-deprecation-response-headers",
+    "copy": {
+      "slot": 15,
+      "root": true,
+      "clean": true,
+      "main": false,
+      "identity": false,
+      "write_app": true,
+      "python_c": "copy",
+      "script": "image",
+      "script_path": "copy",
+      "pytest": "image",
+      "pytest_path": "copy",
+      "pytest_module": "copy",
+      "unstaged_empty": true,
+      "staged_empty": true,
+      "collected": true,
+      "diff_sha256": "00bec41b8e041118194ddc6e3c61ec3bb233fd63dc133c5325675dbce47ae57d",
+      "collect_match": true
+    },
+    "native": {
+      "slot": 15,
+      "writable": true,
+      "git": false,
+      "owned_git": false,
+      "rev": false,
+      "lock": false,
+      "nonroot": true,
+      "logs": false,
+      "root_owned": false
+    }
+  },
+  {
+    "task": "python-statemachine-state-data-scoping",
+    "copy": {
+      "slot": 17,
+      "root": true,
+      "clean": true,
+      "main": false,
+      "identity": false,
+      "write_app": true,
+      "python_c": "copy",
+      "script": "image",
+      "script_path": "copy",
+      "pytest": "image",
+      "pytest_path": "copy",
+      "pytest_module": "copy",
+      "unstaged_empty": true,
+      "staged_empty": true,
+      "collected": true,
+      "diff_sha256": "c894b2c2917b0d56588d34e12c1924af71526e7d87220c7a0d38605ed6f2d99f",
+      "collect_match": true
+    },
+    "native": {
+      "slot": 17,
+      "writable": true,
+      "git": false,
+      "owned_git": false,
+      "rev": false,
+      "lock": false,
+      "nonroot": true,
+      "logs": false,
+      "root_owned": false
+    }
+  },
+  {
+    "task": "ofetch-per-origin-circuit-breaker",
+    "copy": {
+      "slot": 18,
+      "root": true,
+      "clean": true,
+      "main": true,
+      "identity": false,
+      "write_app": true,
+      "node_app_path": false,
+      "node_bins": {
+        "vitest": "copy",
+        "tsc": "copy"
+      },
+      "external_links": 0,
+      "unstaged_empty": true,
+      "staged_empty": true,
+      "collected": true,
+      "diff_sha256": "c894b2c2917b0d56588d34e12c1924af71526e7d87220c7a0d38605ed6f2d99f",
+      "collect_match": true
+    },
+    "native": {
+      "slot": 18,
+      "writable": true,
+      "git": false,
+      "owned_git": false,
+      "rev": false,
+      "lock": false,
+      "nonroot": true,
+      "logs": false,
+      "root_owned": false
+    }
+  },
+  {
+    "task": "task-task-graph-export",
+    "copy": {
+      "slot": 19,
+      "root": true,
+      "clean": true,
+      "main": true,
+      "identity": false,
+      "write_app": true,
+      "go_root": "copy",
+      "unstaged_empty": true,
+      "staged_empty": true,
+      "collected": true,
+      "diff_sha256": "00bec41b8e041118194ddc6e3c61ec3bb233fd63dc133c5325675dbce47ae57d",
+      "collect_match": true
+    },
+    "native": {
+      "slot": 19,
+      "writable": true,
+      "git": false,
+      "owned_git": false,
+      "rev": false,
+      "lock": false,
+      "nonroot": true,
+      "logs": false,
+      "root_owned": false
+    }
+  }
+]

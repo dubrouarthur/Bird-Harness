@@ -49,21 +49,24 @@ def checked_read(path, sha, limit):
     return raw
 
 
-def reference(plan, out):
+def reference(plan, out, *, all_deep=False):
+    suites = {"deep-swe": 108} if all_deep else SUITES
+    if all_deep:
+        require(len(plan) == len(set(plan.values())) == 324, "need all 324 DeepSWE attempts")
     index = json.loads(checked_read(INDEX, INDEX_SHA, 1_000_000))
     cells = [
         c
         for c in index["cells"]
-        if c["model"] == MODEL and c["effort"] == "high" and c["benchmark"] in SUITES
+        if c["model"] == MODEL and c["effort"] == "high" and c["benchmark"] in suites
     ]
     names = {c["harness"] for c in cells}
     require(
-        index["release"] == "0.1.20" and len(names) == 25 and len(cells) == 50,
+        index["release"] == "0.1.20" and len(names) == 25 and len(cells) == 25 * len(suites),
         "wrong release",
     )
     require(
         {(c["harness"], c["benchmark"]) for c in cells}
-        == {(h, b) for h in names for b in SUITES},
+        == {(h, b) for h in names for b in suites},
         "incomplete roster",
     )
 
@@ -115,7 +118,7 @@ def reference(plan, out):
     with ThreadPoolExecutor(max_workers=4) as pool:
         for chunk in pool.map(fetch, cells):
             selected.update(chunk)
-    require(len(selected) == 1500, "incomplete references")
+    require(len(selected) == (8100 if all_deep else 1500), "incomplete references")
     writer = csv.writer(out, lineterminator="\n")
     cols = ("verdict", "cost_usd", "agent_s", "model_s", "trial_s", "calls")
     writer.writerow(["harness", "slot", *cols])

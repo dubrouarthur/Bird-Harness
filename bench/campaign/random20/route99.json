@@ -1,0 +1,122 @@
+[
+  {
+    "name": "counter",
+    "repeat": 0,
+    "effort": "low",
+    "correct": true,
+    "output": 241,
+    "reasoning_tokens": 237,
+    "cost": 0.00007534,
+    "stop": true
+  },
+  {
+    "name": "counter",
+    "repeat": 0,
+    "effort": "high",
+    "correct": false,
+    "output": 1079,
+    "reasoning_tokens": 1073,
+    "cost": 0.00032674,
+    "stop": true
+  },
+  {
+    "name": "queue",
+    "repeat": 0,
+    "effort": "high",
+    "correct": true,
+    "output": 2956,
+    "reasoning_tokens": 2952,
+    "cost": 0.00089004,
+    "stop": true
+  },
+  {
+    "name": "queue",
+    "repeat": 0,
+    "effort": "low",
+    "correct": false,
+    "output": 1329,
+    "reasoning_tokens": 958,
+    "cost": 0.00040194,
+    "stop": true
+  },
+  {
+    "name": "scan",
+    "repeat": 0,
+    "effort": "low",
+    "correct": false,
+    "output": 564,
+    "reasoning_tokens": 558,
+    "cost": 0.0001714,
+    "stop": true
+  },
+  {
+    "name": "scan",
+    "repeat": 0,
+    "effort": "high",
+    "correct": false,
+    "output": 1245,
+    "reasoning_tokens": 1239,
+    "cost": 0.0003757,
+    "stop": true
+  },
+  {
+    "name": "counter",
+    "repeat": 1,
+    "effort": "high",
+    "correct": false,
+    "output": 894,
+    "reasoning_tokens": 888,
+    "cost": 0.00027124,
+    "stop": true
+  },
+  {
+    "name": "counter",
+    "repeat": 1,
+    "effort": "low",
+    "correct": false,
+    "output": 318,
+    "reasoning_tokens": 312,
+    "cost": 0.00009844,
+    "stop": true
+  },
+  {
+    "name": "queue",
+    "repeat": 1,
+    "effort": "low",
+    "correct": false,
+    "output": 1435,
+    "reasoning_tokens": 820,
+    "cost": 0.00043374,
+    "stop": true
+  },
+  {
+    "name": "queue",
+    "repeat": 1,
+    "effort": "high",
+    "correct": false,
+    "output": 1163,
+    "reasoning_tokens": 699,
+    "cost": 0.00035214,
+    "stop": true
+  },
+  {
+    "name": "scan",
+    "repeat": 1,
+    "effort": "high",
+    "correct": false,
+    "output": 2381,
+    "reasoning_tokens": 2374,
+    "cost": 0.0007165,
+    "stop": true
+  },
+  {
+    "name": "scan",
+    "repeat": 1,
+    "effort": "low",
+    "correct": false,
+    "output": 873,
+    "reasoning_tokens": 867,
+    "cost": 0.0002641,
+    "stop": true
+  }
+]

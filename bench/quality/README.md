@@ -29,7 +29,7 @@ Le panel prévu compte 20 tâches et 3 essais par tâche. Les vérificateurs ont
 
 Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un ex æquo. 11 → 7 réussites. 2444 → 2636 appels. Fournisseur différent. Poids égal par tâche dans chaque banc.
 
-[Résultats, ex æquo et coûts](../campaign/random20/paired88.md) · [Audit du code](../campaign/random20/competitors88.md)
+[Résultats, ex æquo et coûts](../campaign/random20/paired88.md) · [Audit du code](../campaign/random20/competitors88.md) · [Livraison et difficulté DeepSWE](../campaign/random20/deepswe99.md)
 
 ![Scores par banc et évolution sur DeepSWE](../campaign/random20/paired88.svg)
 
@@ -49,6 +49,7 @@ Essais notés uniquement. Chaque ligne compare une version à Bird 86 et à 25 h
 | [Bird 94](https://github.com/dubrouarthur/Bird-Harness/tree/0baece829f60b6ece3b83e2a845a6da0b51f1f30) | DeepSWE 1.1 | 5/108 | 0/5 · 0.0% | 1062 | 0/5 | 631 | =25/26 | 80.0% |
 | [Bird 95](https://github.com/dubrouarthur/Bird-Harness/tree/c5143475c6f02167c2ca53de2b032a7dbc8fa75a) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 565 | 0/3 | 444 | =22/26 | 100.0% |
 | [Bird 96](https://github.com/dubrouarthur/Bird-Harness/tree/345f6785dd04d23f915d7413bd1d1b3430c13e19) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 1084 | 0/3 | 444 | =22/26 | 100.0% |
+| [Bird 97](https://github.com/dubrouarthur/Bird-Harness/tree/147aa007902fccfc2aa5ff9435998efcba2fff39) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 1123 | 0/3 | 444 | =22/26 | 100.0% |
 
 ### DeepSWE · Trois tâches communes
 
@@ -63,6 +64,7 @@ Un essai par tâche. Les trois premières colonnes comptent les nouveaux tests r
 | Bird 94 | 0/38 | 0/82 | 0/60 | 1853/1853 | 0/3 | 0/3 | 404 | 0.1097 |
 | Bird 95 | 0/38 | 73/82 | 0/60 | 1853/1853 | 2/3 | 0/3 | 565 | 0.2284 |
 | Bird 96 | 31/38 | 81/82 | 50/60 | 1853/1853 | 3/3 | 0/3 | 1084 | 0.5276 |
+| Bird 97 | 22/38 | 49/82 | 24/60 | 1827/1853 | 3/3 | 0/3 | 1123 | 0.5548 |
 
 ### Bird 79 · résultats partiels
 

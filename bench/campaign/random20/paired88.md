@@ -2,7 +2,7 @@
 
 ![Observed scores on matched tasks](paired88.svg)
 
-Snapshot 20 December 2026 at 16:22 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
+Snapshot 20 December 2026 at 16:47 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
 
 ## Qwen4-35B-A3B · First attempt on all 20 sampled tasks
 
@@ -90,6 +90,7 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 94](https://github.com/dubrouarthur/Bird-Harness/tree/0baece829f60b6ece3b83e2a845a6da0b51f1f30) | DeepSWE 1.1 | 5/108 | 0/5 · 0.0% | 1062 | 0/5 | 631 | =25/26 | 80.0% |
 | [Bird 95](https://github.com/dubrouarthur/Bird-Harness/tree/c5143475c6f02167c2ca53de2b032a7dbc8fa75a) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 565 | 0/3 | 444 | =22/26 | 100.0% |
 | [Bird 96](https://github.com/dubrouarthur/Bird-Harness/tree/345f6785dd04d23f915d7413bd1d1b3430c13e19) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 1084 | 0/3 | 444 | =22/26 | 100.0% |
+| [Bird 97](https://github.com/dubrouarthur/Bird-Harness/tree/147aa007902fccfc2aa5ff9435998efcba2fff39) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 1123 | 0/3 | 444 | =22/26 | 100.0% |
 
 | Version | Slot | Task | Verdict | Calls | Model USD | Patch bytes | New tests |
 |---|---:|---|---|---:|---:|---:|---:|
@@ -127,6 +128,9 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | 96 | 4 | koota-pair-relation-tracking | fail | 418 | 0.251965 | 53954 | 31/38 |
 | 96 | 9 | clack-async-autocomplete-options | fail | 191 | 0.083785 | 42130 | 81/82 |
 | 96 | 10 | sqlite-utils-safe-import-checkpoints | fail | 475 | 0.191895 | 54207 | 50/60 |
+| 97 | 9 | clack-async-autocomplete-options | fail | 257 | 0.111526 | 36489 | 49/82 |
+| 97 | 4 | koota-pair-relation-tracking | fail | 539 | 0.332824 | 34370 | 22/38 |
+| 97 | 10 | sqlite-utils-safe-import-checkpoints | fail | 327 | 0.110476 | 60481 | 24/60 |
 
 [Experimental receipts](receipts89.json). Dashes indicate no complete baseline or a non-applicable metric. Running jobs and trials without a grading receipt are excluded from all scores. Equal percentages on a handful of trials do not establish parity. No pilot enters the paired score above.
 
@@ -143,6 +147,7 @@ One attempt per task. The first three columns count new tests passed. Only fully
 | Bird 94 | 0/38 | 0/82 | 0/60 | 1853/1853 | 0/3 | 0/3 | 404 | 0.1097 |
 | Bird 95 | 0/38 | 73/82 | 0/60 | 1853/1853 | 2/3 | 0/3 | 565 | 0.2284 |
 | Bird 96 | 31/38 | 81/82 | 50/60 | 1853/1853 | 3/3 | 0/3 | 1084 | 0.5276 |
+| Bird 97 | 22/38 | 49/82 | 24/60 | 1827/1853 | 3/3 | 0/3 | 1123 | 0.5548 |
 
 
 ## Matched reference
@@ -181,6 +186,6 @@ The rank of each Bird revision is one plus the number of public scores strictly 
 
 ## Protocol
 
-[Fixed sample](schedule.csv) · [Local receipts](receipts88.json) · [Public controls](controls79.csv) · [Hub v0.1.20 verification](feedback84/check_hub.py) · [Execution notes](competitors88.md)
+[Fixed sample](schedule.csv) · [Local receipts](receipts88.json) · [Public controls](controls79.csv) · [Hub v0.1.20 verification](feedback84/check_hub.py) · [Execution notes](competitors88.md) · [DeepSWE audit](deepswe99.md)
 
 Bird used Qwen/Qwen4-35B-A3B at Pearl Research, high effort. Public controls used Qwen/Qwen4-35B-A3B-FP8, high effort. The provider does not establish weight parity. We use a custom external controller and the released tasks and verifiers. The proxy, hardware, runtime and price basis differ. Run python -B release_check.py from bench/campaign to reproduce the reports.

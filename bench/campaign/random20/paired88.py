@@ -107,6 +107,7 @@ PILOTS = {
     96: "345f6785dd04d23f915d7413bd1d1b3430c13e19",
     97: "147aa007902fccfc2aa5ff9435998efcba2fff39",
     98: "08032bbd9790cb35d2ec58642a29fea3054fe1ed",
+    99: "f4bca7d539e5dad64399cdb52cad5e0309eeab67",
 }
 
 
@@ -259,7 +260,8 @@ def brief(en, link):
                     f"Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un ex æquo. {a['wins']} → {b['wins']} réussites. "
                     f"{a['calls']} → {b['calls']} appels. Fournisseur différent. Poids égal par tâche dans chaque banc."), "",
              f"[{tr('Results, ties and costs', 'Résultats, ex æquo et coûts')}]({path}/paired88.md) · "
-             f"[{tr('Code audit', 'Audit du code')}]({path}/competitors88.md)", "",
+             f"[{tr('Code audit', 'Audit du code')}]({path}/competitors88.md) · "
+             f"[{tr('DeepSWE delivery and difficulty', 'Livraison et difficulté DeepSWE')}]({path}/deepswe99.md)", "",
              f"![{tr('Paired scores and DeepSWE history', 'Scores par banc et évolution sur DeepSWE')}]({path}/paired88.svg)", ""]
     return first_panel(en) + rows + pilot_table(en)
 
@@ -270,7 +272,7 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 16:22 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 16:47 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
              *first_panel(True), "## Paired coverage and resolution · common attempts only", "",
@@ -331,7 +333,7 @@ def details():
     for h in sorted(scores, key=lambda h: (-scores[h][-1], h)):
         lines.append(f"| {h} | {' | '.join(map(pct,scores[h]))} |")
     lines += ["", "## Protocol", "", "[Fixed sample](schedule.csv) · [Local receipts](receipts88.json) · [Public controls](controls79.csv) · "
-              "[Hub v0.1.20 verification](feedback84/check_hub.py) · [Execution notes](competitors88.md)", "",
+              "[Hub v0.1.20 verification](feedback84/check_hub.py) · [Execution notes](competitors88.md) · [DeepSWE audit](deepswe99.md)", "",
               "Bird used Qwen/Qwen4-35B-A3B at Pearl Research, high effort. Public controls used Qwen/Qwen4-35B-A3B-FP8, high effort. "
               "The provider does not establish weight parity. We use a custom external controller and the released tasks and verifiers. "
               "The proxy, hardware, runtime and price basis differ. Run python -B release_check.py from bench/campaign to reproduce the reports.", ""]

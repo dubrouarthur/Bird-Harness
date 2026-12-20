@@ -29,7 +29,7 @@ The development panel targets 20 tasks × 3 attempts. 24/60 pairs have verdicts,
 
 Each version faces 25 public harnesses on the same trials. = indicates a tie. 11 → 7 passes. 2444 → 2636 model calls. Bird uses a different provider. Tasks receive equal weight within each suite.
 
-[Results, ties and costs](campaign/random20/paired88.md) · [Code audit](campaign/random20/competitors88.md)
+[Results, ties and costs](campaign/random20/paired88.md) · [Code audit](campaign/random20/competitors88.md) · [DeepSWE delivery and difficulty](campaign/random20/deepswe99.md)
 
 ![Paired scores and DeepSWE history](campaign/random20/paired88.svg)
 
@@ -49,6 +49,7 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 94](https://github.com/dubrouarthur/Bird-Harness/tree/0baece829f60b6ece3b83e2a845a6da0b51f1f30) | DeepSWE 1.1 | 5/108 | 0/5 · 0.0% | 1062 | 0/5 | 631 | =25/26 | 80.0% |
 | [Bird 95](https://github.com/dubrouarthur/Bird-Harness/tree/c5143475c6f02167c2ca53de2b032a7dbc8fa75a) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 565 | 0/3 | 444 | =22/26 | 100.0% |
 | [Bird 96](https://github.com/dubrouarthur/Bird-Harness/tree/345f6785dd04d23f915d7413bd1d1b3430c13e19) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 1084 | 0/3 | 444 | =22/26 | 100.0% |
+| [Bird 97](https://github.com/dubrouarthur/Bird-Harness/tree/147aa007902fccfc2aa5ff9435998efcba2fff39) | DeepSWE 1.1 | 3/108 | 0/3 · 0.0% | 1123 | 0/3 | 444 | =22/26 | 100.0% |
 
 ### DeepSWE · Three common tasks
 
@@ -63,6 +64,7 @@ One attempt per task. The first three columns count new tests passed. Only fully
 | Bird 94 | 0/38 | 0/82 | 0/60 | 1853/1853 | 0/3 | 0/3 | 404 | 0.1097 |
 | Bird 95 | 0/38 | 73/82 | 0/60 | 1853/1853 | 2/3 | 0/3 | 565 | 0.2284 |
 | Bird 96 | 31/38 | 81/82 | 50/60 | 1853/1853 | 3/3 | 0/3 | 1084 | 0.5276 |
+| Bird 97 | 22/38 | 49/82 | 24/60 | 1827/1853 | 3/3 | 0/3 | 1123 | 0.5548 |
 
 ### Bird 79 · partial results
 

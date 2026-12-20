@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="624" viewBox="0 0 1000 624" role="img">
+<title>DeepSWE 1.1 · Bird 86 sur onze tâches</title>
+<desc>Premier essai de Bird et trois essais de chacun des vingt-cinq harnais publics. Les appels ne mesurent pas la qualité du code.</desc>
+<rect width="1000" height="624" fill="#fafbff" rx="14"/>
+<g font-family="system-ui,sans-serif" fill="#122842">
+<text x="32" y="38" text-anchor="start" font-size="24" font-weight="700" fill="#122842">DeepSWE 1.1    /    Où se perdent les appels de Bird ?</text>
+<text x="32" y="69" text-anchor="start" font-size="17" font-weight="400" fill="#122842">Bird 86  ·  0/11 au premier essai  ·  2062/2976 appels sur des tâches sans correctif livré</text>
+<text x="32" y="114" text-anchor="start" font-size="15" font-weight="650" fill="#122842">Dépôt</text>
+<text x="234" y="114" text-anchor="start" font-size="15" font-weight="650" fill="#122842">Réussites publiques</text>
+<text x="494" y="114" text-anchor="start" font-size="15" font-weight="650" fill="#122842">Appels de Bird</text>
+<text x="762" y="114" text-anchor="start" font-size="15" font-weight="650" fill="#122842">État à la collecte</text>
+<text x="32" y="150" text-anchor="start" font-size="15" font-weight="550" fill="#122842">task-graph-export</text>
+<rect x="234" y="139" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="234" y="139" width="135.57" height="10" rx="4" fill="#4661a7"/>
+<text x="449" y="150" text-anchor="end" font-size="15" font-weight="400" fill="#122842">62/75</text>
+<rect x="494" y="139" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="494" y="139" width="157.11" height="10" rx="4" fill="#854256"/>
+<text x="709" y="150" text-anchor="end" font-size="15" font-weight="400" fill="#122842">958</text>
+<text x="762" y="150" text-anchor="start" font-size="15" font-weight="550" fill="#854256">Diff vide · propre</text>
+<text x="32" y="187" text-anchor="start" font-size="15" font-weight="550" fill="#122842">ofetch</text>
+<rect x="234" y="176" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="234" y="176" width="133.39" height="10" rx="4" fill="#4661a7"/>
+<text x="449" y="187" text-anchor="end" font-size="15" font-weight="400" fill="#122842">61/75</text>
+<rect x="494" y="176" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="494" y="176" width="22.80" height="10" rx="4" fill="#a14b07"/>
+<text x="709" y="187" text-anchor="end" font-size="15" font-weight="400" fill="#122842">139</text>
+<text x="762" y="187" text-anchor="start" font-size="15" font-weight="550" fill="#a14b07">Diff vide · modifié</text>
+<text x="32" y="224" text-anchor="start" font-size="15" font-weight="550" fill="#122842">FastAPI</text>
+<rect x="234" y="213" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="234" y="213" width="111.52" height="10" rx="4" fill="#4661a7"/>
+<text x="449" y="224" text-anchor="end" font-size="15" font-weight="400" fill="#122842">51/75</text>
+<rect x="494" y="213" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="494" y="213" width="23.78" height="10" rx="4" fill="#854256"/>
+<text x="709" y="224" text-anchor="end" font-size="15" font-weight="400" fill="#122842">145</text>
+<text x="762" y="224" text-anchor="start" font-size="15" font-weight="550" fill="#854256">Diff vide · propre</text>
+<text x="32" y="261" text-anchor="start" font-size="15" font-weight="550" fill="#122842">sqlite-utils</text>
+<rect x="234" y="250" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="234" y="250" width="102.77" height="10" rx="4" fill="#4661a7"/>
+<text x="449" y="261" text-anchor="end" font-size="15" font-weight="400" fill="#122842">47/75</text>
+<rect x="494" y="250" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="494" y="250" width="44.44" height="10" rx="4" fill="#007769"/>
+<text x="709" y="261" text-anchor="end" font-size="15" font-weight="400" fill="#122842">271</text>
+<text x="762" y="261" text-anchor="start" font-size="15" font-weight="550" fill="#007769">Correctif reçu</text>
+<text x="32" y="298" text-anchor="start" font-size="15" font-weight="550" fill="#122842">Boa</text>
+<rect x="234" y="287" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="234" y="287" width="100.59" height="10" rx="4" fill="#4661a7"/>
+<text x="449" y="298" text-anchor="end" font-size="15" font-weight="400" fill="#122842">46/75</text>
+<rect x="494" y="287" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="494" y="287" width="50.02" height="10" rx="4" fill="#a14b07"/>
+<text x="709" y="298" text-anchor="end" font-size="15" font-weight="400" fill="#122842">305</text>
+<text x="762" y="298" text-anchor="start" font-size="15" font-weight="550" fill="#a14b07">Diff vide · modifié</text>
+<text x="32" y="335" text-anchor="start" font-size="15" font-weight="550" fill="#122842">Eicrud</text>
+<rect x="234" y="324" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="234" y="324" width="96.21" height="10" rx="4" fill="#4661a7"/>
+<text x="449" y="335" text-anchor="end" font-size="15" font-weight="400" fill="#122842">44/75</text>
+<rect x="494" y="324" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="494" y="324" width="105.45" height="10" rx="4" fill="#007769"/>
+<text x="709" y="335" text-anchor="end" font-size="15" font-weight="400" fill="#122842">643</text>
+<text x="762" y="335" text-anchor="start" font-size="15" font-weight="550" fill="#007769">Correctif reçu</text>
+<text x="32" y="372" text-anchor="start" font-size="15" font-weight="550" fill="#122842">kgateway</text>
+<rect x="234" y="361" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="234" y="361" width="83.09" height="10" rx="4" fill="#4661a7"/>
+<text x="449" y="372" text-anchor="end" font-size="15" font-weight="400" fill="#122842">38/75</text>
+<rect x="494" y="361" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="494" y="361" width="28.21" height="10" rx="4" fill="#a14b07"/>
+<text x="709" y="372" text-anchor="end" font-size="15" font-weight="400" fill="#122842">172</text>
+<text x="762" y="372" text-anchor="start" font-size="15" font-weight="550" fill="#a14b07">Diff vide · modifié</text>
+<text x="32" y="409" text-anchor="start" font-size="15" font-weight="550" fill="#122842">Koota</text>
+<rect x="234" y="398" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="234" y="398" width="78.72" height="10" rx="4" fill="#4661a7"/>
+<text x="449" y="409" text-anchor="end" font-size="15" font-weight="400" fill="#122842">36/75</text>
+<rect x="494" y="398" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="494" y="398" width="21.65" height="10" rx="4" fill="#854256"/>
+<text x="709" y="409" text-anchor="end" font-size="15" font-weight="400" fill="#122842">132</text>
+<text x="762" y="409" text-anchor="start" font-size="15" font-weight="550" fill="#854256">Diff vide · propre</text>
+<text x="32" y="446" text-anchor="start" font-size="15" font-weight="550" fill="#122842">Clack</text>
+<rect x="234" y="435" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="234" y="435" width="48.11" height="10" rx="4" fill="#4661a7"/>
+<text x="449" y="446" text-anchor="end" font-size="15" font-weight="400" fill="#122842">22/75</text>
+<rect x="494" y="435" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="494" y="435" width="6.72" height="10" rx="4" fill="#854256"/>
+<text x="709" y="446" text-anchor="end" font-size="15" font-weight="400" fill="#122842">41</text>
+<text x="762" y="446" text-anchor="start" font-size="15" font-weight="550" fill="#854256">Diff vide · propre</text>
+<text x="32" y="483" text-anchor="start" font-size="15" font-weight="550" fill="#122842">python-statemachine</text>
+<rect x="234" y="472" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="234" y="472" width="39.36" height="10" rx="4" fill="#4661a7"/>
+<text x="449" y="483" text-anchor="end" font-size="15" font-weight="400" fill="#122842">18/75</text>
+<rect x="494" y="472" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="494" y="472" width="20.01" height="10" rx="4" fill="#a14b07"/>
+<text x="709" y="483" text-anchor="end" font-size="15" font-weight="400" fill="#122842">122</text>
+<text x="762" y="483" text-anchor="start" font-size="15" font-weight="550" fill="#a14b07">Diff vide · modifié</text>
+<text x="32" y="520" text-anchor="start" font-size="15" font-weight="550" fill="#122842">Bandit</text>
+<rect x="234" y="509" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="234" y="509" width="26.24" height="10" rx="4" fill="#4661a7"/>
+<text x="449" y="520" text-anchor="end" font-size="15" font-weight="400" fill="#122842">12/75</text>
+<rect x="494" y="509" width="164" height="10" rx="4" fill="#e1e7f2"/>
+<rect x="494" y="509" width="7.87" height="10" rx="4" fill="#854256"/>
+<text x="709" y="520" text-anchor="end" font-size="15" font-weight="400" fill="#122842">48</text>
+<text x="762" y="520" text-anchor="start" font-size="15" font-weight="550" fill="#854256">Diff vide · propre</text>
+<text x="32" y="573" text-anchor="start" font-size="14" font-weight="400" fill="#122842">Qwen4-35B-A3B · Effort élevé. Chaque barre bleue regroupe 25 harnais × 3 essais. Bird a un seul essai par tâche.</text>
+<text x="32" y="599" text-anchor="start" font-size="14" font-weight="400" fill="#122842">Comparaison locale. Serveurs différents. Un dossier modifié peut contenir des fichiers générés. Seuls les commits comptent.</text>
+</g></svg>
