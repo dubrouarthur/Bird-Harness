@@ -306,7 +306,7 @@ def error_signature(text: str, command: str = "") -> str:
 
 
 _FAILED_CHECK = re.compile(
-    "^(?:not ok\\s+\\d+\\s*-\\s*|FAILED\\s+|FAIL(?:ED)?[: ]\\s*|✖\\s+)(.+)", re.IGNORECASE
+    "^(?:--- FAIL: +|not ok\\s+\\d+\\s*-\\s*|FAILED\\s+|FAIL(?:ED)?[: ]\\s*|✖\\s+)(.+)", re.IGNORECASE
 )
 
 
@@ -1531,7 +1531,7 @@ class Loop:
                 return f"{policy.tool_calls} tool calls"
             return ""
 
-        def submission_review():
+        def submission_review(*, diagnose=False):
             # A single opportunity within the original gates. Do not recover
             # after cancellation, a changed request or uncertain tool activity.
             probe = self.live.get("unsubmitted")
@@ -1558,6 +1558,15 @@ class Loop:
             if ((pending is not True and pending != "after_commit")
                     or (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set())):
                 return ""
+            if diagnose:
+                if budget_left() or self.project.get("head") != head:
+                    return ""
+                mem["failure_review"] = 1
+                return ("Failure review. A check still fails and Git shows unsubmitted changes. "
+                        "Do not repeat the same command unchanged. Read the first failing assertion "
+                        "and its caller, using project_output for saved diagnostics. Compare expected "
+                        "and actual behavior at the public entry point. Check one competing explanation. "
+                        "Correct the cause before retesting. Keep the tests intact. If blocked, report the gap.")
             mem["finish_review"] = 1
             verification = (
                 "Check any remaining requirements. "
@@ -2030,6 +2039,7 @@ class Loop:
                 "delivery_review",
                 "finish_review",
                 "idle_finish_review",
+                "failure_review",
                 "after_commit_review",
                 "first_check_prompt",
                 "build_test_hint",
@@ -4273,13 +4283,26 @@ class Loop:
                     and (not mem["steer_pending"])
                     and (not (box and box.waiting()))
                 ):
-                    return finish("stuck", wrap_up("stuck", n=failures))
+                    if (failures == policy.same_error and name == "project_run"
+                            and batch_size == 1 and not queue and not c.get("gate")
+                            and step.decision == "allow" and not (step.error or step.flags)
+                            and not (self.extra.get("page") or run.flagged or policy.tainted or policy.ask_runs)
+                            and self.project.get("last_run") is not previous_receipt
+                            and not mem.get("failure_review") and mem["idle"] < policy.no_progress
+                            and work_evidence.diagnostic_failure(self.project, args)
+                            and (review := submission_review(diagnose=True))):
+                        # One diagnostic turn inside the existing gate budget.
+                        # Keep all counts. A fourth identical failure still stops.
+                        mem["gates"] += 1
+                        messages.append({"role": "user", "content": harness_note(review)})
+                    else:
+                        return finish("stuck", wrap_up("stuck", n=failures), "command_failure")
                 if flip >= FLIP_AT[2]:
                     return finish("no_progress", wrap_up("no_progress"), "flip")
                 if same_fail >= SAME_FAIL_AT[1]:
                     return finish("no_progress", wrap_up("no_progress"), "same_check")
                 if same_error >= SAME_ERROR_END:
-                    return finish("stuck", wrap_up("stuck", n=same_error))
+                    return finish("stuck", wrap_up("stuck", n=same_error), "tool_error")
                 if step.error == "runner_down" or "runner_down" in str(step.error or ""):
                     self.tools.pop("project_run", None)
                     offered = [t.schema for t in self.tools.values()]

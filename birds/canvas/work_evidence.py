@@ -1465,6 +1465,32 @@ def first_check_hint(project, mem, generation, action):
 _CHECK_PROMPTS = ("first_check_prompt", "piped_check_prompt", "scope_check_prompt")
 
 
+def _receipt_row(project, receipt):
+    """Match observe's identity, independent of automatic replay eligibility."""
+    command = receipt.get("command")
+    directory = receipt.get("directory", "")
+    if not isinstance(command, str) or not command or not isinstance(directory, str):
+        return {}
+    key = hashlib.sha256(json.dumps([_scope(directory), command]).encode()).hexdigest()[:32]
+    return (project.get("check_evidence") or {}).get(key, {})
+
+
+def diagnostic_failure(project, args):
+    """Only a measured assertion on the current checkout. No shell replay."""
+    last = project.get("last_run") or {}
+    if (last.get("complete") is not True or last.get("ok") is not False
+            or type(last.get("exit")) is not int or last["exit"] != 1
+            or not last.get("failed_checks") or last.get("command") != args.get("command")
+            or (last.get("directory") or "") != (args.get("directory") or "")
+            or project.get("check_overflow") or project.get("script_diagnostic")
+            or any(last.get(k) for k in ("timed_out", "unverified", "background", "capture_incomplete",
+                                        "changed_during_run", "checked_tail", "truncated", "clipped", "omitted"))):
+        return False
+    row = _receipt_row(project, last)
+    return (row.get("status") == "failed" and bool(project.get("head"))
+            and row.get("head") == last.get("head") == project["head"])
+
+
 def behavior_probe(project, mem):
     """One coverage question for an edit-first workflow. Never certify a new behavior."""
     head = project.get("head")
@@ -1483,10 +1509,9 @@ def behavior_probe(project, mem):
     rows = (project.get("check_evidence") or {}).values()
     # Advice is not certification. A previous pass becomes stale on an edit,
     # but does not prevent a new targeted experiment. Failures take priority.
-    if (not last.get("command") or any(row.get("baseline") or row.get("status") != "ok" for row in rows)
-            or not any(row.get("command") == last["command"] and row.get("head") == head
-                       and row.get("directory", "") == last.get("directory", "")
-                       and row.get("confirmed_summary") is True for row in rows)):
+    measured = _receipt_row(project, last)
+    if (any(row.get("baseline") or row.get("status") != "ok" for row in rows)
+            or measured.get("head") != head or measured.get("confirmed_summary") is not True):
         return ""
     mem["behavior_probe"] = True
     return ("A passing suite alone cannot distinguish the change from the original behavior. "
