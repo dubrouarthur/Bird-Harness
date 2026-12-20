@@ -725,6 +725,13 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
         return
     if long_repository is True and scoped == cmd and not wrapper:
         _go_recheck(project, checks, key, scope, cmd, row, receipt, output)
+    if receipt.get("checked_tail") is True:
+        # Worker observation only. A nonzero status is a pipeline failure, not
+        # necessarily an assertion. A filtered success cannot establish a pass.
+        if (receipt["exit"] != 0 and receipt.get("ok") is False
+                and not receipt.get("changed_during_run") and not receipt.get("capture_incomplete")):
+            row["status"] = "failed"
+        return
     if (wrapper or scoped != cmd) and not _ENV_PLAIN.fullmatch(suite):
         return  # shell syntax can replace or hide the suite's exit status
     if receipt["exit"] or not receipt.get("ok"):
@@ -1367,7 +1374,9 @@ def first_check_hint(project, mem, generation, action):
             if not re.fullmatch(r"[ \t]*(?:head|tail)(?:[ \t]+-(?:n[ \t]*)?[1-9][0-9]{0,4})?", view):
                 return ""
             key = "piped_check_prompt"
-            note = ("The exit code is for the output filter. It cannot confirm the test result. "
+            note = (("The pipeline exited cleanly, but only the tail is visible. "
+                     if last.get("checked_tail") is True else "The exit code is for the output filter. ")
+                    + "It cannot confirm the test result. "
                     "Inspect the first failure if visible. For a permitted verification, run the same "
                     "test selection directly in the same directory without piping. Keep all earlier "
                     "failures open until resolved.")

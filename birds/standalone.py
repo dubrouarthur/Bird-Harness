@@ -208,6 +208,15 @@ def _anonymous_commit(a,env):
     except (OSError,subprocess.TimeoutExpired):
         return False
 
+# A literal tail reads to EOF. Head and grep may stop early, causing SIGPIPE
+# even in a healthy test. Never generalise this to arbitrary shell commands.
+_test_tail = re.compile(
+    r"(?:cd [A-Za-z0-9_./-]{1,255} && )?"
+    r"(?:go test|(?:python3? -m )?pytest|node --test|cargo test)"
+    r"(?:[ \t]+(?:[A-Za-z0-9_./:=,+@%-]+|'[A-Za-z0-9_./:=,+@%|^$() -]+'))*"
+    r"(?:[ \t]+2>&1)?[ \t]*\|[ \t]*tail(?:[ \t]+-(?:n[ \t]*)?[1-9][0-9]{0,4})?[ \t]*"
+)
+
 def run(a):
     # Match the shared runner. Avoid generating stale bytecode across same-size
     # repairs saved within the same timestamp second. Explicit shell overrides work.
@@ -216,7 +225,18 @@ def run(a):
         # EMAIL alone would still let Git infer a name from the OS account.
         env.update(GIT_CONFIG_COUNT='2',GIT_CONFIG_KEY_0='user.name',GIT_CONFIG_VALUE_0='Bird Agent',
                    GIT_CONFIG_KEY_1='user.email',GIT_CONFIG_VALUE_1='bird-agent@example.invalid')
-    p=subprocess.Popen(['/bin/sh','-c',a['command']],cwd=target(a.get('directory') or '.'),env=env,
+    command=a['command']
+    # Preserve the single invocation, process group, output and timeout. Request
+    # the whole pipeline status only for simple foreground test views. Never
+    # trust a marker printed by the program or change normal shell pipelines.
+    shell=['/bin/sh']
+    checked_tail=False
+    if (len(command)<=1024 and not a.get('background') and _test_tail.fullmatch(command)
+            and os.access('/bin/bash',os.X_OK) and not any(
+                k in ('BASH_ENV','ENV','SHELLOPTS','BASHOPTS') or k.startswith('BASH_FUNC_') for k in env)):
+        shell=['/bin/bash','--noprofile','--norc','-o','pipefail']
+        checked_tail=True
+    p=subprocess.Popen([*shell,'-c',command],cwd=target(a.get('directory') or '.'),env=env,
         stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)
     data=bytearray()
     omitted=0
@@ -314,6 +334,8 @@ def run(a):
             if excerpt:marker+=b'[diagnostic excerpt]\n'+excerpt+b'\n[... end excerpt ...]\n'
             data[4000:4000]=marker
     result=dict(exit=p.returncode,timed_out=timeout,output=data.decode(errors='replace'))
+    if checked_tail and not timeout and not a.get('background'):
+        result['checked_tail']=True
     if omitted and page is not None and not timeout and not sensitive:
         try:text=page.decode('utf-8')
         except UnicodeDecodeError:pass
@@ -975,6 +997,13 @@ class Project:
                                       "head": previous, "complete": True, "ok": ok, "exit": result["exit"],
                                       "timed_out": result["timed_out"], "error": "" if ok else text[-500:],
                                       "failed_checks": "" if ok else work.failed_checks(text, "")}
+            if (result.get("checked_tail") is True and not result.get("capture_incomplete")
+                    and not result["timed_out"] and type(result["exit"]) is int):
+                # Never turn the displayed suffix into proof of a passing suite.
+                self.state["last_run"]["checked_tail"] = True
+                text = (("Pipeline failed (pipefail). Inspect the first error without the filter. "
+                         "Fix the cause and retest the same selection.\n") if not ok else
+                        "Pipeline exited cleanly. Only the tail is visible. This does not verify the suite.\n") + text
             if result.get("root_cd") is True:
                 self.state["last_run"]["root_cd"] = True
             if result.get("capture_incomplete"):
@@ -2048,6 +2077,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 "Prefer a small repeatable regression test to repeated manual demonstrations. "
                 "Work in short implementation cycles. After locating the implementation and one relevant "
                 "test, add a failing example or fix the first missing behavior. Avoid long reading loops. "
+                "For a new behavior, exercise a boundary and a counterexample. Compare actual values to "
+                "expected ones with assertions. Check deterministic output and unchanged behavior when relevant. "
                 "Run test commands directly without pipes, redirects or chains. Use project_output for long "
                 "results. After changes repeat affected tests with the same selection and directory. "
                 "Review git status --short and both the staged and unstaged diffs. A chat answer cannot "
