@@ -2,16 +2,18 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import re
 import subprocess
 import sys
 import time
+import zlib
 from pathlib import Path
 from types import SimpleNamespace
 
-VERSION = "0.1.8"
+VERSION = "0.1.9"
 DEFAULT_MODEL = "Qwen/Qwen4-35B-A3B:pearl-research"
 HF_ROUTER = "https://router.huggingface.co/v1"
 _CSI = re.compile(r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
@@ -250,6 +252,9 @@ def run(a):
     deadline=time.monotonic()+min(300,max(1,a.get('timeout_s',60)))
     timeout=False
     page=bytearray() if a.get('_page_capture') is True else None
+    # Keep the optional wire field within 128 KiB. Only a host that can decode
+    # and filter a bounded archive may request a larger transient byte buffer.
+    page_cap=524288 if a.get('_page_archive') is True else 131072
     def stop():
         nonlocal timeout
         timeout=True
@@ -283,7 +288,7 @@ def run(a):
         nonlocal omitted,carry,sensitive,page
         for chunk in chunks():
             if page is not None:
-                if len(page)+len(chunk)<=131072:page.extend(chunk)
+                if len(page)+len(chunk)<=page_cap:page.extend(chunk)
                 else:page=None
             data.extend(chunk)
             sensitive |= bool(re.search(rb'(?i)-----BEGIN [^\r\n]{0,100}PRIVATE KEY',data))
@@ -336,10 +341,93 @@ def run(a):
         try:text=page.decode('utf-8')
         except UnicodeDecodeError:pass
         else:
-            if all(c.isprintable() or c in '\r\n\t' for c in text):
-                result['page_capture']=text
+            # Permit SGR styling, never cursor movement or terminal commands.
+            # Keep raw bytes until the receiver validates size and redacts the whole stream.
+            plain=re.sub(r'\x1b\[[0-9;:]{0,64}m','',text)
+            if all(c.isprintable() or c in '\r\n\t' for c in plain):
+                if len(page)<=131072:
+                    result['page_capture']=text
+                else:
+                    import base64,zlib
+                    packed=zlib.compress(page,1)
+                    if len(packed)<=98304:  # Base64 is at most 131072 bytes.
+                        result['page_archive']=base64.b64encode(packed).decode('ascii')
     return result
+def submit(a):
+    # A model-requested action on an isolated branch. Never parse a shell
+    # program and never include files implicitly. No reset on errors.
+    names=a['paths']
+    title=a['message']
+    base=a['_base']
+    if (not isinstance(names,list) or not 1<=len(names)<=16 or len(set(names))!=len(names)
+            or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9 .,():/#_+-]{0,99}",title)
+            or not re.fullmatch(r'[a-f0-9]{40}|[a-f0-9]{64}',base)
+            or not P('.git').is_dir() or P('.git').is_symlink()
+            or any(os.environ.get(k) for k in ('GIT_DIR','GIT_INDEX_FILE','GIT_WORK_TREE','GIT_COMMON_DIR'))
+            or any(P('.git',k).exists() for k in ('MERGE_HEAD','CHERRY_PICK_HEAD','REVERT_HEAD',
+                                                   'rebase-merge','rebase-apply','sequencer','index.lock'))):
+        raise ValueError('Commit unavailable. Inspect the branch and index manually.')
+    def git(*args,environment=None):
+        return subprocess.check_output(['git','--literal-pathspecs',*args],env=environment,
+            stdin=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
+    def branch():
+        ref=git('branch','--show-current').strip()
+        if (not ref or hashlib.sha256(ref).hexdigest()!=a['_ref']
+                or git('rev-parse','--verify','HEAD').decode().strip()!=base or revision()!=a['_head']):
+            raise ValueError('Revision changed. Review the current diff first.')
+    try:
+        branch()
+        blobs={}
+        for number,path in enumerate(names,1):
+            if (not re.fullmatch(r'[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,159}',path)
+                    or any(not part or part.startswith('.') for part in path.split('/'))
+                    or P(path).resolve()!=P.cwd()/path or any((folder/'.git').exists()
+                      for folder in P(path).parents if folder!=P('.'))):
+                raise ValueError('Use literal regular files in this repository.')
+            info=os.lstat(path)
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or info.st_size>1000000
+                    or info.st_mode&(stat.S_ISUID|stat.S_ISGID)):
+                raise ValueError('File safety check failed at item %d. Stop and review file type, links, size and mode. No staging attempted.' % number)
+            if hashlib.sha256(P(path).read_bytes()).hexdigest()!=a['_saved'][path]:
+                # A shell command or formatter may change the saved bytes. A read
+                # alone cannot establish authorship or renew an edit receipt.
+                raise ValueError('File content changed at item %d. No staging attempted. Do not repeat project_commit unchanged. '
+                    'Reading does not refresh the saved edit. Review status, the index and the current diff, including new files. '
+                    'Preserve external changes. If authorship or scope is unclear, stop and ask. '
+                    'Only for your own reviewed changes and a requested commit, use separate Git steps on explicit paths, '
+                    'then check HEAD and status. Never overwrite a file just to refresh it.' % number)
+            blobs[path]=git('hash-object','--no-filters','--',path).strip()
+        rows=git('status','--porcelain=v1','-z','--untracked-files=all','--ignore-submodules=none').split(b'\0')
+        expected=sorted(n.encode() for n in names)
+        if (rows[-1] or sorted(r[3:] for r in rows[:-1])!=expected
+                or any(r[:3] not in (b' M ',b'M  ',b'A  ',b'?? ') for r in rows[:-1])):
+            raise ValueError('Scope differs or index is partial. Review status and stage only intended paths yourself.')
+        flags=dict(_isolated_git=True,_isolated_base=base,command="git commit -m '"+title+"'")
+        env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1')
+        if _anonymous_commit(flags,env):
+            env.update(GIT_CONFIG_COUNT='2',GIT_CONFIG_KEY_0='user.name',GIT_CONFIG_VALUE_0='Bird Agent',
+                       GIT_CONFIG_KEY_1='user.email',GIT_CONFIG_VALUE_1='bird-agent@example.invalid')
+        branch()
+        git('add','--',*names)
+        if (sorted(git('diff','--cached','--name-only','--no-renames','-z',base,'--').split(b'\0')[:-1])!=expected
+                or any(git('rev-parse','--verify',':'+name).strip()!=blobs[name] for name in names)):
+            raise ValueError('Index differs after staging. Inspect the index. No commit attempted.')
+        branch()
+        git('commit','--only','-m',title,'--',*names,environment=env)
+        tip=git('rev-parse','--verify','HEAD').strip().decode()
+        if (not re.fullmatch(r'[a-f0-9]{40}|[a-f0-9]{64}',tip)
+                or git('rev-parse','--verify','HEAD^').strip().decode()!=base
+                or sorted(git('diff','--name-only','--no-renames','-z',base,'HEAD','--').split(b'\0')[:-1])!=expected
+                or any(git('rev-parse','--verify','HEAD:'+name).strip()!=blobs[name] for name in names)
+                or hashlib.sha256(git('branch','--show-current').strip()).hexdigest()!=a['_ref']
+                or git('status','--porcelain=v1','--untracked-files=all','--ignore-submodules=none')):
+            raise ValueError('Commit attempted. Verify HEAD and status before any further action.')
+        return dict(output='Local commit verified: '+tip+'. Clean working tree. This does not verify tests.')
+    except (OSError,subprocess.SubprocessError):
+        raise ValueError('Git operation incomplete. Check status and HEAD before retrying. Files may be staged.')
+
 def main(name,a):
+    if name=='project_commit':return submit(a)
     if name=='head':return {}
     if name=='git_receipt':
         # Read-only receipt. Only the host may specify a literal, project-relative path.
@@ -418,6 +506,10 @@ def main(name,a):
             branches={hashlib.sha256(k).hexdigest():v.decode('ascii') for k,v in (row.rsplit(b' ',1) for row in rows)}
             scope_status=scope(base,oid,a['contract']) if base and a.get('contract') else None
             proof={}
+            if a.get('root_identity') is True:
+                proof['root_digest']=hashlib.sha256(os.fsencode(P.cwd())).hexdigest()
+            if a.get('snapshot') is True:
+                proof['offline']=not git('remote').strip()
             if a.get('pending') in ('worktree','staged') and base==oid and not changed:
                 proof=tracked_scope(oid,a['pending']=='staged')
             return dict(status='dirty' if dirty else 'clean',oid=oid,branch=branch,changed=changed,scope=scope_status,
@@ -501,11 +593,14 @@ def schema(name, description, required, **properties):
 
 
 SCHEMAS = [
-    schema("project_run", "Run a shell command at the workspace root. Inspect files, run programs and verify tests. "
+    schema("project_run", "Run a shell command at the workspace root. Send alone in one tool call. Wait for its result before any other action. "
+           "For a test use the direct command, no pipe or tail. Read saved diagnostics via project_output when offered. "
            "Optional project subdirectory and timeout in seconds (default 60, max 300).",
            ["command"], command="string", directory="string", timeout_s="integer"),
-    schema("project_read", "Read numbered lines. start and to_line are inclusive.",
-           ["path"], path="string", start="integer", to_line={"type": "integer", "minimum": 1}),
+    schema("project_read", "Read a project file by path. Optional line numbers start at 1. "
+           "For lines 1 through 80 use start=1 and to_line=80, inclusive. Omit both for the first page.",
+           ["path"], path={"type": "string", "minLength": 1}, start={"type": "integer", "minimum": 1},
+           to_line={"type": "integer", "minimum": 1}),
     schema("project_write", "Write a complete file, creating parents. Set append only to add content.",
            ["path", "content"], path="string", content="string", append="boolean"),
     schema("project_edit", "Replace non-overlapping text in one file, all or none. Give a unique old string or "
@@ -515,6 +610,60 @@ SCHEMAS = [
                "properties": {"old": {"type": "string"}, "new": {"type": "string"},
                               "line": {"type": "integer", "minimum": 1}}}}),
 ]
+
+
+# Advertise the worker's literal subset, including its limit on the first
+# character and its rejection of hidden/traversal components. No coercion.
+_COMMIT_PATH = r"^[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*(?![\s\S])"
+_COMMIT_TITLE = r"^[A-Za-z0-9][A-Za-z0-9 .,():/#_+-]{0,99}(?![\s\S])"
+
+
+def _identity_help(args, result):
+    """Diagnose a refused commit only. Never infer permission, replay or
+    declare that preceding actions in a shell program did not run."""
+    command = args.get("command")
+    if (not isinstance(command, str) or args.get("directory") not in (None, "", ".")
+            or not re.match(r"^git[ \t]+(?:add|commit)(?:[ \t]|$)", command)
+            or not re.search(r"\bgit[ \t]+commit(?:[ \t]|$)", command)
+            or type(result.get("exit")) is not int or result["exit"] <= 0
+            or result.get("timed_out") is not False or result.get("capture_incomplete")
+            or not re.search(r"(?im)^(?:author|committer) identity unknown[ \t]*$",
+                             result.get("output") or "")):
+        return ""
+    return ("Git reported a missing identity. Earlier commands may have run. "
+            "Check HEAD, status and the index first. If the requested commit is still missing, "
+            "use a separate command at the workspace root with a short plain title and only "
+            "reviewed paths (git commit -m 'Title' -- PATHS). A compound command cannot receive "
+            "the isolated identity. Do not configure Git, push or repeat an existing commit.")
+
+
+def _commit_problem(args):
+    """Report only fixed, actionable categories. Never echo a title or a path."""
+    if set(args) != {"paths", "message"}:
+        return "fields"
+    paths = args["paths"]
+    if not isinstance(paths, list) or not 1 <= len(paths) <= 16:
+        return "count"
+    if any(not isinstance(path, str) or len(path) > 160 or not re.fullmatch(_COMMIT_PATH, path)
+           for path in paths):
+        return "path"
+    if len(set(paths)) != len(paths):
+        return "duplicate"
+    title = args["message"]
+    if not isinstance(title, str) or not re.fullmatch(_COMMIT_TITLE, title):
+        return "title"
+    return "schema"
+
+
+def _commit_schema():
+    return schema("project_commit", "Stage and commit one reviewed local change on the requested new branch. "
+                  "List the exact files saved by project_edit or project_write. No other changes may be present. "
+                  "Use literal regular file paths without hidden components and a short title starting with a letter or digit. Prefer ASCII words and spaces only. "
+                  "Returns a verified commit ID and checks for a clean tree. "
+                  "Does not run tests or push.", ["paths", "message"], paths={
+                      "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": True,
+                      "items": {"type": "string", "maxLength": 160, "pattern": _COMMIT_PATH}},
+                  message={"type": "string", "minLength": 1, "maxLength": 100, "pattern": _COMMIT_TITLE})
 
 
 def _plan_schema():
@@ -544,12 +693,27 @@ def _edit_refusal(error):
 
 
 _PAGE_SIZE = 4000
+_PAGE_WIRE = 131072
+_PAGE_LIMIT = 524288
 _SAVED_OUTPUT = schema(
     "project_output", "Read a page of a saved command result without running it again. "
     "Use the advertised id and character offset. Only the two latest long outputs are retained.",
     ["id", "offset"], id={"type": "string", "pattern": "^r[a-f0-9]{12}$"},
-    offset={"type": "integer", "minimum": 0, "maximum": 131071, "multipleOf": _PAGE_SIZE},
+    offset={"type": "integer", "minimum": 0, "maximum": _PAGE_LIMIT - 1, "multipleOf": _PAGE_SIZE},
 )
+
+
+_SGR = re.compile(r"\x1b\[[0-9;:]{0,64}m")
+
+
+def _preview_bounds(value):
+    """The preview splits raw bytes, while the saved view uses printable characters."""
+    raw = value.encode("utf-8")
+    def count(part):
+        # If a cut splits a color escape, do not count a partial sequence.
+        part = re.sub(rb"\x1b(?:\[[0-9;:]{0,64})?\Z", b"", part)
+        return len(_SGR.sub("", part.decode("utf-8", "ignore")).replace("\r", ""))
+    return count(raw[:4000]), count(raw[:-7000])
 
 
 def _grep_pages(command, text):
@@ -558,9 +722,7 @@ def _grep_pages(command, text):
             or re.search(r"[\r\n|&;$\x60<>()]", command)):
         return []
     # Mirror the worker's byte windows. Offsets for project_output are characters.
-    raw = text.encode("utf-8")
-    left = len(raw[:4000].decode("utf-8", "ignore"))
-    right = len(raw[:-7000].decode("utf-8", "ignore"))
+    left, right = _preview_bounds(text)
     start = 0
     seen, hidden = set(), {}
     for row in text.splitlines(keepends=True):
@@ -584,6 +746,22 @@ def _grep_pages(command, text):
     return [(offset, counts[offset], offset in likely) for offset in order[:4]]
 
 
+def _unpack_pages(value):
+    """Bound even malformed worker frames. Never use an unbounded inflate or flush."""
+    if isinstance(value, str):
+        return value
+    if not isinstance(value, bytes) or len(value) > _PAGE_WIRE:
+        return ""
+    try:
+        stream = zlib.decompressobj()
+        raw = stream.decompress(value, _PAGE_LIMIT + 1)
+        if len(raw) > _PAGE_LIMIT or not stream.eof or stream.unused_data or stream.unconsumed_tail:
+            return ""
+        return raw.decode("utf-8")
+    except (zlib.error, UnicodeError):
+        return ""
+
+
 class _OutputPages:
     """Session-local snapshots. Never write into a project, transcript, or shared cache."""
 
@@ -596,25 +774,56 @@ class _OutputPages:
         from birds.harness import guard
 
         value = receipt.pop("page_capture", None)
-        if (not isinstance(value, str) or not 12000 < len(value.encode("utf-8")) <= 131072
-                or receipt.get("timed_out") or receipt.get("capture_incomplete")
-                or "\0" in value or "\ufffd" in value):
+        archive = receipt.pop("page_archive", None)
+        if receipt.get("timed_out") or receipt.get("capture_incomplete"):
+            return ""
+        extended = archive is not None
+        if extended:
+            if value is not None or not isinstance(archive, str) or len(archive) > _PAGE_WIRE:
+                return ""
+            try:
+                value = _unpack_pages(base64.b64decode(archive, validate=True))
+            except ValueError:
+                return ""
+            if len(value.encode("utf-8")) <= _PAGE_WIRE or any(
+                not ch.isprintable() and ch not in "\r\n\t" for ch in _SGR.sub("", value)
+            ):
+                return ""
+        elif not isinstance(value, str) or not 12000 < len(value.encode("utf-8")) <= _PAGE_WIRE:
+            return ""
+        if "\0" in value or "\ufffd" in value:
             return ""
         # Redact before slicing, including credentials straddling a page boundary.
         clean = _CSI.sub("", value)
         clean = "".join(c for c in clean if c.isprintable() or c in "\n\t")
-        if (len(clean) > 131072 or re.search(r"-----BEGIN [A-Z ]{0,80}PRIVATE KEY-----", clean)
+        limit = _PAGE_LIMIT if extended else _PAGE_WIRE
+        if (len(clean) > limit or re.search(r"-----BEGIN [A-Z ]{0,80}PRIVATE KEY-----", clean)
                 or guard.scan_injection(clean)):
+            if "output" in receipt:
+                receipt["output"] = "[Long output withheld by safety checks.]"
             return ""
-        text = work.unforge(guard.defang(guard.redact(clean)))
-        if not text or len(text) > 131072:
+        redacted = guard.redact(clean)
+        if redacted != clean and "output" in receipt:
+            # The preview may start or end inside a secret. Do not retain or
+            # present those partial bytes even if a separate page was safe.
+            receipt["output"] = "[Long output contains redacted values.]"
+        text = work.unforge(guard.defang(redacted))
+        if not text or len(text) > limit:
             return ""
-        rid = next((k for k, v in self.items.items() if v == text), None)
+        stored = text
+        if extended:
+            data = text.encode("utf-8")
+            if len(data) > limit:
+                return ""
+            stored = zlib.compress(data, 1)
+            if len(stored) > _PAGE_WIRE:
+                return ""
+        rid = next((k for k, v in self.items.items() if v == stored), None)
         if rid:
             self.items.pop(rid)
         else:
             rid = "r" + os.urandom(6).hex()
-        self.items[rid] = text
+        self.items[rid] = stored
         if len(self.items) > 2:
             expired = next(iter(self.items))
             del self.items[expired]
@@ -622,9 +831,10 @@ class _OutputPages:
         self.search_views.pop(rid, None)
         # Point straight at hidden diagnostics. Never interpolate workspace strings.
         spots = []
+        left, right = _preview_bounds(value) if text == clean else (4000, len(text) - 7000)
         for hit in re.finditer(r"(?im)^[^\n]{0,80}(?:assertionerror|traceback \(|error:|failed |not ok |--- FAIL:)", text):
             offset = hit.start() // _PAGE_SIZE * _PAGE_SIZE
-            if offset and offset not in spots and hit.start() < len(text) - 7000:
+            if left <= hit.start() < right and offset not in spots:
                 spots.append(offset)
                 if len(spots) == 6:
                     break
@@ -652,10 +862,9 @@ class _OutputPages:
         from birds.harness import guard
 
         rid, start = args.get("id"), args.get("offset")
-        if (not isinstance(rid, str) or rid not in self.items or type(start) is not int
-                or not 0 <= start < len(self.items[rid]) or start % _PAGE_SIZE):
+        text = _unpack_pages(self.items.get(rid)) if isinstance(rid, str) else ""
+        if type(start) is not int or not 0 <= start < len(text) or start % _PAGE_SIZE:
             raise guard.ToolError("Saved page unavailable. Check the id and offset. No command was run.")
-        text = self.items[rid]
         end = min(start + _PAGE_SIZE, len(text))
         more = "End of saved output." if end == len(text) else f"Next offset {end}."
         return f"Saved output {rid} [{start},{end}) of {len(text)}. {more}\n" + text[start:end]
@@ -669,6 +878,10 @@ class Project:
         self.pages = _OutputPages()
         self.only_git = True
         self.named_delivery = None
+        self.submit_ref = None
+        self.committed_snapshot = None
+        self.review_after_save = None
+        self.saved_blobs = {}
         self.records = records
         self.state = {"made": [], "head": self.rpc("head", {})["head"]}
 
@@ -685,7 +898,8 @@ class Project:
             if not self.prefix and any(k == "EMAIL" or k.startswith(("GIT_CONFIG", "GIT_AUTHOR_", "GIT_COMMITTER_"))
                                        for k in os.environ):
                 base = ""
-            args = {**args, "_isolated_git": bool(base), "_isolated_base": base, "_page_capture": True}
+            args = {**args, "_isolated_git": bool(base), "_isolated_base": base, "_page_capture": True,
+                    "_page_archive": True}
         if self.prefix:
             clean = None  # docker exec does not forward the client process environment
         try:
@@ -747,15 +961,36 @@ class Project:
         if name == "project_output":
             return self.pages.read(args)
         previous = self.state["head"]
+        if name == "project_commit":
+            if not self.prefix or not callable(self.submit_ref) or set(args) != {"paths", "message"}:
+                raise guard.ToolError("Local commit tool unavailable.")
+            paths = args["paths"]
+            if not paths or any(k not in self.saved_blobs for k in paths):
+                raise guard.ToolError("Select only files saved by editing tools. Review shell changes separately.")
+            ref = self.submit_ref(previous)
+            if not ref:
+                raise guard.ToolError("Review the current revision, requested branch and local changes first.")
+            result = self.rpc(name, dict(paths=paths, message=args["message"], _head=previous,
+                                         _saved={k: self.saved_blobs[k] for k in paths},
+                                         _base=self.isolated_base, _ref=ref))
+            self.state["head"] = result["head"]
+            if result["head"] != previous:
+                raise guard.ToolError("Workspace changed. Check HEAD and status before proceeding.")
+            self.committed_snapshot = previous
+            return result["output"]
         if name == "project_run":
             self.state["last_run"] = {"command": args["command"].strip(), "directory": args.get("directory", ""),
                                       "head": previous, "ok": False, "unverified": True}
-            if (self.named_delivery and not args.get("directory")
+            if (self.named_delivery and args.get("directory") in (None, "", ".")
                     and re.match(r"git[ \t]+(?:add|commit)(?:[ \t]|$)", args["command"].strip())):
                 if notice := self.named_delivery():
                     raise guard.ToolError("Git action not run. " + notice)
         if name == "project_edit":
-            old = self.rpc("project_read", {"path": args["path"], "full": True})["output"]
+            observed = self.rpc("project_read", {"path": args["path"], "full": True})
+            # A failed match may already have invalidated old test evidence.
+            # Do not attribute an external change to this editor.
+            self.state["head"] = observed["head"]
+            old = observed["output"]
             # Match LF tool input against uniform CRLF files but hash the original
             # bytes. Leave mixed line endings untouched outside edited spans.
             crlf = "\r\n" in old and old.count("\n") == old.count("\r\n")
@@ -776,10 +1011,31 @@ class Project:
                                                "expected": hashlib.sha256(old.encode()).hexdigest()})
         else:
             result = self.rpc(name, args)
+        if self.submit_ref and name in ("project_edit", "project_write"):
+            if args.get("append"):
+                self.saved_blobs.pop(args["path"], None)
+            else:
+                saved = content if name == "project_edit" else args["content"]
+                self.saved_blobs[args["path"]] = hashlib.sha256(saved.encode()).hexdigest()
         text, head = (preview if name == "project_edit" else result["output"]), result["head"]
         if head != previous:
             self.state["made"].append(head)
             self.state["head"] = head
+            # One read-only reminder on the first new edit after a verified tool commit.
+            # It must never turn a completed edit into an error or authorize staging.
+            if (self.committed_snapshot and self.committed_snapshot != head
+                    and name in ("project_edit", "project_write") and callable(self.review_after_save)):
+                self.committed_snapshot = None
+                try:
+                    pending = self.review_after_save(head)
+                except (OSError, ValueError, RuntimeError, guard.ToolError):
+                    pending = None
+                if pending == "after_commit":
+                    text += ("\nNew edits are outside the earlier local commit. The committed diff does not "
+                             "include them. Review git status --short and both diffs. Retest the changed "
+                             "files directly. Respect the requested commit count. If another local commit "
+                             "is permitted and ready, use explicit reviewed paths, then verify HEAD and "
+                             "status. Never amend, push or include unrelated work.")
         if name == "project_run":
             if not _only_git(args.get("command")):
                 self.only_git = False
@@ -788,7 +1044,7 @@ class Project:
                 self.note_switch()
             saved = self.pages.keep(result, command=args["command"] if head == previous else "")
             # Sanitize before recording a run, not only on delivery to the model.
-            text = work.unforge(guard.defang(guard.redact(text)))
+            text = work.unforge(guard.defang(guard.redact(result["output"])))
             ok = result["exit"] == 0 and not result["timed_out"]
             self.state["last_run"] = {"command": args["command"].strip(), "directory": args.get("directory", ""),
                                       "head": previous, "complete": True, "ok": ok, "exit": result["exit"],
@@ -812,6 +1068,9 @@ class Project:
             # command implicitly, including through the legacy fallback.
             if head != previous:
                 self.state["last_run"]["changed_during_run"] = True
+            if self.submit_ref and (help_text := _identity_help(args, result)):
+                # Put the fixed explanation first so truncated stderr cannot hide it.
+                text = help_text + "\n" + text
             text = f"exit {result['exit']}" + (" (timeout)" if result["timed_out"] else "") + "\n" + saved + text
         return text
 
@@ -891,7 +1150,7 @@ def _search_sample(text, pages):
         r'[0-9(), .a-z]+\]', header)
     if not found or found[2] not in pages.items:
         return text
-    saved = pages.items[found[2]]
+    saved = _unpack_pages(pages.items[found[2]])
     if len(saved) != int(found[1]) or int(found[3]) >= len(saved):
         return text
     pieces = re.split(r"\n\[\.\.\. [0-9]+ bytes omitted \.\.\.\]\n", body)
@@ -924,7 +1183,59 @@ class Messages:
         return json.dumps({"messages": wire, "tools": tools}, ensure_ascii=False)
 
 
-def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=False, read_only=False):
+def _relative_proposal(path, root_digest):
+    """Match the worker's literal cwd. Never use the host cwd or a suffix guess."""
+    import hashlib
+
+    if (not isinstance(path, str) or not path.startswith("/") or len(path) > 1024
+            or not isinstance(root_digest, str) or not re.fullmatch(r"[a-f0-9]{64}", root_digest)):
+        return path
+    parts = path.split("/")[1:]
+    if len(parts) > 64 or any(part in ("", ".", "..") for part in parts):
+        return path
+    for end in range(1, len(parts)):
+        parent = "/" + "/".join(parts[:end])
+        if hashlib.sha256(parent.encode()).hexdigest() == root_digest:
+            relative = "/".join(parts[end:])
+            if len(relative) <= 160 and re.fullmatch(_COMMIT_PATH, relative):
+                return relative
+            break
+    return path
+
+
+def _same_file_edits(calls):
+    """Fold only exact proposals evaluated against one original snapshot.
+
+    The normal editor still checks ambiguity, overlap and the expected digest.
+    No suffix may run on its own if the batch does not validate.
+    """
+    from birds.canvas.exactedit import MAX_EDITS
+
+    if not 2 <= len(calls) <= 3 or any(c["name"] != "project_edit" for c in calls):
+        return None
+    path = calls[0]["arguments"]["path"]
+    if not re.fullmatch(_COMMIT_PATH, path):
+        return None
+    combined = []
+    for c in calls:
+        args = c["arguments"]
+        if args["path"] != path or set(args) != {"path", "edits"}:
+            return None
+        edits = args["edits"]
+        if len(combined) + len(edits) > MAX_EDITS:
+            return None
+        for change in edits:
+            if set(change) != {"old", "new"}:
+                return None
+            if any(change["old"] == e["old"] or change["old"] in e["new"]
+                   or e["old"] in change["new"] for e in combined):
+                return None
+            combined.append(change)
+    return {"name": "project_edit", "arguments": {"path": path, "edits": combined}}
+
+
+def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=False, read_only=False,
+                    commit_tool=False, native=False, worker_root_digest=None, single_read=False):
     """Preserve native truncation for Loop and reject malformed batches atomically."""
     from jsonschema import Draft202012Validator
 
@@ -949,6 +1260,8 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
     schemas = {s["function"]["name"]: s["function"]["parameters"] for s in SCHEMAS}
     if repo_tools:
         schemas["todo_write"] = _plan_schema()["function"]["parameters"]
+    if commit_tool and repo_tools and not read_only:
+        schemas["project_commit"] = _commit_schema()["function"]["parameters"]
     if saved_output:
         schemas["project_output"] = _SAVED_OUTPUT["function"]["parameters"]
     malformed = ("", reason, {"incomplete_tool_batch": True})
@@ -958,7 +1271,14 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
         # categories, a local ordinal and a schema-owned key can reach the retry.
         if diagnostics:
             malformed[2]["batch_issue"] = {"kind": kind, "position": position, "missing": missing}
-            if kind == "read_cli" and len(calls) == 1 and not msg.get("content"):
+            if kind == "read_cli" and len(calls) == 1 and calls[0]["function"]["name"] == "project_read":
+                body = msg.get("content")
+                if not (body is None or body == "" or (isinstance(body, list) and all(
+                    part == "" or (isinstance(part, dict) and set(part) == {"type", "text"}
+                                   and part["type"] in ("text", "output_text") and part["text"] == "")
+                    for part in body
+                ))):
+                    return malformed
                 malformed[2]["batch_issue"]["single_read"] = True
         return malformed
 
@@ -967,7 +1287,7 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
         fn = last.get("function")
         name = fn.get("name") if isinstance(fn, dict) else ""
         return "", reason, {"cut_call": {"name": name if isinstance(name, str) and name in schemas else ""}}
-    if isinstance(calls, list) and len(calls) > Config.max_calls_per_step:
+    if isinstance(calls, list) and len(calls) > (1 if single_read else Config.max_calls_per_step):
         return rejected("overflow")
     if (not isinstance(calls, list)
             or msg.get("function_call") is not None or reason == "function_call"
@@ -1007,6 +1327,7 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
             return answer, reason, {}
         ids = set()
         rendered = [answer]
+        admitted = []
         one_review = False
         groupable = True
         for index, call in enumerate(calls):
@@ -1059,8 +1380,21 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
                     args = edit_arguments(args)
                 except (ValueError, RecursionError):
                     return rejected("edit", index + 1)
+            if native and repo_tools and commit_tool and worker_root_digest and not read_only:
+                if name in ("project_edit", "project_write", "project_read") and "path" in args:
+                    args = {**args, "path": _relative_proposal(args["path"], worker_root_digest)}
+                elif name == "project_commit" and isinstance(args.get("paths"), list) and len(args["paths"]) <= 16:
+                    args = {**args, "paths": [_relative_proposal(p, worker_root_digest) for p in args["paths"]]}
             if not Draft202012Validator(schemas[name]).is_valid(args):
                 missing = next((k for k in schemas[name]["required"] if k not in args), None)
+                if name == "project_commit" and commit_tool and repo_tools:
+                    result = rejected("commit", index + 1)
+                    if diagnostics:
+                        issue = result[2]["batch_issue"]
+                        issue["commit_problem"] = _commit_problem(args)
+                        if native and len(calls) == 1 and not msg.get("content"):
+                            issue["single_commit"] = True
+                    return result
                 if name == "project_read" and not missing:
                     return rejected("read_cli", index + 1)
                 if name == "project_edit" and missing != "path":
@@ -1076,6 +1410,12 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
                     one_review = True
                 else:
                     groupable = False
+            if native:
+                # The entire batch must pass schema, action grouping and UTF-8
+                # checks before the controller receives any of it.
+                json.dumps(args, ensure_ascii=False, allow_nan=False).encode("utf-8")
+                admitted.append(dict(name=name, arguments=args))
+                continue
             # Keep JSON-looking strings (including whole files) strings in the text parser.
             packed = {k: json.dumps(v, ensure_ascii=False).replace("<", r"\u003c") if isinstance(v, str) else v
                       for k, v in args.items()}
@@ -1086,10 +1426,16 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
             return malformed
         # Classify malformed calls first. Precise schema errors retain the
         # normal bounded recovery. No valid prefix of a mixed batch may run.
-        if not groupable:
-            return rejected("mixed_actions")
         text = "\n".join(rendered)
         text.encode("utf-8")
+        if not groupable:
+            merged = _same_file_edits(admitted) if native and repo_tools and commit_tool else None
+            if not merged:
+                return rejected("mixed_actions")
+            admitted = [merged]
+        if native:
+            from birds.canvas.work import NativeCalls
+            return "", reason, {"validated_calls": NativeCalls(tuple(admitted))}
         return text, reason, {}
     except (ValueError, KeyError, TypeError, OverflowError, RecursionError):
         return malformed
@@ -1310,14 +1656,56 @@ def office_target(task):
     return match[1]
 
 
+def _snapshot_base(initial, named, pinned, attested_ref=None):
+    """Optional offline host attestation. Never resolve a feature, release or arbitrary ref."""
+    import hashlib
+
+    def digest(name):
+        return hashlib.sha256(name.encode()).hexdigest()
+
+    if not pinned or not named or initial.get("status") != "clean":
+        return ""
+    branch = initial.get("branch")
+    # A differently named default must be separately attested by the offline
+    # host. Never derive the attestation from a prompt or a model tool call.
+    if named not in (digest("main"), digest("master")) or named in initial.get("branches", {}):
+        return ""
+    if not branch or initial.get("offline") is not True:
+        return ""
+    if attested_ref is not None:
+        if branch != attested_ref:
+            return ""
+    elif branch not in ("main", "master"):
+        return ""
+    ref = digest(branch)
+    if (initial.get("oid") != pinned or initial.get("ref") != ref
+            or initial.get("branches") != {ref: pinned}
+            or not isinstance(pinned, str) or not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", pinned)):
+        return ""
+    return ref
+
+
 def session(task, *, model, effort, transport, prefix, trajectory=None, max_steps=40, max_output_tokens=8192,
             context_window=65536, seconds=1200, verbose=False, external_limits=False, review_checkpoints=False,
-            delivery_checkpoints=False, git_contract=None, conversation=None, delivery_deadline=None, read_only=False):
+            delivery_checkpoints=False, git_contract=None, conversation=None, delivery_deadline=None, read_only=False,
+            snapshot_default_oid=None, snapshot_default_ref=None):
     from birds.canvas import work, work_evidence
     from birds.harness.agent import Agent
     from birds.harness.config import Config
     from birds.standalone_trace import Trajectory
 
+    if snapshot_default_oid is not None and (
+        external_limits is not True or not prefix or conversation is not None or read_only
+        or git_contract is not None or not isinstance(snapshot_default_oid, str)
+        or not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", snapshot_default_oid)
+    ):
+        raise ValueError("A pinned default needs an isolated external worker and a full revision.")
+    if snapshot_default_ref is not None and (
+        snapshot_default_oid is None or not isinstance(snapshot_default_ref, str)
+        or ".." in snapshot_default_ref or snapshot_default_ref.endswith((".", ".lock"))
+        or not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,100}", snapshot_default_ref)
+    ):
+        raise ValueError("An explicit snapshot ref requires a pinned offline default.")
     if type(read_only) is not bool:
         raise TypeError("read_only must be a boolean")
     if read_only and git_contract is not None:
@@ -1346,6 +1734,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
         try:
             args = {"base": base} if base else {}
+            if snapshot_default_oid:
+                args["snapshot"] = True
+            if not base and external_limits is True and prefix:
+                args["root_identity"] = True
             if pending:
                 args["pending"] = pending
             if base and contract:
@@ -1396,6 +1788,12 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
         if named == hashlib.sha256(initial["branch"].encode()).hexdigest():
             named = ""
+    # The caller must attest an offline snapshot's immutable default commit.
+    # This never adds a ref to the repository. Ordinary sessions remain strict.
+    fallback = _snapshot_base(initial, named, snapshot_default_oid, snapshot_default_ref)
+    unavailable = named if fallback else ""
+    if fallback:
+        named = fallback
     origin = initial.get("branches", {}).get(named) if named else initial.get("oid")
     entry = initial.get("oid") == origin
     observed_ref = ""
@@ -1405,6 +1803,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             return ""
         if not origin:
             return "The requested starting branch was absent at the start. Report the missing base."
+        if unavailable and state.get("offline") is not True:
+            return "The pinned offline copy is no longer confirmed. Do not commit."
+        if unavailable and unavailable in state.get("branches", {}):
+            return "The absent branch appeared during the task. Recheck the starting point before delivery."
         if state.get("branches", {}).get(named) != origin:
             return "The requested starting branch changed. Preserve history and report the discrepancy."
         if not observed_ref or state.get("ref") != observed_ref:
@@ -1478,6 +1880,52 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
             live["same_shell_index"] = same_index
         return confirmed
+
+    def pending_submission(expected):
+        # A dirty worktree is enough to ask for review, never enough to infer
+        # ownership or grant staging. No path, branch name or tool text leaves here.
+        if not origin or not expected or contract or not new_branch:
+            return {}
+        state = git_state(origin)
+        if (state.get("head") == expected and state.get("status") == "dirty"
+                and state.get("ref") and state.get("branch") and branch_ready(state)
+                and state["ref"] == live.get("shell_ref", state["ref"])):
+            return state
+        return {}
+
+    def submission_ref(expected):
+        state = pending_submission(expected)
+        if state.get("oid") == origin and state.get("changed") is False:
+            return state["ref"]
+        return ""
+
+    def unsubmitted(expected):
+        state = pending_submission(expected)
+        if state.get("oid") == origin and state.get("changed") is False:
+            return True
+        # Keep project_commit restricted to the original tip. A later edit
+        # needs a fresh review of scope, even when earlier checks succeeded.
+        oid = state.get("oid")
+        if (project.submit_ref and state.get("changed") is True and oid != origin
+                and isinstance(oid, str) and re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", oid)):
+            return "after_commit"
+        return False
+
+    def review_pending(expected):
+        # A Git receipt is read-only. Never register scope, grant a new
+        # operation, or infer ownership from a dirty working tree alone.
+        if not origin or not expected or contract:
+            return False
+        state = git_state(origin, pending="worktree")
+        return bool(
+            state.get("head") == expected and state.get("oid") == origin
+            and state.get("status") == "dirty" and state.get("changed") is False
+            and state.get("ref") and state.get("branch") and not base_issue(state)
+            and branch_ready(state) and (new_branch or state["ref"] == initial.get("ref"))
+            and state["ref"] == live.get("shell_ref", state["ref"])
+            and all(isinstance(state.get(k), str) and re.fullmatch(r"[a-f0-9]{64}", state[k])
+                    for k in ("pending_digest", "pending_content"))
+        )
 
     def idle_review(expected, files):
         # A read-only snapshot, never a grant of permission or a test receipt.
@@ -1561,6 +2009,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
     class Client(Agent):
         single_repair = False
+        recover_reads = False
         provider_requests = 0
 
         def _window(self):
@@ -1572,8 +2021,29 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 payload.pop("tools", None)
             # Leave native grouping available. Validate the entire batch before
             # dispatch and serialize RPCs even for three independent file reads.
-            planning = track_commit and any(t.get("function", {}).get("name") == "todo_write"
-                                            for t in payload.get("tools", ()))
+            offered = {t.get("function", {}).get("name") for t in payload.get("tools", ())}
+            planning = track_commit and "todo_write" in offered
+            # An isolated Git task can ask for one fresh read without gaining
+            # access to a host ref, a commit tool or any new action.
+            eligible_reads = planning and {"project_read", "project_run"} <= offered and bool(
+                project.submit_ref or (external_limits is True and not prefix and not read_only
+                                       and not contract and new_branch and named and entry and origin)
+            )
+            # After a rejected read + shell group, ask for a new independent
+            # read. Do not select or replay any member of the rejected group.
+            recover_reads = self.recover_reads and eligible_reads
+            self.recover_reads = False
+            if recover_reads:
+                payload["tools"] = [t for t in payload["tools"] if t["function"]["name"] == "project_read"]
+                payload["messages"].append({"role": "user", "content": work.harness_note(
+                    "The mixed batch did not run. For this recovery turn, request one independent "
+                    "project_read with a project-relative path. All authorized tools return next turn."
+                )})
+            elif self.single_repair and planning:
+                payload["messages"].append({"role": "user", "content": work.harness_note(
+                    "Send just one fresh tool call. Choose one operation and wait for its result. "
+                    "No part of the rejected batch ran."
+                )})
             if self.single_repair and payload.get("tools"):
                 payload["parallel_tool_calls"] = False
             if effort and effort != "default":
@@ -1587,24 +2057,39 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 records.begin_request(self.provider_requests)
             data = transport(payload, None if external_limits else max(1, deadline - start))
             answer, reason, recovery = decode_response(
-                data, diagnostics=True, saved_output=bool(project.pages.items), repo_tools=planning, read_only=read_only)
-            self.single_repair = (recovery.get("batch_issue") or {}).get("kind") == "mixed_actions"
+                data, diagnostics=True, saved_output=bool(project.pages.items), repo_tools=planning,
+                worker_root_digest=initial.get("root_digest"),
+                read_only=read_only or recover_reads, single_read=recover_reads,
+                native=bool(project.submit_ref and planning), commit_tool=planning and any(
+                    t.get("function", {}).get("name") == "project_commit" for t in payload["tools"]))
+            admitted = recovery.pop("validated_calls", None)
+            self.single_repair = ((recovery.get("batch_issue") or {}).get("kind") == "mixed_actions"
+                                  or bool(project.submit_ref and recovery.get("incomplete_tool_batch")))
+            if (not recover_reads and eligible_reads
+                    and (recovery.get("batch_issue") or {}).get("kind") == "mixed_actions"):
+                # The decoder already validated every schema and UTF-8 argument.
+                # Only retain the category, never provider arguments or paths.
+                calls = data["choices"][0]["message"]["tool_calls"]
+                self.recover_reads = {c["function"]["name"] for c in calls} == {"project_read", "project_run"}
             if trajectory and not recovery:
                 calls = data["choices"][0]["message"].get("tool_calls") or []
-                records.expect_tools(c["function"]["name"] for c in calls)
+                # Record actual dispatches, including a coalesced single-file edit.
+                if admitted:
+                    records.expect_tools(c["name"] for c in admitted.calls)
+                else:
+                    records.expect_tools(c["function"]["name"] for c in calls)
             if verbose:
                 count = len(records)
                 activity = "1 action" if count == 1 else f"{count} actions"
                 print(f"  Bird · {activity} · {reason} · {time.monotonic() - start:.1f}s", file=sys.stderr)
             return {**_completion_usage(data.get("usage")), "text": answer, "finish_reason": reason,
                     "literal_tool_example": False, **recovery, "native_transport": True,
+                    "validated_calls": admitted,
                     "seconds": time.monotonic() - start}, None
 
     cfg = Config(workspace=Path.cwd(), max_tokens=max_output_tokens, audit_file=None,
                  max_result_chars=14000, runner_wall_s=300)
     # This caller is used only with a disposable sandbox. No access to Bird user tools.
-    agent = Client(SimpleNamespace(generate=transport), Messages(project.pages), cfg, confirm=lambda *_: True, extras=tools)
-    agent.audit = _TerminalAudit()
     if external_limits:
         # Harbor owns the wall clock and kills the sandbox at the task deadline.
         # Keep the ordinary controller, error recovery and per-call model limits.
@@ -1637,6 +2122,23 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             if project.isolated_base:
                 live["pending_git_change"] = pending_git_change
                 live["idle_review"] = idle_review
+                live["review_pending"] = review_pending
+                if prefix and new_branch and not contract:
+                    # Never expand retention when the requested base remains unknown.
+                    # A clean, independently attested snapshot qualifies without a synthetic ref.
+                    if named and entry and origin:
+                        live["retain_repository_context"] = True
+                    live["unsubmitted"] = unsubmitted
+                    if origin and named and entry:
+                        from birds.harness.extras import ExtraTool
+
+                        project.submit_ref = submission_ref
+                        project.review_after_save = unsubmitted
+                        tools.append(ExtraTool(
+                            "project_commit", _commit_schema(), lambda a: project.execute("project_commit", a),
+                            risk="exec", label="Local commit", origin="project", sandboxed=True,
+                            info={"atelier": True},
+                        ))
                 live["delivery_status"] = lambda head: bool(head and git_check(head) == "")
     live["output_pages"] = True
     if external_limits is True:
@@ -1644,6 +2146,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         live["external_validation"] = True
         if not initial and not commit_requested(task):
             live["terminal_inspection"] = True
+    agent = Client(SimpleNamespace(generate=transport), Messages(project.pages), cfg, confirm=lambda *_: True, extras=tools)
+    agent.audit = _TerminalAudit()
     loop = work.Loop(agent, {t.name: t for t in tools}, policy, "en", False, project.state,
                      head=lambda: project.state["head"], live=live,
                      extra={"review_checkpoints": review_checkpoints,
@@ -1654,8 +2158,20 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             guide += (
                 "\nYour deliverable is a Git commit. Follow the user's branch and scope. Check the branch "
                 "and status. Create any requested branch before editing. Group up to three independent "
-                "project_read calls. Use todo_write for complex tasks only. Send other actions alone. "
-                "Reproduce, make a small complete change early, test it and review the diff. "
+                "project_read calls. Prefer project-relative file paths. Use todo_write for complex tasks only. "
+                "One read may instead be a lone git status, git status --short, git diff --stat or git diff --check. "
+                "Send all other commands separately. "
+                "For a multi-part request, use the plan to track observable behaviors, including boundaries "
+                "and interactions. Tie each to an example and revisit untested requirements before delivery. "
+                "Prefer a small repeatable regression test to repeated manual demonstrations. "
+                "Work in short implementation cycles. After locating the implementation and one relevant "
+                "test, add a failing example or fix the first missing behavior. Avoid long reading loops. "
+                "For a new behavior, exercise a boundary and a counterexample. Compare actual values to "
+                "expected ones with assertions. Check deterministic output and unchanged behavior when relevant. "
+                "Run test commands directly without pipes, redirects or chains. Use project_output for long "
+                "results. After changes repeat affected tests with the same selection and directory. "
+                "Review git status --short and both the staged and unstaged diffs. A chat answer cannot "
+                "deliver uncommitted changes. Check for new test files and respect unrelated work. "
                 "Run git add -- PATHS on intended files only. Then run git commit -m 'short description' -- PATHS "
                 "at the root. Never push, rewrite history or configure a personal identity. "
                 "Check HEAD and clean status. A local commit alone does not establish correctness. "
@@ -1683,10 +2199,30 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         if history:
             guide += ("\nPrior exchanges are context only. Work on the latest request in this same workspace. "
                       "Inspect the current files. Never infer fresh permission to commit from a previous turn.")
-        if named:
+        if fallback:
+            guide += (
+                "\nThe requested branch name is absent from this offline copy. The host permits using its "
+                "only checked-out default at the pinned revision for a provisional local change. "
+                "Create a separate local branch from the current HEAD. Do not invent, reset or rename "
+                "the missing base. Check your work and commit only the intended change there. "
+                "Report the different starting branch explicitly."
+            )
+        elif named:
             guide += "\n" + (base_issue(initial) if not entry else (
                 "The requested starting branch matches the clean initial commit. Preserve it. "
                 "Use a separate local branch for the requested change."))
+        if project.submit_ref:
+            guide = guide.replace(
+                "Run git add -- PATHS on intended files only. Then run git commit -m 'short description' -- PATHS at the root.",
+                "For shell edits, review the index and stage only intended paths with git add -- PATHS. "
+                "Then send git commit -m 'Title' -- PATHS alone at the root. Only a separate literal "
+                "commit can receive the isolated Git identity. Never change identity settings.")
+            guide += ("\nFor separate replacements in one file, use one project_edit with an edits list. "
+                      "All matches use the original file, never the output of a previous replacement. "
+                      "Use project_commit when the complete change is "
+                      "saved by the editing tools. Review the diff, run relevant tests and call project_commit "
+                      "with the exact paths and a plain title. A successful receipt verifies delivery only. "
+                      "Never repeat a successful commit. Report any verification gaps.")
         run = loop.run([{"role": "system", "content": guide}, *history, {"role": "user", "content": task}])
         outstanding = (project.final_checks() if run.stop_reason == "answer" else
                        work_evidence.summary(project.state, project.state["head"], "en"))
@@ -1704,15 +2240,31 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             caution = work_evidence.contrast_note(project.state, "en")
             if caution and caution not in answer:
                 answer = caution + "\n\n" + answer
+        if fallback:
+            warning = ("The requested branch was missing. The isolated copy used the host-pinned default "
+                       "as the starting point. The requested base is unverified.")
+            outstanding = " ".join(filter(None, [warning, outstanding]))
+            answer = warning + "\n\n" + answer
         if conversation is not None:
             for field in ("check_evidence", "check_overflow", "script_diagnostic"):
                 if field in project.state:
                     conversation[field] = project.state[field]
                 else:
                     conversation.pop(field, None)
+        report = (getattr(run, "report", None) or {}).get("work", {})
+        counters = {k: v for k, v in report.items()
+                    if k in {"gates", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
+                             "tracked_checks", "check_overflow", "stale_checks", "failed_here",
+                             "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
+                             "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry",
+                             "microcompactions", "compactions", "piped_check_prompt", "writes", "runs"}
+                    and type(v) is int}
+        if report.get("stop_detail") in ("idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch"):
+            counters["stop_" + report["stop_detail"]] = 1
         records.append({"answer": answer})
         return {"answer": answer, "stop": run.stop_reason, "calls": len(records) - 1,
-                "provider_requests": agent.provider_requests, "outstanding": outstanding, "usage": run.usage}
+                "provider_requests": agent.provider_requests, "outstanding": outstanding, "usage": run.usage,
+                "snapshot_fallback": bool(fallback), "work_counters": counters}
     finally:
         agent.http.close()
 

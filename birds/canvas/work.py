@@ -204,6 +204,13 @@ def is_install(command: object) -> bool:
     return bool(_INSTALL.search(raw) or _INSTALL.search(_QUOTES.sub("", raw)))
 
 
+@dataclass(frozen=True)
+class NativeCalls:
+    """An in-process receipt from a validating adapter, never deserialized from a model."""
+
+    calls: tuple[dict, ...]
+
+
 @dataclass
 class WorkPolicy:
     max_steps: int = 40
@@ -940,6 +947,16 @@ def _older_diagnostic(messages: list[dict], i: int, content: str) -> str:
     return short if len(short) < min(960, len(content)) else ""
 
 
+def intact_history_budget(window, max_output):
+    """Retain the prefix while it fits in 80% of estimated input capacity.
+
+    This controls early pruning only. Recovery, over(), handoff and room_for()
+    can always shrink the request. Do not treat the minimum as extra capacity.
+    """
+    capacity = max(0, window - max_output - MARGIN)
+    return max(EARLY_COMPACT_TOKENS, capacity * 4 // 5)
+
+
 def microcompact(
     messages: list[dict],
     turn_at: int,
@@ -1141,6 +1158,37 @@ def _native_retry(issue, lang):
             if lang == "fr"
             else f"Call {pos} rejected. This batch did not run. For project_read use only path or path with {first} and to_line. Both are positive integer line numbers starting at 1, inclusive, {first} <= to_line. Do not send byte offsets."
         )
+    if kind == "commit":
+        problem = issue.get("commit_problem")
+        reasons = {
+            "fields": ("Champs incorrects. Envoie seulement paths et message.",
+                       "Wrong fields. Supply exactly paths and message."),
+            "count": ("paths doit être un tableau de 1 à 16 chemins. Ne supprime aucun fichier pour contourner cette limite.",
+                      "paths must be an array of 1 to 16 paths. Do not drop files to fit the limit."),
+            "duplicate": ("Un chemin figure plusieurs fois. Vérifie la liste et cite chaque fichier une seule fois.",
+                          "Duplicate path. Review the list and name each file exactly once."),
+            "path": ("Chemin invalide. Vérifie les chemins relatifs exacts de 160 caractères maximum, sans point initial, espace ni joker. Ne devine aucun nom.",
+                     "Invalid path. Check exact relative file names up to 160 characters, without leading dots, spaces or wildcards. Never guess a name."),
+            "title": ("Titre invalide. Reformule message en une seule ligne de 1 à 100 caractères avec uniquement des lettres ASCII, chiffres et espaces, sans espace initial.",
+                      "Invalid title. Rewrite message on one line with 1 to 100 ASCII letters, digits and spaces only, no leading space."),
+        }
+        if isinstance(problem, str) and problem in reasons:
+            return (
+                "Lot refusé avant exécution. " + reasons[problem][0] +
+                " Vérifie les changements. Si tout est prêt, renvoie uniquement project_commit avec les fichiers explicitement sélectionnés."
+                if lang == "fr"
+                else "Batch rejected before execution. " + reasons[problem][1] +
+                " Review the changes. If ready, send only project_commit with explicitly selected files."
+            )
+        return (
+            "Aucune action exécutée. Pour project_commit, utilise paths avec 1 à 16 fichiers distincts "
+            "déjà enregistrés par les outils d’édition, sans composant caché, et message avec un titre "
+            "ASCII simple de 100 caractères maximum. Vérifie la sélection. Aucun ajout implicite."
+            if lang == "fr"
+            else "No action ran. For project_commit use paths with 1 to 16 distinct regular files saved "
+            "by editing tools, no hidden components, and message with a short plain ASCII title of up "
+            "to 100 characters. Check the selection. No implicit staging."
+        )
     if kind == "overflow":
         return (
             "Le lot contient trop d’appels. Aucun n’a été exécuté. Envoie seulement la prochaine action nécessaire."
@@ -1209,6 +1257,20 @@ RESTORED = {
 SAME_TOOL_ERROR = 3
 STOP_RETRY = "\nSTOP: {tool} failed {n} times with this same error. Do not send this call again. {hint}"
 SAME_AGAIN = "\n[This is the same error as your last {tool} call{where}, and the project has not changed since: sending this call again, or reading the file again, cannot give another result. Correct the call from what the error above shows, or do something else.]"
+EDIT_RETRY = (
+    "The edit diagnostic omits source text. If needed, use one narrow project_read at the suggested "
+    "lines. Match the exact current text, including indentation. Use a unique anchor or the intended "
+    "line number. Do not retry an identical edit or overwrite the entire file."
+)
+
+
+def _tool_error_signature(name, error, args, head):
+    sig = name + ":" + _digest(_NOISE.sub("#", str(error)[:300].lower()))
+    if name == "project_edit" and str(error).startswith("No edits applied."):
+        sig += ":" + _digest(str(head) + "\0" + str(args.get("path", "")))
+    return sig
+
+
 SAME_ERROR_END = 5
 SAME_FAIL_AT = (3, 6)
 SAME_FAIL_NOTE = "\n[The page check found exactly the same problems after each of your last {n} changes: those changes do not reach the cause. Do not adjust the same value again. Change approach: read the code that produces this state (where it is set, what triggers it), or, if the check asks for something the person would not want, correct the check.{last}]"
@@ -1285,6 +1347,7 @@ class Loop:
             )
 
         read_progress = work_evidence.ReadProgress()
+        motion = work_evidence.ReadMotion()
         history_length = 0
         cache_seen = False
         windows = []
@@ -1358,7 +1421,10 @@ class Loop:
                     and not (self.extra.get("page") or run.flagged or policy.tainted or policy.ask_runs
                              or mem.get("read_retry_only") or mem.get("asset_recovery") or mem.get("partial")
                              or mem.get("steer_pending") or mem.get("steer_seen") or mem.get("resuming_empty"))):
-                advice = read_progress.advice(gen, self.project, lang)
+                advice = read_progress.advice(
+                    gen, self.project, lang,
+                    commit_requested=callable(getattr(self, "live", {}).get("git_check")),
+                )
                 if advice and set(self.tools) == {"project_read"}:
                     advice = READ_NUDGE[lang]
                 if advice:
@@ -1464,6 +1530,66 @@ class Loop:
             if policy.calls >= policy.tool_calls:
                 return f"{policy.tool_calls} tool calls"
             return ""
+
+        def submission_review():
+            # A single opportunity within the original gates. Do not recover
+            # after cancellation, a changed request or uncertain tool activity.
+            probe = self.live.get("unsubmitted")
+            tool = self.tools.get("project_run")
+            head = self.project.get("head")
+            made = self.project.get("made")
+            if (
+                not callable(probe) or not validating() or self.live.get("repo_milestones") is not True
+                or not callable(self.live.get("git_check")) or not head or not made or made[-1] != head
+                or resume or budget_left() or policy.ran >= policy.execs or mem["gates"] >= policy.end_gates
+                or not tool or tool.origin != "project" or policy.capped(tool)
+                or mem["runs_idle"] >= policy.runs_idle[1]
+                or self.project.get("save_error") or self.project.get("save_uncertain")
+                or any(mem.get(k) for k in ("finish_review", "delivery_review", "delivered_at_limit",
+                                            "resuming_empty", "partial", "asset_recovery", "read_retry_only",
+                                            "steer_pending", "steer_seen"))
+                or (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set())
+            ):
+                return ""
+            last = self.project.get("last_run") or {}
+            if any(last.get(k) for k in ("unverified", "background", "timed_out")):
+                return ""
+            pending = probe(head)
+            if ((pending is not True and pending != "after_commit")
+                    or (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set())):
+                return ""
+            mem["finish_review"] = 1
+            verification = (
+                "Check any remaining requirements. "
+                if work_evidence.current_test(self.project, head) else
+                "Full verification is not established. Resolve failures and rerun affected checks directly. "
+            )
+            if pending == "after_commit":
+                mem["after_commit_review"] = 1
+                return (
+                    "Changes remain outside the existing commit. Inspect git status --short and both "
+                    "staged and unstaged diffs. " + verification +
+                    "Respect the requested scope and commit count. Never amend, rewrite, push or include "
+                    "unrelated files. Only if the request permits a further commit and the work is ready, "
+                    "stage explicit intended paths and run git commit -m 'Title' -- PATHS as a separate "
+                    "action. Verify HEAD and status. Report any remaining changes."
+                )
+            if "project_commit" in self.tools:
+                return (
+                    "Delivery review. Git still shows local changes on the new branch and no new commit. "
+                    "Inspect the intended diff and status. " + verification +
+                    "For a complete change saved by editing tools, call project_commit once with the exact "
+                    "paths and a short title. For shell changes, stage and commit explicit paths separately. "
+                    "Never push, rewrite history or include unrelated files. Report any remaining gap."
+                )
+            return (
+                "Delivery review. Git still shows local changes on the new branch and no new commit. "
+                "Inspect git status --short and the staged and unstaged diffs. "
+                + verification +
+                "When complete, use git add -- PATHS then git commit -m 'message' -- PATHS in separate "
+                "calls at the root for intended files only. Verify HEAD and status. Never push, rewrite "
+                "history or include unrelated files. If blocked, report the exact gap."
+            )
 
         def reserve_page(*, final_batch=False, context_full=False) -> bool:
             tool = self.tools.get("check_page")
@@ -1719,6 +1845,10 @@ class Loop:
                 and (not mem.get("resuming_empty"))
                 and (not mem["partial"])
             )
+            if batch and self.live.get("retain_repository_context") is True:
+                # The external, long-context path can use a stable prefix.
+                # No effect on small windows or ambiguous tool sessions.
+                threshold = intact_history_budget(window, max_out)
             previous = mem.get("pruned_at") if batch else None
             prune = not previous or gen - previous[0] >= 4 or size >= previous[1] + 12000
             if (
@@ -1893,10 +2023,18 @@ class Loop:
                 "source_rows",
                 "new_rows",
                 "inspection_reviews", "inspection_prompts",
+                "drifting_views",
+                "retry_after_edit",
                 "post_commit_status",
                 "terminal_views",
                 "delivery_review",
+                "finish_review",
+                "idle_finish_review",
+                "after_commit_review",
                 "first_check_prompt",
+                "build_test_hint",
+                "example_test_hint",
+                "read_schema_retry",
                 "piped_check_prompt",
                 "scope_check_prompt",
             ):
@@ -1904,6 +2042,13 @@ class Loop:
                     run.report["work"][counter] = mem[counter]
             if self.project.get("check_evidence"):
                 head = self.project.get("head")
+                rows = self.project["check_evidence"].values()
+                run.report["work"].update(
+                    tracked_checks=len(rows),
+                    check_overflow=int(bool(self.project.get("check_overflow"))),
+                    stale_checks=sum(r.get("head") != head for r in rows),
+                    failed_here=sum(r.get("head") == head and r.get("status") == "failed" for r in rows),
+                )
                 run.report["work"]["open_checks"] = len(work_evidence.pending(self.project, head)) + int(
                     bool(self.project.get("check_overflow"))
                 )
@@ -2354,9 +2499,14 @@ class Loop:
                             and (policy.ran < policy.execs)
                             and ("project_run" in self.tools)
                         ):
-                            note = work_evidence.repo_transition(self.project, mem)
+                            if (run.steps and run.steps[-1].tool == "project_run"
+                                    and run.steps[-1].decision == "allow"
+                                    and not (run.steps[-1].flags or run.steps[-1].error)):
+                                guidance = work_evidence.behavior_probe(self.project, mem)
+                            if not guidance:
+                                note = work_evidence.repo_transition(self.project, mem)
                             if (
-                                not note
+                                not guidance and not note
                                 and run.steps
                                 and (run.steps[-1].decision == "allow")
                                 and (not (run.steps[-1].flags or run.steps[-1].error))
@@ -2373,7 +2523,11 @@ class Loop:
                                 note = work_evidence.inspection_review(self.project, mem, notice, gen) or note
                                 guidance = work_evidence.git_progress(notice, note)
                             elif notice:
-                                guidance = notice
+                                # Keep independent repair guidance when Git needs attention,
+                                # without advising a commit from an unverified base.
+                                phase = mem.get("last_repo_transition")
+                                guidance = (work_evidence.git_progress(notice, note)
+                                            if phase in ("stale", "repair") else notice)
                             elif work_evidence.current_test(self.project, self.project.get("head")):
                                 if mem.get("acknowledged_commit") != self.project.get("head"):
                                     mem["acknowledged_commit"] = self.project.get("head")
@@ -2564,7 +2718,18 @@ class Loop:
                     )
                 limit_hit = out.get("finish_reason") == "length"
                 example = example and (not broken_batch)
-                if example:
+                native = out.get("validated_calls")
+                if isinstance(native, NativeCalls):
+                    # Only the trusted adapter can construct this type. Do not
+                    # splice text into a native batch or accept a partial batch.
+                    if (not out.get("native_transport") or example or broken_batch
+                            or limit_hit or out.get("cut_call") or out.get("text")
+                            or not 1 <= len(native.calls) <= cfg.max_calls_per_step):
+                        broken_batch = True
+                    parsed = {"reasoning": "", "content": "",
+                              "tool_calls": [] if broken_batch else list(native.calls)}
+                    parse_error = bool(broken_batch)
+                elif example:
                     parsed, parse_error = ({"reasoning": "", "content": text, "tool_calls": []}, False)
                 else:
                     parsed, parse_error = parse_step(text, truncated=limit_hit)
@@ -2589,7 +2754,41 @@ class Loop:
                         or policy.ask_runs
                         or run.flagged
                     ):
-                        return finish("empty_output", reflexion.EMPTY_RESULT[lang])
+                        # Keep the path-only contract. A provider can still produce an otherwise
+                        # valid ranged read under the narrower repair schema. Never execute it,
+                        # discard it and request an explicit fresh path-only read once in Git.
+                        if (
+                            not mem.get("read_schema_retry")
+                            and callable(self.live.get("git_check"))
+                            and not (mem.get("steer_pending") or mem.get("resuming_empty"))
+                            and not (limit_hit or parse_error or out.get("cut_call") or parsed["content"].strip())
+                            and len(proposed) == 1 and proposed[0]["name"] == "project_read"
+                            and isinstance(args, dict) and "path" in args
+                            and isinstance(args["path"], str) and args["path"].strip()
+                            and {"path"} < set(args) <= {"path", "start", "to_line"}
+                            and all(type(v) is int and v >= 1 for k, v in args.items() if k != "path")
+                            and args.get("start", 1) <= args.get("to_line", args.get("start", 1))
+                            and getattr(reader, "origin", "") == "project" and reader.kind == "read"
+                            and not (run.flagged or policy.tainted or policy.ask_runs or policy.capped(reader))
+                            and not self.extra.get("page")
+                        ):
+                            mem["read_schema_retry"] = 1
+                            mem["read_retry_only"] = True
+                            mem["read_retry_used"] = True
+                            gen += 1
+                            if stream is not None and stream.streamed and hooks.on_reset:
+                                agent._reset("tool")
+                            note = (
+                                "Lecture non exécutée. Pour cette reprise, retire start et to_line. "
+                                "Envoie un seul project_read avec le chemin path uniquement."
+                                if lang == "fr"
+                                else "Read not executed. Remove start and to_line on this retry. "
+                                "Send one project_read with path only."
+                            )
+                            messages.append({"role": "assistant", "content": ""})
+                            messages.append({"role": "user", "content": harness_note(note)})
+                            continue
+                        return finish("empty_output", reflexion.EMPTY_RESULT[lang], "restricted_read")
                 if parsed["reasoning"]:
                     agent._thought(run, parsed["reasoning"], stream, t_gen)
                 calls = parsed["tool_calls"][: cfg.max_calls_per_step]
@@ -2613,7 +2812,12 @@ class Loop:
                         and (not (policy.tainted or policy.ask_runs or run.flagged))
                         and (not (mem.get("resuming_empty") or mem.get("steer_pending")))
                         and isinstance(issue, dict)
-                        and (issue.get("kind") in ("edit", "read_cli", "overflow", "mixed_actions"))
+                        and (
+                            issue.get("kind") in ("edit", "read_cli", "overflow", "mixed_actions")
+                            or (issue.get("kind") == "commit" and issue.get("single_commit") is True
+                                and issue.get("commit_problem") in ("fields", "count", "duplicate", "path", "title")
+                                and "project_commit" in self.tools)
+                        )
                     )
                     single = (
                         isinstance(issue, dict)
@@ -2667,7 +2871,10 @@ class Loop:
                             )
                         messages.append({"role": "user", "content": harness_note(retry_note)})
                         continue
-                    return finish("empty_output", reflexion.EMPTY_RESULT[lang])
+                    detail = "invalid_read" if isinstance(issue, dict) and issue.get("kind") in (
+                        "read_cli", "read_hosted"
+                    ) else "invalid_batch"
+                    return finish("empty_output", reflexion.EMPTY_RESULT[lang], detail)
                 if dangling is not None:
                     calls = []
                     prior, broken = parse_step(answer[: dangling["at"]], truncated=True)
@@ -2790,12 +2997,14 @@ class Loop:
                         )
                         and (
                             review := work_evidence.missing_delivery(
-                                self.project, mem, self.live.get("git_check")
+                                self.project, mem, self.live.get("git_check"), self.live.get("review_pending")
                             )
                         )
                     ):
                         mem["delivery_review"] = 1
                         gate = ("note", review)
+                    if (gate is None or gate[0] == "note") and (review := submission_review()):
+                        gate = ("note", (gate[1] + " " if gate else "") + review)
                     if gate is None:
                         return finish("answer", content)
                     mem["gates"] += 1
@@ -2831,10 +3040,11 @@ class Loop:
                         "reasoning_content": parsed["reasoning"],
                         "tool_calls": [
                             {
+                                **({"id": f"bird_{gen}_{idx}"} if isinstance(native, NativeCalls) else {}),
                                 "type": "function",
                                 "function": {"name": c["name"], "arguments": c.get("arguments")},
                             }
-                            for c in calls
+                            for idx, c in enumerate(calls)
                         ],
                     }
                 )
@@ -2849,6 +3059,13 @@ class Loop:
                 mem["idle"] = 0 if progress else mem["idle"] + 1
             wrote_now = False
             batch_size, refused_checks = (len(queue), 0)
+            # One generation, not one decision per file. Never carry partial
+            # counts across a pause, a mixed batch or a subsequent generation.
+            read_batch = (
+                work_evidence.ReadBatch(batch_size)
+                if not resume and 2 <= batch_size <= 3 and all(c["name"] == "project_read" for c in queue)
+                else None
+            )
             while queue:
                 if hooks.cancel is not None and hooks.cancel.is_set():
                     return finish("stopped", content)
@@ -3028,7 +3245,10 @@ class Loop:
                         queue.pop(0)
                         pre.pop(id(c), None)
                         messages.append({"role": "tool", "content": refused})
-                        mem["hist"] = [*mem["hist"][-60:], [key, head, same[-1][2]]]
+                        # A refused command has no result. Do not copy the
+                        # previous receipt or count it as another execution.
+                        if tool.kind == "exec":
+                            mem["runs_refused"] += 1
                         continue
                     grade = 0 if streak == REPEAT_AT[0] else 1 if streak == REPEAT_AT[1] else None
                 looks = (tool.kind == "exec" or name == "check_page") and (not c.get("gate"))
@@ -3384,10 +3604,12 @@ class Loop:
                 if step.decision == "rejected":
                     result += example_of(tool, self.live.get("examples"))
                 if step.error and step.decision not in ("denied_unconfirmed", "denied_cap"):
-                    sig = name + ":" + _digest(_NOISE.sub("#", str(step.error)[:300].lower()))
+                    sig = _tool_error_signature(name, step.error, args, head)
                     n = mem["tool_errors"][sig] = mem["tool_errors"].get(sig, 0) + 1
                     same_error = n
-                    if n >= SAME_TOOL_ERROR:
+                    if n >= 2 and name == "project_edit" and str(step.error).startswith("No edits applied."):
+                        result += "\n" + EDIT_RETRY
+                    elif n >= SAME_TOOL_ERROR:
                         result += STOP_RETRY.format(tool=name, n=n, hint=RETRY_HINTS.get(name, RETRY_HINTS[""]))
                     elif (
                         n == 2
@@ -3408,6 +3630,7 @@ class Loop:
                         k: v for k, v in mem["error_heads"].items() if not k.startswith(name + ":")
                     }
                 digest = _digest(result)
+                coverage = None
                 if removed_pages and (tool.kind == "write" or head != self.project.get("head")):
                     removed_pages.clear()
                 if (
@@ -3448,7 +3671,9 @@ class Loop:
                             and measured_result.startswith("Total lines: ")
                         ):
                             work_evidence.exploration_turn(mem, gen, head)
-                        if measured_read and work_evidence.repeated_read(mem, args, measured_result):
+                        if measured_read:
+                            coverage = work_evidence.native_window(mem, args, measured_result, batch=read_batch)
+                        if coverage is not None and coverage[1] == 0:
                             mem["read_overlaps"] = mem.get("read_overlaps", 0) + 1
                             if (
                                 removed_pages
@@ -3515,6 +3740,8 @@ class Loop:
                                     observation = ""
                                 if evidence:
                                     seen_rows, added_rows = evidence
+                                    if args.get("command", "").startswith(("sed ", "head ", "cat ")):
+                                        coverage = evidence
                                     fresh_window = added_rows == seen_rows == 1
                                     new_slice = added_rows > 0 and seen_rows > 1
                                     mem["source_rows"] = mem.get("source_rows", 0) + seen_rows
@@ -3530,6 +3757,23 @@ class Loop:
                                         mem["inspection_due"] = True
                                     if added_rows and observation in mem["targets"]:
                                         observation += ":" + digest
+                    if (
+                        coverage and observation and batch_size == 1 and not resume
+                        and not step.flags and not c.get("gate") and step.decision == "allow"
+                        and head == self.project.get("head") and "Next page:" not in measured_result
+                        and motion.observe(gen, head, name, args, coverage)
+                    ):
+                        # Keep all text, including the novel lines. Do not earn an
+                        # entire extra cycle from a one-line drift. Ordinary idle
+                        # recovery still allows a different range, test or edit.
+                        observation = ""
+                        mem["drifting_views"] = mem.get("drifting_views", 0) + 1
+                        if motion.streak == 4:
+                            result += (
+                                "\n[Successive ranges almost entirely overlap. Use what you have to "
+                                "test the missing behavior or make a focused edit. If you still need "
+                                "source, jump to the next unseen section instead of shifting one line.]"
+                            )
                     if observation and observation not in mem["targets"]:
                         if (
                             step.decision == "allow"
@@ -3638,7 +3882,10 @@ class Loop:
                         step.error or step.flags or (not result.startswith(guard.wrap_untrusted("", run.lang)))
                     ):
                         observed["unverified"] = True
-                    work_evidence.observe(self.project, args, observed, measured_result)
+                    work_evidence.observe(
+                        self.project, args, observed, measured_result,
+                        long_repository=self.live.get("retain_repository_context") is True,
+                    )
                     if (
                         tool.origin == "project"
                         and (not step.error)
@@ -3834,6 +4081,8 @@ class Loop:
                     hooks.on_step_end(len(run.steps) - 1, step)
                 read_progress.observe(
                     gen, self.project, name, args, measured_result,
+                    coverage=coverage if read_batch is not None or (batch_size == 1 and not resume) else None,
+                    batch=read_batch,
                     eligible=(tool.origin == "project" and step.decision == "allow"
                               and not (step.error or step.flags or c.get("gate") or clipped or run.flagged
                                        or policy.tainted or policy.ask_runs or self.extra.get("page"))
@@ -3968,6 +4217,12 @@ class Loop:
                             and (len(self.project.get("made") or []) == made_n + 1)
                             and (self.project["made"][-1] == self.project["head"])
                         )
+                        if edited and mem["errors"]:
+                            # A new confirmed edit can legitimately need the same
+                            # failing test. Preserve diagnostic history, unresolved
+                            # checks, flip detection and the overall task deadline.
+                            mem["errors"].clear()
+                            mem["retry_after_edit"] = mem.get("retry_after_edit", 0) + 1
                         supersede(path, edited=edited)
                     wrote_now = True
                     review = mem.get("reviewed_at_limit")
@@ -4048,6 +4303,12 @@ class Loop:
                 messages.append({"role": "user", "content": harness_note(remind)})
             if mem["idle"] >= policy.no_progress:
                 if mem["nudged"]:
+                    if not queue and (review := submission_review()):
+                        mem["idle_finish_review"] = 1
+                        mem["gates"] += 1
+                        mem["idle"] = 0
+                        messages.append({"role": "user", "content": harness_note(review)})
+                        continue
                     return finish("no_progress", wrap_up("no_progress"), "idle")
                 mem["nudged"], mem["idle"] = (True, 0)
                 message = READ_NUDGE[lang] if set(self.tools) == {"project_read"} else NUDGE[lang]

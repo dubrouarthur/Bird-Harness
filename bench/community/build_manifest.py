@@ -119,8 +119,23 @@ def manifest(checksum: str, homepage: str, url: str | None = None) -> dict:
     command = (
         cli + " --task-file <task_file> --model '<model>' --effort '<effort>'"
         " --base-url '<base_url>' --context-window <context_window>"
-        " --max-output-tokens <max_output_tokens> --trajectory <logs>/trajectory.json"
+        " --max-output-tokens <max_output_tokens> --trajectory <logs>/bird/trajectory.json"
         " --isolated --external-limits"
+    )
+    # Harbor 0.24 makes <logs> writable by all sandbox users. Keep Bird's
+    # private-directory requirement and leave the shared mount untouched.
+    private = (
+        'test "$(realpath -e <logs>/bird)" = "<logs>/bird" && '
+        'test "$(stat -c %u:%a <logs>/bird)" = "$(id -u):700"'
+    )
+    # The worker runs after_run in finally, even when Bird exits abnormally.
+    # Publish only a complete checkpoint. Both paths are on one mount, so
+    # link creates the final name atomically and refuses any existing entry.
+    publish = (
+        private + ' && cd -P <logs>/bird && test "$(pwd -P)" = "<logs>/bird" && '
+        'test -f trajectory.json && '
+        'test ! -L trajectory.json && test "$(stat -c %u:%a:%h trajectory.json)" = "$(id -u):600:1" && '
+        'ln -PT trajectory.json ../trajectory.json && unlink trajectory.json'
     )
     return {
         "schema": 1,
@@ -139,12 +154,17 @@ def manifest(checksum: str, homepage: str, url: str | None = None) -> dict:
                 "uv python install 3.12",
                 "uv venv --clear --python 3.12 <install>/venv",
                 "uv pip install --python <install>/venv/bin/python <install>",
+                'test "$(realpath -e <logs>)" = "<logs>" && mkdir -m 700 -- <logs>/bird',
             ],
         },
         "version_command": cli + " --version",
         "wire_api": "openai-chat",
         "key_env": "BIRD_API_KEY",
-        "run": command + " > <logs>/bird.log 2>&1",
+        # Only the log uses the private mask. Restore the inherited mask for
+        # the CLI and its children so tasks keep their normal file permissions.
+        "run": ('saved=$(umask); umask 077; set -C; ' + private +
+                ' && { umask "$saved"; exec ' + command + '; } > <logs>/bird/bird.log 2>&1'),
+        "after_run": [publish],
         "trajectory": "atif",
         "settings": {
             "context_window": {"given": True, "path": ["run"], "source": src + ", --context-window"},

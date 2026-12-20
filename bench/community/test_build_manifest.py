@@ -2,6 +2,11 @@
 import hashlib
 import io
 import json
+import os
+import shlex
+import stat
+import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -100,6 +105,115 @@ class ManifestTests(unittest.TestCase):
             build.manifest('abc', build.DEFAULT_HOMEPAGE)
         with self.assertRaises(ValueError):
             build.manifest('a' * 64, build.DEFAULT_HOMEPAGE, 'https://example.org/project/main.tar.gz')
+
+
+@unittest.skipUnless(sys.platform.startswith("linux"), "the community worker runs on Linux")
+class HarborTraceTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.work = self.root / "project"
+        self.work.mkdir()
+        self.logs = self.root / "logs" / "agent"
+        self.logs.mkdir(parents=True)
+        self.logs.chmod(0o777)  # Harbor 0.24.0, BaseEnvironment.ensure_dirs
+        self.final = self.logs / "trajectory.json"
+        self.private = self.logs / "bird"
+        self.recipe = build.manifest("a" * 64, build.DEFAULT_HOMEPAGE)
+
+    def shell(self, command, status=0):
+        proc = subprocess.run(["bash", "-c", command.replace("<logs>", str(self.logs))],
+                              cwd=self.work, timeout=15, capture_output=True, text=True, umask=0o022,
+                              env={"PATH": os.defpath, "BIRD_API_KEY": "dummy-meter-secret"})
+        if status is None:
+            self.assertNotEqual(proc.returncode, 0)
+        else:
+            self.assertEqual(proc.returncode, status, proc.stderr)
+
+    def setup_logs(self, status=0):
+        # The worker installs once, before running the agent or any task commands.
+        for command in self.recipe["install"]["setup"]:
+            if "<logs>" in command:
+                self.shell(command, status)
+
+    def run_agent(self, exit_code=0):
+        # Use the real checkpoint writer. Substitute the model loop to avoid any
+        # credential, network, package install or provider dependency in this suite.
+        script = '''
+import os, sys
+sys.path.insert(0, sys.argv[1])
+from birds.standalone_trace import Trajectory
+assert os.umask(0o022) == 0o022
+record = Trajectory(sys.argv[sys.argv.index("--trajectory") + 1], "task", "demo")
+record.append({"tool": "project_read", "arguments": {}, "result": "dummy-meter-secret"})
+if int(sys.argv[2]):
+    os._exit(int(sys.argv[2]))
+record.append({"answer": "done"})
+'''
+        launch = shlex.join([sys.executable, "-IB", "-c", script, str(build.ROOT), str(exit_code)])
+        cmd = self.recipe["run"].replace("<install>/venv/bin/python -I -m birds.standalone", launch)
+        cmd = cmd.replace("<task_file>", "task").replace("<context_window>", "1000")
+        self.shell(cmd.replace("<max_output_tokens>", "100"), exit_code)
+
+    def publish(self, status=0):
+        self.assertEqual(len(self.recipe["after_run"]), 1)
+        self.shell(self.recipe["after_run"][0], status)
+
+    def test_completed_checkpoint_in_shared_log_mount(self):
+        self.setup_logs()
+        self.run_agent()
+        self.publish()
+        self.assertEqual(stat.S_IMODE(self.logs.stat().st_mode), 0o777)
+        self.assertEqual(stat.S_IMODE(self.private.stat().st_mode), 0o700)
+        self.assertEqual(stat.S_IMODE((self.private / "bird.log").stat().st_mode), 0o600)
+        self.assertEqual(stat.S_IMODE(self.final.stat().st_mode), 0o600)
+        self.assertEqual(self.final.stat().st_nlink, 1)
+        trace = json.loads(self.final.read_bytes())
+        self.assertEqual(trace["schema_version"], "ATIF-v1.8")
+        self.assertEqual(trace["steps"][-1]["message"], "done")
+        self.assertNotIn("dummy-meter-secret", self.final.read_text())
+
+    def test_worker_finally_publishes_last_checkpoint_after_hard_exit(self):
+        self.setup_logs()
+        self.run_agent(73)
+        self.publish()
+        steps = json.loads(self.final.read_bytes())["steps"]
+        self.assertEqual(len(steps), 2)
+        self.assertIn("observation", steps[-1])
+
+    def test_log_collisions_do_not_redirect_or_overwrite(self):
+        victim = self.root / "other"
+        victim.write_text("unchanged")
+        self.private.symlink_to(self.work)
+        self.setup_logs(status=None)
+        self.assertFalse(any(self.work.iterdir()))
+        self.private.unlink()
+        self.setup_logs()
+        self.run_agent()
+        self.final.symlink_to(victim)
+        self.publish(status=None)
+        self.assertTrue(self.final.is_symlink())
+        self.assertEqual(victim.read_text(), "unchanged")
+        self.final.unlink()
+        self.final.write_text("prior result")
+        self.publish(status=None)
+        self.assertEqual(self.final.read_text(), "prior result")
+
+    def test_replaced_private_source_is_rejected(self):
+        self.setup_logs()
+        self.run_agent()
+        original = self.private / "trajectory.json"
+        original.rename(self.root / "real")
+        original.symlink_to(self.root / "real")
+        self.publish(status=None)
+        self.assertFalse(self.final.is_symlink() or self.final.exists())
+        original.unlink()
+        (self.root / "real").rename(original)
+        self.private.rename(self.root / "moved")
+        self.private.symlink_to(self.root / "moved")
+        self.publish(status=None)
+        self.assertFalse(self.final.is_symlink() or self.final.exists())
 
 
 if __name__ == '__main__':
