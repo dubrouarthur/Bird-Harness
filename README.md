@@ -23,11 +23,11 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 
 The same 11 tasks as Bird 86. Only independent verdicts count. The detailed log identifies each separate attempt. Do not extrapolate a subset to the leaderboard.
 
-**Network audit.** Raw first attempts 2/7. Exclude ofetch and eicrud for every harness in this comparison. The first sandbox blocked local TCP. Historical tables and plots below retain the original readings, including affected runs. Repeats never replace initial failures.
+**Network audit.** Raw first attempts 2/8. Exclude ofetch and eicrud for every harness in this comparison. The first sandbox blocked local TCP. Historical tables and plots below retain the original readings, including affected runs. Repeats never replace initial failures.
 
 | Graded | Coverage | Bird 107 | Bird 86 | Best of 25 | Local rank · ties with Bird 107 | Excluded or pending |
 |---:|---:|---:|---:|---:|---:|---:|
-| 6/11 | 6/108 · 5.6% | 2/6 | 0/6 | 5/6 | 15/26 · 10/25 | 5 |
+| 7/11 | 7/108 · 6.5% | 2/7 | 0/7 | 6/7 | 19/26 · 6/25 | 4 |
 
 [Delivery, tool calls and 25 matched controls](bench/campaign/random20/audit110.md) · The second Go attempt failed, 19/20 new tests. The first attempt passed. Bird 108 solved Python but missed Go and FastAPI. The ofetch rerun passed 46/47 new and 13/13 existing tests, still a failure.
 
@@ -89,7 +89,7 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 102](https://github.com/dubrouarthur/Bird-Harness/tree/bfc9a958e6172aeb90321c9d9ff4611dc4b8992f) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 108 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 105](https://github.com/dubrouarthur/Bird-Harness/tree/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 357 | 0/2 | 1080 | =24/26 | 100.0% |
 | [Bird 106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 415 | 0/2 | 1080 | =24/26 | 100.0% |
-| [Bird 107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | DeepSWE 1.1 | 7/108 · 6.5% | 2/9 · 21.4% | 1871 | — | — | 25/26 | 85.7% |
+| [Bird 107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | DeepSWE 1.1 | 8/108 · 7.4% | 2/10 · 18.8% | 2483 | — | — | 25/26 | 87.5% |
 | [Bird 108](https://github.com/dubrouarthur/Bird-Harness/tree/06b8f62f271abfb0f4bdd1934070584ffa0abcea) | DeepSWE 1.1 | 3/108 · 2.8% | 1/3 · 33.3% | 1033 | 0/3 | 1225 | =16/26 | 100.0% |
 | [Bird 109](https://github.com/dubrouarthur/Bird-Harness/tree/1c32aec976f3f18f7216efee6cd9895c2d8d865e) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 117 | 0/1 | 958 | =22/26 | 100.0% |
 
@@ -107,6 +107,7 @@ One attempt per task. The first three columns count new tests passed. Only fully
 | Bird 95 | 0/38 | 73/82 | 0/60 | 1853/1853 | 2/3 | 0/3 | 565 | 0.2284 |
 | Bird 96 | 31/38 | 81/82 | 50/60 | 1853/1853 | 3/3 | 0/3 | 1084 | 0.5276 |
 | Bird 97 | 22/38 | 49/82 | 24/60 | 1827/1853 | 3/3 | 0/3 | 1123 | 0.5548 |
+| Bird 107 | 0/38 | 66/82 | 51/60 | 1853/1853 | 3/3 | 0/3 | 1148 | 0.5130 |
 
 ## Bird 85 → 86 · Internal tests
 

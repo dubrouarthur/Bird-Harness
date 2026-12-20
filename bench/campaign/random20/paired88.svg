@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="902" viewBox="0 0 800 902" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="872" height="902" viewBox="0 0 872 902" role="img">
 <title>Bird vs public controls, with a separate three-task DeepSWE comparison</title>
-<rect width="800" height="902" fill="#F6F8FC" rx="14"/>
+<rect width="872" height="902" fill="#F6F8FC" rx="14"/>
 <g fill="#13243a" font-family="system-ui,sans-serif" font-size="15">
 <text x="24" y="34" font-size="21" font-weight="700">Qwen4-35B-A3B · Paired trials / Essais appariés</text>
 <text x="24" y="60">Local · 18/195 tasks · 24/585 trials · No official rank / Hors classement</text>
@@ -50,68 +50,75 @@
 <text x="24" y="494" font-weight="700">Best public / Meilleur public · 3/3</text>
 <text x="24" y="578" font-weight="700">Solved</text>
 <text x="24" y="600">Tâches résolues</text>
-<path d="M200 538H765 M200 588H765 M200 638H765" stroke="#D3DAE6" fill="none"/>
-<path d="M223,638 L297,638 L372,638 L446,638 L520,638 L594,638 L669,638 L743,638" stroke="#144E94" stroke-width="3" fill="none"/>
+<path d="M200 538H837 M200 588H837 M200 638H837" stroke="#D3DAE6" fill="none"/>
+<path d="M223,638 L297,638 L371,638 L445,638 L519,638 L593,638 L667,638 L741,638 L815,638" stroke="#144E94" stroke-width="3" fill="none"/>
 <rect x="189" y="612" width="68" height="19" fill="#F6F8FC"/>
 <circle cx="223" cy="638" r="5" fill="#144E94"/>
 <text x="223" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
 <rect x="263" y="612" width="68" height="19" fill="#F6F8FC"/>
 <circle cx="297" cy="638" r="5" fill="#144E94"/>
 <text x="297" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
-<rect x="338" y="612" width="68" height="19" fill="#F6F8FC"/>
-<circle cx="372" cy="638" r="5" fill="#144E94"/>
-<text x="372" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
-<rect x="412" y="612" width="68" height="19" fill="#F6F8FC"/>
-<circle cx="446" cy="638" r="5" fill="#144E94"/>
-<text x="446" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
-<rect x="486" y="612" width="68" height="19" fill="#F6F8FC"/>
-<circle cx="520" cy="638" r="5" fill="#144E94"/>
-<text x="520" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
-<rect x="560" y="612" width="68" height="19" fill="#F6F8FC"/>
-<circle cx="594" cy="638" r="5" fill="#144E94"/>
-<text x="594" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
-<rect x="635" y="612" width="68" height="19" fill="#F6F8FC"/>
-<circle cx="669" cy="638" r="5" fill="#144E94"/>
-<text x="669" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
-<rect x="709" y="612" width="68" height="19" fill="#F6F8FC"/>
-<circle cx="743" cy="638" r="5" fill="#144E94"/>
-<text x="743" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="337" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="371" cy="638" r="5" fill="#144E94"/>
+<text x="371" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="411" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="445" cy="638" r="5" fill="#144E94"/>
+<text x="445" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="485" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="519" cy="638" r="5" fill="#144E94"/>
+<text x="519" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="559" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="593" cy="638" r="5" fill="#144E94"/>
+<text x="593" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="633" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="667" cy="638" r="5" fill="#144E94"/>
+<text x="667" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="707" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="741" cy="638" r="5" fill="#144E94"/>
+<text x="741" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="781" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="815" cy="638" r="5" fill="#144E94"/>
+<text x="815" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
 <text x="24" y="725" font-weight="700">New tests</text>
 <text x="24" y="747">Nouveaux tests</text>
-<path d="M200 685H765 M200 735H765 M200 785H765" stroke="#D3DAE6" fill="none"/>
-<path d="M223,756 L297,785 L372,785 L446,785 L520,785 L594,744 L669,695 L743,732" stroke="#006755" stroke-width="3" fill="none"/>
+<path d="M200 685H837 M200 735H837 M200 785H837" stroke="#D3DAE6" fill="none"/>
+<path d="M223,756 L297,785 L371,785 L445,785 L519,785 L593,744 L667,695 L741,732 L815,720" stroke="#006755" stroke-width="3" fill="none"/>
 <rect x="189" y="730" width="68" height="19" fill="#F6F8FC"/>
 <circle cx="223" cy="756" r="5" fill="#006755"/>
 <text x="223" y="745" text-anchor="middle" fill="#006755" font-weight="700">53/180</text>
 <rect x="263" y="759" width="68" height="19" fill="#F6F8FC"/>
 <circle cx="297" cy="785" r="5" fill="#006755"/>
 <text x="297" y="774" text-anchor="middle" fill="#006755" font-weight="700">0/180</text>
-<rect x="338" y="759" width="68" height="19" fill="#F6F8FC"/>
-<circle cx="372" cy="785" r="5" fill="#006755"/>
-<text x="372" y="774" text-anchor="middle" fill="#006755" font-weight="700">0/180</text>
-<rect x="412" y="759" width="68" height="19" fill="#F6F8FC"/>
-<circle cx="446" cy="785" r="5" fill="#006755"/>
-<text x="446" y="774" text-anchor="middle" fill="#006755" font-weight="700">0/180</text>
-<rect x="486" y="759" width="68" height="19" fill="#F6F8FC"/>
-<circle cx="520" cy="785" r="5" fill="#006755"/>
-<text x="520" y="774" text-anchor="middle" fill="#006755" font-weight="700">0/180</text>
-<rect x="560" y="718" width="68" height="19" fill="#F6F8FC"/>
-<circle cx="594" cy="744" r="5" fill="#006755"/>
-<text x="594" y="733" text-anchor="middle" fill="#006755" font-weight="700">73/180</text>
-<rect x="635" y="669" width="68" height="19" fill="#F6F8FC"/>
-<circle cx="669" cy="695" r="5" fill="#006755"/>
-<text x="669" y="684" text-anchor="middle" fill="#006755" font-weight="700">162/180</text>
-<rect x="709" y="706" width="68" height="19" fill="#F6F8FC"/>
-<circle cx="743" cy="732" r="5" fill="#006755"/>
-<text x="743" y="721" text-anchor="middle" fill="#006755" font-weight="700">95/180</text>
+<rect x="337" y="759" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="371" cy="785" r="5" fill="#006755"/>
+<text x="371" y="774" text-anchor="middle" fill="#006755" font-weight="700">0/180</text>
+<rect x="411" y="759" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="445" cy="785" r="5" fill="#006755"/>
+<text x="445" y="774" text-anchor="middle" fill="#006755" font-weight="700">0/180</text>
+<rect x="485" y="759" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="519" cy="785" r="5" fill="#006755"/>
+<text x="519" y="774" text-anchor="middle" fill="#006755" font-weight="700">0/180</text>
+<rect x="559" y="718" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="593" cy="744" r="5" fill="#006755"/>
+<text x="593" y="733" text-anchor="middle" fill="#006755" font-weight="700">73/180</text>
+<rect x="633" y="669" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="667" cy="695" r="5" fill="#006755"/>
+<text x="667" y="684" text-anchor="middle" fill="#006755" font-weight="700">162/180</text>
+<rect x="707" y="706" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="741" cy="732" r="5" fill="#006755"/>
+<text x="741" y="721" text-anchor="middle" fill="#006755" font-weight="700">95/180</text>
+<rect x="781" y="694" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="815" cy="720" r="5" fill="#006755"/>
+<text x="815" y="709" text-anchor="middle" fill="#006755" font-weight="700">117/180</text>
 <text x="223" y="815" font-weight="700" text-anchor="middle">v86</text>
 <text x="297" y="815" font-weight="700" text-anchor="middle">v87</text>
-<text x="372" y="815" font-weight="700" text-anchor="middle">v92</text>
-<text x="446" y="815" font-weight="700" text-anchor="middle">v93</text>
-<text x="520" y="815" font-weight="700" text-anchor="middle">v94</text>
-<text x="594" y="815" font-weight="700" text-anchor="middle">v95</text>
-<text x="669" y="815" font-weight="700" text-anchor="middle">v96</text>
-<text x="743" y="815" font-weight="700" text-anchor="middle">v97</text>
+<text x="371" y="815" font-weight="700" text-anchor="middle">v92</text>
+<text x="445" y="815" font-weight="700" text-anchor="middle">v93</text>
+<text x="519" y="815" font-weight="700" text-anchor="middle">v94</text>
+<text x="593" y="815" font-weight="700" text-anchor="middle">v95</text>
+<text x="667" y="815" font-weight="700" text-anchor="middle">v96</text>
+<text x="741" y="815" font-weight="700" text-anchor="middle">v97</text>
+<text x="815" y="815" font-weight="700" text-anchor="middle">v107</text>
 <text x="24" y="815" font-weight="700">Bird</text>
 <text x="24" y="857" fill="#44546b">Only solved tasks count toward the score. Partial tests help diagnose each change.</text>
 <text x="24" y="881" fill="#44546b">Seules les tâches résolues comptent. Les tests partiels aident à diagnostiquer les écarts.</text>

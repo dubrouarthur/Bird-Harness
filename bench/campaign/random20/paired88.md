@@ -2,7 +2,7 @@
 
 ![Observed scores on matched tasks](paired88.svg)
 
-Snapshot 20 December 2026 at 19:37 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
+Snapshot 20 December 2026 at 19:39 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
 
 ## Qwen4-35B-A3B · First attempt on all 20 sampled tasks
 
@@ -98,7 +98,7 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 102](https://github.com/dubrouarthur/Bird-Harness/tree/bfc9a958e6172aeb90321c9d9ff4611dc4b8992f) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 108 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 105](https://github.com/dubrouarthur/Bird-Harness/tree/2d0e917bb76413b5af4e3148a81ab7d17cc9e917) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 357 | 0/2 | 1080 | =24/26 | 100.0% |
 | [Bird 106](https://github.com/dubrouarthur/Bird-Harness/tree/2674608bf2c817c08e30b7239d24f2ddfff3fa8e) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 415 | 0/2 | 1080 | =24/26 | 100.0% |
-| [Bird 107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | DeepSWE 1.1 | 7/108 · 6.5% | 2/9 · 21.4% | 1871 | — | — | 25/26 | 85.7% |
+| [Bird 107](https://github.com/dubrouarthur/Bird-Harness/tree/81c4a029d3c9694d92ef9defbf726e01bbb5bcc7) | DeepSWE 1.1 | 8/108 · 7.4% | 2/10 · 18.8% | 2483 | — | — | 25/26 | 87.5% |
 | [Bird 108](https://github.com/dubrouarthur/Bird-Harness/tree/06b8f62f271abfb0f4bdd1934070584ffa0abcea) | DeepSWE 1.1 | 3/108 · 2.8% | 1/3 · 33.3% | 1033 | 0/3 | 1225 | =16/26 | 100.0% |
 | [Bird 109](https://github.com/dubrouarthur/Bird-Harness/tree/1c32aec976f3f18f7216efee6cd9895c2d8d865e) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 117 | 0/1 | 958 | =22/26 | 100.0% |
 
@@ -156,6 +156,7 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | 107 | 39 | task-task-graph-export | fail | 170 | 0.048468 | 34650 | 19/20 |
 | 107 | 10 | sqlite-utils-safe-import-checkpoints | fail | 302 | 0.109094 | 64208 | 51/60 |
 | 107 | 7 | bandit-structured-nosec-directives | fail | 72 | 0.035774 | 0 | 0/69 |
+| 107 | 4 | koota-pair-relation-tracking | fail | 612 | 0.288182 | 28956 | 0/38 |
 | 107 | 15 | fastapi-deprecation-response-headers | pass | 167 | 0.067180 | 62791 | 137/137 |
 | 107 | 18 | ofetch-per-origin-circuit-breaker | fail | 243 | 0.118985 | 45440 | 38/47 |
 | 107 | 9 | clack-async-autocomplete-options | fail | 234 | 0.115743 | 45672 | 66/82 |
@@ -181,6 +182,7 @@ One attempt per task. The first three columns count new tests passed. Only fully
 | Bird 95 | 0/38 | 73/82 | 0/60 | 1853/1853 | 2/3 | 0/3 | 565 | 0.2284 |
 | Bird 96 | 31/38 | 81/82 | 50/60 | 1853/1853 | 3/3 | 0/3 | 1084 | 0.5276 |
 | Bird 97 | 22/38 | 49/82 | 24/60 | 1827/1853 | 3/3 | 0/3 | 1123 | 0.5548 |
+| Bird 107 | 0/38 | 66/82 | 51/60 | 1853/1853 | 3/3 | 0/3 | 1148 | 0.5130 |
 
 
 ## Matched reference
