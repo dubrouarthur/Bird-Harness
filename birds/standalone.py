@@ -218,6 +218,19 @@ _test_tail = re.compile(
     r"(?:[ \t]+2>&1)?[ \t]*\|[ \t]*tail(?:[ \t]+-(?:n[ \t]*)?[1-9][0-9]{0,4})?[ \t]*"
 )
 
+def _go_scope_uncertain(env):
+    # Go can silently select a subset via GOFLAGS or a user go/env file.
+    # Do not inspect private settings, change them, or spawn another command.
+    if env.get('GOFLAGS'):return True
+    configured=env.get('GOENV')
+    if configured:return configured!='off'
+    config=env.get('XDG_CONFIG_HOME') or (env.get('HOME') and os.path.join(env['HOME'],'.config'))
+    if not config or not os.path.isabs(config):return True
+    try:os.lstat(os.path.join(config,'go','env'))
+    except FileNotFoundError:return False
+    except OSError:pass
+    return True
+
 def run(a):
     # Match the shared runner. Avoid generating stale bytecode across same-size
     # repairs saved within the same timestamp second. Explicit shell overrides work.
@@ -227,6 +240,7 @@ def run(a):
         env.update(GIT_CONFIG_COUNT='2',GIT_CONFIG_KEY_0='user.name',GIT_CONFIG_VALUE_0='Bird Agent',
                    GIT_CONFIG_KEY_1='user.email',GIT_CONFIG_VALUE_1='bird-agent@example.invalid')
     command=a['command']
+    uncertain_go=command.strip().startswith('go test ') and _go_scope_uncertain(env)
     # Preserve the single invocation, process group, output and timeout. Request
     # the whole pipeline status only for simple foreground test views. Never
     # trust a marker printed by the program or change normal shell pipelines.
@@ -337,6 +351,8 @@ def run(a):
     result=dict(exit=p.returncode,timed_out=timeout,output=data.decode(errors='replace'))
     if omitted:
         result['omitted']=True
+    if uncertain_go:
+        result['go_scope_uncertain']=True
     if checked_tail and not timeout and not a.get('background'):
         result['checked_tail']=True
     if omitted and page is not None and not timeout and not sensitive:
@@ -968,19 +984,35 @@ class Project:
         # never construct or run a command from a request. Extra verbosity and
         # disabling the cache do not change a package selection.
         words = receipt["command"].split()
+        # Match the entire request tail. A closing quote, comma or "and" may
+        # introduce another package, runner or working directory.
+        def complete(start, end):
+            before, after = task[:start], task[end:]
+            # A branch named by Git is not a request to change directory.
+            before = re.sub(r"(?i)\bbranch from [a-z0-9._/-]+", "branch", before)
+            if re.search(r"""(?:&&|[|;])\s*[`'"]?$|\b(?:GOFLAGS|GOENV)\s*=|"""
+                         r"""\b(?:cd|from|in|inside|under|dans|depuis|sous|directory|folder|module|package)\s+|"""
+                         r"""\b(?:pytest|unittest|npm test|cargo test|node --test|jest|vitest)\b""", before, re.I):
+                return False
+            return bool(re.fullmatch(
+                r"""[`'"]?(?:[.!?]|[,.;]?\s+(?:(?:and|then|et|puis)\s+)?"""
+                r"""(?:commit(?: (?:the |your )?changes)?|committe(?: les modifications)?)[.!?]?)?\s*""",
+                after, re.I))
+
         mentions = list(re.finditer(r"(?i)\bgo[ \t]+test\b", task))
         if not mentions:
-            return [w for w in words if w not in ("-v", "-count=1")] == ["go", "test", "./..."]
+            if [w for w in words if w not in ("-v", "-count=1")] != ["go", "test", "./..."]:
+                return False
+            if _test_goal(task) not in ("test", "tests"):
+                return False
+            generic = list(re.finditer(r"(?i)\btests?\b", task))
+            return len(generic) == 1 and complete(generic[0].start(), generic[0].end())
         if len(mentions) != 1:
             return False
         start = mentions[0].start()
-        if re.search(r"(?:&&|[|;])\s*[`'\"]?$", task[:start]):
-            return False
-        request = task[start:]
         for omit in ((), ("-v",), ("-count=1",), ("-v", "-count=1")):
             literal = " ".join(w for w in words if w not in omit)
-            if request.startswith(literal) and re.match(
-                    r"(?:$|[\n`'\",;!?]|\.(?:\s|$)|[ \t]+(?i:and|then|et|puis)\b)", request[len(literal):]):
+            if task.startswith(literal, start) and complete(start, start + len(literal)):
                 return True
         return False
 
@@ -1112,7 +1144,8 @@ class Project:
                          and not any(result.get(k) for k in ("timed_out", "checked_tail", "omitted", "capture_incomplete",
                                                             "page_archive", "page_capture", "truncated", "clipped")))
             focused_go = direct_go and work_evidence._focused_go_observed(cmd, result["output"])
-            go_summary = (self.submit_ref and direct_go and cmd.isascii() and len(result["output"]) <= 8192
+            go_summary = (self.submit_ref and direct_go and not result.get("go_scope_uncertain")
+                          and cmd.isascii() and len(result["output"]) <= 8192
                           and not any(result.get(k) for k in ("background", "unverified", "changed_during_run",
                                                              "empty_suite", "suite_issue", "error"))
                           and work_evidence._other_pass(cmd, "exit 0\n" + result["output"], {"ok": True}))
@@ -2376,7 +2409,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     if k in {"gates", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
-                             "revision_events", "revision_probes", "revision_reviews", "checkpoint_read",
+                             "revision_events", "revision_probes", "revision_reviews", "checkpoint_read", "filter_review", "growth_review",
                              "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry", "pre_edit_hint",
                              "microcompactions", "compactions", "piped_check_prompt", "writes", "runs"}
                     and type(v) is int}

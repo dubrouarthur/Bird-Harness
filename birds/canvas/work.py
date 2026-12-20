@@ -1377,6 +1377,7 @@ class Loop:
         pre_edit_roles = set()
         pre_edit_head = self.project.get("head") if self.live.get("pre_edit_allowed") is True else None
         pre_edit_rendered = False
+        terminal_notice_at = -1
 
         def render_prompt(tok, rows, tools, think):
             nonlocal history_length, pre_edit_rendered
@@ -1428,6 +1429,16 @@ class Loop:
                     rows[i] = {**rows[i], "content": "[Identical file contents in the following read.]"}
             view = _history_view(rows)
             indexed = False
+            terminal = (
+                self.live.get("terminal_inspection") is True and validating()
+                and not (self.live.get("git_check") or self.live.get("repo_milestones")
+                         or resume or mem.get("steer_seen") or mem.get("steer_pending")
+                         or mem.get("resuming_empty") or mem["partial"] or mem.get("asset_recovery"))
+            )
+            if terminal and turn_at == 1 and len(view) >= 24 and view[:2] == rows[:2]:
+                compact = [*view[:2], *_index_cleared_reads(view[2:])]
+                indexed = len(compact) < len(view)
+                view = compact
             if (
                 validating()
                 and self.live.get("repo_milestones") is True
@@ -1466,6 +1477,14 @@ class Loop:
                     gen, self.project, lang,
                     commit_requested=callable(getattr(self, "live", {}).get("git_check")),
                 )
+                if (terminal and not advice and gen == terminal_notice_at
+                        and not (mem["files"] or self.project.get("made"))
+                        and policy.runs_idle == (5, 8) and mem["runs_idle"] == policy.runs_idle[1]
+                        and any(t.get("function", {}).get("name") == "project_read" for t in tools)):
+                    advice = (
+                        "Shell checks are paused. Use project_read for needed files. Only edit to meet an actual "
+                        "requirement. Otherwise report what remains unverified."
+                    )
                 if (not advice and len(pre_edit_roles) == 2 and not mem.get("pre_edit_hint")
                         and validating() and self.live.get("pre_edit_allowed") is True
                         and self.live.get("repo_milestones") is True and callable(self.live.get("git_check"))
@@ -2091,6 +2110,8 @@ class Loop:
                 "first_check_prompt",
                 "build_test_hint",
                 "pre_edit_hint",
+                "growth_review",
+                "filter_review",
                 "example_test_hint",
                 "read_schema_retry",
                 "checkpoint_read",
@@ -2569,6 +2590,13 @@ class Loop:
                                 guidance = drift.review(
                                     self.project, mem, gen, self.live.get("unsubmitted")
                                 ) or work_evidence.behavior_probe(self.project, mem)
+                                if (not guidance and not resume and not delivery_notice
+                                        and self.live.get("pre_edit_allowed") is True
+                                        and self.live.get("retain_repository_context") is True
+                                        and "project_output" in self.tools and not policy.capped(self.tools["project_run"])):
+                                    guidance = work_evidence.review_test_progress(
+                                        self.project, mem, self.live.get("unsubmitted")
+                                    )
                             if not guidance:
                                 note = work_evidence.repo_transition(self.project, mem)
                             if (
@@ -4140,6 +4168,10 @@ class Loop:
                             looks = False
                 if looks and (not step.error) and (step.decision in ("allow", "confirmed")):
                     mem["runs_idle"] += 1
+                    if (self.live.get("terminal_inspection") is True and mem["runs_idle"] == policy.runs_idle[1]
+                            and name == "project_run" and tool.origin == "project" and tool.sandboxed
+                            and step.decision == "allow" and not step.flags):
+                        terminal_notice_at = gen
                     if mem["runs_idle"] == policy.runs_idle[0]:
                         result += RUNS_NOTE.format(n=mem["runs_idle"])
                         if (policy.runs_idle == (5, 8) and self.live.get("repo_milestones") is True

@@ -1565,6 +1565,61 @@ def first_check_hint(project, mem, generation, action):
 _CHECK_PROMPTS = ("first_check_prompt", "piped_check_prompt", "scope_check_prompt")
 
 
+def review_test_progress(project, mem, unsubmitted):
+    """Offer one next step on live observations. Never replay, retire or certify a check."""
+    head = project.get("head")
+    last = project.get("last_run") or {}
+    cmd = last.get("command")
+    if (not head or (project.get("made") or [None])[-1] != head or not callable(unsubmitted)
+            or not isinstance(cmd, str) or not cmd or len(cmd) > 1024
+            or last.get("head") != head or last.get("ok") is not True or last.get("complete") is not True
+            or type(last.get("exit")) is not int or last["exit"] != 0
+            or any(last.get(k) for k in ("timed_out", "background", "error", "capture_incomplete", "empty_suite",
+                                         "suite_issue", "changed_during_run", "truncated", "clipped", "omitted", "unverified"))
+            or any(project.get(k) for k in ("script_diagnostic", "save_error", "save_uncertain", "check_overflow"))
+            or any(mem.get(k) for k in ("steer_pending", "steer_seen", "partial", "resuming_empty", "delivered_at_limit",
+                                       "read_retry_only", "asset_recovery", "finish_review", "delivery_review"))):
+        return ""
+    scope = _scope(last.get("directory") or "")
+    key = hashlib.sha256(json.dumps([scope, cmd]).encode()).hexdigest()[:32]
+    checks = project.get("check_evidence") or {}
+    row = checks.get(key)
+    if not row or row.get("head") != head or row.get("no_replay"):
+        return ""
+    if row.get("status") == "unknown":
+        # Separate unresolved displays from failing checks. Match only a final
+        # display command, never quote it or turn it into executable input.
+        if (mem.get("filter_review_attempt") or mem.get("go_filter_hint")
+                or not re.search(r"\|\s*(?:head|tail|grep|rg|sed|awk)\b[^;&|\n]*\Z", cmd)):
+            return ""
+        here = [r for r in checks.values() if r.get("head") == head]
+        if (any(r.get("status") not in ("unknown", "ok") or r.get("regression") for r in here)
+                or sum(r.get("status") == "unknown" and r["runner"] == row["runner"] for r in here) < 4):
+            return ""
+        mem["filter_review_attempt"] = 1
+        if unsubmitted(head) is not True or head != project.get("head"):
+            return ""
+        mem["filter_review"] = 1
+        return ("Several checks on these files still have no verified outcome. Git shows uncommitted changes. "
+                "Before trying more display filters, inspect the saved diff against the request. "
+                "For a required check, if permitted, keep the same selection and directory, run it directly "
+                "and page the result with project_output. Fix failures and report any unresolved checks. "
+                "Review only the intended changes for the requested local commit.")
+    if (not current_test(project, head) or not row.get("confirmed_summary")
+            or any(mem.get(k) for k in ("pre_edit_hint", "behavior_probe", "growth_review",
+                                        "contrast_same", "contrast_drop", "filter_review"))):
+        return ""
+    before, after = row.get("contrast_before"), row.get("contrast_after")
+    if (not row.get("baseline") or row["baseline"] == head or not all(type(n) is int for n in (before, after))
+            or not 0 < before < after < 10**9):
+        return ""
+    mem["growth_review"] = 1
+    return (f"The same command now reports {after} passing tests, up from {before}. "
+            "Which assertion distinguishes the requested behavior from the original? "
+            "Check its expected result and one neighboring case that should remain unchanged. "
+            "Use existing evidence when sufficient. Do not restore or overwrite the original files.")
+
+
 def behavior_probe(project, mem):
     """One coverage question for an edit-first workflow. Never certify a new behavior."""
     head = project.get("head")
