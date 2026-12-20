@@ -40,6 +40,8 @@ Même tâche et même numéro d’essai, avec deux verdicts. Le coût inclut les
 
 Sur les 16 tâches avec trois verdicts par version, la moyenne des deux bancs de Bird 35 à 52 passe de 28,04 % · 26/26 à 19,05 % · 26/26. Meilleure référence sur ces tâches · DeepSeek Harness 67,99 %. Seul ce diagnostic écarte les tâches incomplètes.
 
+[Trois réussites sur trois](../bench/campaign/random20/scores.md#regularite) · Bird 35 → 52 · 14,29 % → 7,14 %. Le score moyen varie de -8,99 points, avec un intervalle à 95 % de -20,90 à +2,38 points.
+
 [Hors ligne · 70 → 71](../bench/campaign/random20/idle-review.md) · Cinq rappels ciblés en simulation. [Tests Git fixes](../bench/campaign/random20/controls71.csv) · 32/32 décisions de branche inchangées. [69 → 70](../bench/campaign/random20/read-index.md) · 7,20 % de jetons d’entrée en moins sur 444 envois comparés localement. Aucun nouveau verdict Qwen.
 
 [Vérification · 67 → 68 → 69](../bench/campaign/random20/verification.md) · Sur 12 corrections partielles simulées, les affirmations sans réserve passent de 8 à 4 puis 4. Les trois versions livrent encore 8/12 corrections partielles. Aucun nouveau score Qwen.

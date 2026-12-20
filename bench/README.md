@@ -28,6 +28,8 @@ Same task and attempt number with two grades. Cost includes failed trials. Hosti
 
 On the 16 tasks with all three grades for both versions, the two-suite mean for Bird 35 → 52 is 28.04 % · 26/26 → 19.05 % · 26/26. Best reference on these tasks · DeepSeek Harness 67.99 %. Incomplete tasks are excluded from this diagnostic only.
 
+[Three wins out of three](campaign/random20/scores.md#regularite) · Bird 35 → 52 · 14.29 % → 7.14 %. Mean score change -8.99 pp, paired 95% interval [-20.90, +2.38] pp.
+
 [Offline · 70 → 71](campaign/random20/idle-review.md) · Five targeted reminders in simulation. [Fixed Git tests](campaign/random20/controls71.csv) · 32/32 branch decisions unchanged. [69 → 70](campaign/random20/read-index.md) · 7.20% fewer local input tokens over 444 paired sends. No new Qwen verdicts.
 
 [Verification · 67 → 68 → 69](campaign/random20/verification.md) · Incorrect claims without a caveat fell from 8 to 4 to 4 out of 12 scripted partial fixes. All three builds still committed 8/12. No new Qwen score.

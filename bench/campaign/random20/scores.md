@@ -40,6 +40,43 @@ Ce contrôle a posteriori exclut toute tâche incomplète d’un côté ou de l�
 | deep-swe | 9/108 · 8,33 % | 3,70 % · 26/26 | 0,00 % · 26/26 | -3,70 pts | DeepSeek Harness · 74,07 % |
 | Macro | 16/195 · 8,21 % | 28,04 % · 26/26 | 19,05 % · 26/26 | -8,99 pts | DeepSeek Harness · 67,99 % |
 
+<a id="regularite"></a>
+
+### Régularité sur les mêmes tâches
+
+Les deux versions sont comparées sur les mêmes 16 tâches, avec trois essais par tâche et par version. La première mesure exige trois réussites. La dernière compte les tâches réussies au moins une fois. Elle suppose qu’un évaluateur sache reconnaître la bonne réponse parmi les tentatives.
+
+| Banc | Mesure | Bird 35 | Bird 52 | Meilleure référence locale |
+|---|---|---:|---:|---|
+| terminal-bench-2.1 | 3 sur 3 | 28,57 % · =14/26 | 14,29 % · =24/26 | OpenClaw · 57,14 % |
+| terminal-bench-2.1 | Essai moyen | 52,38 % · =13/26 | 38,10 % · =24/26 | goose · 76,19 % |
+| terminal-bench-2.1 | Au moins 1 sur 3 | 71,43 % · =12/26 | 71,43 % · =12/26 | Antigravity, Qwen Code, goose, oppi · 100,00 % |
+| deep-swe | 3 sur 3 | 0,00 % · =25/26 | 0,00 % · =25/26 | DeepSeek Harness, Oh My Pi · 44,44 % |
+| deep-swe | Essai moyen | 3,70 % · 26/26 | 0,00 % · 26/26 | DeepSeek Harness · 74,07 % |
+| deep-swe | Au moins 1 sur 3 | 11,11 % · 26/26 | 0,00 % · 26/26 | DeepSeek Harness, OpenHands SDK, fx, goose · 100,00 % |
+| Macro | 3 sur 3 | 14,29 % · =25/26 | 7,14 % · 26/26 | DeepSeek Harness · 43,65 % |
+| Macro | Essai moyen | 28,04 % · 26/26 | 19,05 % · 26/26 | DeepSeek Harness · 67,99 % |
+| Macro | Au moins 1 sur 3 | 41,27 % · 26/26 | 35,71 % · 26/26 | goose · 100,00 % |
+
+**terminal-bench-2.1** · Sur 7 tâches, 5 → 5 réussies au moins une fois et 2 → 1 réussies trois fois. Tâches réussies uniquement par Bird 35 · 0. Uniquement par Bird 52 · 0.
+
+**deep-swe** · Sur 9 tâches, 1 → 0 réussies au moins une fois et 0 → 0 réussies trois fois. Tâches réussies uniquement par Bird 35 · 1. Uniquement par Bird 52 · 0.
+
+**Évolution du score moyen** · -8,99 points, intervalle apparié à 95 % de -20,90 à +2,38 points. Cet intervalle contient zéro. Ces essais ne suffisent donc pas à départager les versions.
+
+**Bird 52 face à DeepSeek Harness** · -48,94 points, intervalle apparié à 95 % de -62,17 à -34,91 points. Cette référence arrive en tête sur le score moyen de cet échantillon. La comparaison est descriptive et ne corrige pas la sélection du meilleur résultat parmi 25 références.
+
+[Méthode de Harness Hub](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/b440a1d965b6a02f991521321de96a6c56d5c76d/hlb/scoring.py) · 2000 tirages avec remise par banc, graine 20261020. On conserve les trois tentatives de chaque tâche ensemble et on pondère les deux bancs à égalité. Les rangs bruts comptent les références strictement meilleures avant arrondi. Ils ne tiennent pas compte des groupes d’égalité statistique du classement officiel. La sélection après exclusion des incidents et les changements de contrôleur limitent l’interprétation.
+
+#### Ressources sur ce même sous-ensemble
+
+| Série | Essais | Succès | Appels | Minutes cumulées | Inférence USD | USD par succès |
+|---|---:|---:|---:|---:|---:|---:|
+| Bird 35 | 48 | 12 | 7553 | 460,3 | 2,40776 | 0,20065 |
+| Bird 52 | 48 | 8 | 5727 | 295,3 | 1,71109 | 0,21389 |
+
+Ces totaux incluent les échecs notés. Ils excluent les incidents et l’hébergement. Une réserve ouverte sur un essai retenu masque les coûts des deux versions. Le prix par succès divise le coût d’inférence total par le nombre de réussites. La durée cumulée ne mesure pas le temps d’attente d’un utilisateur. Les différences de fournisseur et de mesure ne permettent pas de classer les coûts face aux références.
+
 [Contrôles Git et prototypes](experiments.md)
 
 ### Combien de changements sont arrivés au vérificateur de dépôts ?

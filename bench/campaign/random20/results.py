@@ -150,6 +150,8 @@ def table(en, link):
     lines.extend(paired.latest(en))
     from random20 import complete
     lines.extend(complete.brief(en))
+    from random20 import reliability
+    lines.extend(reliability.brief(en, link))
     if series == "52":
         lines.extend([tr(f"[Offline · 70 → 71]({link}/random20/idle-review.md) · Five targeted reminders in simulation. [Fixed Git tests]({link}/random20/controls71.csv) · 32/32 branch decisions unchanged. [69 → 70]({link}/random20/read-index.md) · 7.20% fewer local input tokens over 444 paired sends. No new Qwen verdicts.",
                          f"[Hors ligne · 70 → 71]({link}/random20/idle-review.md) · Cinq rappels ciblés en simulation. [Tests Git fixes]({link}/random20/controls71.csv) · 32/32 décisions de branche inchangées. [69 → 70]({link}/random20/read-index.md) · 7,20 % de jetons d’entrée en moins sur 444 envois comparés localement. Aucun nouveau verdict Qwen."), ""])
@@ -235,6 +237,8 @@ def report():
     out.extend(paired.report())
     from random20 import complete
     out.extend(complete.report())
+    from random20 import reliability
+    out.extend(reliability.report())
 
     out += ["[Contrôles Git et prototypes](experiments.md)", "", "### Combien de changements sont arrivés au vérificateur de dépôts ?", ""]
     from random20.diagnostics import details, read as checked
