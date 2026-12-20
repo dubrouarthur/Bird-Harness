@@ -1159,6 +1159,27 @@ def _native_retry(issue, lang):
             else f"Call {pos} rejected. This batch did not run. For project_read use only path or path with {first} and to_line. Both are positive integer line numbers starting at 1, inclusive, {first} <= to_line. Do not send byte offsets."
         )
     if kind == "commit":
+        problem = issue.get("commit_problem")
+        reasons = {
+            "fields": ("Champs incorrects. Envoie seulement paths et message.",
+                       "Wrong fields. Supply exactly paths and message."),
+            "count": ("paths doit être un tableau de 1 à 16 chemins. Ne supprime aucun fichier pour contourner cette limite.",
+                      "paths must be an array of 1 to 16 paths. Do not drop files to fit the limit."),
+            "duplicate": ("Un chemin figure plusieurs fois. Vérifie la liste et cite chaque fichier une seule fois.",
+                          "Duplicate path. Review the list and name each file exactly once."),
+            "path": ("Chemin invalide. Vérifie les chemins relatifs exacts de 160 caractères maximum, sans point initial, espace ni joker. Ne devine aucun nom.",
+                     "Invalid path. Check exact relative file names up to 160 characters, without leading dots, spaces or wildcards. Never guess a name."),
+            "title": ("Titre invalide. Reformule message en une seule ligne de 1 à 100 caractères avec uniquement des lettres ASCII, chiffres et espaces, sans espace initial.",
+                      "Invalid title. Rewrite message on one line with 1 to 100 ASCII letters, digits and spaces only, no leading space."),
+        }
+        if isinstance(problem, str) and problem in reasons:
+            return (
+                "Lot refusé avant exécution. " + reasons[problem][0] +
+                " Vérifie les changements. Si tout est prêt, renvoie uniquement project_commit avec les fichiers explicitement sélectionnés."
+                if lang == "fr"
+                else "Batch rejected before execution. " + reasons[problem][1] +
+                " Review the changes. If ready, send only project_commit with explicitly selected files."
+            )
         return (
             "Aucune action exécutée. Pour project_commit, utilise paths avec 1 à 16 fichiers distincts "
             "déjà enregistrés par les outils d’édition, sans composant caché, et message avec un titre "
@@ -2781,7 +2802,12 @@ class Loop:
                         and (not (policy.tainted or policy.ask_runs or run.flagged))
                         and (not (mem.get("resuming_empty") or mem.get("steer_pending")))
                         and isinstance(issue, dict)
-                        and (issue.get("kind") in ("edit", "read_cli", "overflow", "mixed_actions"))
+                        and (
+                            issue.get("kind") in ("edit", "read_cli", "overflow", "mixed_actions")
+                            or (issue.get("kind") == "commit" and issue.get("single_commit") is True
+                                and issue.get("commit_problem") in ("fields", "count", "duplicate", "path", "title")
+                                and "project_commit" in self.tools)
+                        )
                     )
                     single = (
                         isinstance(issue, dict)

@@ -610,10 +610,28 @@ def _identity_help(args, result):
             "the isolated identity. Do not configure Git, push or repeat an existing commit.")
 
 
+def _commit_problem(args):
+    """Report only fixed, actionable categories. Never echo a title or a path."""
+    if set(args) != {"paths", "message"}:
+        return "fields"
+    paths = args["paths"]
+    if not isinstance(paths, list) or not 1 <= len(paths) <= 16:
+        return "count"
+    if any(not isinstance(path, str) or len(path) > 160 or not re.fullmatch(_COMMIT_PATH, path)
+           for path in paths):
+        return "path"
+    if len(set(paths)) != len(paths):
+        return "duplicate"
+    title = args["message"]
+    if not isinstance(title, str) or not re.fullmatch(_COMMIT_TITLE, title):
+        return "title"
+    return "schema"
+
+
 def _commit_schema():
     return schema("project_commit", "Stage and commit one reviewed local change on the requested new branch. "
                   "List the exact files saved by project_edit or project_write. No other changes may be present. "
-                  "Use literal regular file paths without hidden components and a short plain ASCII title. "
+                  "Use literal regular file paths without hidden components and a short title starting with a letter or digit. Prefer ASCII words and spaces only. "
                   "Returns a verified commit ID and checks for a clean tree. "
                   "Does not run tests or push.", ["paths", "message"], paths={
                       "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": True,
@@ -1306,7 +1324,13 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
             if not Draft202012Validator(schemas[name]).is_valid(args):
                 missing = next((k for k in schemas[name]["required"] if k not in args), None)
                 if name == "project_commit" and commit_tool and repo_tools:
-                    return rejected("commit", index + 1)
+                    result = rejected("commit", index + 1)
+                    if diagnostics:
+                        issue = result[2]["batch_issue"]
+                        issue["commit_problem"] = _commit_problem(args)
+                        if native and len(calls) == 1 and not msg.get("content"):
+                            issue["single_commit"] = True
+                    return result
                 if name == "project_read" and not missing:
                     return rejected("read_cli", index + 1)
                 if name == "project_edit" and missing != "path":
