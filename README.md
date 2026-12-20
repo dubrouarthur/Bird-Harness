@@ -2,11 +2,13 @@
 
 **Bird Harness** edits and tests a copy of your code in Docker. Review each change before applying it. [Français](docs/fr.md) · [Terminal & VS Code](docs/terminal.md) · [Results](bench/campaign/random20/scores.md)
 
-[Install Bird 0.1.7](install.sh) on Linux, macOS or WSL
+[Install Bird 0.1.8](install.sh) on Linux, macOS or WSL
 
 ```sh
 curl -qfsSL --proto '=https' https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/install.sh | sh
 ```
+
+[What changed in 0.1.8](bench/campaign/random20/diagnostic114.md) · The CLI includes selected fixes for test pipelines and repeated reads. The full H114 experiment is evaluated separately.
 
 Try `bird demo` offline without Docker or a key. If needed, run `export PATH="$HOME/.local/bin:$PATH"`. For live tasks, start Docker and run `bird`. Inference may incur charges. [Quick start](#get-started)
 
@@ -32,6 +34,8 @@ The same 11 tasks as Bird 86. Only independent verdicts count. The detailed log 
 [Delivery, tool calls and 25 matched controls](bench/campaign/random20/audit110.md) · The second Go attempt failed, 19/20 new tests. The first attempt passed. Bird 108 solved Python but missed Go and FastAPI. The ofetch rerun passed 46/47 new and 13/13 existing tests, still a failure.
 
 [Bird 111 · Go experiment](bench/campaign/random20/audit110.md) · 20/20 new tests without turn continuity, 19/20 with it. These two runs are separate from the ranked comparison. [Error analysis and Bird 113](bench/campaign/random20/errors113.md)
+
+[H114 · Diagnosis and live evaluation snapshot](bench/campaign/random20/diagnostic114.md) · On a separate eicrud rerun, H113 submitted a patch and passed 10/14 new tests and 168/168 existing tests. The task still failed.
 
 ## Qwen4-35B-A3B · First attempt on all 20 sampled tasks
 
@@ -93,6 +97,8 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 108](https://github.com/dubrouarthur/Bird-Harness/tree/06b8f62f271abfb0f4bdd1934070584ffa0abcea) | DeepSWE 1.1 | 3/108 · 2.8% | 1/3 · 33.3% | 1033 | 0/3 | 1225 | =16/26 | 100.0% |
 | [Bird 109](https://github.com/dubrouarthur/Bird-Harness/tree/1c32aec976f3f18f7216efee6cd9895c2d8d865e) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 117 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 112](https://github.com/dubrouarthur/Bird-Harness/tree/8f62021846584238496f84fe01b374a7e4b21ca4) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 469 | — | — | =18/26 | 100.0% |
+| [Bird 113](https://github.com/dubrouarthur/Bird-Harness/tree/c54d7af927f25a40891dbd6c564c9d797e7f4f42) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 158 | — | — | =18/26 | 100.0% |
+| [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 111 | 0/1 | 41 | =6/26 | 100.0% |
 
 ### DeepSWE · Three common tasks
 

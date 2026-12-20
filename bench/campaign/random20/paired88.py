@@ -117,6 +117,8 @@ PILOTS = {
     108: "06b8f62f271abfb0f4bdd1934070584ffa0abcea",
     109: "1c32aec976f3f18f7216efee6cd9895c2d8d865e",
     112: "8f62021846584238496f84fe01b374a7e4b21ca4",
+    113: "c54d7af927f25a40891dbd6c564c9d797e7f4f42",
+    114: "d274ce742e997efac857a0493574cca661123b67",
 }
 
 
@@ -193,7 +195,9 @@ def progress_panel(en, path):
                "La seconde tentative Go échoue à 19/20 nouveaux tests après une première réussite. "
                "Bird 108 résout Python mais échoue sur Go et FastAPI. La reprise ofetch échoue avec 46/47 nouveaux tests et 13/13 anciens."), "",
             tr(f"[Bird 111 · Go experiment]({path}/audit110.md) · 20/20 new tests without turn continuity, 19/20 with it. These two runs are separate from the ranked comparison. [Error analysis and Bird 113]({path}/errors113.md)",
-               f"[Bird 111 · Expérience Go]({path}/audit110.md) · 20/20 nouveaux tests sans continuité, 19/20 avec. Ces deux essais restent hors de la comparaison classée. [Erreurs et Bird 113]({path}/errors113.md)"), ""]
+               f"[Bird 111 · Expérience Go]({path}/audit110.md) · 20/20 nouveaux tests sans continuité, 19/20 avec. Ces deux essais restent hors de la comparaison classée. [Erreurs et Bird 113]({path}/errors113.md)"), "",
+            tr(f"[H114 · Diagnosis and live evaluation snapshot]({path}/diagnostic114.md) · On a separate eicrud rerun, H113 submitted a patch and passed 10/14 new tests and 168/168 existing tests. The task still failed.",
+               f"[H114 · Diagnostic et état des essais]({path}/diagnostic114.md) · Lors de la reprise distincte d’eicrud, H113 a livré un correctif et réussi 10/14 nouveaux tests et 168/168 tests existants. La tâche reste en échec."), ""]
 
 
 def pilot_table(en, full=False):
