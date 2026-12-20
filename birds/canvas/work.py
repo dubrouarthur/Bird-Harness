@@ -1095,6 +1095,12 @@ def _native_retry(issue, lang):
             if lang == "fr"
             else f"Call {pos} rejected. Nothing in this batch ran. For project_edit send only path and edits, an array of objects with old (exact nonblank text) and new (different text). Optional line belongs inside the edit and must be a positive integer. Start with one change."
         )
+    if kind == "mixed_actions":
+        return (
+            "Aucune action exécutée. Groupe uniquement des lectures project_read indépendantes. Envoie chaque autre action seule."
+            if lang == "fr"
+            else "No action ran. Only independent project_read calls may be grouped. Send each other action in a separate turn."
+        )
     if kind == "text_tool":
         return (
             "Le texte reçu ressemble à un appel d’outil incomplet. Aucune action exécutée. Pour agir, utilise un seul appel structuré. Pour expliquer, place l’exemple dans un bloc de code."
@@ -2039,6 +2045,7 @@ class Loop:
                     or t.kind != "read"
                     or t.after is not None
                     or c.get("gate")
+                    or (t.name == "todo_write")
                     or (c.get("cut") is not None)
                 ):
                     break
@@ -2145,7 +2152,9 @@ class Loop:
                         )
                     )
                 ):
-                    guidance = work_evidence.contrast_prompt(self.project, mem, lang)
+                    guidance = work_evidence.red_baseline_prompt(
+                        self.project, mem, lang
+                    ) or work_evidence.contrast_prompt(self.project, mem, lang)
                 reading = False
                 if (
                     not mem.get("read_checkpoint")
@@ -2437,7 +2446,7 @@ class Loop:
                         and (not (policy.tainted or policy.ask_runs or run.flagged))
                         and (not (mem.get("resuming_empty") or mem.get("steer_pending")))
                         and isinstance(issue, dict)
-                        and (issue.get("kind") in ("edit", "read_cli", "overflow"))
+                        and (issue.get("kind") in ("edit", "read_cli", "overflow", "mixed_actions"))
                     )
                     single = (
                         isinstance(issue, dict)
@@ -3051,7 +3060,13 @@ class Loop:
                             {"role": "tool", "content": REDO_REFUSED.format(n=redo - 1, where=where)}
                         )
                         continue
-                if not pre and len(queue) > 1 and (forced is None) and (mem.get("asset_recovery") != "fill"):
+                if (
+                    not pre
+                    and len(queue) > 1
+                    and (forced is None)
+                    and (mem.get("asset_recovery") != "fill")
+                    and (not self.live.get("serial_worker"))
+                ):
                     pre = prefetch()
                 run_tool = tool
                 cached_edit = previous[:1] == ["edit_failed"]

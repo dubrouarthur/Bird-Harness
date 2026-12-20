@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-VERSION = "0.1.7.dev75"
+VERSION = "0.1.7.dev76"
 DEFAULT_MODEL = "Qwen/Qwen4-35B-A3B:pearl-research"
 HF_ROUTER = "https://router.huggingface.co/v1"
 _CSI = re.compile(r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
@@ -479,6 +479,19 @@ SCHEMAS = [
 ]
 
 
+def _plan_schema():
+    from birds.canvas.work_evidence import TODO_MAX
+
+    return schema("todo_write", "Replace the plan for this task. Include all steps with one in progress. "
+                  "A plan is advisory and does not verify results.", ["todos"],
+                  todos={"type": "array", "minItems": 1, "maxItems": TODO_MAX, "items": {
+                      "type": "object", "additionalProperties": False, "required": ["text", "status"],
+                      "properties": {"id": {"type": "string", "maxLength": 8},
+                                     "text": {"type": "string", "minLength": 1, "maxLength": 120},
+                                     "status": {"type": "string",
+                                                "enum": ["pending", "in_progress", "done", "completed"]}}}})
+
+
 def _edit_refusal(error):
     # The first line is an exactedit diagnostic. Subsequent lines can include
     # unrelated source text or credential material from the nearest matches.
@@ -638,6 +651,10 @@ class Project:
         from birds.canvas import exactedit, work
         from birds.harness import guard
 
+        if name == "todo_write":
+            from birds.canvas.work_evidence import save_plan
+
+            return save_plan(self.state, args)
         if name == "project_output":
             return self.pages.read(args)
         previous = self.state["head"]
@@ -700,7 +717,7 @@ class Project:
             text = f"exit {result['exit']}" + (" (timeout)" if result["timed_out"] else "") + "\n" + saved + text
         return text
 
-    def tools(self):
+    def tools(self, *, plan=False):
         from birds.harness.extras import ExtraTool
 
         items = []
@@ -709,6 +726,10 @@ class Project:
             items.append(ExtraTool(name, spec, lambda args, n=name: self.execute(n, args), risk=risk,
                                    label=name, origin="project", read_only=risk == "read", sandboxed=True,
                                    info={"atelier": True, **({"run_default_s": 60} if name == "project_run" else {})}))
+        if plan:
+            items.append(ExtraTool("todo_write", _plan_schema(), lambda args: self.execute("todo_write", args),
+                                   risk="read", label="Plan", origin="project", sandboxed=True,
+                                   info={"atelier": True}))
         return items
 
 
@@ -730,7 +751,7 @@ class Messages:
         return json.dumps({"messages": wire, "tools": tools}, ensure_ascii=False)
 
 
-def decode_response(data, *, diagnostics=False, saved_output=False):
+def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=False):
     """Preserve native truncation for Loop and reject malformed batches atomically."""
     from jsonschema import Draft202012Validator
 
@@ -753,6 +774,8 @@ def decode_response(data, *, diagnostics=False, saved_output=False):
     if calls is None:
         calls = []
     schemas = {s["function"]["name"]: s["function"]["parameters"] for s in SCHEMAS}
+    if repo_tools:
+        schemas["todo_write"] = _plan_schema()["function"]["parameters"]
     if saved_output:
         schemas["project_output"] = _SAVED_OUTPUT["function"]["parameters"]
     malformed = ("", reason, {"incomplete_tool_batch": True})
@@ -874,6 +897,10 @@ def decode_response(data, *, diagnostics=False, saved_output=False):
         # stop/tool_calls. Never expose a second, textual batch to the loop.
         if re.search(r"<(?:tool_call|function)\b", answer.replace("<|im_end|>", "")):
             return malformed
+        # Classify malformed calls first. Precise schema errors retain the
+        # normal bounded recovery. No valid prefix of a mixed batch may run.
+        if repo_tools and len(calls) > 1 and any(c["function"]["name"] != "project_read" for c in calls):
+            return rejected("mixed_actions")
         text = "\n".join(rendered)
         text.encode("utf-8")
         return text, reason, {}
@@ -1097,7 +1124,6 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         for field in ("check_evidence", "check_overflow", "script_diagnostic"):
             if field in conversation:
                 project.state[field] = conversation[field]
-    tools = project.tools()
 
     destination = office_target(task)
 
@@ -1116,6 +1142,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
     initial = git_state() if commit_requested(task) else {}
     track_commit = initial.get("status") == "clean" and bool(initial.get("oid"))
+    tools = project.tools(plan=True) if track_commit else project.tools()
     test_goal = _test_goal(task)
     # observe() replaces a row on every check. A previous turn's pass, even on
     # unchanged files, is not a fresh run in response to this request.
@@ -1291,6 +1318,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
 
     class Client(Agent):
+        single_repair = False
+
         def _window(self):
             return context_window
 
@@ -1298,14 +1327,20 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             payload = json.loads(prompt)
             if not payload.get("tools"):
                 payload.pop("tools", None)
-            if track_commit and external_limits and payload.get("tools"):
+            # Leave native grouping available. Validate the entire batch before
+            # dispatch and serialize RPCs even for three independent file reads.
+            planning = track_commit and any(t.get("function", {}).get("name") == "todo_write"
+                                            for t in payload.get("tools", ()))
+            if self.single_repair and payload.get("tools"):
                 payload["parallel_tool_calls"] = False
             if effort and effort != "default":
                 payload["reasoning_effort"] = effort
             payload.update(model=model, max_tokens=self.cfg.max_tokens)
             start = time.monotonic()
             data = transport(payload, None if external_limits else max(1, deadline - start))
-            answer, reason, recovery = decode_response(data, diagnostics=True, saved_output=bool(project.pages.items))
+            answer, reason, recovery = decode_response(
+                data, diagnostics=True, saved_output=bool(project.pages.items), repo_tools=planning)
+            self.single_repair = (recovery.get("batch_issue") or {}).get("kind") == "mixed_actions"
             if verbose:
                 count = len(records)
                 activity = "1 action" if count == 1 else f"{count} actions"
@@ -1338,6 +1373,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         live["test_gap"] = test_gap
     if track_commit:
         live["git_check"] = git_check
+        live["serial_worker"] = True
         if external_limits:
             # Progress is measured by real observations and repeated outcomes,
             # not a fixed number of shell commands since the last file write.
@@ -1356,11 +1392,18 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                                                                "delivery_checkpoints": delivery_checkpoints})
     try:
         guide = GUIDE
+        if track_commit:
+            guide += (
+                "\nFor a complex change, use todo_write to track the requirements and verification. "
+                "Group up to three independent project_read calls. Use one call for any other action. "
+                "Read whole sections. Each command starts in the workspace or its given directory. "
+                "Reproduce the problem with a focused check before changing code when feasible. "
+                "If no existing test covers it, create a small reproducer. Run it again after your change."
+            )
         if track_commit and external_limits:
             guide += (
-                "\nYour deliverable is a Git commit. Use one tool call per step. "
-                "Check the branch and status. Find related code and a targeted existing test. "
-                "Run that test once for a baseline if feasible. Make a small complete change early. "
+                "\nYour deliverable is a Git commit. "
+                "Check the branch and status. Make a small complete change early. "
                 "Use project_edit with edits=[{\"old\":...,\"new\":...}] on a unique excerpt or a short script. "
                 "Compare the focused test before and after the edit. Review the diff. "
                 "If a separate branch was requested, create it before editing. Review git diff and git status. "
@@ -1378,7 +1421,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                       "checkpoint. Review the diff and commit that change locally before attempting refinements, "
                       "unless the user requires one final commit. Keep improving and check that all requested "
                       "changes are included at the end. Use project_read for source "
-                      "inspection and group related shell checks. Reserve commands for testing, reviewing the "
+                      "inspection. Send each project_run separately for testing, reviewing the "
                       "diff and committing only the requested files. Confirm the final commit and status. "
                       "Never add unrelated changes or push without permission.")
             if not external_limits:

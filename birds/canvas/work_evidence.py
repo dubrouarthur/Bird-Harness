@@ -556,6 +556,55 @@ def contrast_prompt(project, mem, lang):
                    "For a fix, choose a case the original code would fail. Preserve existing tests.")
 
 
+def _red_baseline(row, receipt, output):
+    """Recognize a narrow pre-edit failure report, never a successful repair."""
+    if (row.get("assertion_failed") is not True or row.get("status") != "failed"
+            or receipt.get("ok") is not False or len(output) > 8192
+            or any(receipt.get(k) for k in ("empty_suite", "suite_issue", "truncated", "clipped", "omitted"))):
+        return False
+    report = _COLOR.sub("", output).replace("\r\n", "\n").strip().removesuffix("\n[exit code 1]").strip()
+    if (not report or _EMPTY.search(report) or _POS_PYTEST.search(report)
+            or re.search(r"(?i)\b(?:truncated|omitted|clipped|deselected|skipped|xfailed|xpassed|"
+                         r"ImportError|ModuleNotFoundError|ERROR collecting|interrupted)\b", report)):
+        return False
+    if row["runner"].endswith("pytest"):
+        return bool(re.search(r"(?m)^E[ \t]+(?:assert\b|AssertionError\b)", report)
+                    and re.fullmatch(r"[1-9][0-9]{0,8} failed(?:, [1-9][0-9]{0,8} passed)?"
+                                     r"(?:, [1-9][0-9]{0,8} warnings?)? in [0-9]+(?:\.[0-9]+)?s",
+                                     report.splitlines()[-1].strip(" \t=")))
+    return bool(row["runner"].endswith("unittest") and re.search(r"(?m)^AssertionError\b", report)
+                and len(_UNIT_RUN.findall(report)) == 1
+                and re.search(r"(?m)^FAILED \(failures=[1-9][0-9]{0,8}\)\Z", report))
+
+
+def red_baseline_prompt(project, mem, lang):
+    """Remind once about a stale failure. Never replay, authorize, or attest to a fix."""
+    head = project.get("head")
+    origins = project.get("red_origin")
+    if (not head or not origins or not project.get("made") or project["made"][-1] != head
+            or project.get("check_overflow") or project.get("script_diagnostic")
+            or any(mem.get(k) for k in ("red_baseline_told", "steer_pending", "steer_seen", "partial",
+                                         "resuming_empty", "delivered_at_limit"))):
+        return ""
+    checks = project.get("check_evidence") or {}
+    if any(r.get("head") == head and r.get("status") != "ok" for r in checks.values()):
+        return ""
+    for key, original in origins.items():
+        row = checks.get(key) or {}
+        if (original and original != head and row.get("head") == original
+                and row.get("status") == "failed" and row.get("assertion_failed") is True
+                and not row.get("no_replay")):
+            mem["red_baseline_told"] = True
+            return ("Avant les modifications, une assertion a échoué. Vérifie le même cas avec la même "
+                    "commande et le même dossier sur le code actuel, si autorisé. Conserve les tests et "
+                    "leur sélection. Si le contrôle est impossible, indique ce qui reste à vérifier."
+                    if lang == "fr" else
+                    "A pre-edit assertion failed. If permitted, recheck that case on the saved changes "
+                    "with the same command and directory. Preserve the tests and their selection. "
+                    "If blocked, report what remains unverified.")
+    return ""
+
+
 def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
     """Record only a matching receipt. A lost result revokes an earlier pass."""
     cmd, cwd = str(args.get("command") or "").strip(), args.get("directory") or ""
@@ -595,6 +644,10 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
     if previous.get("baseline"):
         row["baseline"] = previous["baseline"]
     checks[key] = row
+    # Any later matching attempt, even an inconclusive one, ends this
+    # reminder. The ordinary ledger alone decides what remains outstanding.
+    if project.get("red_origin"):
+        project["red_origin"].pop(key, None)
     if (receipt.get("complete") is not True or receipt.get("unverified") or receipt.get("timed_out")
             or type(receipt.get("exit")) is not int or not row["head"]):
         return
@@ -643,6 +696,9 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
             and _ENV_PLAIN.fullmatch(cmd) and not project.get("check_overflow")):
         made = project.get("made") or []
         count = _contrast_count(row["runner"], output, receipt) if row.get("confirmed_summary") else 0
+        if not made and _red_baseline(row, receipt, output):
+            # Private to this run. Keep no test output, paths, or shell text.
+            project.setdefault("red_origin", {})[key] = row["head"]
         if not made:
             # This map is private to this run. Never restore it from the terminal conversation.
             original = project.setdefault("contrast_origin", {})
@@ -1553,3 +1609,34 @@ def inspection_step(project, mem):
                 "If the test is unavailable, identify the dependency and check what you can.")
     return ("Check the diff against the original request now. Follow the user's local Git instructions "
             "for verified changes only. Inspect the final status. Never include unrelated changes.")
+
+
+TODO_MAX = 12
+
+
+def save_plan(st, args):
+    """Update a turn-local plan. No file revision, check or permission is changed."""
+    from birds.canvas.work import unforge
+    from birds.harness import guard
+
+    items = []
+    for i, t in enumerate((args.get("todos") or [])[:TODO_MAX]):
+        if isinstance(t, dict) and str(t.get("text") or "").strip():
+            status = "done" if t.get("status") == "completed" else t.get("status")
+            if status not in ("pending", "in_progress", "done"):
+                status = "pending"
+            label = unforge(guard.defang(guard.redact(" ".join(str(t["text"]).split()))))[:120]
+            items.append({"id": str(t.get("id") or i + 1)[:8], "text": label,
+                          "status": status})  # fmt: skip
+    # Models sometimes send only pending rows. Start the first open item
+    # without treating a file write as proof that its requirements are met.
+    if items and all(t["status"] == "pending" for t in items):
+        items[0]["status"] = "in_progress"
+    st["todos"] = items
+    left = [i for i in items if i["status"] != "done"]
+    busy = sum(i["status"] == "in_progress" for i in items)
+    # the unfinished items said back (qwen-code todoWrite echoes the list): the plan stays in the latest
+    # results even after the older ones were cleared
+    rest = ("\nLeft: " + "; ".join(f"[{i['status']}] {i['text']}" for i in left[:TODO_MAX])) if left else ""
+    return f"To-do list saved: {len(items)} items, {len(left)} left." + (
+        f" {busy} items are in_progress: keep one at a time." if busy > 1 else "") + rest
