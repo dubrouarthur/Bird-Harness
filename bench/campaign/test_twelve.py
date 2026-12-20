@@ -53,13 +53,13 @@ class Campaign(unittest.TestCase):
         self.assertEqual(leaderboard.leaders(local, "total"), ("Copilot CLI, mini-swe-agent", 29))
         self.assertEqual(sum(r["rank"] == "1" for r in pool.values()), 18)
         parts = summary.compare(summary.read(summary.baseline_path()), rows)
-        for file, en, parent in [("bench/README.md", True, ""), ("bench/resultats.md", False, "")]:
+        for file, en in [("bench/README.md", True), ("bench/resultats.md", False)]:
             page = (summary.HERE.parents[2] / file).read_text()
-            generated = leaderboard.short(en, parent + "campaign", *parts)
+            generated = leaderboard.short(en, "campaign", *parts)
             # The fixed history is now collapsible below the live scorecard.
             self.assertIn("\n".join(generated[:2]).rstrip(), page)
             self.assertIn("\n".join(generated[2:]).rstrip(), page)
             # Only the historical panel must reject the obsolete 10/27. The separate
             # live draw goes through exactly ten graded terminal trials out of 27.
             self.assertIn("<details><summary>", page)
-            self.assertNotIn("10/27", page.split("<details><summary>", 1)[1])
+            self.assertNotIn("10/27", page.split("<details><summary>", 1)[1].split("<!-- /bird-progress -->", 1)[0])
