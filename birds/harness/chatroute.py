@@ -5,6 +5,34 @@ import json
 import re
 
 _RESERVED_TAG = re.compile("<(?:/?(?:tool_call|function|parameter|think)\\b|\\|im_end\\|>)")
+_ACTION_TAG = re.compile("<(?:tool_call\\b|function(?:=|\\s+name=))")
+
+
+def _tool_illustration(text):
+    if any(tag in text for tag in ("<think>", "</think>", "<|im_end|>")):
+        return False
+    fence = ""
+    for line in text.splitlines():
+        if fence:
+            if line.strip() == fence:
+                fence = ""
+            continue
+        opening = re.fullmatch("[ ]{0,3}(`{3,}|~{3,})[a-zA-Z0-9_+-]*[ \\t]*", line)
+        if opening:
+            fence = opening[1]
+            continue
+        if _ACTION_TAG.search(re.sub("`[^`\\n]+`", "", line)):
+            return False
+    return not fence
+
+
+def native_text_kind(text: str) -> str:
+    stripped = text.replace("<|im_end|>", "")
+    if not _ACTION_TAG.search(stripped):
+        if "<think>" in stripped and _ACTION_TAG.search(re.sub("<think>.*?</think>", "", stripped, flags=re.S)):
+            return "ambiguous"
+        return ""
+    return "example" if _tool_illustration(text) else "ambiguous"
 
 
 class InvalidArguments(ValueError):

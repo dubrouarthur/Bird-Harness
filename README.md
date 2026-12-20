@@ -1,4 +1,4 @@
-> **Experiment 73 · Qwen4‑35B‑A3B**
+> **Experiment 74 · Qwen4‑35B‑A3B**
 > Offline successor to the [registered delivery pilot](bench/campaign/random20/method72.md). The installer below still installs the stable release. Results for Bird 52 do not describe this candidate.
 >
 > To inspect this candidate locally in a separate Python 3.11+ virtual environment, run `python -m pip install '.[test]'` and `python -m pytest -q tests` from this checkout.

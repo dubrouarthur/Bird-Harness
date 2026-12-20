@@ -987,6 +987,10 @@ def fresh_source(project, mem, head, args, result):
             or parts[:2] == ["sed", "-n"] and len(parts) >= 4
             and re.fullmatch(r"[0-9]+(?:,[0-9]+)?p", parts[2])):
         return False
+    return _remember_excerpt(mem, result)
+
+
+def _remember_excerpt(mem, result):
     body = result.removeprefix("exit 0\n").strip()
     if len(body) < 48 or len(body.splitlines()) < 2:
         return False
@@ -1145,6 +1149,17 @@ def repository_step(project, mem, generation):
                 "the current files. Record any missing dependency or remaining uncertainty.")
     return ("Review the tested change against the user's requirements and Git instructions. "
             "Never include unrelated files. Confirm the final commit and status.")
+
+
+def fresh_slice(mem, result):
+    """For an exact window with proven new rows. Numeric literals can be source data.
+
+    Never apply this to general shell output, logs, counters, incomplete reads
+    or unknown locations. Keep the same cache as simple literal source reads.
+    """
+    if not isinstance(result, str) or not result.startswith("exit 0\n"):
+        return False
+    return _remember_excerpt(mem, result)
 
 
 def focused_lookup(mem, result):
@@ -1398,18 +1413,34 @@ _PIPE_WINDOW = re.compile(
     r"(?:,(?P<last>[1-9][0-9]{0,8}))?p(?P=q)", re.ASCII)
 
 
+# Counted terminal views with a known one-based origin. "head -n N |
+# tail -n K" cannot establish line numbers when the file is shorter than N.
+_VIEW_PATH = r"""(?:--[ \t]+)?(?P<q>['"]?)(?P<path>[\w.][\w./-]{0,511})(?P=q)[ \t]*\|[ \t]*"""
+_TAIL_OFFSET = r"tail[ \t]+-n[ \t]*\+(?P<first>[1-9][0-9]{0,8})"
+_HEAD_LIMIT = r"head[ \t]+-(?:n[ \t]*)?(?P<limit>[1-9][0-9]{0,8})"
+_TAIL_HEAD = re.compile(_TAIL_OFFSET + r"[ \t]+" + _VIEW_PATH + _HEAD_LIMIT, re.ASCII)
+_HEAD_TAIL = re.compile(_HEAD_LIMIT + r"[ \t]+" + _VIEW_PATH + _TAIL_OFFSET, re.ASCII)
+
+
 def _pipeline_window(mem, command, directory, body):
-    """Index only exact cat or numbered nl windows. Never issue a command."""
+    """Index complete, literal source windows only. Never issue a command."""
     if len(command) > 1024 or not body or re.search(r"[\x00-\x08\x0b-\x1f\x7f]", body):
         return None
-    match = _PIPE_WINDOW.fullmatch(command.strip(" \t"))
+    command = command.strip(" \t")
+    match = _PIPE_WINDOW.fullmatch(command) or _TAIL_HEAD.fullmatch(command) or _HEAD_TAIL.fullmatch(command)
     if not match:
         return None
     location = literal_source("cat " + match["path"], directory)
     if not location:
         return None
     first = int(match["first"])
-    last = int(match["last"] or match["first"])
+    numbered = False
+    if match.re is _PIPE_WINDOW:
+        last = int(match["last"] or match["first"])
+        numbered = match["reader"] != "cat"
+    else:
+        limit = int(match["limit"])
+        last = first + limit - 1 if match.re is _TAIL_HEAD else limit
     rows = body.removesuffix("\n").split("\n")
     if len(rows) != last - first + 1:
         return None
@@ -1419,7 +1450,9 @@ def _pipeline_window(mem, command, directory, body):
         # that the left-hand reader succeeded.
         if row.startswith(("cat:", "nl:", "sed:", "sh:", "/bin/sh:", "bash:")):
             return None
-        if match["reader"] != "cat":
+        if match.re is not _PIPE_WINDOW and row.startswith(("head:", "tail:")):
+            return None
+        if numbered:
             prefix = f"{n:6d}\t"
             if not row.startswith(prefix):
                 return None

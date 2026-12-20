@@ -1095,6 +1095,12 @@ def _native_retry(issue, lang):
             if lang == "fr"
             else f"Call {pos} rejected. Nothing in this batch ran. For project_edit send only path and edits, an array of objects with old (exact nonblank text) and new (different text). Optional line belongs inside the edit and must be a positive integer. Start with one change."
         )
+    if kind == "text_tool":
+        return (
+            "Le texte reçu ressemble à un appel d’outil incomplet. Aucune action exécutée. Pour agir, utilise un seul appel structuré. Pour expliquer, place l’exemple dans un bloc de code."
+            if lang == "fr"
+            else "The provider returned tool markup as text. No action ran. If the task requires an action, use one structured tool call. For documentation, put the example in a fenced code block."
+        )
     if kind == "empty":
         return (
             "Le fournisseur a annoncé des appels sans en livrer. Rien n’a été exécuté pour ce lot. Envoie un seul appel court pour la prochaine action en attente."
@@ -2344,8 +2350,17 @@ class Loop:
                 fresh = False
                 mem["speed"] = [*mem["speed"][-4:], round(self.clock() - t_gen, 1)]
                 broken_batch = out.get("incomplete_tool_batch")
+                example = out.get("literal_tool_example") is True
+                if example and (
+                    think
+                    and (not out.get("native_transport"))
+                    or out.get("cut_call")
+                    or out.get("finish_reason") == "length"
+                    or any(t in (out.get("text") or "") for t in ("<think>", "</think>", "<|im_end|>"))
+                ):
+                    broken_batch = True
                 text = "" if broken_batch else out.get("text") or ""
-                if "</think>" not in text and (think or text.lstrip().startswith("<think>")):
+                if not example and "</think>" not in text and (think or text.lstrip().startswith("<think>")):
                     cut = dangling_call(text) if "<function" in text or "<tool_call>" in text else None
                     text = (
                         "<think>" + text + "</think>"
@@ -2353,7 +2368,11 @@ class Loop:
                         else "<think>" + text[:cut] + "</think>" + text[cut:]
                     )
                 limit_hit = out.get("finish_reason") == "length"
-                parsed, parse_error = parse_step(text, truncated=limit_hit)
+                example = example and (not broken_batch)
+                if example:
+                    parsed, parse_error = ({"reasoning": "", "content": text, "tool_calls": []}, False)
+                else:
+                    parsed, parse_error = parse_step(text, truncated=limit_hit)
                 if mem.pop("read_retry_only", False) and (not broken_batch):
                     proposed = parsed["tool_calls"]
                     args = proposed[0]["arguments"] if len(proposed) == 1 else {}
@@ -2469,7 +2488,13 @@ class Loop:
                     ):
                         calls = earlier
                 content = guard.redact(said)
-                if not calls and said and (dangling is None):
+                if (
+                    not calls
+                    and said
+                    and (dangling is None)
+                    and (not example)
+                    and (not out.get("native_transport"))
+                ):
                     got, before, note = repair.salvage_calls(said, offered_names, flagged=run.flagged)
                     if got:
                         calls, content, said = (got[: cfg.max_calls_per_step], guard.redact(before), before)
@@ -2500,7 +2525,7 @@ class Loop:
                         continue
                 if calls:
                     mem["malformed"] = 0
-                elif dangling is None and (bad := _CALL_OPEN.search(answer)) is not None:
+                elif not example and dangling is None and ((bad := _CALL_OPEN.search(answer)) is not None):
                     mem["malformed_n"] += 1
                     said = answer[: bad.start()].strip()
                     content = guard.redact(said)
@@ -3132,7 +3157,7 @@ class Loop:
                     and (not c.get("gate"))
                 ):
                     observation = ""
-                    fresh_window = False
+                    fresh_window = new_slice = False
                     if (
                         name == "project_output"
                         and self.live.get("output_pages") is True
@@ -3203,6 +3228,7 @@ class Loop:
                                 if evidence:
                                     seen_rows, added_rows = evidence
                                     fresh_window = added_rows == seen_rows == 1
+                                    new_slice = added_rows > 0 and seen_rows > 1
                                     mem["source_rows"] = mem.get("source_rows", 0) + seen_rows
                                     mem["new_rows"] = mem.get("new_rows", 0) + added_rows
                                     if mem.get("inspection_head") != head:
@@ -3236,6 +3262,21 @@ class Loop:
                                 and name == "project_run"
                                 and work_evidence.fresh_source(self.project, mem, head, args, measured_result)
                             )
+                            if (
+                                looks
+                                and new_slice
+                                and (not source)
+                                and (name == "project_run")
+                                and (
+                                    not (
+                                        policy.tainted
+                                        or policy.ask_runs
+                                        or run.flagged
+                                        or self.extra.get("page")
+                                    )
+                                )
+                            ):
+                                source = work_evidence.fresh_slice(mem, measured_result)
                             if (
                                 looks
                                 and fresh_window

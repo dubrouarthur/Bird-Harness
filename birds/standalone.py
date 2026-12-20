@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-VERSION = "0.1.7.dev73"
+VERSION = "0.1.7.dev74"
 DEFAULT_MODEL = "Qwen/Qwen4-35B-A3B:pearl-research"
 HF_ROUTER = "https://router.huggingface.co/v1"
 _CSI = re.compile(r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
@@ -734,7 +734,7 @@ def decode_response(data, *, diagnostics=False, saved_output=False):
     """Preserve native truncation for Loop and reject malformed batches atomically."""
     from jsonschema import Draft202012Validator
 
-    from birds.harness.chatroute import call_text, edit_arguments, read_arguments, unique_arguments
+    from birds.harness.chatroute import call_text, edit_arguments, native_text_kind, read_arguments, unique_arguments
     from birds.harness.config import Config
 
     choices = data.get("choices") if isinstance(data, dict) else None
@@ -798,6 +798,13 @@ def decode_response(data, *, diagnostics=False, saved_output=False):
             return malformed
         answer.encode("utf-8")
         if not calls:
+            # On the native Chat Completions route a rejected tool block may
+            # arrive in content. Never re-parse it as an executable action.
+            # Complete documentation examples remain ordinary display text.
+            if kind := native_text_kind(answer):
+                if reason in (None, "stop") and kind == "example":
+                    return answer, reason, {"literal_tool_example": True}
+                return rejected("text_tool")
             # Use Loop's bounded empty-generation recovery, never a successful empty answer.
             if not answer.strip() and reason != "length":
                 return "", "think_budget", {}
@@ -865,13 +872,30 @@ def decode_response(data, *, diagnostics=False, saved_output=False):
             rendered.append(call_text(name, packed, first_line="start"))
         # Preserve native truncation diagnostics above, even when mislabeled as
         # stop/tool_calls. Never expose a second, textual batch to the loop.
-        if re.search(r"<(?:tool_call|function)\b", answer):
+        if re.search(r"<(?:tool_call|function)\b", answer.replace("<|im_end|>", "")):
             return malformed
         text = "\n".join(rendered)
         text.encode("utf-8")
         return text, reason, {}
     except (ValueError, KeyError, TypeError, OverflowError, RecursionError):
         return malformed
+
+
+def _completion_usage(usage):
+    """Expose one reported cache count, keeping a measured zero distinct from unknown."""
+    if not isinstance(usage, dict):
+        return {}
+    result = usage.copy()
+    flat = result.pop("cached_tokens", None)
+    details = usage.get("prompt_tokens_details")
+    nested = details.get("cached_tokens") if isinstance(details, dict) else None
+    prompt = usage.get("prompt_tokens")
+    # Ignore invalid reports. Two valid but conflicting counts are ambiguous.
+    if "prompt_tokens" not in usage or (type(prompt) is int and prompt >= 0):
+        counts = {n for n in (flat, nested) if type(n) is int and n >= 0 and (prompt is None or n <= prompt)}
+        if len(counts) == 1:
+            result["cached_tokens"] = counts.pop()
+    return result
 
 
 def _post_completion(http, url, payload, timeout):
@@ -1286,7 +1310,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 count = len(records)
                 activity = "1 action" if count == 1 else f"{count} actions"
                 print(f"  Bird · {activity} · {reason} · {time.monotonic() - start:.1f}s", file=sys.stderr)
-            return {**(data.get("usage") or {}), "text": answer, "finish_reason": reason, **recovery,
+            return {**_completion_usage(data.get("usage")), "text": answer, "finish_reason": reason,
+                    "literal_tool_example": False, **recovery, "native_transport": True,
                     "seconds": time.monotonic() - start}, None
 
     cfg = Config(workspace=Path.cwd(), max_tokens=max_output_tokens, audit_file=None,
