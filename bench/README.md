@@ -3,6 +3,18 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
 
+## Qwen4-35B-A3B · First attempt on all 20 sampled tasks
+
+20/195 tasks (10.26%) · 20/585 attempts (3.42%) per version shown. Local comparison with 25 public controls. The macro score gives equal weight to the two suites. Different providers. No official rank.
+
+| Version | Suite | Tasks | Solved | Score | Local rank | Public leader |
+|---|---|---:|---:|---:|---:|---|
+| Bird 86 | Terminal-Bench 2.1 | 9/87 | 5/9 | 55.6% | =7/26 | qwen-code · 77.8% |
+| Bird 86 | DeepSWE 1.1 | 11/108 | 0/11 | 0.0% | 26/26 | openhands-sdk · 90.9% |
+| Bird 86 | Macro | 20/195 | 5/20 | 27.8% | 25/26 | openhands-sdk · 73.2% |
+
+Bird 86 · 3527 model calls · 1.2631 USD for inference on these 20 attempts only.
+
 ## Bird 86 → 87 · Paired trials · Qwen4-35B-A3B
 
 **18/195 tasks observed (9.23%) · 3/195 complete (1.54%) · 24/585 trials per version.** Local snapshot. No official rank.

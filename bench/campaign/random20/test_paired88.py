@@ -72,3 +72,15 @@ class Paired(unittest.TestCase):
         with patch.object(p, "experiments", return_value={99: {4: {}, 10: {}}}):
             self.assertNotIn(">v99<", p.chart())
             self.assertNotIn("| Bird 99 |", "\n".join(p.matched_diagnostics(True)))
+
+    def test_first_round_excludes_incomplete_versions_and_ignores_repeats(self):
+        from unittest.mock import patch
+        rows = p.read()
+        complete = set(range(1, 21))
+        for en in (True, False):
+            result = p.first_panel(en)
+            self.assertIn("20/585", "\n".join(result))
+            with patch.object(p, "read", return_value=[r for r in rows if r["slot"] in complete]):
+                self.assertEqual(p.first_panel(en), result)
+            with patch.object(p, "read", return_value=[r for r in rows if r["v"] != 86 or r["slot"] != 3]):
+                self.assertNotIn("Bird 86", "\n".join(p.first_panel(en)))

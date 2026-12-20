@@ -191,6 +191,47 @@ def pilot_table(en, full=False):
     return lines + [""] + matched_diagnostics(en)
 
 
+def first_panel(en):
+    """Fixed first attempts, independent of which later repetitions finished."""
+    tr = lambda a, b: a if en else b
+    ids = sorted(i for i, row in PLAN.items() if row["attempt"] == "1")
+    require(ids == list(range(1,21)) and len({PLAN[i]["task"] for i in ids}) == 20, "first round")
+    arms = {**group(read())[0], **experiments()}
+    complete = {v: arm for v, arm in arms.items() if all(i in arm for i in ids)}
+    if not complete:
+        return []
+    lines = [tr("## Qwen4-35B-A3B · First attempt on all 20 sampled tasks",
+                "## Qwen4-35B-A3B · Première tentative sur les 20 tâches tirées au sort"), "",
+             tr("20/195 tasks (10.26%) · 20/585 attempts (3.42%) per version shown. Local comparison with 25 public controls. "
+                "The macro score gives equal weight to the two suites. Different providers. No official rank.",
+                "20/195 tâches (10,26 %) · 20/585 essais (3,42 %) par version affichée. Comparaison locale avec 25 harnais publics. "
+                "Le score macro donne le même poids aux deux bancs. Fournisseurs différents. Hors classement officiel."), "",
+             tr("| Version | Suite | Tasks | Solved | Score | Local rank | Public leader |",
+                "| Version | Banc | Tâches | Résolues | Score | Rang local | Meilleur public |"),
+             "|---|---|---:|---:|---:|---:|---|"]
+    percent = lambda val: pct(val) if en else pct(val).replace(".", ",").replace("%", " %")
+    notes = []
+    for version, arm in sorted(complete.items()):
+        results = {i: arm[i]["reward"] for i in ids}
+        for suite, (label, total) in [*SUITES.items(), ("macro", ("Macro", 195))]:
+            slots = [i for i in ids if suite == "macro" or PLAN[i]["benchmark"] == suite]
+            value = score(results, slots)
+            refs = {h: score(values, slots) for h, values in REFERENCE.items()}
+            lead = max(refs.values())
+            leaders = ", ".join(sorted(h for h, s in refs.items() if s == lead))
+            tie = "=" if value in refs.values() else ""
+            rank = 1 + sum(s > value for s in refs.values())
+            lines.append(f"| Bird {version} | {label} | {len(slots)}/{total} | "
+                         f"{sum(results[i] for i in slots)}/{len(slots)} | {percent(value)} | {tie}{rank}/26 | "
+                         f"{leaders} · {percent(lead)} |")
+        calls = sum(arm[i]["calls"] for i in ids)
+        cost = sum(arm[i]["nano"] for i in ids)/1e9
+        notes.append(f"Bird {version} · {calls} " + tr("model calls", "appels au modèle") +
+                     " · " + (f"{cost:.4f}" if en else f"{cost:.4f}".replace(".", ",")) + " USD " +
+                     tr("for inference on these 20 attempts only.", "d’inférence pour ces 20 essais uniquement."))
+    return lines + ["", *notes, ""]
+
+
 def brief(en, link):
     panels = panel(read())
     all_ = panels["macro"]
@@ -220,7 +261,7 @@ def brief(en, link):
              f"[{tr('Results, ties and costs', 'Résultats, ex æquo et coûts')}]({path}/paired88.md) · "
              f"[{tr('Code audit', 'Audit du code')}]({path}/competitors88.md)", "",
              f"![{tr('Paired scores and DeepSWE history', 'Scores par banc et évolution sur DeepSWE')}]({path}/paired88.svg)", ""]
-    return rows + pilot_table(en)
+    return first_panel(en) + rows + pilot_table(en)
 
 
 def details():
@@ -229,10 +270,10 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 16:21 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 16:22 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
-             "## Coverage and resolution", "",
+             *first_panel(True), "## Paired coverage and resolution · common attempts only", "",
              "| Suite | Tasks | 3 verdicts each | Attempts | 86 passed | 87 passed | Best on these slots |",
              "|---|---:|---:|---:|---:|---:|---|"]
     for k, (name,total) in [*SUITES.items(), ("macro", ("All",195))]:

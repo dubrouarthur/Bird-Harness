@@ -3,6 +3,18 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
+## Qwen4-35B-A3B · Première tentative sur les 20 tâches tirées au sort
+
+20/195 tâches (10,26 %) · 20/585 essais (3,42 %) par version affichée. Comparaison locale avec 25 harnais publics. Le score macro donne le même poids aux deux bancs. Fournisseurs différents. Hors classement officiel.
+
+| Version | Banc | Tâches | Résolues | Score | Rang local | Meilleur public |
+|---|---|---:|---:|---:|---:|---|
+| Bird 86 | Terminal-Bench 2.1 | 9/87 | 5/9 | 55,6 % | =7/26 | qwen-code · 77,8 % |
+| Bird 86 | DeepSWE 1.1 | 11/108 | 0/11 | 0,0 % | 26/26 | openhands-sdk · 90,9 % |
+| Bird 86 | Macro | 20/195 | 5/20 | 27,8 % | 25/26 | openhands-sdk · 73,2 % |
+
+Bird 86 · 3527 appels au modèle · 1,2631 USD d’inférence pour ces 20 essais uniquement.
+
 ## Bird 86 → 87 · Essais appariés · Qwen4-35B-A3B
 
 **18/195 tâches observées (9,23 %) · 3/195 complètes (1,54 %) · 24/585 essais par version.** Comparaison locale provisoire, hors classement officiel.

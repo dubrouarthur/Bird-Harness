@@ -2,9 +2,21 @@
 
 ![Observed scores on matched tasks](paired88.svg)
 
-Snapshot 20 December 2026 at 16:21 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
+Snapshot 20 December 2026 at 16:22 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
 
-## Coverage and resolution
+## Qwen4-35B-A3B · First attempt on all 20 sampled tasks
+
+20/195 tasks (10.26%) · 20/585 attempts (3.42%) per version shown. Local comparison with 25 public controls. The macro score gives equal weight to the two suites. Different providers. No official rank.
+
+| Version | Suite | Tasks | Solved | Score | Local rank | Public leader |
+|---|---|---:|---:|---:|---:|---|
+| Bird 86 | Terminal-Bench 2.1 | 9/87 | 5/9 | 55.6% | =7/26 | qwen-code · 77.8% |
+| Bird 86 | DeepSWE 1.1 | 11/108 | 0/11 | 0.0% | 26/26 | openhands-sdk · 90.9% |
+| Bird 86 | Macro | 20/195 | 5/20 | 27.8% | 25/26 | openhands-sdk · 73.2% |
+
+Bird 86 · 3527 model calls · 1.2631 USD for inference on these 20 attempts only.
+
+## Paired coverage and resolution · common attempts only
 
 | Suite | Tasks | 3 verdicts each | Attempts | 86 passed | 87 passed | Best on these slots |
 |---|---:|---:|---:|---:|---:|---|
@@ -36,6 +48,7 @@ Cells show verdict and model calls. DeepSWE adds new tests passed and patch byte
 |---:|---|---:|---|---|---:|
 | 1 | bn-fit-modify | 1 | pass · 37 | fail · 56 | 15/25 |
 | 2 | adaptive-rejection-sampler | 1 | pass · 101 | fail · 76 | 10/25 |
+| 3 | boa-hierarchical-evaluation-cancellation | 1 | fail · 305 · 0/17 · 0 B | — | 16/25 |
 | 4 | koota-pair-relation-tracking | 1 | fail · 132 · 0/38 · 0 B | fail · 199 · 0/38 · 0 B | 12/25 |
 | 5 | fix-ocaml-gc | 1 | fail · 132 | fail · 106 | 5/25 |
 | 6 | sqlite-with-gcov | 1 | pass · 18 | pass · 23 | 24/25 |
