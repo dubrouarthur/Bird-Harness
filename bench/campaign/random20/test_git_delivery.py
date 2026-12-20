@@ -66,3 +66,21 @@ class Diagnostics(unittest.TestCase):
         self.assertEqual({r["slot"]:r["task"] for r in rows}, original)
         for row in rows:
             self.assertTrue(all(row[k] == "1" for k in ("identity","commit","collected","clean","config_intact")))
+
+    def test_delivery52_frozen_diagnostic_and_latest_public_coverage(self):
+        slots = {r["slot"]:r for r in read("trials52.csv") if r["benchmark"] == "deep-swe" and r["status"] in ("pass", "fail")}
+        checks = {r["slot"]:r for r in read("checks52.csv")}
+        rows = read("delivery52.csv")
+        self.assertEqual(len(slots), len(rows))
+        self.assertEqual(set(slots), {r["slot"] for r in rows})
+        for row in rows:
+            self.assertEqual(row["patch_bytes"], checks[row["slot"]]["patch_bytes"])
+            self.assertIn(row["git_last"], ("dirty", "clean", "unknown", ""))
+        sample = {3,4,7,9,10,12,14,15,17,18,19,23,24,27,29,35}
+        empty = [r for r in rows if int(r["slot"]) in sample and r["patch_bytes"] == "0"]
+        self.assertEqual(len(empty),14)
+        self.assertEqual(sum(int(r["accepted_edits"]) > 0 for r in empty),13)
+        self.assertEqual(sum(r["git_last"] == "dirty" for r in empty),12)
+        self.assertEqual(sum(r["detail"] == "idle" for r in empty),12)
+        self.assertEqual(sum(int(r["commands"]) for r in empty),664)
+        self.assertEqual(sum(int(r["refused"]) for r in empty),231)

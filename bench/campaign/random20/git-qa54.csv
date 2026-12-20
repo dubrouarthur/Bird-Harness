@@ -1,0 +1,4 @@
+build,task,pass_branch_and_code,git_observed,calls,seconds,inference_usd
+dev54,range,1,1,7,17.487,0.000716480
+dev54,order,1,1,15,39.816,0.002034832
+dev54,money,1,1,15,41.244,0.001999084

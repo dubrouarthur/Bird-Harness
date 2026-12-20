@@ -71,20 +71,30 @@ def table(en, link):
         return (s if en else s.replace(".", ",")) + " %"
     results = list(entries())
     series, current = results[-1]
+    from twelve.leaderboard import DISPLAY
+    refs = reference()
     names = ["Terminal-Bench 2.1", "DeepSWE 1.1", tr("**Overall**", "**Ensemble**")]
     lines = [tr(f"### Bird {series} · random evaluation", f"### Bird {series} · évaluation aléatoire"), "",
-             tr("| Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |",
-                "| Banc | Tirage | Tâches couvertes | Essais notés | Réussis | Score |"),
-             "|---|---:|---:|---:|---:|---:|"]
-    for name, r in zip(names, current.values(), strict=True):
+             tr("| Benchmark | Drawn | Completed tasks | Graded trials | Bird | Rank | Leader on this draw |",
+                "| Banc | Tirage | Tâches couvertes | Essais notés | Bird | Rang | Meilleur sur le tirage |"),
+             "|---|---:|---:|---:|---:|---:|---|"]
+    for name, (key, r) in zip(names, current.items(), strict=True):
+        group = refs[key]
+        leader = max(group.values())
+        winner = ", ".join(sorted(DISPLAY[h] for h in group if group[h] == leader))
         score = pct(r["rate"]) if r["rate"] is not None else "—"
+        if r["graded"] and key != "overall":
+            score = f"{r['wins']}/{r['graded']} · {score}"
+        rank = tr("Pending", "En attente")
+        if r["covered"] == r["target"]:
+            rank = ("=" if r["rate"] in group.values() else "") + str(1 + sum(v>r["rate"] for v in group.values())) + f"/{len(group)+1}"
         lines.append(f"| {name} | {r['target']}/{r['size']} · {pct(D(r['target'])/r['size'])} | "
                      f"{r['covered']}/{r['size']} · {pct(D(r['covered'])/r['size'])} | "
-                     f"{r['graded']}/{r['target']*3} | {r['wins'] if r['graded'] else '—'} | {score} |")
+                     f"{r['graded']}/{r['target']*3} | {score} | {rank} | {winner} · {pct(leader)} |")
     infra = current["overall"]["infra"]
     note = tr(f"This snapshot excludes {infra} infrastructure incidents.",
               f"Incidents techniques exclus à cette étape · {infra}.")
-    if (HERE / f"incidents{series}.csv").exists():
+    if (HERE / f"incidents{series}.csv").exists() and (infra or (HERE / f"incidents{series}.csv").read_text().count("\n")>1):
         from random20.diagnostics import incidents
         events = incidents(series, read(HERE / f"trials{series}.csv"))
         replaced = sum(int(r["replaced"]) for r in events)
@@ -94,7 +104,9 @@ def table(en, link):
         if any(D(r["reserved_usd"]) for r in events):
             note += tr(" Inference charges are incomplete. No cost or combined ranking.",
                        " Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.")
-    lines += ["", tr("A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally.",
+    lines += ["", tr("References have three trials per task. Bird’s rank waits for complete coverage of the same suite.",
+                     "Chaque référence a trois essais par tâche. Le rang de Bird attend la couverture complète du même banc."), "",
+              tr("A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally.",
                      "Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final.") + " " + note,
               "", tr(f"[Comparison]({link}/random20/scores.md) · [Git audit and pilots]({link}/random20/experiments.md) · [Frozen draw]({link}/random20/) · [Bird {series} receipts]({link}/random20/trials{series}.csv) · Independent runs on Hugging Face. No official rank.",
                      f"[Comparaison]({link}/random20/scores.md) · [Audit Git et variantes]({link}/random20/experiments.md) · [Tirage figé]({link}/random20/) · [Essais Bird {series}]({link}/random20/trials{series}.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel."), ""]
@@ -184,6 +196,21 @@ def report():
             out += [f"**Bird {series}** · {len(repo)-empty}/{len(repo)} correctifs non vides. "
                     f"{empty} comparaisons Git vides. Sur l’ensemble des tentatives de dépôt, "
                     f"les sorties inexploitables représentent {failed}/{len(repo)} essais et les arrêts pour absence de progrès {stalled}/{len(repo)}.", ""]
+            out += ["| Diff Git | Essais | Nouveaux tests réussis | Anciens tests préservés | Essais avec régression |",
+                    "|---|---:|---:|---:|---:|"]
+            for changed, label in ((True, "Non vide"), (False, "Vide")):
+                group = [r for r in repo if bool(int(r["patch_bytes"])) == changed]
+                if not group:
+                    continue
+                new = sum(int(r["passed"]) for r in group)
+                total = sum(int(r["total"]) for r in group)
+                kept = sum(int(r["preserved"]) for r in group)
+                old = sum(int(r["regressions_total"]) for r in group)
+                regressed = sum(int(r["preserved"]) < int(r["regressions_total"]) for r in group)
+                out.append(f"| {label} | {len(group)} | {new}/{total} | {kept}/{old} | {regressed}/{len(group)} |")
+            out += ["", "Les sommes de tests dépendent de la taille des dépôts. Un diff vide peut préserver tous "
+                    "les tests existants sans apporter de solution. Ces compteurs ne donnent aucun point partiel. "
+                    "Pour réussir, chaque essai doit satisfaire les deux suites intégralement.", ""]
         if summary['overall']['graded'] < 60:
             lo,hi,best,worst = bounds(summary, controls)
             places = f"{best}" if best == worst else f"{best} à {worst}"

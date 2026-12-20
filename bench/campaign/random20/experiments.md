@@ -93,3 +93,27 @@ Les six créneaux de diagnostic sont les numéros 3, 4, 7, 10, 12 et 18 du [cale
 Le 19ᵉ reçu du créneau 32 de la série 52 a échoué au contrôle comptable. Le motif exact de cette divergence n’a pas été conservé. La réserve complète de 0,17 USD reste déduite du budget. Le compteur a aussi bloqué les nouvelles requêtes des essais voisins, y compris les six diagnostics de la série 53. Leur [première exécution](pilots.csv) reste visible et hors score. Le motif interne `budget` signale donc ici une interruption préventive. Le compte n’avait pas épuisé ses crédits de campagne.
 
 Après vérification de l’exposition maximale au tarif du fournisseur, le nouveau processus exige que les deux réserves historiques subsistent intégralement. Il vérifie l’empreinte du registre et s’arrête à toute nouvelle dépense inconnue. Les tâches restantes de la série 52 conservent leurs paramètres et les créneaux sans verdict peuvent être remplacés une seule fois, comme prévu. Les six diagnostics de la série 53 sont également repris une seule fois, dans de nouvelles machines. Leur seconde exécution est enregistrée séparément. Aucun résultat de ces diagnostics ne compte pour le classement.
+
+## Où se perd la livraison du code
+
+Pour la série 52, nous avons figé un diagnostic sur les 16 premiers verdicts DeepSWE disponibles. Les créneaux concernés sont 3, 4, 7, 9, 10, 12, 14, 15, 17, 18, 19, 23, 24, 27, 29 et 35. Les essais les plus courts sont surreprésentés dans cet instantané. Le [journal de livraison](delivery52.csv) inclut aussi les verdicts postérieurs.
+
+| Constat | Nombre |
+|---|---:|
+| Diff entre les deux commits vide | 14/16 |
+| Au moins une édition acceptée parmi les diffs vides | 13/14 |
+| Dernier état Git encore modifié parmi les diffs vides | 12/14 |
+| Arrêt pour absence de progrès parmi les diffs vides | 12/14 |
+| Commandes refusées par le compteur d’inactivité dans ces 14 essais | 231/664 |
+
+Un refus ne prouve pas qu’une commande aurait produit un meilleur résultat. Les deux diffs transmis mesurent 7 139 et 37 363 octets. Pour chacun, le dernier état Git était encore modifié. Une commande composée contenant un commit peut échouer après avoir produit ce commit. Seule la comparaison des arbres transmis permet de constater la livraison. Le [vérificateur](checks52.csv) trouve 0/69 nouveaux tests réussis sur Bandit et 73/137 sur FastAPI, avec respectivement 282/282 et 3 133/3 134 tests préservés. Sur la variante 47 à outil unique, Bandit atteignait 68/69 et 281/282. Ces trois verdicts sont des échecs.
+
+Pendant les diagnostics de la série 50, deux fichiers Python partagés sur disque ont été changés puis restaurés après import par les processus. Aucun rechargement n’a été observé. Ces essais restent exploratoires et sont exclus du classement. La série 52 utilise une copie gelée du tag, vérifiée à chaque lancement.
+
+## Candidate 54 · essais de développement distincts du classement
+
+Une correction effectuée par une commande shell pouvait prendre la dernière place disponible et priver le modèle du test demandé ensuite. Dans un dépôt isolé initialement propre, après demande explicite de livraison Git, le contrôleur vérifie une fois en lecture seule si une première modification existe réellement. Aucun commit ni test n’est lancé automatiquement par ce mécanisme.
+
+Sur 13 scénarios Git locaux à actions simulées, les deux tests bloqués après une modification se lancent désormais. L’un réussit et l’autre détecte une régression. Un changement de date ou une réécriture à l’identique ne débloque rien. Les six sorties réelles de Jest et Vitest couvrent succès, échec et tests ignorés. Les nouveaux cas Go et Cargo reposent sur des sorties simulées.
+
+Les [trois petits dépôts de contrôle](git-qa54.csv) ont aussi été testés sur des machines neuves avec Qwen4‑35B‑A3B en effort élevé, même route et même contrôle que pour la 0.1.6. Résultat inchangé de 3/3, avec 37 appels et 0,004750396 USD contre 38 appels et 0,003795620 USD. Aucun gain de résolution démontré. Empreinte SHA-256 des modules de la candidate `049be2ffe0a64d2fe33b0e2e3f3810fe3a0a1b900d417297603d97e8f1a9c0e1`.

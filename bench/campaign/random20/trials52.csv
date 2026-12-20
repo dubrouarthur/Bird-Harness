@@ -17,9 +17,9 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds
 16,terminal-bench-2.1,tune-mjcf,1,9bffc00624cffa657ad320ab63f4f01d377a4911,pass,71,0.015405980,381.895
 17,deep-swe,python-statemachine-state-data-scoping,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,185,0.070512848,389.097
 18,deep-swe,ofetch-per-origin-circuit-breaker,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,27,0.013976660,204.407
-19,deep-swe,task-task-graph-export,1,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,134,0.044371752,498.286
-20,terminal-bench-2.1,gcode-to-text,1,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,129,0.040818068,474.622
-21,terminal-bench-2.1,bn-fit-modify,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,59,0.015880092,464.443
+19,deep-swe,task-task-graph-export,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,66,0.012800088,163.463
+20,terminal-bench-2.1,gcode-to-text,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,157,0.058240936,645.481
+21,terminal-bench-2.1,bn-fit-modify,2,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,15,0.002917132,67.839
 22,terminal-bench-2.1,adaptive-rejection-sampler,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,6,0.028930192,440.787
 23,deep-swe,boa-hierarchical-evaluation-cancellation,2,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,109,0.031050768,323.657
 24,deep-swe,koota-pair-relation-tracking,2,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,79,0.015889040,140.649
@@ -27,9 +27,12 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds
 26,terminal-bench-2.1,sqlite-with-gcov,2,9bffc00624cffa657ad320ab63f4f01d377a4911,pass,18,0.001981300,106.075
 27,deep-swe,bandit-structured-nosec-directives,2,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,92,0.024044376,241.768
 28,terminal-bench-2.1,configure-git-webserver,2,9bffc00624cffa657ad320ab63f4f01d377a4911,pass,42,0.009072100,160.336
-29,deep-swe,clack-async-autocomplete-options,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,18,0.015119300,202.578
+29,deep-swe,clack-async-autocomplete-options,2,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,164,0.044084832,470.041
 30,deep-swe,sqlite-utils-safe-import-checkpoints,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,41,0.014842808,200.752
 31,terminal-bench-2.1,query-optimize,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,6,0.000766724,277.865
 32,deep-swe,eicrud-keyset-pagination-cursor,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,18,0.005984644,97.304
 33,terminal-bench-2.1,code-from-image,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,6,0.000547540,27.584
 34,deep-swe,kgateway-consistent-hash-policy,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,0,0.000000000,1.217
+35,deep-swe,fastapi-deprecation-response-headers,2,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,85,0.020554780,247.691
+36,terminal-bench-2.1,tune-mjcf,2,9bffc00624cffa657ad320ab63f4f01d377a4911,pass,68,0.013883988,497.495
+39,deep-swe,task-task-graph-export,2,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,194,0.073478124,570.011

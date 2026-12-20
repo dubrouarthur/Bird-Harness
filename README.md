@@ -1,6 +1,6 @@
 ![Bird Harness. Run code in isolation. Review every change.](docs/banner.svg)
 
-**Bird Harness** edits and tests a copy of your code in Docker. Review each change before applying it. [Français](docs/fr.md) · [Terminal & VS Code](docs/terminal.md) · [Results](bench/campaign/twelve/leaderboard.md)
+**Bird Harness** edits and tests a copy of your code in Docker. Review each change before applying it. [Français](docs/fr.md) · [Terminal & VS Code](docs/terminal.md) · [Results](bench/campaign/random20/scores.md)
 
 [Install Bird](install.sh) on Linux, macOS or WSL
 
@@ -17,13 +17,15 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 
 ### Bird 52 · random evaluation
 
-| Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |
-|---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10.34 % | 0/87 · 0.00 % | 11/27 | 6 | 54.55 % |
-| DeepSWE 1.1 | 11/108 · 10.19 % | 0/108 · 0.00 % | 13/33 | 0 | 0.00 % |
-| **Overall** | 20/195 · 10.26 % | 0/195 · 0.00 % | 24/60 | 6 | — |
+| Benchmark | Drawn | Completed tasks | Graded trials | Bird | Rank | Leader on this draw |
+|---|---:|---:|---:|---:|---:|---|
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 0/87 · 0.00 % | 14/27 | 7/14 · 50.00 % | Pending | Cline, goose · 66.67 % |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 0/108 · 0.00 % | 17/33 | 0/17 · 0.00 % | Pending | DeepSeek Harness · 72.73 % |
+| **Overall** | 20/195 · 10.26 % | 0/195 · 0.00 % | 31/60 | — | Pending | goose · 65.15 % |
 
-A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](bench/campaign/random20/incidents52.csv) · 0 replaced, 10 unresolved. Inference charges are incomplete. No cost or combined ranking.
+References have three trials per task. Bird’s rank waits for complete coverage of the same suite.
+
+A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](bench/campaign/random20/incidents52.csv) · 4 replaced, 6 unresolved. Inference charges are incomplete. No cost or combined ranking.
 
 [Comparison](bench/campaign/random20/scores.md) · [Git audit and pilots](bench/campaign/random20/experiments.md) · [Frozen draw](bench/campaign/random20/) · [Bird 52 receipts](bench/campaign/random20/trials52.csv) · Independent runs on Hugging Face. No official rank.
 
