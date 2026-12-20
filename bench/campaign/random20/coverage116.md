@@ -87,14 +87,14 @@ Chaque cellule indique les nouveaux tests réussis, les anciens tests préservé
 
 | Tâche | H114 | H115 | H116 | H117 | H118 | H119 | H120 | Réussites publiques au même essai |
 |---|---|---|---|---|---|---|---|---:|
-| boa-hierarchical-evaluation-cancellation | 0/17 · 7/7 · diff vide | — | 0/17 · 7/7 · diff vide | — | — | — | — | 16/25 |
+| boa-hierarchical-evaluation-cancellation | 0/17 · 7/7 · diff vide | — | 0/17 · 7/7 · diff vide | — | 0/17 · 7/7 · diff vide | — | — | 16/25 |
 | koota-pair-relation-tracking | 24/38 · 172/172 · nouveaux tests incomplets | — | 0/38 · 172/172 · nouveaux tests incomplets | 0/38 · 172/172 · diff vide | — | 24/38 · 172/172 · nouveaux tests incomplets | — | 12/25 |
-| bandit-structured-nosec-directives | 67/69 · 282/282 · nouveaux tests incomplets | — | — | 66/69 · 281/282 · régression observée | — | 64/69 · 277/282 · régression observée | — | 4/25 |
-| clack-async-autocomplete-options | 65/82 · 643/643 · nouveaux tests incomplets | 78/82 · 617/643 · régression observée | 81/82 · 643/643 · nouveaux tests incomplets | 38/82 · 643/643 · nouveaux tests incomplets | 78/82 · 643/643 · nouveaux tests incomplets | — | — | 5/25 |
-| sqlite-utils-safe-import-checkpoints | 42/60 · 1038/1038 · nouveaux tests incomplets | — | 57/60 · 1038/1038 · nouveaux tests incomplets | — | 47/60 · 1038/1038 · nouveaux tests incomplets | — | — | 16/25 |
-| eicrud-keyset-pagination-cursor | 14/14 · 168/168 · résolu | — | 14/14 · 168/168 · résolu | 14/14 · 168/168 · résolu | 14/14 · 168/168 · résolu | — | — | 13/25 |
-| kgateway-consistent-hash-policy | 0/2 · 214/214 · nouveaux tests incomplets | — | 0/2 · 214/214 · nouveaux tests incomplets | 0/2 · 214/214 · nouveaux tests incomplets | 0/2 · 214/214 · nouveaux tests incomplets | — | — | 12/25 |
+| bandit-structured-nosec-directives | 67/69 · 282/282 · nouveaux tests incomplets | — | — | 66/69 · 281/282 · régression observée | — | 64/69 · 277/282 · régression observée | 67/69 · 282/282 · nouveaux tests incomplets | 4/25 |
+| clack-async-autocomplete-options | 65/82 · 643/643 · nouveaux tests incomplets | 78/82 · 617/643 · régression observée | 81/82 · 643/643 · nouveaux tests incomplets | 38/82 · 643/643 · nouveaux tests incomplets | 78/82 · 643/643 · nouveaux tests incomplets | 46/82 · 617/643 · régression observée | 79/82 · 643/643 · nouveaux tests incomplets | 5/25 |
+| sqlite-utils-safe-import-checkpoints | 42/60 · 1038/1038 · nouveaux tests incomplets | — | 57/60 · 1038/1038 · nouveaux tests incomplets | 54/60 · 1038/1038 · nouveaux tests incomplets | 47/60 · 1038/1038 · nouveaux tests incomplets | 60/60 · 1038/1038 · résolu | — | 16/25 |
+| eicrud-keyset-pagination-cursor | 14/14 · 168/168 · résolu | — | 14/14 · 168/168 · résolu | 14/14 · 168/168 · résolu | 14/14 · 168/168 · résolu | 10/14 · 164/168 · régression observée | — | 13/25 |
+| kgateway-consistent-hash-policy | 0/2 · 214/214 · nouveaux tests incomplets | — | 0/2 · 214/214 · nouveaux tests incomplets | 0/2 · 214/214 · nouveaux tests incomplets | 0/2 · 214/214 · nouveaux tests incomplets | — | 0/2 · 214/214 · nouveaux tests incomplets | 12/25 |
 | fastapi-deprecation-response-headers | 129/137 · 3134/3134 · nouveaux tests incomplets | 137/137 · 3134/3134 · résolu | 0/137 · 3134/3134 · diff vide | 137/137 · 3134/3134 · résolu | 137/137 · 3134/3134 · résolu | — | — | 17/25 |
 | python-statemachine-state-data-scoping | 45/72 · 1286/1286 · nouveaux tests incomplets | — | 60/72 · 1286/1286 · nouveaux tests incomplets | 59/72 · 1286/1286 · nouveaux tests incomplets | 52/72 · 1286/1286 · nouveaux tests incomplets | — | — | 5/25 |
-| ofetch-per-origin-circuit-breaker | 39/47 · 13/13 · nouveaux tests incomplets | — | 0/47 · 13/13 · diff vide | 47/47 · 13/13 · résolu | 47/47 · 13/13 · résolu | — | — | 19/25 |
+| ofetch-per-origin-circuit-breaker | 39/47 · 13/13 · nouveaux tests incomplets | — | 0/47 · 13/13 · diff vide | 47/47 · 13/13 · résolu | 47/47 · 13/13 · résolu | 42/47 · 12/13 · régression observée | 43/47 · 13/13 · nouveaux tests incomplets | 19/25 |
 | task-task-graph-export | 19/20 · 17/17 · nouveaux tests incomplets | 20/20 · 17/17 · résolu | 19/20 · 17/17 · nouveaux tests incomplets | 20/20 · 17/17 · résolu | 20/20 · 17/17 · résolu | — | — | 21/25 |

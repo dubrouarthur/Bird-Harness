@@ -164,6 +164,49 @@ def matched_diagnostics(en):
     return lines + [""]
 
 
+def against_stable(data, en):
+    """Keep the H117 comparison on all common first attempts of each pair."""
+    tr = lambda a, b: a if en else b
+    rows = []
+    for suite, (label, _) in SUITES.items():
+        first = {i for i, t in PLAN.items() if t["benchmark"] == suite and t["attempt"] == "1"}
+        base = data.get(117, {})
+        for rev in sorted(v for v in data if v > 117):
+            cand = data[rev]
+            ids = sorted(first.intersection(base, cand))
+            if not ids:
+                continue
+            def measured(group, key):
+                return sum(group[i][key] for i in ids)
+
+            def score(group):
+                text = f"{measured(group,'reward')}/{len(ids)}"
+                if suite == "deep-swe":
+                    text += f" · {measured(group,'f2p_passed')}/{measured(group,'f2p_total')}"
+                return text
+
+            if suite == "deep-swe":
+                for i in ids:
+                    require(all(base[i][k] == cand[i][k] for k in ("f2p_total", "p2p_total")), "test totals differ")
+                diff = measured(cand,"p2p_passed") - measured(base,"p2p_passed")
+                regression = f"{diff:+d}" if diff else "0"
+            else:
+                regression = "—"
+            delta = measured(cand,"calls") - measured(base,"calls")
+            rows.append(f"| {label} | H{rev} | {score(base)} | {score(cand)} | {regression} | {delta:+d} |")
+    if not rows:
+        return []
+    return ["", tr("### Each candidate vs. stable H117", "### Chaque candidate face à H117 stable"), "",
+            tr("Same first attempts within each row. Scores show tasks solved and, for DeepSWE, new checks passed. "
+               "Changes in existing checks passed and calls are candidate minus H117. Partial checks never count as a solved task.",
+               "Chaque ligne compare les mêmes premiers essais. Les scores indiquent les tâches résolues puis, pour DeepSWE, "
+               "les nouveaux contrôles réussis. Les écarts sur les contrôles existants réussis et les appels sont calculés "
+               "par rapport à H117. Une réussite partielle ne valide aucune tâche."), "",
+            tr("| Suite | Revision | H117 | Candidate | Δ existing | Δ calls |",
+               "| Banc | Version | H117 | Candidate | Δ existants | Δ appels |"),
+            "|---|---|---:|---:|---:|---:|", *rows]
+
+
 def recent_grades(en, path):
     """Provisional scope by revision. Repeats never count as additional tasks."""
     if __package__:
@@ -184,6 +227,13 @@ def recent_grades(en, path):
     latest = "https://github.com/dubrouarthur/Bird-Harness/blob/" + PILOTS[120] + "/docs/experiment-120.md"
     lines[2:2] = [tr(f"[H120 experiment]({latest}) · 20 tasks selected across both suites. Only graded tasks enter the tables.",
                      f"[Expérience H120]({latest}) · 20 tâches tirées sur les deux bancs. Seuls les verdicts reçus entrent dans les scores."), ""]
+    proof = "https://github.com/dubrouarthur/Bird-Harness/blob/709415c3f7039dd24018af2498764861cda10fa1/docs/experiment-123.md"
+    recovery = "https://github.com/dubrouarthur/Bird-Harness/blob/39e56baf1facf00ed24cc1bc8dd6c7908198ad65/docs/experiment-121.md"
+    early = "https://github.com/dubrouarthur/Bird-Harness/blob/f60280d9a769ddd62b2e42402854c49a7546a259/docs/experiment-122.md"
+    lines[2:2] = [tr(f"[Bird vs. 12 harnesses · 720 public trajectories]({path}/study121.md) · "
+                     f"[Paired data]({path}/pairs121.md) · [H121 local tests]({recovery}) · [H122 experiment]({early}) · [H123 Go checks]({proof})",
+                     f"[Bird face à 12 harnais · 720 trajectoires publiques]({path}/study121.md) · "
+                     f"[Mesures appariées]({path}/pairs121.md) · [Tests locaux H121]({recovery}) · [Expérience H122]({early}) · [Tests Go H123]({proof})"), ""]
     headers = lines[-2:]
     for suite in ("deep-swe", "terminal-bench-2.1"):
         first = sorted(i for i, t in PLAN.items() if t["benchmark"] == suite and t["attempt"] == "1")
@@ -209,6 +259,7 @@ def recent_grades(en, path):
                          f"{sum(x['calls'] for x in r)} | {sum(x['nano'] for x in r)/1e9:.4f} |")
         if suite == "deep-swe":
             lines += chart119.picture(en, path, data)
+    lines += against_stable(data, en)
     return lines + ["", tr(f"[Read the action audit and compare first attempts]({path}/trace118.md) · [H107 vs H114]({path}/matched118.svg)",
                            f"[Étude des actions et comparaison des premiers essais]({path}/trace118.md) · [H107 et H114]({path}/matched118.svg)"), "", tr(f"[Task verdicts and analysis of 165 public trajectories]({path}/coverage116.md). Compare revisions on the same tasks only. Inference excludes compute.",
                            f"[Verdicts par tâche et analyse de 165 trajectoires publiques]({path}/coverage116.md). Comparer les versions uniquement à tâches identiques. Les montants excluent la location des machines."), ""]
