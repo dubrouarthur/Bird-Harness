@@ -1367,6 +1367,7 @@ class Loop:
         read_progress = work_evidence.ReadProgress()
         motion = work_evidence.ReadMotion()
         drift = work_evidence.RevisionDrift()
+        drift_stats = {} if self.live.get("external_validation") is True else None
         history_length = 0
         cache_seen = False
         windows = []
@@ -1378,6 +1379,7 @@ class Loop:
         pre_edit_head = self.project.get("head") if self.live.get("pre_edit_allowed") is True else None
         pre_edit_rendered = False
         terminal_notice_at = -1
+        terminal_reads = work_evidence.TerminalReadPairs()
 
         def render_prompt(tok, rows, tools, think):
             nonlocal history_length, pre_edit_rendered
@@ -2102,6 +2104,7 @@ class Loop:
                 "retry_after_edit",
                 "post_commit_status",
                 "terminal_views",
+                "terminal_read_pairs",
                 "delivery_review",
                 "finish_review",
                 "idle_finish_review",
@@ -2120,6 +2123,8 @@ class Loop:
             ):
                 if counter in mem:
                     run.report["work"][counter] = mem[counter]
+            if drift_stats:
+                run.report["work"].update(drift_stats)
             if drift.events:
                 run.report["work"].update(revision_events=drift.events, revision_probes=drift.probes)
             if self.project.get("check_evidence"):
@@ -3761,6 +3766,7 @@ class Loop:
                     }
                 digest = _digest(result)
                 coverage = None
+                fresh_observation = False
                 if removed_pages and (tool.kind == "write" or head != self.project.get("head")):
                     removed_pages.clear()
                 if (
@@ -3905,6 +3911,7 @@ class Loop:
                                 "source, jump to the next unseen section instead of shifting one line.]"
                             )
                     if observation and observation not in mem["targets"]:
+                        fresh_observation = True
                         if (
                             step.decision == "allow"
                             and self.live.get("repo_milestones") is True
@@ -4016,6 +4023,7 @@ class Loop:
                     work_evidence.observe(
                         self.project, args, observed, measured_result,
                         host_go_summary=callable(take_go) and take_go(observed, measured_result),
+                        drift_stats=drift_stats,
                         long_repository=self.live.get("retain_repository_context") is True,
                     )
                     if (
@@ -4166,6 +4174,31 @@ class Loop:
                         if self.live["pending_git_change"](self.project["head"]) is True and (not made_n):
                             mem["runs_idle"] = 0
                             looks = False
+                # Classify only after dispatch, charging and receipt checks. A read
+                # never lowers runs_idle or reopens a refused command.
+                if (fresh_observation and self.live.get("terminal_read_progress") is True
+                        and self.live.get("terminal_inspection") is True and validating()
+                        and validated_batch and batch_size == 1 and not resume
+                        and policy.runs_idle == (5, 8) and mem["runs_idle"] < policy.runs_idle[1]
+                        and step.decision == "allow" and tool.sandboxed and head == self.project.get("head")
+                        and not (self.live.get("git_check") or self.live.get("repo_milestones")
+                                 or step.flags or step.error or c.get("gate") or mem["runs_refused"]
+                                 or mem["gates"] or mem["files"] or self.project.get("made")
+                                 or self.project.get("save_error") or self.project.get("save_uncertain")
+                                 or self.project.get("check_overflow") or self.project.get("script_diagnostic")
+                                 or mem["steer_seen"] or mem["steer_pending"] or mem["partial"]
+                                 or mem.get("resuming_empty") or mem.get("asset_recovery")
+                                 or mem.get("read_retry_only") or mem["cuts"] or mem["malformed_n"]
+                                 or (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set()))
+                        and len(result) <= result_cap() and result.startswith(guard.wrap_untrusted("", run.lang))
+                        and ((name == "project_read" and tool.read_only and tool.kind == "read")
+                             or (name == "project_run" and looks and self.project.get("last_run") is not previous_receipt))
+                        and (runner := self.tools.get("project_run")) and runner.origin == "project"
+                        and runner.kind == "exec" and runner.sandboxed and not policy.capped(runner)
+                        and not policy.confirm(tool, args) and not budget_left()
+                        and terminal_reads.observe(self.project, mem, gen, head, name, args, measured_result)):
+                    looks = False
+                    mem["terminal_read_pairs"] = terminal_reads.pairs
                 if looks and (not step.error) and (step.decision in ("allow", "confirmed")):
                     mem["runs_idle"] += 1
                     if (self.live.get("terminal_inspection") is True and mem["runs_idle"] == policy.runs_idle[1]

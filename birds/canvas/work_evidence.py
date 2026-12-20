@@ -742,7 +742,8 @@ def _display_recheck(project, checks, key, scope, cmd, row, receipt, output):
 
 
 def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
-            long_repository: bool = False, host_go_summary: bool = False) -> None:
+            long_repository: bool = False, host_go_summary: bool = False,
+            drift_stats: dict | None = None) -> None:
     """Record only a matching receipt. A lost result revokes an earlier pass."""
     # The host can parse a raw report before the secret filter masks Go's PASS line.
     # Consume this one-shot hint separately. Never let it retire a filtered check.
@@ -810,6 +811,15 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
     if (receipt.get("complete") is not True or receipt.get("unverified") or receipt.get("timed_out")
             or type(receipt.get("exit")) is not int or not row["head"]):
         return
+    # Measure changes at observation time. Later retries may replace a row,
+    # including the previous result of this same command. Count only summaries
+    # current immediately before the run, never an already stale observation.
+    if (drift_stats is not None and receipt.get("changed_during_run") is True
+            and project.get("head") and row["head"] != project["head"]):
+        lost = sum(r.get("head") == row["head"] and r.get("status") == "ok"
+                   and r.get("confirmed_summary") is True for r in (*checks.values(), previous))
+        drift_stats["changed_test_runs"] = drift_stats.get("changed_test_runs", 0) + 1
+        drift_stats["invalidated_summaries"] = drift_stats.get("invalidated_summaries", 0) + lost
     # This bit arrives out of band from the live host. Ignore similarly named
     # arguments, printed markers, saved receipts and focused-case hints.
     host_go_summary = (host_go_summary is True and long_repository is True and _GO_SUITE.fullmatch(cmd)
@@ -1783,6 +1793,106 @@ def focused_lookup(mem, result):
         return False
     recent.append(key)
     return True
+
+
+class TerminalReadPairs:
+    """A complete new read between two successful, distinct shell operations.
+
+    Local fingerprints prevent re-use under another path or a shifted range.
+    No queued operations, tool arguments, content or credit survive a pause.
+    """
+
+    def __init__(self):
+        self.pending = self.previous = None
+        self.seen = set()
+        self.outputs = set()
+        self.commands = set()
+        self.rows = set()
+        self.pairs = 0
+
+    def observe(self, project, mem, gen, head, name, args, text):
+        from birds.harness import guard
+
+        previous, pending = self.previous, self.pending
+        self.previous = self.pending = None
+        if (self.pairs >= 64 or not isinstance(head, str) or not head or head != project.get("head")
+                or head.strip().lower() in ("", "unknown", "unverified", "stale")
+                or not isinstance(text, str) or not 0 < len(text) <= 14000
+                or any(s in text for s in ("[REDACTED]", "[line clipped", "Next page:", "project_output",
+                                           "bytes omitted", "characters cut", "[truncated", "[stderr]", "�", "\x00"))
+                or re.search(r"[\x00-\x08\x0b-\x1f\x7f]", text)
+                or guard.redact(text) != text or guard.scan_injection(text)):
+            return False
+        if name == "project_read":
+            path, start = args.get("path"), args.get("start", 1)
+            rows = text.split("\n")
+            header = re.fullmatch(r"Total lines: ([1-9][0-9]{0,6})", rows[0])
+            if (not header or set(args) - {"path", "start", "to_line"}
+                    or not isinstance(path, str) or not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}", path)
+                    or any(not part or part.startswith(".") for part in path.split("/"))
+                    or guard.redact(path) != path or guard.scan_injection(path)
+                    or type(start) is not int or start < 1):
+                return False
+            total = int(header[1])
+            stop = args.get("to_line", total)
+            if type(stop) is not int or not start <= stop <= total:
+                return False
+            if stop < total and rows.pop() != f"Range complete. To read on: project_read start={stop + 1}":
+                return False
+            if len(rows) != stop - start + 2:
+                return False
+            # Compare with prior native and literal shell rows without changing
+            # how an independent shell view is measured. Never evict to make room.
+            index = {}
+            coverage = native_window(index, args, text)
+            stamps = index.get("source_window_rows", {}).keys()
+            if not coverage or len(self.rows) + len(stamps) > 32768:
+                return False
+            overlap = not self.rows.isdisjoint(stamps) or not stamps.isdisjoint(mem.get("source_window_rows", {}))
+            self.rows.update(stamps)
+            fresh, chars, keys = 0, 0, set()
+            for row in rows[1:]:
+                body = re.sub(r"\d+", "#", " ".join(row.partition(": ")[2].split()))
+                if len(body) < 12 or not re.search(r"[a-zA-Z]{3}", body):
+                    continue
+                key = hashlib.sha256(body.encode()).digest()[:16]
+                if key not in keys and key not in self.seen:
+                    fresh += 1
+                    chars += len(body)
+                keys.add(key)
+            if len(self.seen) + len(keys) > 16384:
+                return False
+            self.seen.update(keys)
+            if (previous == (gen, head) and not overlap and coverage[0] == coverage[1]
+                    and fresh >= 3 and fresh * 2 >= coverage[0] and chars >= 128):
+                self.pending = (gen + 1, head)
+            return False
+
+        last = project.get("last_run") or {}
+        cmd = args.get("command")
+        if (name != "project_run" or set(args) != {"command"}
+                or not isinstance(cmd, str) or not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_./@:+=, -]{0,511}", cmd)
+                or cmd != " ".join(cmd.split()) or literal_source(cmd, "")
+                or guard.redact(cmd) != cmd or guard.scan_injection(cmd)
+                or last.get("head") != head or last.get("command") != cmd or last.get("directory")
+                or last.get("complete") is not True or last.get("ok") is not True
+                or type(last.get("exit")) is not int or last["exit"] != 0
+                or any(last.get(k) for k in ("timed_out", "unverified", "background", "changed_during_run",
+                                            "suite_issue", "empty_suite", "error", "capture_incomplete",
+                                            "omitted", "checked_tail", "failed_checks"))
+                or not text.startswith("exit 0\n") or not text[7:].strip()):
+            return False
+        output = hashlib.sha256(" ".join(text[7:].split()).encode()).digest()[:16]
+        command = hashlib.sha256(cmd.encode()).digest()[:16]
+        if output in self.outputs or command in self.commands or len(self.outputs) >= 128:
+            return False
+        self.commands.add(command)
+        self.outputs.add(output)
+        self.previous = (gen + 1, head)
+        if pending != (gen, head):
+            return False
+        self.pairs += 1
+        return True
 
 
 def terminal_source(project, mem, head, args, result):

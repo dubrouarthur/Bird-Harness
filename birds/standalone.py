@@ -76,14 +76,18 @@ def revision():
     h=hashlib.sha256()
     n=0
     for root,dirs,files in os.walk('.'):
-        dirs[:]=sorted(d for d in dirs if d not in ('.git','.venv','node_modules','__pycache__','.pytest_cache'))
-        for name in sorted(files):
+        # os.walk lists links to directories in dirs but does not descend into
+        # them. Fingerprint the link itself, even if its name is a cache name.
+        links={d for d in dirs if os.path.islink(os.path.join(root,d))}
+        dirs[:]=sorted(d for d in dirs if d not in links and d not in ('.git','.venv','node_modules','__pycache__','.pytest_cache'))
+        for name in sorted([*files,*links]):
             p=P(root)/name
             try:
                 s=p.lstat()
                 n+=1
                 if n>40000:return os.urandom(16).hex()
                 h.update(repr((str(p),s.st_ino,s.st_size,s.st_ctime_ns,s.st_mtime_ns,s.st_mode)).encode())
+                if stat.S_ISLNK(s.st_mode):h.update(repr(('link',os.readlink(p))).encode())
             except OSError:pass
     return h.hexdigest()[:20]
 def target(path):
@@ -902,10 +906,21 @@ class _OutputPages:
         return f"Saved output {rid} [{start},{end}) of {len(text)}. {more}\n" + text[start:end]
 
 
+# Only the CLI handling a supervisor-provided disposable, metered workspace
+# supplies this marker. An empty process prefix by itself conveys no authority.
+_METERED_CLI = object()
+
+
+def _git_override_present():
+    return any(k == "EMAIL" or k.startswith(("GIT_CONFIG", "GIT_AUTHOR_", "GIT_COMMITTER_"))
+               for k in os.environ)
+
+
 class Project:
     def __init__(self, prefix, records):
         self.prefix = prefix
         self.isolated_base = ""
+        self._inline_commit = None
         self.note_switch = None
         self.pages = _OutputPages()
         self.recovery_head = None
@@ -919,18 +934,24 @@ class Project:
         self.records = records
         self.state = {"made": [], "head": self.rpc("head", {})["head"]}
 
+    def _local_commit_enabled(self):
+        return bool(self.prefix) or (self._inline_commit is _METERED_CLI and not _git_override_present())
+
     def rpc(self, name, args):
         from birds.harness import guard
 
         clean = {"HOME": os.environ.get("HOME", "/tmp"), "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                  "LANG": "C.UTF-8"}
+        # Recheck at dispatch. The scrubbed worker cannot detect a host Git
+        # identity/config override, so decline before staging in that case.
+        if name == "project_commit" and not self._local_commit_enabled():
+            raise guard.ToolError("Local commit tool unavailable.")
         if name == "project_run":
             # Never accept this control from model arguments or from disk.
             base = self.isolated_base
             # The in-place worker receives a scrubbed environment. Respect an
             # existing override without forwarding private values to the shell.
-            if not self.prefix and any(k == "EMAIL" or k.startswith(("GIT_CONFIG", "GIT_AUTHOR_", "GIT_COMMITTER_"))
-                                       for k in os.environ):
+            if not self.prefix and _git_override_present():
                 base = ""
             args = {**args, "_isolated_git": bool(base), "_isolated_base": base, "_page_capture": True,
                     "_page_archive": True}
@@ -1052,7 +1073,7 @@ class Project:
             return self.pages.read(args)
         previous = self.state["head"]
         if name == "project_commit":
-            if not self.prefix or not callable(self.submit_ref) or set(args) != {"paths", "message"}:
+            if not self._local_commit_enabled() or not callable(self.submit_ref) or set(args) != {"paths", "message"}:
                 raise guard.ToolError("Local commit tool unavailable.")
             paths = args["paths"]
             if not paths or any(k not in self.saved_blobs for k in paths):
@@ -1808,7 +1829,7 @@ def _snapshot_base(initial, named, pinned, attested_ref=None):
 def session(task, *, model, effort, transport, prefix, trajectory=None, max_steps=40, max_output_tokens=8192,
             context_window=65536, seconds=1200, verbose=False, external_limits=False, review_checkpoints=False,
             delivery_checkpoints=False, git_contract=None, conversation=None, delivery_deadline=None, read_only=False,
-            snapshot_default_oid=None, snapshot_default_ref=None):
+            snapshot_default_oid=None, snapshot_default_ref=None, _route=None):
     from birds.canvas import work, work_evidence
     from birds.harness.agent import Agent
     from birds.harness.config import Config
@@ -1834,6 +1855,9 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         raise ValueError("A delivery check requires an explicit request to commit.")
     contract = _git_contract(git_contract) if git_contract is not None else None
     records = Trajectory(trajectory, task, model) if trajectory else []
+    inline = (_route is _METERED_CLI and not prefix and external_limits is True and trajectory
+              and conversation is None and not read_only and git_contract is None
+              and not _git_override_present())
     project = Project(prefix, records)
     history = []
     if conversation is not None:
@@ -1856,7 +1880,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             args = {"base": base} if base else {}
             if snapshot_default_oid:
                 args["snapshot"] = True
-            if not base and external_limits is True and prefix:
+            if not base and external_limits is True and (prefix or inline):
                 args["root_identity"] = True
             if pending:
                 args["pending"] = pending
@@ -1916,6 +1940,12 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         named = fallback
     origin = initial.get("branches", {}).get(named) if named else initial.get("oid")
     entry = initial.get("oid") == origin
+    # Match the checked-out named branch, not merely a detached tip or a
+    # different branch pointing to the same revision. No snapshot synthesis.
+    if (inline and track_commit and named and entry and origin and initial.get("branch")
+            and initial.get("ref") == named and initial.get("changed") is False
+            and re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", str(origin))):
+        project._inline_commit = _METERED_CLI
     observed_ref = ""
 
     def base_issue(state):
@@ -2271,7 +2301,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 live["pending_git_change"] = pending_git_change
                 live["idle_review"] = idle_review
                 live["review_pending"] = review_pending
-                if prefix and new_branch and not contract:
+                if project._local_commit_enabled() and new_branch and not contract:
                     # Never expand retention when the requested base remains unknown.
                     # A clean, independently attested snapshot qualifies without a synthetic ref.
                     if named and entry and origin:
@@ -2295,6 +2325,17 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         live["external_validation"] = True
         if not initial and not commit_requested(task):
             live["terminal_inspection"] = True
+            # A restriction can only disable optional progress measurement.
+            # Permissions and accounting always come from the tool policy.
+            if not read_only and not re.search(
+                r"\b(?:no|never|not|don.t|without|avoid|skip|only|except|forbid\w*|restrict\w*|"
+                r"limit\w*|max(?:imum)?|exactly|at most|up to|allowed|prohibit\w*|disabled|"
+                r"cannot|can.t|mustn.t|won.t|off.limits|deny|denied|fewer|refrain|permitted|"
+                r"once|twice|cap(?:ped)?|(?:\d+|one|two|three|four|five|six|seven|eight) commands?|"
+                r"stop|cancel\w*|read.only|sans|pas|aucun\w*|interdit\w*|seulement|uniquement|"
+                r"jamais|sauf|au plus|arrêt\w*|annul\w*)\b", task, re.IGNORECASE,
+            ):
+                live["terminal_read_progress"] = True
     agent = Client(SimpleNamespace(generate=transport), Messages(project.pages), cfg, confirm=lambda *_: True, extras=tools)
     agent.audit = _TerminalAudit()
     loop = work.Loop(agent, {t.name: t for t in tools}, policy, "en", False, project.state,
@@ -2408,10 +2449,12 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         counters = {k: v for k, v in report.items()
                     if k in {"gates", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
+                             "changed_test_runs", "invalidated_summaries",
                              "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
                              "revision_events", "revision_probes", "revision_reviews", "checkpoint_read", "filter_review", "growth_review",
                              "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry", "pre_edit_hint",
-                             "microcompactions", "compactions", "piped_check_prompt", "writes", "runs"}
+                             "microcompactions", "compactions", "piped_check_prompt", "writes", "runs",
+                             "terminal_read_pairs"}
                     and type(v) is int}
         if report.get("stop_detail") in ("idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch", "partial_text"):
             counters["stop_" + report["stop_detail"]] = 1
@@ -2508,7 +2551,8 @@ def main(argv=None):
                          trajectory=args.trajectory, context_window=args.context_window,
                          max_output_tokens=args.max_output_tokens, verbose=sys.stderr.isatty(),
                          external_limits=args.external_limits, delivery_checkpoints=args.delivery_checkpoints,
-                         read_only=args.read_only)
+                         read_only=args.read_only,
+                         _route=_METERED_CLI if args.isolated and args.external_limits else None)
     print(terminal_text(result["answer"], key))
     return 0 if result["stop"] == "answer" and not result["outstanding"] else 1
 
