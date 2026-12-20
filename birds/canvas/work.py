@@ -456,14 +456,26 @@ HANDOFF_ASK = {
     "en": "The context is almost full: the harness will clear the exchanges above and give you back only the request, the user's messages and the summary you write now. Without calling any tool, write this handoff summary for yourself, in 400 words at most, under these headings:\n1. Decisions made and why (structure, names, technical choices, what the user specified).\n2. Files: each file created or changed, what it holds now, what it still lacks.\n3. Checks: the commands run and their exact result; what still fails and why. What was written but never checked is marked « not verified ».\n4. What is left, in order, with the precise next action (which tool, which file).\nFacts only, taken from the results above; nothing invented.",
 }
 HANDOFF_NOTE = {
-    "fr": "Contexte compacté : les échanges précédents de ce tour ont été effacés pour faire de la place. La demande de l'utilisateur reste ci-dessus, mot pour mot. Les contenus de fichiers et les sorties vus avant ne sont plus affichés : relis un fichier (project_read) avant de t'appuyer sur son texte.\n{summary}État tenu par le harnais (exact, à cet instant) :\n{state}\nReprends le travail là où il en est : ne refais pas ce qui est fait.",
-    "en": "Context compacted: the earlier exchanges of this turn were cleared to make room. The user's request stays above, word for word. The file contents and outputs seen before are no longer shown: read a file again (project_read) before you rely on its text.\n{summary}State kept by the harness (exact, right now):\n{state}\nCarry on from where the work stands: do not redo what is done.",
+    "fr": "Contexte compacté. La demande et les précisions de l’utilisateur restent ci-dessus. Relis les fichiers avec project_read avant de citer leur contenu.\n{summary}État constaté par le harnais\n{state}\nPoursuis sans refaire le travail effectué.",
+    "en": "Context compacted. The original request and user updates remain above. Reopen files with project_read before relying on their contents.\n{summary}Current state recorded by the harness\n{state}\nContinue without repeating completed work.",
 }
-HANDOFF_SUMMARY = {"fr": "Ton résumé de passation :\n{text}\n", "en": "Your handoff summary:\n{text}\n"}
+HANDOFF_SOURCE = {
+    "fr": "Le résumé de l’assistant peut contenir des erreurs. Priorité à la demande initiale et à ses mises à jour.\n",
+    "en": "The assistant summary may contain errors. Follow the user’s request and updates.\n",
+}
 HANDOFF_NONE = {
     "fr": "(Pas de résumé : appuie-toi sur l'état ci-dessous et relis les fichiers.)\n",
     "en": "(No summary: rely on the state below and read the files again.)\n",
 }
+
+
+def _handoff_messages(summary, lang, state):
+    memo = [{"role": "assistant", "content": summary}] if summary else []
+    notice = HANDOFF_SOURCE[lang] if summary else HANDOFF_NONE[lang]
+    note = HANDOFF_NOTE[lang].format(summary=notice, state=state)
+    return [*memo, {"role": "user", "content": harness_note(note)}]
+
+
 CUT_WRITE = 'Not executed: your reply reached the output limit ({tokens} tokens) inside this {tool} call{where}, so the call is incomplete and nothing was written. Do NOT send the same long content again. Write the file in parts: first project_write with a first real part (real content, under {lines} lines, never a marker), then add each part with project_edit, or with project_write and "append": true.'
 CUT_CALL = "Not executed: your reply reached the output limit ({tokens} tokens) inside this {tool} call, so the call is incomplete. Send it again, shorter (one call, short arguments)."
 CUT_NOTE = {
@@ -1255,17 +1267,8 @@ class Loop:
                 for s in mem["steers"]
                 if not any(m.get("role") == "user" and m.get("content") == s for m in tail)
             ]
-            note = HANDOFF_NOTE[lang].format(
-                summary=HANDOFF_SUMMARY[lang].format(text=summary) if summary else HANDOFF_NONE[lang],
-                state=self._state_lines(mem, lang),
-            )
-            new = [
-                *head,
-                *said,
-                {"role": "user", "content": harness_note(note)},
-                *self._restored(mem, window, cpt()),
-                *tail,
-            ]
+            memo = _handoff_messages(summary, lang, self._state_lines(mem, lang))
+            new = [*head, *said, *memo, *self._restored(mem, window, cpt()), *tail]
             shift = len(new) - len(tail) - last_a
             mem["reads"] = [[r[0] + shift, *r[1:]] for r in mem["reads"] if r[0] >= last_a]
             messages[:] = new
