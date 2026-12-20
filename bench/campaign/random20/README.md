@@ -55,3 +55,24 @@ Le contrôleur de la série 52 exige une taille de réponse fixe sur le transpor
 Au créneau 54 de la série 52, le fournisseur a répondu HTTP 429 au 145ᵉ appel. La réserve de 0,17 USD reste comptée en plus des deux réserves historiques. Le contrôleur a suspendu les autres appels en parallèle. Les dix créneaux 45, 51 à 54 et 56 à 60 n’avaient aucun verdict. La reprise technique unique prévue s’applique à chacun. Les essais déjà notés sont figés. Le nombre de tâches simultanées redescend à trois après une pause de cinq minutes. Le contrôle de la version, la durée maximale de chaque tâche et les paramètres du modèle sont inchangés.
 
 Les incidents, le coût et les [diagnostics interrompus](experiments.md#ce-que-montrent-les-interruptions-du-20-décembre) restent séparés des scores.
+
+## Pourquoi Bird ne figure pas encore dans le classement officiel
+
+Le 20 décembre 2026, la [révision du Space](https://huggingface.co/spaces/harness-hub/harness-leaderboard/tree/b440a1d965b6a02f991521321de96a6c56d5c76d) correspondait toujours à celle du tirage. Trois étapes distinctes comptent pour l’interprétation des résultats.
+
+| Évaluation | Échantillon et modèles | Essais prévus | Situation de Bird |
+|---|---|---:|---|
+| Diagnostic interne Qwen | 9 tâches de terminal, 11 de dépôt, 3 tentatives | 60 | [Résultats indépendants](scores.md), sans rang officiel |
+| Qualification communautaire | 87 tâches de terminal et 50 de dépôt, 1 tentative sur GLM faible, DeepSeek faible et Inkling 2 Mini maximal | 411 | Aucun résultat officiel. La version 2026-12-18b de cette sélection exclut Qwen |
+| Évaluation complète | 195 tâches, 3 tentatives, 7 configurations, dont Qwen FP8 à effort élevé | 4 095, dont 585 sur Qwen | Aucune qualification acquise |
+
+La [procédure de promotion](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/b440a1d965b6a02f991521321de96a6c56d5c76d/hlb/community_eval.py) exige une intégration acceptée et une place dans le premier groupe statistique de la [qualification](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/b440a1d965b6a02f991521321de96a6c56d5c76d/hlb/data/community_light.json). En cas de financement complet par le contributeur, le service vérifie une capacité de paiement de 3 000 USD. Ce seuil ne donne pas le coût réel du test. Un financement par les responsables du classement requiert leur accord. Aucune soumission ni dépense communautaire n’a été engagée pour ce diagnostic.
+
+Le [calcul officiel](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/b440a1d965b6a02f991521321de96a6c56d5c76d/hlb/scoring.py) utilise 2 000 rééchantillonnages appariés et distingue les égalités statistiques. Pour les harnais entièrement évalués, l’indice par défaut vaut 70 × (macro / meilleure macro) + 30 × (coût minimal par essai / coût par essai). Le coût par réussite du README répond à une autre question. Les prix du fournisseur, la révision du modèle et le contrôle du temps diffèrent dans notre mesure. Nous n’en déduisons aucun indice 70/30 officiel.
+
+Pour contrôler les sources locales depuis le dépôt Bird Harness, exécuter les commandes suivantes. Le [script](hub_protocol.py) vérifie les empreintes avant de lire les constantes. Il refuse les fichiers modifiés et ne lance aucune inférence.
+
+```sh
+cd bench/campaign
+python -B -m random20.hub_protocol "$HLB_CHECKOUT"
+```

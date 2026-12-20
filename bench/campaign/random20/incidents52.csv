@@ -9,7 +9,7 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds,source,replaced,st
 32,deep-swe,eicrud-keyset-pagination-cursor,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,18,0.005984644,97.304,original,1,unknown,0.170000000
 33,terminal-bench-2.1,code-from-image,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,6,0.000547540,27.584,original,1,budget,0.000000000
 34,deep-swe,kgateway-consistent-hash-policy,2,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,0,0.000000000,1.217,original,1,budget,0.000000000
-45,terminal-bench-2.1,fix-ocaml-gc,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,186,0.085673184,1000.889,original,0,budget,0.000000000
+45,terminal-bench-2.1,fix-ocaml-gc,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,186,0.085673184,1000.889,original,1,budget,0.000000000
 51,terminal-bench-2.1,query-optimize,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,15,0.002920284,895.677,original,0,budget,0.000000000
 52,deep-swe,eicrud-keyset-pagination-cursor,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,263,0.058383280,686.356,original,0,budget,0.000000000
 53,terminal-bench-2.1,code-from-image,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,141,0.037695904,644.158,original,0,budget,0.000000000

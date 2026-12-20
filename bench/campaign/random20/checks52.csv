@@ -43,6 +43,7 @@ slot,stop,passed,total,preserved,regressions_total,patch_bytes
 42,answer,8,9,,,
 43,no_progress,0,17,7,7,0
 44,no_progress,0,38,172,172,0
+45,no_progress,0,1,,,
 46,answer,3,3,,,
 47,no_progress,0,69,282,282,0
 48,answer,0,1,,,

@@ -19,13 +19,13 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Bird | Rank | Leader on this draw |
 |---|---:|---:|---:|---:|---:|---|
-| Terminal-Bench 2.1 | 9/87 · 10.34 % | 4/87 · 4.60 % | 22/27 | 9/22 · 40.91 % | Bounds 13–25/26 | Cline, goose · 66.67 % |
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 5/87 · 5.75 % | 23/27 | 9/23 · 39.13 % | Bounds 14–25/26 | Cline, goose · 66.67 % |
 | DeepSWE 1.1 | 11/108 · 10.19 % | 6/108 · 5.56 % | 28/33 | 0/28 · 0.00 % | Fixed 26/26 | DeepSeek Harness · 72.73 % |
-| **Overall** | 20/195 · 10.26 % | 10/195 · 5.13 % | 50/60 | — | Fixed 26/26 | goose · 65.15 % |
+| **Overall** | 20/195 · 10.26 % | 11/195 · 5.64 % | 51/60 | — | Fixed 26/26 | goose · 65.15 % |
 
 Rank bounds assume every missing trial succeeds or every missing trial fails. These are limits on this sample, not a forecast. Each reference has three trials per task.
 
-A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](bench/campaign/random20/incidents52.csv) · 10 replaced, 10 unresolved. Inference charges are incomplete. No cost or combined ranking.
+A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](bench/campaign/random20/incidents52.csv) · 11 replaced, 9 unresolved. Inference charges are incomplete. No cost or combined ranking.
 
 [Comparison](bench/campaign/random20/scores.md) · [Git audit and pilots](bench/campaign/random20/experiments.md) · [Frozen draw](bench/campaign/random20/) · [Bird 52 receipts](bench/campaign/random20/trials52.csv) · Independent runs on Hugging Face. No official rank.
 
@@ -33,7 +33,7 @@ A task requires three verdicts, including failures. The 60-trial evaluation is p
 
 | Suite | Solved | Gained | Lost | Inference USD per solve |
 |---|---:|---:|---:|---:|
-| Terminal-Bench | 11/21 → 8/21 | 2 | 5 | 0.0473 → 0.0524 |
+| Terminal-Bench | 11/22 → 8/22 | 2 | 5 | 0.0551 → 0.0589 |
 | DeepSWE | 1/28 → 0/28 | 0 | 1 | 2.0073 → — |
 
 Same task and attempt number with two grades. Cost includes failed trials. Hosting and technical incidents are excluded. A dash means no success or an unsettled charge.

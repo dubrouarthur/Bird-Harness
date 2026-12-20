@@ -43,7 +43,7 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds
 42,terminal-bench-2.1,adaptive-rejection-sampler,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,28,0.022784252,481.31
 43,deep-swe,boa-hierarchical-evaluation-cancellation,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,216,0.058331712,650.098
 44,deep-swe,koota-pair-relation-tracking,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,60,0.009852248,115.65
-45,terminal-bench-2.1,fix-ocaml-gc,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,186,0.085673184,1000.889
+45,terminal-bench-2.1,fix-ocaml-gc,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,245,0.052446012,498.214
 46,terminal-bench-2.1,sqlite-with-gcov,3,9bffc00624cffa657ad320ab63f4f01d377a4911,pass,26,0.003088956,79.191
 47,deep-swe,bandit-structured-nosec-directives,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,197,0.043328644,490.192
 48,terminal-bench-2.1,configure-git-webserver,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,10,0.001060204,22.297
