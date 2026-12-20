@@ -12,7 +12,7 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds,source,replaced,st
 45,terminal-bench-2.1,fix-ocaml-gc,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,186,0.085673184,1000.889,original,1,budget,0.000000000
 51,terminal-bench-2.1,query-optimize,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,15,0.002920284,895.677,original,0,budget,0.000000000
 52,deep-swe,eicrud-keyset-pagination-cursor,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,263,0.058383280,686.356,original,0,budget,0.000000000
-53,terminal-bench-2.1,code-from-image,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,141,0.037695904,644.158,original,0,budget,0.000000000
+53,terminal-bench-2.1,code-from-image,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,141,0.037695904,644.158,original,1,budget,0.000000000
 54,deep-swe,kgateway-consistent-hash-policy,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,144,0.046293772,503.198,original,0,unknown,0.170000000
 56,terminal-bench-2.1,tune-mjcf,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,61,0.014028348,352.721,original,0,budget,0.000000000
 57,deep-swe,python-statemachine-state-data-scoping,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,89,0.023414788,271.617,original,0,budget,0.000000000

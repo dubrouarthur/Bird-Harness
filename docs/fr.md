@@ -19,13 +19,13 @@ Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer
 
 | Banc | Tirage | Tâches couvertes | Essais notés | Bird | Rang | Meilleur sur le tirage |
 |---|---:|---:|---:|---:|---:|---|
-| Terminal-Bench 2.1 | 9/87 · 10,34 % | 5/87 · 5,75 % | 23/27 | 9/23 · 39,13 % | Bornes 14–25/26 | Cline, goose · 66,67 % |
+| Terminal-Bench 2.1 | 9/87 · 10,34 % | 6/87 · 6,90 % | 24/27 | 10/24 · 41,67 % | Bornes 14–24/26 | Cline, goose · 66,67 % |
 | DeepSWE 1.1 | 11/108 · 10,19 % | 6/108 · 5,56 % | 28/33 | 0/28 · 0,00 % | Place fixée · 26/26 | DeepSeek Harness · 72,73 % |
-| **Ensemble** | 20/195 · 10,26 % | 11/195 · 5,64 % | 51/60 | — | Place fixée · 26/26 | goose · 65,15 % |
+| **Ensemble** | 20/195 · 10,26 % | 12/195 · 6,15 % | 52/60 | — | Place fixée · 26/26 | goose · 65,15 % |
 
 Les bornes indiquent les places possibles si tous les essais manquants réussissent ou échouent. Elles ne prédisent aucun rang. Chaque référence a trois essais par tâche.
 
-Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. [Incidents techniques exclus](../bench/campaign/random20/incidents52.csv) · 11 remplacés, 9 en attente. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
+Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. [Incidents techniques exclus](../bench/campaign/random20/incidents52.csv) · 12 remplacés, 8 en attente. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
 
 [Comparaison](../bench/campaign/random20/scores.md) · [Audit Git et variantes](../bench/campaign/random20/experiments.md) · [Tirage figé](../bench/campaign/random20/) · [Essais Bird 52](../bench/campaign/random20/trials52.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
 
@@ -33,7 +33,7 @@ Trois verdicts, échecs compris, rendent une tâche comparable. Les scores reste
 
 | Banc | Réussis | Gagnés | Perdus | Inférence par réussite en USD |
 |---|---:|---:|---:|---:|
-| Terminal-Bench | 11/22 → 8/22 | 2 | 5 | 0,0551 → 0,0589 |
+| Terminal-Bench | 12/23 → 9/23 | 2 | 5 | 0,0525 → 0,0526 |
 | DeepSWE | 1/28 → 0/28 | 0 | 1 | 2,0073 → — |
 
 Même tâche et même numéro d’essai, avec deux verdicts. Le coût inclut les échecs et exclut l’hébergement et les incidents. Un tiret indique zéro réussite ou une facture en attente.
