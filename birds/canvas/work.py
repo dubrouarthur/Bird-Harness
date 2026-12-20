@@ -310,8 +310,26 @@ _FAILED_CHECK = re.compile(
 )
 
 
+_GO_FAILURE = re.compile(r"--- FAIL: (Test[\w./#-]{1,384}) \([0-9]+(?:\.[0-9]+)?s\)")
+_GO_COLOR = re.compile(r"\x1b\[[0-9;:]{0,64}m")
+
+
+def go_failure_id(*streams: str) -> str:
+    """Compare exact Go test identities, including case, across sanitized captures."""
+    names = set()
+    for stream in streams:
+        if "--- FAIL:" not in stream:
+            continue
+        for line in stream[:524288].splitlines():
+            if len(line) <= 512 and (match := _GO_FAILURE.fullmatch(_GO_COLOR.sub("", line).strip())):
+                names.add(match[1])
+    return _digest("\n".join(sorted(names))) if names else ""
+
+
 def failed_checks(out: str, err: str) -> str:
     names = set()
+    if go_id := go_failure_id(out, err):
+        names.add("go:" + go_id)
     for stream in (out, err):
         for line in stream[:65536].splitlines():
             match = _FAILED_CHECK.match(line.strip()[:500])

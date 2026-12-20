@@ -645,6 +645,26 @@ _GO_ONE_CASE = re.compile(
 )
 
 
+def _focused_go_observed(cmd, output):
+    """Match one exact, uncached verbose Go case. This is not a full-suite result."""
+    if not isinstance(cmd, str) or not isinstance(output, str) or len(cmd) > 512 or len(output) > 8192:
+        return False
+    case = _GO_ONE_CASE.fullmatch(cmd)
+    if not case:
+        return False
+    text = _COLOR.sub("", output).replace("\r\n", "\n")
+    if any(not c.isprintable() and c not in "\t\n" for c in text):
+        return False
+    text = text.strip().removeprefix("exit 0\n").removesuffix("\n[exit code 0]")
+    lines = [s.strip() for s in text.split("\n") if s.strip()]
+    if (len(lines) != 4 or any(len(s) > 512 for s in lines)
+            or not re.fullmatch(r"=== RUN[ \t]+" + case[1], lines[0]) or not _go_pass(lines)):
+        return False
+    # A relative package argument must match complete path components in the footer.
+    package = cmd.partition(" ./")[2]
+    return not package or (all(package.split("/")) and ("/" + lines[-1].split()[1]).endswith("/" + package))
+
+
 def _go_recheck(project, checks, key, scope, cmd, row, receipt, output):
     """Retire only an earlier display-only uncertainty, never execute a command.
 
@@ -665,12 +685,8 @@ def _go_recheck(project, checks, key, scope, cmd, row, receipt, output):
              and item.get("status") == "unknown" and item.get("go_display_of") == key]
     if not older or len(output) > 8192:
         return
-    if case := _GO_ONE_CASE.fullmatch(cmd):
-        text = _COLOR.sub("", output).replace("\r\n", "\n").strip()
-        text = text.removeprefix("exit 0\n").removesuffix("\n[exit code 0]")
-        lines = [s.strip() for s in text.split("\n") if s.strip()]
-        if (len(lines) != 4 or any(len(s) > 512 for s in lines)
-                or not re.fullmatch(r"=== RUN[ \t]+" + case[1], lines[0]) or not _go_pass(lines)):
+    if _GO_ONE_CASE.fullmatch(cmd):
+        if not _focused_go_observed(cmd, output):
             return
     elif not _other_pass(cmd, output, receipt):
         return
@@ -724,6 +740,10 @@ def _display_recheck(project, checks, key, scope, cmd, row, receipt, output):
 def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
             long_repository: bool = False) -> None:
     """Record only a matching receipt. A lost result revokes an earlier pass."""
+    # The host can parse a raw report before the secret filter masks Go's PASS line.
+    # Consume this one-shot hint separately. Never let it retire a filtered check.
+    go_observed = receipt.pop("focused_go_observed", None)
+    receipt.pop("go_probe", None)
     cmd, cwd = str(args.get("command") or "").strip(), args.get("directory") or ""
     if (args.get("background") or receipt.get("background") or not cmd or receipt.get("command") != cmd
             or (receipt.get("directory") or "") != cwd):
@@ -845,6 +865,15 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
                     or (runner.endswith("unittest") and _UNIT_RUN.search(text)
                         and re.search(r"(?m)^OK$", text) and not _NEGATIVE.search(text))):
                 row["confirmed_summary"] = True
+        # Bind advice to this exact foreground observation. Keep neither the case name
+        # nor the marker in the ledger restored on later turns. Older hosts must supply
+        # a fully readable report. A redacted case by itself never establishes a match.
+        if (long_repository is True and row["runner"] == "go test" and _GO_ONE_CASE.fullmatch(cmd)
+                and row["head"] == project.get("head") and (project.get("made") or [None])[-1] == row["head"]
+                and not row.get("no_replay") and previous.get("status", "ok") == "ok"
+                and not any(receipt.get(k) for k in ("suite_issue", "error", "regression"))
+                and (go_observed is True or (go_observed is None and _focused_go_observed(cmd, output)))):
+            receipt["go_probe"] = key
     if scoped == cmd and not wrapper and row.get("confirmed_summary") is True:
         _display_recheck(project, checks, key, scope, cmd, row, receipt, output)
     if (scoped == cmd and not wrapper and not row.get("no_replay") and receipt.get("head") == project.get("head")
@@ -1540,13 +1569,25 @@ def behavior_probe(project, mem):
                                         "unverified", "background", "timed_out", "changed_during_run",
                                         "clipped", "omitted", "empty_suite", "suite_issue"))):
         return ""
-    rows = (project.get("check_evidence") or {}).values()
+    checks = project.get("check_evidence") or {}
+    rows = checks.values()
     # Advice is not certification. A previous pass becomes stale on an edit,
     # but does not prevent a new targeted experiment. Failures take priority.
-    if (not last.get("command") or any(row.get("baseline") or row.get("status") != "ok" for row in rows)
-            or not any(row.get("command") == last["command"] and row.get("head") == head
-                       and row.get("directory", "") == last.get("directory", "")
-                       and row.get("confirmed_summary") is True for row in rows)):
+    if not last.get("command") or any(row.get("baseline") or row.get("status") != "ok" for row in rows):
+        return ""
+    if last.get("go_probe"):
+        key = hashlib.sha256(json.dumps([_scope(last.get("directory") or ""), last["command"]]).encode()).hexdigest()[:32]
+        row = checks.get(key, {})
+        if (key != last["go_probe"] or row.get("runner") != "go test" or row.get("head") != head
+                or row.get("no_replay") or not _GO_ONE_CASE.fullmatch(last["command"])):
+            return ""
+        mem["behavior_probe"] = True
+        return ("One focused Go case passed. The wider suite remains unverified. "
+                "Which requested behavior would have failed before this edit? If in scope, "
+                "check it through the public entry point and try one nearby input that should stay unchanged.")
+    if not any(row.get("command") == last["command"] and row.get("head") == head
+               and row.get("directory", "") == last.get("directory", "")
+               and row.get("confirmed_summary") is True for row in rows):
         return ""
     mem["behavior_probe"] = True
     return ("A passing suite alone cannot distinguish the change from the original behavior. "

@@ -335,6 +335,8 @@ def run(a):
             if excerpt:marker+=b'[diagnostic excerpt]\n'+excerpt+b'\n[... end excerpt ...]\n'
             data[4000:4000]=marker
     result=dict(exit=p.returncode,timed_out=timeout,output=data.decode(errors='replace'))
+    if omitted:
+        result['omitted']=True
     if checked_tail and not timeout and not a.get('background'):
         result['checked_tail']=True
     if omitted and page is not None and not timeout and not sensitive:
@@ -768,11 +770,13 @@ class _OutputPages:
     def __init__(self):
         self.items = {}
         self.search_views = {}
+        self.go_failure = ""
 
     def keep(self, receipt, *, command=""):
         from birds.canvas import work
         from birds.harness import guard
 
+        self.go_failure = ""
         value = receipt.pop("page_capture", None)
         archive = receipt.pop("page_archive", None)
         if receipt.get("timed_out") or receipt.get("capture_incomplete"):
@@ -818,6 +822,10 @@ class _OutputPages:
             stored = zlib.compress(data, 1)
             if len(stored) > _PAGE_WIRE:
                 return ""
+        # Only an opaque fingerprint of real, sanitized case names may escape this
+        # invocation. The worker's own fields and a clipped preview are not evidence.
+        if type(receipt.get("exit")) is int and receipt["exit"] != 0:
+            self.go_failure = work.go_failure_id(text)
         rid = next((k for k, v in self.items.items() if v == stored), None)
         if rid:
             self.items.pop(rid)
@@ -1042,6 +1050,16 @@ class Project:
             if (self.note_switch and not result["timed_out"] and result["exit"] == 0
                     and re.match(r"git\s+(?:switch|checkout)\b", args["command"].strip())):
                 self.note_switch()
+            from birds.canvas import work_evidence
+
+            # The secret filter masks Go's "--- PASS: TestName". Match locally first,
+            # keep only a bit for advice, and leave the actual model output redacted.
+            focused_go = (not args.get("background") and head == previous
+                          and type(result["exit"]) is int and result["exit"] == 0
+                          and not any(result.get(k) for k in ("timed_out", "checked_tail", "omitted", "capture_incomplete",
+                                                             "page_archive", "page_capture", "truncated", "clipped"))
+                          and args["command"].strip().startswith("go test ")
+                          and work_evidence._focused_go_observed(args["command"].strip(), result["output"]))
             saved = self.pages.keep(result, command=args["command"] if head == previous else "")
             # Sanitize before recording a run, not only on delivery to the model.
             text = work.unforge(guard.defang(guard.redact(result["output"])))
@@ -1050,6 +1068,16 @@ class Project:
                                       "head": previous, "complete": True, "ok": ok, "exit": result["exit"],
                                       "timed_out": result["timed_out"], "error": "" if ok else text[-500:],
                                       "failed_checks": "" if ok else work.failed_checks(text, "")}
+            if args["command"].strip().startswith("go test "):
+                self.state["last_run"]["focused_go_observed"] = bool(focused_go)
+            if not ok and self.pages.go_failure:
+                signature = self.state["last_run"]["failed_checks"]
+                self.state["last_run"]["failed_checks"] = hashlib.sha256(
+                    (signature + ":" + self.pages.go_failure).encode()).hexdigest()[:16]
+            if result.get("omitted"):
+                # The observer only gets the preview. Neither a saved log nor a green
+                # footer in that preview establishes the results of the omitted cases.
+                self.state["last_run"]["omitted"] = True
             if (result.get("checked_tail") is True and not result.get("capture_incomplete")
                     and not result["timed_out"] and type(result["exit"]) is int):
                 # Never turn the displayed suffix into proof of a passing suite.
