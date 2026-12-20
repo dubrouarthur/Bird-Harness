@@ -64,6 +64,30 @@ def entries():
         yield item["series"], summarize(read(HERE / f'trials{item["series"]}.csv'), item["revision"])
 
 
+def remaining_ranks(summary, key, controls):
+    """Bounds only. No imputed score enters the table or paired comparison."""
+    if key == "overall":
+        _, _, high, low = bounds(summary, controls)
+        return high, low
+    row = summary[key]
+    n = 3 * row["target"]
+    won, graded = row["wins"], row["graded"]
+    if not 0 <= won <= graded <= n or not n:
+        raise ValueError("Inconsistent attempts")
+    best, worst = D(won+n-graded)/n, D(won)/n
+    scores = controls[key].values()
+    return 1+sum(s > best for s in scores), 1+sum(s > worst for s in scores)
+
+
+def pending_position(summary, key, controls, en):
+    first, last = remaining_ranks(summary, key, controls)
+    if first == last:
+        label = "Fixed " if en else "Place fixée · "
+        return label + f"{first}/{len(controls[key])+1}"
+    span = f"{first}–{last}"
+    return ("Bounds " if en else "Bornes ") + f"{span}/{len(controls[key])+1}"
+
+
 def table(en, link):
     tr = lambda a, b: a if en else b
     def pct(number):
@@ -85,7 +109,7 @@ def table(en, link):
         score = pct(r["rate"]) if r["rate"] is not None else "—"
         if r["graded"] and key != "overall":
             score = f"{r['wins']}/{r['graded']} · {score}"
-        rank = tr("Pending", "En attente")
+        rank = pending_position(current, key, refs, en)
         if r["covered"] == r["target"]:
             rank = ("=" if r["rate"] in group.values() else "") + str(1 + sum(v>r["rate"] for v in group.values())) + f"/{len(group)+1}"
         lines.append(f"| {name} | {r['target']}/{r['size']} · {pct(D(r['target'])/r['size'])} | "
@@ -104,8 +128,8 @@ def table(en, link):
         if any(D(r["reserved_usd"]) for r in events):
             note += tr(" Inference charges are incomplete. No cost or combined ranking.",
                        " Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.")
-    lines += ["", tr("References have three trials per task. Bird’s rank waits for complete coverage of the same suite.",
-                     "Chaque référence a trois essais par tâche. Le rang de Bird attend la couverture complète du même banc."), "",
+    lines += ["", tr("Rank bounds assume every missing trial succeeds or every missing trial fails. These are limits on this sample, not a forecast. Each reference has three trials per task.",
+                     "Les bornes indiquent les places possibles si tous les essais manquants réussissent ou échouent. Elles ne prédisent aucun rang. Chaque référence a trois essais par tâche."), "",
               tr("A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally.",
                      "Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final.") + " " + note,
               "", tr(f"[Comparison]({link}/random20/scores.md) · [Git audit and pilots]({link}/random20/experiments.md) · [Frozen draw]({link}/random20/) · [Bird {series} receipts]({link}/random20/trials{series}.csv) · Independent runs on Hugging Face. No official rank.",
@@ -156,7 +180,7 @@ def report():
            "![Avancement, scores et positions par version](progression-fr.svg)", "", "[English chart](progression-en.svg)", "",
            "Chaque version conserve les mêmes 9 tâches de terminal et 11 tâches de dépôt, trois fois chacune. "
            "Le taux provisoire utilise les essais notés, échecs compris. Le tableau comparatif attend trois verdicts par tâche. "
-           "Les points manquants ne valent jamais zéro.", "",
+           "Les bornes supposent tous les essais manquants réussis, puis tous échoués. Aucun essai manquant ne contribue au taux observé.", "",
            "| Série | Banc | Couverture | Réussis / notés | Taux | Position indicative | Meilleur score public sur le tirage |",
            "|---|---|---:|---:|---:|---:|---|"]
     def fmt(x):
@@ -166,7 +190,7 @@ def report():
             ref = controls[name]
             best = max(ref.values())
             winner = ", ".join(sorted(DISPLAY[h] for h in ref if ref[h] == best))
-            rank = "—"
+            rank = pending_position(summary, name, controls, False)
             rate = row["rate"]
             if row["covered"] == row["target"]:
                 rank = ("=" if rate in ref.values() else "") + str(1 + sum(r > rate for r in ref.values())) + "/26"

@@ -138,4 +138,8 @@ La 56 réduisait le texte transmis au point de retarder la restauration des dern
 
 ### Protocole de diagnostic 57
 
-Même calendrier ciblé que la 53, créneaux 3, 4, 7, 10, 12 et 18. Une tentative neuve par créneau, effort élevé, même fournisseur et mêmes vérificateurs, indépendamment du résultat précédent. Les tirs de diagnostic restent en dehors des 60 essais du panel. Le contrôleur vérifie aussi l’empreinte du diff dans la machine source avant comparaison avec les octets reçus. Il ne modifie ni la commande de collecte ni le correcteur. Il relève le nombre de requêtes montrant un argument de modification manquant dans l’historique sans stocker cet historique. Empreinte SHA-256 des modules `f8a4a040b6326ce0b142d9a593ffdab03fa0398327561b34c2527df8e3e38e68`.
+Même calendrier ciblé que la 53, créneaux 3, 4, 7, 10, 12 et 18. Une tentative neuve par créneau, effort élevé, même fournisseur et mêmes vérificateurs, indépendamment du résultat précédent. Les essais de diagnostic restent en dehors des 60 essais du panel. Le contrôleur vérifie aussi l’empreinte du diff dans la machine source avant comparaison avec les octets reçus. Il ne modifie ni la commande de collecte ni le correcteur. Il relève le nombre de requêtes montrant un argument de modification manquant dans l’historique sans stocker cet historique. Empreinte SHA-256 des modules `f8a4a040b6326ce0b142d9a593ffdab03fa0398327561b34c2527df8e3e38e68`.
+
+[Suivi des six demandes](pilot-comparison.md) · [Contrôles Git avec Qwen sur les trois petits dépôts](git-qa57.csv)
+
+La 57 obtient aussi 3/3 sur les petits dépôts en 43 appels pour 0,005051448 USD. La 0.1.6 avait réussi les trois cas en 38 appels. Ce diagnostic ne démontre aucun avantage sur la version publiée.

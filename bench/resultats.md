@@ -7,13 +7,13 @@
 
 | Banc | Tirage | Tâches couvertes | Essais notés | Bird | Rang | Meilleur sur le tirage |
 |---|---:|---:|---:|---:|---:|---|
-| Terminal-Bench 2.1 | 9/87 · 10,34 % | 4/87 · 4,60 % | 20/27 | 9/20 · 45,00 % | En attente | Cline, goose · 66,67 % |
-| DeepSWE 1.1 | 11/108 · 10,19 % | 2/108 · 1,85 % | 24/33 | 0/24 · 0,00 % | En attente | DeepSeek Harness · 72,73 % |
-| **Ensemble** | 20/195 · 10,26 % | 6/195 · 3,08 % | 44/60 | — | En attente | goose · 65,15 % |
+| Terminal-Bench 2.1 | 9/87 · 10,34 % | 4/87 · 4,60 % | 21/27 | 9/21 · 42,86 % | Bornes 5–25/26 | Cline, goose · 66,67 % |
+| DeepSWE 1.1 | 11/108 · 10,19 % | 5/108 · 4,63 % | 27/33 | 0/27 · 0,00 % | Place fixée · 26/26 | DeepSeek Harness · 72,73 % |
+| **Ensemble** | 20/195 · 10,26 % | 9/195 · 4,62 % | 48/60 | — | Place fixée · 26/26 | goose · 65,15 % |
 
-Chaque référence a trois essais par tâche. Le rang de Bird attend la couverture complète du même banc.
+Les bornes indiquent les places possibles si tous les essais manquants réussissent ou échouent. Elles ne prédisent aucun rang. Chaque référence a trois essais par tâche.
 
-Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. [Incidents techniques exclus](campaign/random20/incidents52.csv) · 8 remplacés, 2 en attente. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
+Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. [Incidents techniques exclus](campaign/random20/incidents52.csv) · 9 remplacés, 1 en attente. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
 
 [Comparaison](campaign/random20/scores.md) · [Audit Git et variantes](campaign/random20/experiments.md) · [Tirage figé](campaign/random20/) · [Essais Bird 52](campaign/random20/trials52.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
 

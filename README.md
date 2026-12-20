@@ -19,13 +19,13 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Bird | Rank | Leader on this draw |
 |---|---:|---:|---:|---:|---:|---|
-| Terminal-Bench 2.1 | 9/87 · 10.34 % | 4/87 · 4.60 % | 20/27 | 9/20 · 45.00 % | Pending | Cline, goose · 66.67 % |
-| DeepSWE 1.1 | 11/108 · 10.19 % | 2/108 · 1.85 % | 24/33 | 0/24 · 0.00 % | Pending | DeepSeek Harness · 72.73 % |
-| **Overall** | 20/195 · 10.26 % | 6/195 · 3.08 % | 44/60 | — | Pending | goose · 65.15 % |
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 4/87 · 4.60 % | 21/27 | 9/21 · 42.86 % | Bounds 5–25/26 | Cline, goose · 66.67 % |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 5/108 · 4.63 % | 27/33 | 0/27 · 0.00 % | Fixed 26/26 | DeepSeek Harness · 72.73 % |
+| **Overall** | 20/195 · 10.26 % | 9/195 · 4.62 % | 48/60 | — | Fixed 26/26 | goose · 65.15 % |
 
-References have three trials per task. Bird’s rank waits for complete coverage of the same suite.
+Rank bounds assume every missing trial succeeds or every missing trial fails. These are limits on this sample, not a forecast. Each reference has three trials per task.
 
-A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](bench/campaign/random20/incidents52.csv) · 8 replaced, 2 unresolved. Inference charges are incomplete. No cost or combined ranking.
+A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](bench/campaign/random20/incidents52.csv) · 9 replaced, 1 unresolved. Inference charges are incomplete. No cost or combined ranking.
 
 [Comparison](bench/campaign/random20/scores.md) · [Git audit and pilots](bench/campaign/random20/experiments.md) · [Frozen draw](bench/campaign/random20/) · [Bird 52 receipts](bench/campaign/random20/trials52.csv) · Independent runs on Hugging Face. No official rank.
 

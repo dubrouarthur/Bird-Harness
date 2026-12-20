@@ -30,6 +30,7 @@ slot,stop,passed,total,preserved,regressions_total,patch_bytes
 29,no_progress,0,82,643,643,0
 30,no_progress,0,60,1038,1038,0
 32,no_progress,0,14,168,168,0
+33,no_progress,0,2,,,
 34,empty_output,0,2,214,214,0
 35,no_progress,0,137,3134,3134,0
 36,answer,4,4,,,
@@ -39,7 +40,10 @@ slot,stop,passed,total,preserved,regressions_total,patch_bytes
 40,no_progress,0,2,,,
 41,answer,9,9,,,
 42,answer,8,9,,,
+43,no_progress,0,17,7,7,0
 44,no_progress,0,38,172,172,0
 46,answer,3,3,,,
+47,no_progress,0,69,282,282,0
 48,answer,0,1,,,
+49,no_progress,0,82,643,643,0
 50,empty_output,0,60,1038,1038,0

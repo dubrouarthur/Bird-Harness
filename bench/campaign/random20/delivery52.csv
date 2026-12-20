@@ -21,5 +21,8 @@ slot,patch_bytes,commands,refused,accepted_edits,duplicates,git_last,detail
 37,0,132,30,21,4,dirty,
 38,0,116,17,29,0,dirty,idle
 39,0,82,20,8,0,dirty,idle
+43,0,116,40,13,0,dirty,idle
 44,0,30,22,0,3,clean,idle
+47,0,109,36,17,11,dirty,idle
+49,0,81,13,14,0,clean,idle
 50,0,24,8,1,0,clean,
