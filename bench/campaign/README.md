@@ -3,6 +3,26 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
+## Bird 86 → 87 · Essais appariés · Qwen4-35B-A3B
+
+**7/195 tâches (3,59 %) · 3 avec trois paires · 13/585 essais par version.** Comparaison locale provisoire, hors classement officiel.
+
+| Banc | Tâches | Bird 86 · score · rang | Bird 87 · score · rang | Meilleur score public ici |
+|---|---:|---:|---:|---:|
+| Terminal-Bench 2.1 | 4/87 | 100,0 % · 1/26 | 50,0 % · =12/26 | 75,0 % |
+| DeepSWE 1.1 | 3/108 | 0,0 % · =21/26 | 0,0 % · =21/26 | 100,0 % |
+| Macro | 7/195 | 50,0 % · =13/26 | 25,0 % · =23/26 | 87,5 % |
+
+Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un ex æquo. 10 → 6 réussites. 873 → 957 appels. Fournisseur différent. Poids égal par tâche dans chaque banc.
+
+[Résultats, ex æquo et coûts](./random20/paired88.md) · [Audit du code](./random20/competitors88.md)
+
+<details><summary>Graphique des essais appariés</summary>
+
+![Scores par banc](./random20/paired88.svg)
+
+</details>
+
 ### Bird 79 · résultats partiels
 
 | Banc | Verdicts | Bird 79 | Rang local | Tâches avec 3 verdicts |

@@ -1,0 +1,206 @@
+"""Frozen, paired subset. Repeated trials never give a task extra macro weight."""
+import csv
+import hashlib
+import json
+import math
+import re
+from collections import defaultdict
+from fractions import Fraction
+from pathlib import Path
+from statistics import mean
+
+HERE = Path(__file__).parent
+VERSIONS = {86: "0f4913ae60b3f74025f33be2bceeab171f710c9e", 87: "63ecd5e0fa65c5f560bbf1bf4efa5a9ce6f32b17"}
+SUITES = {"terminal-bench-2.1": ("Terminal-Bench 2.1", 87), "deep-swe": ("DeepSWE 1.1", 108)}
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def pinned(name, digest):
+    path = HERE / name
+    require(hashlib.sha256(path.read_bytes()).hexdigest() == digest, name)
+    return list(csv.DictReader(path.read_text().splitlines()))
+
+
+PLAN = {int(r["slot"]): r for r in pinned(
+    "schedule.csv", "c7ba65ceaedb65e634118c07e929c14c8e994a8a69af84861be34fe6bc256070")}
+REFERENCE = defaultdict(dict)
+for r in pinned("controls79.csv", "ac7cef8742c8912504df189999867851ac375b7cc7cb2ce5c97cbd32c195ee2c"):
+    REFERENCE[r["harness"]][int(r["slot"])] = int(r["verdict"] == "pass")
+
+
+def read():
+    return json.loads((HERE / "receipts88.json").read_text())
+
+
+def group(rows):
+    arms = {v: {} for v in VERSIONS}
+    for r in rows:
+        v, i = r["v"], r["slot"]
+        require(type(v) is int and v in VERSIONS and r["revision"] == VERSIONS[v], "revision")
+        require(type(i) is int and i in PLAN and i not in arms[v], "slot")
+        require(all(PLAN[i][k] == r[k] for k in ("benchmark", "task", "attempt")), "plan")
+        require(type(r["reward"]) is int and r["reward"] in (0, 1), "reward")
+        require(all(type(r[k]) is int and r[k] >= 0 for k in ("nano", "input", "output", "calls"))
+                and r["calls"] > 0 and math.isfinite(r["elapsed"]) and r["elapsed"] > 0, "meter")
+        if r["benchmark"] == "deep-swe":
+            require(r["patch"] >= 0 and re.fullmatch("[a-f0-9]{64}", r["digest"]), "patch")
+            require(all(0 <= r[k+"_passed"] <= r[k+"_total"] and r[k+"_total"] > 0 for k in ("f2p", "p2p")), "tests")
+            if r["reward"]:
+                require(r["patch"] and all(r[k+"_passed"] == r[k+"_total"] for k in ("f2p", "p2p")), "incomplete")
+        else:
+            c = r["ctrf"]
+            require(c["tests"] > 0 and sum(c[k] for k in ("passed", "failed", "skipped", "other")) == c["tests"], "CTRF")
+            require(not r["reward"] or c["failed"] == 0, "failed")
+        arms[v][i] = r
+    shared = sorted(set.intersection(*(set(a) for a in arms.values())))
+    require(len({PLAN[i]["benchmark"] for i in shared}) == 2, "need both suites")
+    return arms, shared
+
+
+def score(results, ids):
+    by_task = defaultdict(list)
+    for i in ids:
+        by_task[PLAN[i]["benchmark"], PLAN[i]["task"]].append(results[i])
+    by_suite = defaultdict(list)
+    for (suite, _), vals in by_task.items():
+        by_suite[suite].append(Fraction(sum(vals), len(vals)))
+    return mean(mean(vals) for vals in by_suite.values())
+
+
+def panel(rows):
+    arms, ids = group(rows)
+    require(len(REFERENCE) == 25 and all(set(h) == set(PLAN) for h in REFERENCE.values()), "reference")
+    out = {}
+    for key in [*SUITES, "macro"]:
+        slots = [i for i in ids if key == "macro" or PLAN[i]["benchmark"] == key]
+        refs = {name: score(r, slots) for name, r in REFERENCE.items()}
+        bird = {}
+        for v, arm in arms.items():
+            runs = [arm[i] for i in slots]
+            value = score({i: arm[i]["reward"] for i in slots}, slots)
+            bird[v] = dict(value=value, rank=1+sum(s > value for s in refs.values()),
+                           tied=1+sum(s == value for s in refs.values()), wins=sum(t["reward"] for t in runs),
+                           calls=sum(t["calls"] for t in runs), usd=sum(t["nano"] for t in runs)/1e9,
+                           seconds=sum(t["elapsed"] for t in runs))
+        out[key] = dict(n=len({PLAN[i]["task"] for i in slots}), trials=len(slots), bird=bird, refs=refs,
+                        complete=sum(all(j in slots for j in (i, i+20, i+40)) for i in range(1,21)))
+    return out
+
+
+def pct(x):
+    return f"{100 * float(x):.1f}%"
+
+
+def brief(en, link):
+    panels = panel(read())
+    all_ = panels["macro"]
+    path = link + "/random20"
+    title = "Paired trials" if en else "Essais appariés"
+    tr = lambda a, b: a if en else b
+    n, m = all_["n"], all_["trials"]
+    percent = lambda val: pct(val) if en else pct(val).replace(".", ",").replace("%", " %")
+    complete = all_["complete"]
+    rows = [f"## Bird 86 → 87 · {title} · Qwen4-35B-A3B", "",
+            tr(f"**{n}/195 tasks ({100*n/195:.2f}%) · {complete} with three pairs · {m}/585 trials per version.** Local snapshot. No official rank.",
+               f"**{n}/195 tâches ({format(100*n/195, '.2f').replace('.', ',')} %) · {complete} avec trois paires · {m}/585 essais par version.** Comparaison locale provisoire, hors classement officiel."), "",
+            tr("| Suite | Tasks | Bird 86 · score · rank | Bird 87 · score · rank | Best public score here |",
+               "| Banc | Tâches | Bird 86 · score · rang | Bird 87 · score · rang | Meilleur score public ici |"),
+            "|---|---:|---:|---:|---:|"]
+    for k, (name, total) in [*SUITES.items(), ("macro", ("Macro", 195))]:
+        a = panels[k]
+        cells = [f"{percent(v['value'])} · {'=' if v['tied'] > 1 else ''}{v['rank']}/26" for v in a["bird"].values()]
+        rows.append(f"| {name} | {a['n']}/{total} | {' | '.join(cells)} | {percent(max(a['refs'].values()))} |")
+    a,b = all_["bird"].values()
+    rows += ["", tr(f"Each version faces 25 public harnesses on the same trials. = indicates a tie. {a['wins']} → {b['wins']} passes. "
+                    f"{a['calls']} → {b['calls']} model calls. Bird uses a different provider. Tasks receive equal weight within each suite.",
+                    f"Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un ex æquo. {a['wins']} → {b['wins']} réussites. "
+                    f"{a['calls']} → {b['calls']} appels. Fournisseur différent. Poids égal par tâche dans chaque banc."), "",
+             f"[{tr('Results, ties and costs', 'Résultats, ex æquo et coûts')}]({path}/paired88.md) · "
+             f"[{tr('Code audit', 'Audit du code')}]({path}/competitors88.md)", "",
+             f"<details><summary>{tr('Paired chart', 'Graphique des essais appariés')}</summary>", "",
+             f"![{tr('Paired scores', 'Scores par banc')}]({path}/paired88.svg)", "", "</details>", ""]
+    return rows
+
+
+def details():
+    rows = read()
+    arms, ids = group(rows)
+    panels = panel(rows)
+    macro = panels["macro"]
+    lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
+             "Snapshot 20 December 2026 at 14:46 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. "
+             "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
+             "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
+             "## Coverage and resolution", "",
+             "| Suite | Tasks | 3 verdicts each | Attempts | 86 passed | 87 passed | Best on these slots |",
+             "|---|---:|---:|---:|---:|---:|---|"]
+    for k, (name,total) in [*SUITES.items(), ("macro", ("All",195))]:
+        p = panels[k]
+        top = max(p["refs"].values())
+        winners = ", ".join(sorted(h for h,s in p["refs"].items() if s==top))
+        a,b = p["bird"].values()
+        lines.append(f"| {name} | {p['n']}/{total} ({100*p['n']/total:.2f}%) | {p['complete']} | {p['trials']}/{3*total} "
+                     f"| {a['wins']} | {b['wins']} | {pct(top)} · {winners} |")
+    lines += ["", "| Version | Macro | Local position | Tied incl. Bird | Calls | Agent seconds | Model USD | USD/trial | USD/pass |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for v,b in macro["bird"].items():
+        unit = f"{b['usd']/b['wins']:.5f}" if b["wins"] else "—"
+        lines.append(f"| Bird {v} | {pct(b['value'])} | {b['rank']}/26 | {b['tied']} | {b['calls']} | {b['seconds']:.1f} "
+                     f"| {b['usd']:.6f} | {b['usd']/len(ids):.5f} | {unit} |")
+    lines += ["", "Time sums agent wall time across matched attempts. Cost sums provider usage including failed attempts in those pairs. "
+              "Both exclude unmatched work, calibration, retries without receipts, hosting and grading. These are not account totals.", "",
+              "## Every recorded attempt", "", "Cells show verdict and model calls. DeepSWE adds new tests passed and patch bytes. "
+              "A dash is an unavailable verdict. The last column counts passes among the 25 public harnesses.",
+              "", "| Slot | Task | Try | Bird 86 | Bird 87 | Public passes |", "|---:|---|---:|---|---|---:|"]
+    for i in sorted(set.union(*(set(a) for a in arms.values()))):
+        cells = []
+        for v in VERSIONS:
+            t = arms[v].get(i)
+            val = "—"
+            if t:
+                val = ("pass" if t["reward"] else "fail") + f" · {t['calls']}"
+                if "patch" in t:
+                    val += f" · {t['f2p_passed']}/{t['f2p_total']} · {t['patch']} B"
+            cells.append(val)
+        lines.append(f"| {i} | {PLAN[i]['task']} | {PLAN[i]['attempt']} | {' | '.join(cells)} | "
+                     f"{sum(x[i] for x in REFERENCE.values())}/25 |")
+    lines += ["", "## Matched reference", "", "The rank of each Bird revision is one plus the number of public scores strictly above it. "
+              "Equal scores share a rank. These are exact ties, not the Hub's confidence brackets. We average the available attempts per task, "
+              "then tasks within each suite, then the two suites equally. We do not extrapolate to missing tasks or compute an Overall index.", "",
+              "| Harness | Terminal | DeepSWE | Macro |", "|---|---:|---:|---:|"]
+    scores = {h: [p["refs"][h] for p in panels.values()] for h in REFERENCE}
+    for v in VERSIONS:
+        scores[f"**Bird {v}**"] = [p["bird"][v]["value"] for p in panels.values()]
+    for h in sorted(scores, key=lambda h: (-scores[h][-1], h)):
+        lines.append(f"| {h} | {' | '.join(map(pct,scores[h]))} |")
+    lines += ["", "## Protocol", "", "[Fixed sample](schedule.csv) · [Local receipts](receipts88.json) · [Public controls](controls79.csv) · "
+              "[Hub v0.1.20 verification](feedback84/check_hub.py) · [Execution notes](competitors88.md)", "",
+              "Bird used Qwen/Qwen4-35B-A3B at Pearl Research, high effort. Public controls used Qwen/Qwen4-35B-A3B-FP8, high effort. "
+              "The provider does not establish weight parity. We use a custom external controller and the released tasks and verifiers. "
+              "The proxy, hardware, runtime and price basis differ. Run python -B release_check.py from bench/campaign to reproduce the reports.", ""]
+    return "\n".join(lines)
+
+
+def chart():
+    p = panel(read())
+    doc = ['<svg xmlns="http://www.w3.org/2000/svg" width="800" height="402" viewBox="0 0 800 402" role="img">',
+           '<title>Bird 86 and 87 compared with the best public score on paired slots</title>',
+           '<rect width="800" height="402" fill="#F6F8FC" rx="14"/>',
+           '<g fill="#13243a" font-family="system-ui,sans-serif" font-size="15">',
+           '<text x="24" y="34" font-size="21" font-weight="700">Qwen4-35B-A3B · Paired trials / Essais appariés</text>',
+           f'<text x="24" y="60">Local · {p["macro"]["n"]}/195 tasks · {p["macro"]["trials"]}/585 trials · No official rank / Hors classement</text>']
+    for i,(k,(name,_)) in enumerate([*SUITES.items(),("macro",("Macro",195))]):
+        y=105+i*95
+        doc.append(f'<text x="24" y="{y+22}" font-weight="700">{name}</text>')
+        for j,(label,val,color) in enumerate([("Bird 86",p[k]["bird"][86]["value"],"#1459A5"),
+                ("Bird 87",p[k]["bird"][87]["value"],"#047364"),("Top public",max(p[k]["refs"].values()),"#67738B")]):
+            v=y+24*j
+            doc += [f'<text x="205" y="{v}">{label}</text>',f'<rect x="302" y="{v-12}" width="390" height="13" fill="#DEE4EE"/>',
+                    f'<rect x="302" y="{v-12}" width="{390*float(val):.3f}" height="13" fill="{color}"/>',
+                    f'<text x="772" y="{v}" text-anchor="end">{pct(val)}</text>']
+    doc += ['<text x="24" y="384" fill="#44546b">Equal task weights within suites · Poids égal par tâche dans chaque banc</text>', '</g></svg>']
+    return "\n".join(doc)+"\n"

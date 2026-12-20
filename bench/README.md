@@ -3,6 +3,26 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
 
+## Bird 86 → 87 · Paired trials · Qwen4-35B-A3B
+
+**7/195 tasks (3.59%) · 3 with three pairs · 13/585 trials per version.** Local snapshot. No official rank.
+
+| Suite | Tasks | Bird 86 · score · rank | Bird 87 · score · rank | Best public score here |
+|---|---:|---:|---:|---:|
+| Terminal-Bench 2.1 | 4/87 | 100.0% · 1/26 | 50.0% · =12/26 | 75.0% |
+| DeepSWE 1.1 | 3/108 | 0.0% · =21/26 | 0.0% · =21/26 | 100.0% |
+| Macro | 7/195 | 50.0% · =13/26 | 25.0% · =23/26 | 87.5% |
+
+Each version faces 25 public harnesses on the same trials. = indicates a tie. 10 → 6 passes. 873 → 957 model calls. Bird uses a different provider. Tasks receive equal weight within each suite.
+
+[Results, ties and costs](campaign/random20/paired88.md) · [Code audit](campaign/random20/competitors88.md)
+
+<details><summary>Paired chart</summary>
+
+![Paired scores](campaign/random20/paired88.svg)
+
+</details>
+
 ### Bird 79 · partial results
 
 | Benchmark | Graded | Bird 79 | Local rank | Tasks with 3 verdicts |

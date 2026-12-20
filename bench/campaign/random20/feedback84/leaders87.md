@@ -1,6 +1,6 @@
 # Où Bird peut gagner sur Qwen4‑35B‑A3B
 
-**Le dernier rang local comparable de Bird est celui de la 79.** Les versions 86 et 87 n’ont aucun score sur les 195 tâches du Hub. Le [diagnostic de la 87](closing87.md) mesure la gestion d’une boucle de lecture sur un exercice Git. Une réponse plus rapide sur cet exercice ne prouve aucun gain de résolution sur DeepSWE.
+**[Les mesures appariées des versions 86 et 87 sont disponibles](../paired88.md).** Cette page conserve la comparaison historique de la 79. Aucun de ces résultats partiels ne vaut classement sur les 195 tâches du Hub. Le [diagnostic de la 87](closing87.md) mesure la gestion d’une boucle de lecture sur un exercice Git. Une réponse plus rapide sur cet exercice ne prouve aucun gain de résolution sur DeepSWE.
 
 ## La même tentative sur les mêmes cinq dépôts
 
@@ -22,7 +22,7 @@ Bird 79 avait aussi réussi 3/5 tâches de terminal. [Le détail des 10 essais e
 
 | Harnais | Score moyen | Au moins 1 succès sur 3 | 3 succès sur 3 | USD par succès |
 |---|---:|---:|---:|---:|
-| Bird 86 et 87 | non évalués | — | — | — |
+| Bird 86 et 87 | [partiel](../paired88.md) | — | — | — |
 | Claude Code | 61,86 % | 78,10 % | 44,73 % | 0,08543 |
 | OpenHands SDK | 61,54 % | 83,38 % | 36,89 % | 0,05732 |
 | DeepSeek Harness | 60,09 % | 78,10 % | 37,93 % | 0,08418 |

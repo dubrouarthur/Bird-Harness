@@ -3,6 +3,7 @@ import csv
 import io
 from pathlib import Path
 
+from random20 import paired88
 from random20 import live79, progression, results
 from random20.feedback84 import closing87, report as feedback
 from round35 import expanded, report
@@ -32,6 +33,8 @@ def generate():
     files = {"trends/fixed_score.csv": data.getvalue()}
     files["random20/feedback84/closing87.md"] = closing87.details()
     files["random20/feedback84/closing87.svg"] = closing87.chart()
+    files["random20/paired88.md"] = paired88.details()
+    files["random20/paired88.svg"] = paired88.chart()
     files["random20/scores.md"] = results.report()
     for en, code in ((True, "en"), (False, "fr")):
         files[f"random20/feedback84/versions-{code}.svg"] = feedback.version_chart(en)
@@ -50,7 +53,7 @@ def readme(en, link):
     """Keep earlier campaigns in the benchmark reports linked from the two landing pages."""
     bench = Path(link).parent.as_posix()
     history = f"[Earlier results]({bench}/README.md)" if en else f"[Résultats précédents]({bench}/resultats.md)"
-    return [*feedback.overview(en, link), *feedback.history(en, link), *closing87.brief(en, link),
+    return [*paired88.brief(en, link), *feedback.overview(en, link), *feedback.history(en, link), *closing87.brief(en, link),
             *live79.brief(en, link, compact=True), history]
 
 
@@ -61,7 +64,7 @@ def dashboard(en, link):
         return text if en else text.replace(".", ",")
     arms, artifact = panels()
     count = len(arms[0]) // 3
-    lines = results.table(en, link)
+    lines = paired88.brief(en, link) + results.table(en, link)
     lines += [tr("### Development pilot · same tasks for both versions",
                  "### Pilote de développement · mêmes tâches pour les deux versions"), "",
               tr("| Bird | Terminal coverage | Full coverage | Passed | Score | Calls | Inference USD |",

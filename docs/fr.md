@@ -13,6 +13,26 @@ Essayez `bird demo` hors ligne, sans Docker ni clé. Si nécessaire, lancez `exp
 Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer ou `/cancel` pour annuler. Pour [reprendre un travail](terminal.md#reopen-an-export), lancez `bird resume`, choisissez un export et vérifiez les fichiers avant d’envoyer une nouvelle demande.
 
 <!-- bird-progress -->
+## Bird 86 → 87 · Essais appariés · Qwen4-35B-A3B
+
+**7/195 tâches (3,59 %) · 3 avec trois paires · 13/585 essais par version.** Comparaison locale provisoire, hors classement officiel.
+
+| Banc | Tâches | Bird 86 · score · rang | Bird 87 · score · rang | Meilleur score public ici |
+|---|---:|---:|---:|---:|
+| Terminal-Bench 2.1 | 4/87 | 100,0 % · 1/26 | 50,0 % · =12/26 | 75,0 % |
+| DeepSWE 1.1 | 3/108 | 0,0 % · =21/26 | 0,0 % · =21/26 | 100,0 % |
+| Macro | 7/195 | 50,0 % · =13/26 | 25,0 % · =23/26 | 87,5 % |
+
+Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un ex æquo. 10 → 6 réussites. 873 → 957 appels. Fournisseur différent. Poids égal par tâche dans chaque banc.
+
+[Résultats, ex æquo et coûts](../bench/campaign/random20/paired88.md) · [Audit du code](../bench/campaign/random20/competitors88.md)
+
+<details><summary>Graphique des essais appariés</summary>
+
+![Scores par banc](../bench/campaign/random20/paired88.svg)
+
+</details>
+
 ## Bird 85 → 86 · Tests internes
 
 **Bird 86 réussit 72/72 cas contre 64/72 pour la 85, avec moins d’appels au modèle (−17 %).** Un essai par version et par cas synthétique avec Qwen4‑35B‑A3B en effort élevé.

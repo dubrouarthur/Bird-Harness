@@ -1,6 +1,6 @@
 # Qwen4‑35B‑A3B · échantillon aléatoire enregistré
 
-[Difficulté des tâches](../rotation/difficulty.md) · [Groupes tournants](../rotation/) · [Analyse de huit harnais](sessions76.md) · [Détection des relectures](sessions78.md) · [Contexte et Git](sessions79.md) · [Audit Git](experiments.md)
+[Bird 86 et 87 sur les mêmes essais](paired88.md) · [Difficulté des tâches](../rotation/difficulty.md) · [Groupes tournants](../rotation/) · [Analyse de huit harnais](sessions76.md) · [Détection des relectures](sessions78.md) · [Contexte et Git](sessions79.md) · [Audit Git](experiments.md)
 
 **Cible minimale par itération** — 20 des 195 tâches du [classement de référence](https://huggingface.co/spaces/harness-hub/harness-leaderboard/tree/b440a1d965b6a02f991521321de96a6c56d5c76d), avec trois essais indépendants par tâche et par version. Départ sur Bird 0.1.4, effort élevé. La première mesure prévue utilise le fournisseur Pearl Research, différent de l’infrastructure du classement. Aucun rang officiel.
 
@@ -20,7 +20,7 @@ Pour contrôler la [population figée](../coverage.csv), la graine et les 60 cr�
 
 [Résultats et vérifications par tâche](scores.md) · [Avancement par version](progression-fr.svg) · [English](progression-en.svg)
 
-Chaque essai commence dans une sandbox Hugging Face distincte, sur l’image de la tâche. Le modèle Qwen4‑35B‑A3B est servi par Pearl Research en FP8 à effort élevé. Le contrôleur externe applique l’échéance de la tâche. Les coûts sont les montants d’inférence déclarés par le fournisseur. Les durées excluent la création de la machine et la correction.
+Chaque essai commence dans une sandbox Hugging Face distincte, sur l’image de la tâche. Le modèle Qwen4‑35B‑A3B est servi par Pearl Research à effort élevé. La précision des poids utilisés pour chaque requête reste à confirmer. Le contrôleur externe applique l’échéance de la tâche. Les coûts sont les montants d’inférence déclarés par le fournisseur. Les durées excluent la création de la machine et la correction.
 
 - **Terminal-Bench 2.1** · Les contrôles sont installés après l’arrêt de Bird. Les images sans Python reçoivent les dépendances du client avant le début du chronomètre. Deux démarrages du test d’échantillonnage adaptatif ont été repris avant tout appel au modèle pour cette raison.
 - **DeepSWE 1.1** · Les commandes de l’agent et les tests fonctionnent hors réseau. Un second environnement vérifie uniquement la différence entre le commit de départ et le dernier commit. Il faut satisfaire les nouvelles exigences et préserver les tests déjà réussis.
