@@ -193,3 +193,20 @@ def test_incomplete_or_malformed_data():
     ]:
         assert not evidence.repeated_read(state, {"path": "sample.txt", "start": 1}, text)
     assert not state
+
+
+@pytest.mark.parametrize("track", [True, False])
+def test_sliding_ranges_keep_every_read_and_do_not_dispatch_an_action(monkeypatch, track):
+    notices = []
+
+    def capture(n, payload):
+        if "source lines were new across the last three reads" in str(payload["messages"]):
+            notices.append(n)
+            assert "Only 3 of 33" in payload["messages"][-1]["content"]
+            assert "def sample_14():" in payload["messages"][-2]["content"]
+
+    plan = [read(n, n + 10) for n in range(1, 13)]
+    report, counts = simulate(monkeypatch, plan, track=track, hook=capture)
+    assert notices == ([5] if track else [])
+    assert counts["project_read"] == len(plan) and not report.get("read_overlaps")
+    assert not counts["project_run"] and not counts["project_write"]

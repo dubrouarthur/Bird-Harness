@@ -3403,6 +3403,7 @@ class Loop:
                         k: v for k, v in mem["error_heads"].items() if not k.startswith(name + ":")
                     }
                 digest = _digest(result)
+                coverage = None
                 if removed_pages and (tool.kind == "write" or head != self.project.get("head")):
                     removed_pages.clear()
                 if (
@@ -3443,7 +3444,9 @@ class Loop:
                             and measured_result.startswith("Total lines: ")
                         ):
                             work_evidence.exploration_turn(mem, gen, head)
-                        if measured_read and work_evidence.repeated_read(mem, args, measured_result):
+                        if measured_read:
+                            coverage = work_evidence.native_window(mem, args, measured_result)
+                        if coverage is not None and coverage[1] == 0:
                             mem["read_overlaps"] = mem.get("read_overlaps", 0) + 1
                             if (
                                 removed_pages
@@ -3510,6 +3513,8 @@ class Loop:
                                     observation = ""
                                 if evidence:
                                     seen_rows, added_rows = evidence
+                                    if args.get("command", "").startswith(("sed ", "head ", "cat ")):
+                                        coverage = evidence
                                     fresh_window = added_rows == seen_rows == 1
                                     new_slice = added_rows > 0 and seen_rows > 1
                                     mem["source_rows"] = mem.get("source_rows", 0) + seen_rows
@@ -3825,6 +3830,7 @@ class Loop:
                     hooks.on_step_end(len(run.steps) - 1, step)
                 read_progress.observe(
                     gen, self.project, name, args, measured_result,
+                    coverage=coverage if batch_size == 1 and not resume else None,
                     eligible=(tool.origin == "project" and step.decision == "allow"
                               and not (step.error or step.flags or c.get("gate") or clipped or run.flagged
                                        or policy.tainted or policy.ask_runs or self.extra.get("page"))

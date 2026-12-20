@@ -192,3 +192,64 @@ def test_bad_receipt_never_supports_a_search_nudge(patch):
     project["last_run"].update(patch)
     log.observe(1, project, "project_run", {"command":"grep term x"}, "exit 0\nx:1:match", eligible=True)
     assert not log.advice(1, project, "en")
+
+
+def test_alternating_repeat_thresholds_do_not_rearm_when_the_window_rolls():
+    log, project = rules.ReadProgress(), state()
+    observed = []
+    for gen in range(1, 23):
+        add(log, project, gen, name="a.py" if gen % 2 else "b.py")
+        note = log.advice(gen, project, "en")
+        assert log.advice(gen, project, "en") == note  # refitting a prompt is not a new observation
+        if note:
+            observed.append(gen)
+    assert observed == [4, 6]
+    for gen in (23, 24, 25):
+        add(log, project, gen, name="new.py")
+        assert bool(log.advice(gen, project, "en")) == (gen == 25)
+
+
+def _slice(log, project, gen, *, coverage=(10, 2), good=True, footer=""):
+    start = 2 * gen
+    rows = "\n".join(f"{n}: private_line_{n}" for n in range(start, start + 10))
+    log.observe(gen, project, "project_read", {"path": "private.py", "start": start, "to_line": start + 9},
+                "Total lines: 100\n" + rows + footer, eligible=good, coverage=coverage)
+
+
+def test_partial_overlap_is_distinct_from_exact_repetition_and_first_search():
+    log, project = rules.ReadProgress(), state()
+    _slice(log, project, 1, coverage=(10, 10))
+    for gen in range(2, 15):
+        _slice(log, project, gen)
+        note = log.advice(gen, project, "en")
+        if gen == 4:
+            assert "Only 6 of 30 source lines" in note and "verify" in note
+            assert "6 lignes sur 30" in log.advice(gen, project, "fr")
+            assert not log.advice(gen, {"head": "next"}, "en")
+            assert "private" not in repr(vars(log)) + note
+        else:
+            assert not note
+    assert log.first_search is None and project == state()
+
+
+@pytest.mark.parametrize("break_at_three", [
+    "error", "gap", "revision", "unmeasured", "small", "fresh", "exact", "page", "edit", "check", "overflow",
+])
+def test_partial_overlap_requires_consecutive_measured_reads_without_a_change_or_check(break_at_three):
+    log, project = rules.ReadProgress(), state()
+    _slice(log, project, 1, coverage=(10, 10))
+    _slice(log, project, 2)
+    if break_at_three == "revision":
+        project["head"] = "next"
+    if break_at_three == "edit":
+        project["made"] = ["tip"]
+    if break_at_three == "check":
+        project["check_evidence"] = {"cmd": {"head": "tip", "status": "failed"}}
+    if break_at_three == "overflow":
+        project["check_overflow"] = True
+    if break_at_three != "gap":
+        counts = {"unmeasured": None, "small": (9, 1), "fresh": (10, 3), "exact": (10, 0)}
+        _slice(log, project, 3, coverage=counts.get(break_at_three, (10, 2)), good=break_at_three != "error",
+               footer="\nNext page: project_read start=16" if break_at_three == "page" else "")
+    _slice(log, project, 4)
+    assert not log.advice(4, project, "en")

@@ -1629,30 +1629,35 @@ def repeated_read(mem, args, result):
     Trust only the standalone reader's full, numbered rows. Other envelopes,
     clipped rows and malformed ranges keep their existing behavior.
     """
+    evidence = native_window(mem, args, result)
+    return evidence is not None and evidence[1] == 0
+
+
+def native_window(mem, args, result):
+    """Count (visible, new) nonblank rows using the same index as source_window."""
     path = args.get("path")
     start = args.get("start", 1)
     if not isinstance(path, str) or not path or type(start) is not int or start < 1:
-        return False
+        return None
     rows = result.split("\n")
     if not re.fullmatch(r"Total lines: [0-9]+", rows[0]):
-        return False
+        return None
     if re.fullmatch(r"(?:Next page: project_read start=[0-9]+(?: to_line=[0-9]+)?|"
                     r"Range complete\. To read on: project_read start=[0-9]+)", rows[-1]):
         rows.pop()
     if len(rows) < 2 or len(rows) > 200:
-        return False
+        return None
     # Keep '..' (symlinks), strip only innocuous './' aliases. Never persist
     # the source, paths or unsanitized bodies in this ledger.
     path = ("/" if path.startswith("/") else "") + "/".join(p for p in path.split("/") if p not in ("", "."))
     if path in ("", "/"):
-        return False
+        return None
     lines = []
     for n, row in enumerate(rows[1:], start):
         if not row.startswith(f"{n}: ") or "[line clipped" in row:
-            return False
+            return None
         lines.append((n, row.partition(": ")[2]))
-    evidence = _record_source(mem, path, lines)
-    return evidence is not None and evidence[1] == 0
+    return _record_source(mem, path, lines)
 
 
 def literal_source(command, directory):
@@ -2193,9 +2198,15 @@ class ReadProgress:
         self.blocked = None
         self.first_search = None
         self.latest_search = None
+        self.last_novel = None
+        self.starting_head = None
+        self.sliding = []
+        self.sliding_notice = None
 
-    def observe(self, generation, project, name, args, body, *, eligible):
+    def observe(self, generation, project, name, args, body, *, eligible, coverage=None):
         head = project.get("head")
+        if self.starting_head is None:
+            self.starting_head = head
         # Count only complete, unambiguous project views. Never interpret shell
         # syntax as permission to run it. Do not retain arbitrary command output.
         self.latest_search = None
@@ -2246,6 +2257,28 @@ class ReadProgress:
                 return
             if len(line.strip()) >= 5:
                 keys.add(hashlib.blake2s(tag + line.encode("utf-8", "replace"), digest_size=12).digest())
+        previous = self.windows[:-1]
+        if any(all(key not in seen for _, seen in previous) for key in keys):
+            self.last_novel = generation
+
+        # Only the supervised repository loop supplies counts, from its existing
+        # source index. A mostly repeated range still earns all normal progress.
+        if (self.sliding_notice is not None or not coverage or head != self.starting_head or project.get("made")
+                or project.get("check_evidence") or project.get("check_overflow")
+                or project.get("script_diagnostic") or not keys
+                or (name == "project_read" and body.rsplit("\n", 1)[-1].startswith("Next page:"))):
+            self.sliding.clear()
+            return
+        total, added = coverage
+        if not (10 <= total <= 384 and 0 < 5 * added <= total):
+            self.sliding.clear()
+            return
+        if not previous or (self.sliding and generation != self.sliding[-1][0] + 1):
+            self.sliding.clear()
+        self.sliding.append((generation, total, added))
+        if len(self.sliding) == 3:
+            self.sliding_notice = (generation, head, sum(t for _, t, _ in self.sliding),
+                                   sum(n for _, _, n in self.sliding))
 
     def advice(self, generation, project, lang):
         if (self.latest_search == (generation, project.get("head"))
@@ -2264,6 +2297,17 @@ class ReadProgress:
         if (len(self.windows) < 3 or generation != self.windows[-1][0]
                 or self.revision != project.get("head")):
             return ""
+        if (self.sliding_notice and self.sliding_notice[:2] == (generation, self.revision)
+                and not (project.get("made") or project.get("check_evidence")
+                         or project.get("check_overflow") or project.get("script_diagnostic"))):
+            total, added = self.sliding_notice[2:]
+            return (f"Sur les trois dernières lectures, seules {added} lignes sur {total} étaient nouvelles. "
+                    "Si les éléments suffisent, reproduis le problème sur un cas précis, corrige sa cause et "
+                    "vérifie le résultat. Sinon, cible le fait manquant au lieu de décaler encore la même plage."
+                    if lang == "fr" else
+                    f"Only {added} of {total} source lines were new across the last three reads. "
+                    "If ready, exercise one requested behavior the current code misses, make a focused change "
+                    "and verify it. Otherwise target the missing fact instead of shifting the same range.")
         known = set()
         stale = 0
         for _, observed in self.windows:
@@ -2271,7 +2315,9 @@ class ReadProgress:
                 return ""
             stale = stale + 1 if observed.issubset(known) else 0
             known.update(observed)
-        if stale not in (2, 4):
+        # In a six-group ABABAB window the suffix stays at four indefinitely.
+        # Anchor both thresholds to actual new information, not window eviction.
+        if stale not in (2, 4) or self.last_novel != generation - stale:
             return ""
         if pending(project, self.revision) or project.get("check_overflow"):
             return ("Des lectures se répètent. Isole la cause du contrôle en échec et vérifie la correction."

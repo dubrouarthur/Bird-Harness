@@ -34,6 +34,7 @@ def test_shell_windows(monkeypatch, mode):
             output = [f"{n}:{data[n - 1]}"]
         proposals[cmd] = "\n".join(output) + "\n"
     plan = list(proposals)
+    notices = []
 
     def rpc(self, name, args):
         if name == "head":
@@ -62,6 +63,9 @@ def test_shell_windows(monkeypatch, mode):
     def send(payload, timeout):
         counts["generations"] += 1
         n = counts["generations"]
+        if "source lines were new across the last three reads" in str(payload["messages"]):
+            assert "Only 3 of 33" in payload["messages"][-1]["content"]
+            notices.append(n)
         counts["wire_bytes"] += len(json.dumps(payload, ensure_ascii=False).encode("utf8"))
         if n > len(plan):
             assert n <= len(plan) + 8
@@ -86,6 +90,7 @@ def test_shell_windows(monkeypatch, mode):
         external_limits=True,
     )
     print(mode, result["stop"], dict(counts))
+    assert notices == ([5] if mode == "sliding" else [])
     assert counts["runs"] >= 2
     if mode in ("nested", "mixed"):
         assert counts["generations"] == 10 and result["stop"] == "no_progress"
