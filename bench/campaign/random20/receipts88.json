@@ -184,6 +184,36 @@
     "p2p_total": 172
   },
   {
+    "revision": "0f4913ae60b3f74025f33be2bceeab171f710c9e",
+    "benchmark": "terminal-bench-2.1",
+    "task": "fix-ocaml-gc",
+    "attempt": "1",
+    "slot": 5,
+    "v": 86,
+    "calls": 132,
+    "input": 1845654,
+    "output": 17130,
+    "nano": 39111720,
+    "maxctx": 22312,
+    "notice": 0,
+    "stop": "no_progress",
+    "elapsed": 350.72,
+    "tools": {
+      "head": 1,
+      "project_run": 47,
+      "project_read": 48,
+      "project_write": 1
+    },
+    "reward": 0,
+    "ctrf": {
+      "tests": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "other": 0
+    }
+  },
+  {
     "revision": "63ecd5e0fa65c5f560bbf1bf4efa5a9ce6f32b17",
     "benchmark": "terminal-bench-2.1",
     "task": "fix-ocaml-gc",
@@ -305,6 +335,39 @@
     "p2p_total": 282
   },
   {
+    "revision": "63ecd5e0fa65c5f560bbf1bf4efa5a9ce6f32b17",
+    "benchmark": "deep-swe",
+    "task": "bandit-structured-nosec-directives",
+    "attempt": "1",
+    "slot": 7,
+    "v": 87,
+    "calls": 286,
+    "input": 6507678,
+    "output": 94084,
+    "nano": 86286176,
+    "maxctx": 40683,
+    "notice": 0,
+    "git": "clean",
+    "stop": "answer",
+    "elapsed": 1145,
+    "tools": {
+      "head": 1,
+      "git_receipt": 25,
+      "project_run": 239,
+      "returned": 239,
+      "project_read": 47,
+      "project_write": 9
+    },
+    "patch": 0,
+    "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": true,
+    "reward": 0,
+    "f2p_passed": 0,
+    "f2p_total": 69,
+    "p2p_passed": 282,
+    "p2p_total": 282
+  },
+  {
     "revision": "0f4913ae60b3f74025f33be2bceeab171f710c9e",
     "benchmark": "terminal-bench-2.1",
     "task": "configure-git-webserver",
@@ -395,6 +458,39 @@
     "p2p_total": 643
   },
   {
+    "revision": "63ecd5e0fa65c5f560bbf1bf4efa5a9ce6f32b17",
+    "benchmark": "deep-swe",
+    "task": "clack-async-autocomplete-options",
+    "attempt": "1",
+    "slot": 9,
+    "v": 87,
+    "calls": 39,
+    "input": 431379,
+    "output": 35881,
+    "nano": 18116484,
+    "maxctx": 15967,
+    "notice": 0,
+    "git": "clean",
+    "stop": "no_progress",
+    "elapsed": 407.83,
+    "tools": {
+      "head": 1,
+      "git_receipt": 10,
+      "project_run": 8,
+      "returned": 8,
+      "project_read": 26,
+      "project_write": 2
+    },
+    "patch": 0,
+    "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": true,
+    "reward": 0,
+    "f2p_passed": 0,
+    "f2p_total": 82,
+    "p2p_passed": 643,
+    "p2p_total": 643
+  },
+  {
     "revision": "0f4913ae60b3f74025f33be2bceeab171f710c9e",
     "benchmark": "deep-swe",
     "task": "sqlite-utils-safe-import-checkpoints",
@@ -455,6 +551,65 @@
     "f2p_total": 60,
     "p2p_passed": 1038,
     "p2p_total": 1038
+  },
+  {
+    "revision": "63ecd5e0fa65c5f560bbf1bf4efa5a9ce6f32b17",
+    "benchmark": "terminal-bench-2.1",
+    "task": "query-optimize",
+    "attempt": "1",
+    "slot": 11,
+    "v": 87,
+    "calls": 21,
+    "input": 117296,
+    "output": 8760,
+    "nano": 3857824,
+    "maxctx": 9867,
+    "notice": 0,
+    "stop": "answer",
+    "elapsed": 372.62,
+    "tools": {
+      "head": 1,
+      "project_read": 2,
+      "project_run": 14,
+      "project_write": 5
+    },
+    "reward": 0,
+    "ctrf": {
+      "tests": 6,
+      "passed": 5,
+      "failed": 1,
+      "skipped": 0,
+      "other": 0
+    }
+  },
+  {
+    "revision": "63ecd5e0fa65c5f560bbf1bf4efa5a9ce6f32b17",
+    "benchmark": "terminal-bench-2.1",
+    "task": "code-from-image",
+    "attempt": "1",
+    "slot": 13,
+    "v": 87,
+    "calls": 43,
+    "input": 259029,
+    "output": 16296,
+    "nano": 8325928,
+    "maxctx": 10967,
+    "notice": 0,
+    "stop": "answer",
+    "elapsed": 203.58,
+    "tools": {
+      "head": 1,
+      "project_run": 32,
+      "project_write": 5
+    },
+    "reward": 1,
+    "ctrf": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "other": 0
+    }
   },
   {
     "revision": "0f4913ae60b3f74025f33be2bceeab171f710c9e",

@@ -5,15 +5,15 @@
 
 ## Bird 86 → 87 · Essais appariés · Qwen4-35B-A3B
 
-**7/195 tâches (3,59 %) · 3 avec trois paires · 13/585 essais par version.** Comparaison locale provisoire, hors classement officiel.
+**10/195 tâches (5,13 %) · 3 avec trois paires · 16/585 essais par version.** Comparaison locale provisoire, hors classement officiel.
 
 | Banc | Tâches | Bird 86 · score · rang | Bird 87 · score · rang | Meilleur score public ici |
 |---|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 4/87 | 100,0 % · 1/26 | 50,0 % · =12/26 | 75,0 % |
-| DeepSWE 1.1 | 3/108 | 0,0 % · =21/26 | 0,0 % · =21/26 | 100,0 % |
-| Macro | 7/195 | 50,0 % · =13/26 | 25,0 % · =23/26 | 87,5 % |
+| Terminal-Bench 2.1 | 5/87 | 80,0 % · =1/26 | 40,0 % · =14/26 | 80,0 % |
+| DeepSWE 1.1 | 5/108 | 0,0 % · =23/26 | 0,0 % · =23/26 | 80,0 % |
+| Macro | 10/195 | 40,0 % · =10/26 | 20,0 % · =25/26 | 73,3 % |
 
-Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un ex æquo. 10 → 6 réussites. 873 → 957 appels. Fournisseur différent. Poids égal par tâche dans chaque banc.
+Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un ex æquo. 10 → 6 réussites. 1094 → 1388 appels. Fournisseur différent. Poids égal par tâche dans chaque banc.
 
 [Résultats, ex æquo et coûts](campaign/random20/paired88.md) · [Audit du code](campaign/random20/competitors88.md)
 
@@ -22,6 +22,16 @@ Chaque version affronte 25 harnais publics sur les mêmes essais. = indique un e
 ![Scores par banc](campaign/random20/paired88.svg)
 
 </details>
+
+### Essais exploratoires
+
+Essais notés uniquement. Échantillons différents, sans classement. La 90 teste une option de branche hors ligne. La référence reprend les mêmes essais, si disponibles.
+
+| Version | Banc | Réussites | Appels | Bird 86 sur essais communs | Appels 86 |
+|---|---|---:|---:|---:|---:|
+| [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | Terminal-Bench 2.1 | 3/3 | 138 | 3/3 | 67 |
+| [Bird 89](https://github.com/dubrouarthur/Bird-Harness/tree/dddfe16859a2c077dad92f8adb2c336b1f3637cd) | DeepSWE 1.1 | 0/2 | 660 | — | — |
+| [Bird 90](https://github.com/dubrouarthur/Bird-Harness/tree/107d6fb2d50fde265ebb4198a84a4756efce925e) | DeepSWE 1.1 | 0/1 | 157 | 0/1 | 122 |
 
 ### Bird 79 · résultats partiels
 

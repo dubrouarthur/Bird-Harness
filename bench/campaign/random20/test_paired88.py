@@ -44,3 +44,16 @@ class Paired(unittest.TestCase):
         self.assertIn("585", p.details())
         for en in (True, False):
             self.assertIn("26", "\n".join(p.brief(en, "bench")))
+
+    def test_pilots_never_feed_the_reference(self):
+        exp = p.experiments()
+        self.assertTrue(exp[89] and exp[90])
+        pilot = exp[89][1]
+        with self.assertRaises(ValueError):
+            p.panel(p.read() + [pilot])
+        with self.assertRaises(ValueError):
+            p.group([dict(pilot, v=90)], versions=p.PILOTS, matched=False)
+        with self.assertRaises(ValueError):
+            p.group([pilot, pilot], versions=p.PILOTS, matched=False)
+        self.assertEqual(set(p.panel(p.read())["macro"]["bird"]), {86, 87})
+        self.assertIn("receipts89.json", p.details())

@@ -36,11 +36,11 @@ def read():
     return json.loads((HERE / "receipts88.json").read_text())
 
 
-def group(rows):
-    arms = {v: {} for v in VERSIONS}
+def group(rows, *, versions=VERSIONS, matched=True):
+    arms = {v: {} for v in versions}
     for r in rows:
         v, i = r["v"], r["slot"]
-        require(type(v) is int and v in VERSIONS and r["revision"] == VERSIONS[v], "revision")
+        require(type(v) is int and v in versions and r["revision"] == versions[v], "revision")
         require(type(i) is int and i in PLAN and i not in arms[v], "slot")
         require(all(PLAN[i][k] == r[k] for k in ("benchmark", "task", "attempt")), "plan")
         require(type(r["reward"]) is int and r["reward"] in (0, 1), "reward")
@@ -57,7 +57,8 @@ def group(rows):
             require(not r["reward"] or c["failed"] == 0, "failed")
         arms[v][i] = r
     shared = sorted(set.intersection(*(set(a) for a in arms.values())))
-    require(len({PLAN[i]["benchmark"] for i in shared}) == 2, "need both suites")
+    if matched:
+        require(len({PLAN[i]["benchmark"] for i in shared}) == 2, "need both suites")
     return arms, shared
 
 
@@ -95,6 +96,52 @@ def pct(x):
     return f"{100 * float(x):.1f}%"
 
 
+PILOTS = {
+    89: "dddfe16859a2c077dad92f8adb2c336b1f3637cd",
+    90: "107d6fb2d50fde265ebb4198a84a4756efce925e",
+    91: "9f88e563bf97ce106d905b967e40f7829f5e9fda",
+}
+
+
+def experiments():
+    trials = json.loads((HERE / "receipts89.json").read_text())
+    return group(trials, versions=PILOTS, matched=False)[0]
+
+
+def pilot_table(en, full=False):
+    tr = lambda a, b: a if en else b
+    baseline = group(read())[0][86]
+    title = tr("Exploratory runs", "Essais exploratoires")
+    lines = ["### " + title, "", tr(
+        "Graded attempts only. Different subsets, no ranking. Bird 90 tests an optional offline branch policy. The baseline uses the same slots where available.",
+        "Essais notés uniquement. Échantillons différents, sans classement. La 90 teste une option de branche hors ligne. La référence reprend les mêmes essais, si disponibles."), "",
+        tr("| Version | Suite | Passes | Calls | Bird 86 on paired slots | Calls 86 |",
+           "| Version | Banc | Réussites | Appels | Bird 86 sur essais communs | Appels 86 |"),
+        "|---|---|---:|---:|---:|---:|"]
+    detail = []
+    for v, data in experiments().items():
+        url = f"https://github.com/dubrouarthur/Bird-Harness/tree/{PILOTS[v]}"
+        for suite, (label, _) in SUITES.items():
+            runs = [r for r in data.values() if r["benchmark"] == suite]
+            if not runs:
+                continue
+            common = [baseline[r["slot"]] for r in runs if r["slot"] in baseline]
+            complete = len(common) == len(runs)
+            wins = sum(r["reward"] for r in runs)
+            ref = f'{sum(r["reward"] for r in common)}/{len(common)}' if complete else "—"
+            ref_calls = str(sum(r["calls"] for r in common)) if complete else "—"
+            lines.append(f'| [Bird {v}]({url}) | {label} | {wins}/{len(runs)} | {sum(r["calls"] for r in runs)} | {ref} | {ref_calls} |')
+            for r in runs:
+                verdict = "pass" if r["reward"] else "fail"
+                detail.append(f'| {v} | {r["slot"]} | {r["task"]} | {verdict} | {r["calls"]} | {r["nano"]/1e9:.6f} |')
+    if full:
+        lines += ["", "| Version | Slot | Task | Verdict | Calls | Model USD |",
+                  "|---|---:|---|---|---:|---:|", *detail, "",
+                  "[Experimental receipts](receipts89.json). Dashes indicate no complete baseline for that row. "
+                  "Running jobs and trials without a grading receipt are excluded from all scores."]
+    return lines + [""]
+
+
 def brief(en, link):
     panels = panel(read())
     all_ = panels["macro"]
@@ -123,7 +170,7 @@ def brief(en, link):
              f"[{tr('Code audit', 'Audit du code')}]({path}/competitors88.md)", "",
              f"<details><summary>{tr('Paired chart', 'Graphique des essais appariés')}</summary>", "",
              f"![{tr('Paired scores', 'Scores par banc')}]({path}/paired88.svg)", "", "</details>", ""]
-    return rows
+    return rows + pilot_table(en)
 
 
 def details():
@@ -132,7 +179,7 @@ def details():
     panels = panel(rows)
     macro = panels["macro"]
     lines = ["# Paired trials · Bird 86 and 87", "", "![Observed scores on matched tasks](paired88.svg)", "",
-             "Snapshot 20 December 2026 at 14:46 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. "
+             "Snapshot 20 December 2026 at 14:57 UTC. Only slots with two verifier verdicts enter the comparison. Every other recorded verdict is listed below. "
              "Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. "
              "No official rank, inference price parity, or statistically significant advantage is claimed.", "",
              "## Coverage and resolution", "",
@@ -153,7 +200,21 @@ def details():
                      f"| {b['usd']:.6f} | {b['usd']/len(ids):.5f} | {unit} |")
     lines += ["", "Time sums agent wall time across matched attempts. Cost sums provider usage including failed attempts in those pairs. "
               "Both exclude unmatched work, calibration, retries without receipts, hosting and grading. These are not account totals.", "",
-              "## Every recorded attempt", "", "Cells show verdict and model calls. DeepSWE adds new tests passed and patch bytes. "
+              "## DeepSWE delivery", "",
+              "Each row uses the same paired DeepSWE attempts. The grader collects a committed diff. "
+              "A dirty tree with no diff can include unrelated changes. An empty diff cannot establish a fix.", "",
+              "| Version | Empty diff | Empty and dirty | Empty and clean | Empty with unknown state | Diff but failed | Pass |",
+              "|---|---:|---:|---:|---:|---:|---:|"]
+    for v, arm in arms.items():
+        runs = [arm[i] for i in ids if arm[i]["benchmark"] == "deep-swe"]
+        empty = [r for r in runs if not r["patch"]]
+        counts = [sum(r.get("dirty") is state for r in empty) for state in [True, False, None]]
+        failed = sum(bool(r["patch"]) and not r["reward"] for r in runs)
+        passed = sum(r["reward"] for r in runs)
+        require(sum(counts) + failed + passed == len(runs), "delivery")
+        values = [f"Bird {v}", f"{len(empty)}/{len(runs)}", *counts, failed, passed]
+        lines.append("| " + " | ".join(map(str, values)) + " |")
+    lines += ["", "## Every recorded attempt", "", "Cells show verdict and model calls. DeepSWE adds new tests passed and patch bytes. "
               "A dash is an unavailable verdict. The last column counts passes among the 25 public harnesses.",
               "", "| Slot | Task | Try | Bird 86 | Bird 87 | Public passes |", "|---:|---|---:|---|---|---:|"]
     for i in sorted(set.union(*(set(a) for a in arms.values()))):
@@ -168,6 +229,7 @@ def details():
             cells.append(val)
         lines.append(f"| {i} | {PLAN[i]['task']} | {PLAN[i]['attempt']} | {' | '.join(cells)} | "
                      f"{sum(x[i] for x in REFERENCE.values())}/25 |")
+    lines += ["", *pilot_table(True, full=True)]
     lines += ["", "## Matched reference", "", "The rank of each Bird revision is one plus the number of public scores strictly above it. "
               "Equal scores share a rank. These are exact ties, not the Hub's confidence brackets. We average the available attempts per task, "
               "then tasks within each suite, then the two suites equally. We do not extrapolate to missing tasks or compute an Overall index.", "",
