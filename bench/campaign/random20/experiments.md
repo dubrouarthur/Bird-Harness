@@ -365,3 +365,13 @@ La 67 doit commencer par les trois mêmes dépôts synthétiques que la 58, dans
 ## Vérification des comportements et attribution des résumés
 
 [Mesures et limites des prototypes 68 et 69](verification.md). Sur les 18 mêmes scénarios, 8 corrections partielles sont encore livrées. La version 69 retire deux affirmations erronées de réussite quand les tests demandés n’ont pas été lancés. Les 221 occurrences du résumé généré passent du rôle utilisateur au rôle assistant. Cette mesure hors ligne ne modifie aucun verdict du tirage.
+
+## Série 72 · protocole fixé avant inférence
+
+Empreinte du code Python autonome `61eecea3b4f7038897dc2cc623137608327a35a25c9524a040f1932f9a19ccd0`. La [revue du code des autres harnais et les mesures de contrôle](method72.md) précisent les hypothèses, les coûts en contexte et les limites.
+
+1. Refaire en premier les trois contrôles de livraison sur dépôts synthétiques de la série 67. Ils évaluent le circuit de livraison. Chaque contrôle doit réussir avant le pilote.
+2. Sur les créneaux 10, 12 et 18 du [calendrier](schedule.csv), rejouer une fois SQLite, Eicrud et ofetch. Cette sélection correspond aux trois verdicts disponibles sur les mêmes dépôts dans les séries 52 et 57. Il s’agit d’un diagnostic sur cas connus. Ne remplacer aucun essai en cas d’incident.
+3. Garder la route Pearl Research, Qwen4‑35B‑A3B annoncé FP8, effort élevé, réseau coupé, durée des fiches officielles et vérification indépendante du diff entre la base et HEAD. Consigner budget, erreurs techniques, commandes proposées et retournées, révisions et tests. Ne transmettre au vérificateur ni l’index ni les modifications non commitées.
+4. Distinguer les réussites intégrales, les nouvelles exigences satisfaites et les anciens tests préservés. Un correctif qui échoue à un seul contrôle obligatoire compte comme un échec. Suivre aussi les appels, le temps et la dépense. Un incident reste hors score et sa dépense reste visible.
+5. Garder les pilotes hors du classement. Aucune promotion automatique. Une comparaison plus large exige le même tirage et trois verdicts par tâche, avec un lot distinct pour confirmer les choix.

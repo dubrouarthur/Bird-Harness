@@ -19,6 +19,15 @@ Chaque position insère Bird parmi 25 harnais sur les mêmes tâches, avant arro
 
 [Méthode](README.md) · [Calendrier](schedule.csv)
 
+### Sensibilité aux tentatives manquantes
+
+Chaque tâche pèse autant que les autres dans son banc, même si elle a moins de trois verdicts. La moyenne des deux bancs reste descriptive. Elle ne modifie ni le dénominateur initial ni le rang. [Audit de la méthode et prototype 72](method72.md)
+
+| Version | Terminal par tâche | DeepSWE par tâche | Moyenne des bancs |
+|---|---:|---:|---:|
+| Bird 35 | 46,30 % | 3,03 % | 24,66 % |
+| Bird 52 | 40,74 % | 0,00 % | 20,37 % |
+
 ### Évolution à créneaux identiques
 
 Chaque paire compare la même tâche et le même numéro d’essai, sur deux exécutions indépendantes. Les créneaux sans double verdict restent exclus. Les essais courts arrivent souvent en premier. Les écarts provisoires peuvent donc changer, même de signe. Ces résultats ne mesurent pas à eux seuls l’effet d’une modification du code.

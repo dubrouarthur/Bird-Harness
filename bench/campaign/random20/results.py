@@ -53,6 +53,30 @@ def summarize(rows, revision):
     return result
 
 
+def task_means(rows):
+    """Hub cell weighting. This diagnostic never changes the frozen trial denominator or rank."""
+    tasks = defaultdict(lambda: defaultdict(list))
+    seen = set()
+    for row in rows:
+        identity = row["benchmark"], row["task"], row["attempt"]
+        if (identity in seen or identity[0] not in draw.SIZES or row["attempt"] not in {"1", "2", "3"}
+                or row["status"] not in {"pass", "fail", "infra"}):
+            raise ValueError("Invalid trial in task mean")
+        seen.add(identity)
+        if row["status"] != "infra":
+            tasks[identity[0]][identity[1]].append(row["status"] == "pass")
+    result = {}
+    for bench in draw.SIZES:
+        group = tasks[bench]
+        result[bench] = (sum(D(sum(v)) / len(v) for v in group.values()) / len(group)
+                         if group else None)
+    if all(v is not None for v in result.values()):
+        result["overall"] = sum(result.values()) / len(result)
+    else:
+        result["overall"] = None
+    return result
+
+
 def entries():
     with (HERE / "versions.csv").open() as f:
         records = list(csv.DictReader(f))
@@ -153,6 +177,15 @@ def table(en, link):
     from random20 import reliability
     lines.extend(reliability.brief(en, link))
     if series == "52":
+        rates = task_means(read(HERE / f"trials{series}.csv"))
+        cell, mean = pct(rates["terminal-bench-2.1"]), pct(rates["overall"])
+        lines.extend([tr(
+            f"[Equal weight per task]({link}/random20/method72.md) · Terminal {cell} across 9 tasks, DeepSWE 0% across 11. "
+            f"Descriptive macro {mean} with missing trials. Bird 52 scored 19.05% on the 16 complete matched tasks. "
+            "No official rank. Prototype 72 is evaluated separately.",
+            f"[Même poids par tâche]({link}/random20/method72.md) · Terminal {cell} sur 9 tâches, DeepSWE 0 % sur 11. "
+            f"Macro descriptive {mean} avec essais manquants. Bird 52 obtient 19,05 % sur les 16 tâches complètes communes. "
+            "Aucun rang officiel. Le prototype 72 est évalué séparément."), ""])
         lines.extend([tr(f"[Offline · 70 → 71]({link}/random20/idle-review.md) · Five targeted reminders in simulation. [Fixed Git tests]({link}/random20/controls71.csv) · 32/32 branch decisions unchanged. [69 → 70]({link}/random20/read-index.md) · 7.20% fewer local input tokens over 444 paired sends. No new Qwen verdicts.",
                          f"[Hors ligne · 70 → 71]({link}/random20/idle-review.md) · Cinq rappels ciblés en simulation. [Tests Git fixes]({link}/random20/controls71.csv) · 32/32 décisions de branche inchangées. [69 → 70]({link}/random20/read-index.md) · 7,20 % de jetons d’entrée en moins sur 444 envois comparés localement. Aucun nouveau verdict Qwen."), ""])
         lines.extend([tr(f"[Verification · 67 → 68 → 69]({link}/random20/verification.md) · Incorrect claims without a caveat fell from 8 to 4 to 4 out of 12 scripted partial fixes. All three builds still committed 8/12. No new Qwen score.",
@@ -234,6 +267,17 @@ def report():
             "Les essais de Bird passent par Pearl Research et les sandboxes Hugging Face, avec un contrôleur indépendant. "
             "Les mesures ne constituent pas un classement officiel.", "", "[Méthode](README.md) · [Calendrier](schedule.csv)", ""]
     from random20 import paired
+    out.extend(["### Sensibilité aux tentatives manquantes", "",
+                "Chaque tâche pèse autant que les autres dans son banc, même si elle a moins de trois verdicts. "
+                "La moyenne des deux bancs reste descriptive. Elle ne modifie ni le dénominateur initial ni le rang. "
+                "[Audit de la méthode et prototype 72](method72.md)", "",
+                "| Version | Terminal par tâche | DeepSWE par tâche | Moyenne des bancs |",
+                "|---|---:|---:|---:|"])
+    for series, _ in entries():
+        rates = task_means(read(HERE / f"trials{series}.csv"))
+        out.append(f"| Bird {series} | {fmt(rates['terminal-bench-2.1'])} | "
+                   f"{fmt(rates['deep-swe'])} | {fmt(rates['overall'])} |")
+    out.append("")
     out.extend(paired.report())
     from random20 import complete
     out.extend(complete.report())
