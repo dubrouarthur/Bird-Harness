@@ -1654,21 +1654,35 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             live["same_shell_index"] = same_index
         return confirmed
 
-    def submission_ref(expected):
+    def pending_submission(expected):
         # A dirty worktree is enough to ask for review, never enough to infer
         # ownership or grant staging. No path, branch name or tool text leaves here.
         if not origin or not expected or contract or not new_branch:
-            return False
+            return {}
         state = git_state(origin)
-        if (state.get("head") == expected and state.get("oid") == origin
-                and state.get("status") == "dirty" and state.get("changed") is False
+        if (state.get("head") == expected and state.get("status") == "dirty"
                 and state.get("ref") and state.get("branch") and branch_ready(state)
                 and state["ref"] == live.get("shell_ref", state["ref"])):
+            return state
+        return {}
+
+    def submission_ref(expected):
+        state = pending_submission(expected)
+        if state.get("oid") == origin and state.get("changed") is False:
             return state["ref"]
         return ""
 
     def unsubmitted(expected):
-        return bool(submission_ref(expected))
+        state = pending_submission(expected)
+        if state.get("oid") == origin and state.get("changed") is False:
+            return True
+        # Keep project_commit restricted to the original tip. A later edit
+        # needs a fresh review of scope, even when earlier checks succeeded.
+        oid = state.get("oid")
+        if (project.submit_ref and state.get("changed") is True and oid != origin
+                and isinstance(oid, str) and re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", oid)):
+            return "after_commit"
+        return False
 
     def review_pending(expected):
         # A Git receipt is read-only. Never register scope, grant a new
@@ -1955,8 +1969,11 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     if k in {"gates", "runs_refused", "malformed_calls", "inspection_prompts", "open_checks",
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
+                             "after_commit_review",
                              "microcompactions", "compactions", "piped_check_prompt", "writes", "runs"}
                     and type(v) is int}
+        if report.get("stop_detail") in ("idle", "replays", "same_check", "flip"):
+            counters["stop_" + report["stop_detail"]] = 1
         records.append({"answer": answer})
         return {"answer": answer, "stop": run.stop_reason, "calls": len(records) - 1,
                 "provider_requests": agent.provider_requests, "outstanding": outstanding, "usage": run.usage,

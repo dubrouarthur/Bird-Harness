@@ -1519,7 +1519,9 @@ class Loop:
             last = self.project.get("last_run") or {}
             if any(last.get(k) for k in ("unverified", "background", "timed_out")):
                 return ""
-            if probe(head) is not True or (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set()):
+            pending = probe(head)
+            if ((pending is not True and pending != "after_commit")
+                    or (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set())):
                 return ""
             mem["finish_review"] = 1
             verification = (
@@ -1527,6 +1529,16 @@ class Loop:
                 if work_evidence.current_test(self.project, head) else
                 "Full verification is not established. Resolve failures and rerun affected checks directly. "
             )
+            if pending == "after_commit":
+                mem["after_commit_review"] = 1
+                return (
+                    "Changes remain outside the existing commit. Inspect git status --short and both "
+                    "staged and unstaged diffs. " + verification +
+                    "Respect the requested scope and commit count. Never amend, rewrite, push or include "
+                    "unrelated files. Only if the request permits a further commit and the work is ready, "
+                    "stage explicit intended paths and run git commit -m 'Title' -- PATHS as a separate "
+                    "action. Verify HEAD and status. Report any remaining changes."
+                )
             if "project_commit" in self.tools:
                 return (
                     "Delivery review. Git still shows local changes on the new branch and no new commit. "
@@ -1983,6 +1995,7 @@ class Loop:
                 "delivery_review",
                 "finish_review",
                 "idle_finish_review",
+                "after_commit_review",
                 "first_check_prompt",
                 "piped_check_prompt",
                 "scope_check_prompt",
