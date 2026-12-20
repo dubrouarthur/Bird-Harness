@@ -89,8 +89,8 @@ def brief(en, link):
     lines += [
         "",
         tr(
-            f"[{len(rows)}/60 scored attempts]({link}/random20/sessions81.md) · 52 and 79 each solved 3/10. Model calls rose from 567 to 1,847. Three incidents excluded. No official rank. Bird 81 is experimental.",
-            f"[{len(rows)}/60 essais notés]({link}/random20/sessions81.md) · 3/10 pour la 52 et la 79. Les appels passent de 567 à 1 847. Trois incidents exclus. Aucun rang officiel. La 81 est expérimentale.",
+            f"[{len(rows)}/60 scored attempts]({link}/random20/sessions81.md) · 52 and 79 each solved 3/10. Model calls rose from 567 to 1,847. Three incidents excluded. No official rank. [Bird 82](https://github.com/dubrouarthur/Bird-Harness/tree/760bc967be8e78c9c5bd56f413deeaed01a8a070) is experimental and unranked.",
+            f"[{len(rows)}/60 essais notés]({link}/random20/sessions81.md) · 3/10 pour la 52 et la 79. Les appels passent de 567 à 1 847. Trois incidents exclus. Aucun rang officiel. [Bird 82](https://github.com/dubrouarthur/Bird-Harness/tree/760bc967be8e78c9c5bd56f413deeaed01a8a070) est expérimentale et hors classement.",
         ),
         "",
     ]

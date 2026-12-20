@@ -10,7 +10,7 @@
 | Terminal-Bench 2.1 | 5/27 | 3/5 | 4/26 · 9 tied | 0/87 |
 | DeepSWE 1.1 | 5/33 | 0/5 | 25/26 · 2 tied | 0/108 |
 
-[10/60 scored attempts](campaign/random20/sessions81.md) · 52 and 79 each solved 3/10. Model calls rose from 567 to 1,847. Three incidents excluded. No official rank. Bird 81 is experimental.
+[10/60 scored attempts](campaign/random20/sessions81.md) · 52 and 79 each solved 3/10. Model calls rose from 567 to 1,847. Three incidents excluded. No official rank. [Bird 82](https://github.com/dubrouarthur/Bird-Harness/tree/760bc967be8e78c9c5bd56f413deeaed01a8a070) is experimental and unranked.
 
 ### Bird 52 · random evaluation
 

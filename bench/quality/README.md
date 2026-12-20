@@ -10,7 +10,7 @@
 | Terminal-Bench 2.1 | 5/27 | 3/5 | 4/26 · 9 ex æquo | 0/87 |
 | DeepSWE 1.1 | 5/33 | 0/5 | 25/26 · 2 ex æquo | 0/108 |
 
-[10/60 essais notés](../campaign/random20/sessions81.md) · 3/10 pour la 52 et la 79. Les appels passent de 567 à 1 847. Trois incidents exclus. Aucun rang officiel. La 81 est expérimentale.
+[10/60 essais notés](../campaign/random20/sessions81.md) · 3/10 pour la 52 et la 79. Les appels passent de 567 à 1 847. Trois incidents exclus. Aucun rang officiel. [Bird 82](https://github.com/dubrouarthur/Bird-Harness/tree/760bc967be8e78c9c5bd56f413deeaed01a8a070) est expérimentale et hors classement.
 
 ### Bird 52 · évaluation aléatoire
 

@@ -1,4 +1,21 @@
-# Bird 81 · Les outils progressent, la résolution reste à démontrer
+# Bird 81 et 82 · Les outils progressent, la résolution reste à démontrer
+
+## Version 82 · préserver les lectures quand le système sature
+
+[Code autonome](https://github.com/dubrouarthur/Bird-Harness/tree/760bc967be8e78c9c5bd56f413deeaed01a8a070) · [Test de régression](https://github.com/dubrouarthur/Bird-Harness/blob/760bc967be8e78c9c5bd56f413deeaed01a8a070/tests/test_queued_read_fallback.py) · [Branche BirdS](https://github.com/dubrouarthur/BirdS/tree/8a4015449ab10e79976f1974d8876c4c54995396)
+
+Un appel de lecture peut être mis en file avant que Python signale l’échec du démarrage d’un thread. Rejouer naïvement le lot pourrait effectuer la même lecture deux fois. Les lecteurs de Bird attendent désormais que tout le lot soit accepté. Si la création d’un thread échoue, aucune de ces lectures ne démarre et le traitement ordinaire les exécute dans l’ordre. Une exception différente remonte. La vérification des permissions et les écritures restent inchangées.
+
+| Contrôles sur trois lectures | 81 | 82 |
+|---|---:|---:|
+| Panne au premier, deuxième ou troisième démarrage, avec et sans erreur de lecture | 0/6 | 6/6 |
+| Exécution normale et autre erreur du pool, avec et sans erreur de lecture | 4/4 | 4/4 |
+
+Le contrôle apparié maintient les lecteurs occupés pendant l’injection pour empêcher la réutilisation d’un thread libre sur la 81. Le transport est scripté. Les threads et la boucle d’outils sont réels. Cette différence ne mesure aucune nouvelle tâche du Hub.
+
+Sur une machine CPU isolée, la suite autonome réussit 2 947 tests, avec 14 tests ignorés. Rejeu des sept fichiers concernés ou de contrôle après ajout de Node.js, npm, Harbor et uv, avec BIRD_TEST_INSTALL=1 pour les téléchargements publics. Les 198 tests de ce second lot passent sans exclusion, y compris les 14 manquants. Les deux ensembles se recouvrent. Les modifications du moteur et du test sont identiques dans les deux dépôts. La machine externe ne pouvait pas cloner BirdS anonymement. Aucun déploiement de la 82 ni validation de bout en bout sur AskBird.
+
+## Version 81 · observations et limites
 
 **État du 20 décembre 2026.** La version 81 est disponible sur les branches expérimentales du [standalone](https://github.com/dubrouarthur/Bird-Harness/tree/4ef51cd252cbd3886c1c5cd2417da274ef3902de) et de [BirdS](https://github.com/dubrouarthur/BirdS/tree/289a1812557209370070c55c4d57ae2385ebc051). Elle n’a aucun score de bout en bout sur les deux bancs du Hub. Aucun changement de poids. Les mesures de la 79 restent attribuées à la 79.
 
