@@ -25,18 +25,24 @@ Sur les 4 échecs avec diff propre et tests existants préservés, 3181 tests ex
 | H107 | 0/14 | 168/168 | 0 | 275 | 0.08869 | diff vide |
 | H112 | 0/14 | 168/168 | 0 | 469 | 0.18093 | diff vide |
 | H113 | 10/14 | 168/168 | 21145 | 158 | 0.04136 | nouveaux tests incomplets |
+| H114 | 14/14 | 168/168 | 23680 | 323 | 0.12428 | résolu |
 
 ## H114 expérimentale, premiers essais
 
-3/11 verdicts enregistrés sur le tirage de 11/108 tâches. Les essais absents sont sans verdict dans ce relevé. Les reprises 52 sont exclues.
+6/11 verdicts enregistrés sur le tirage de 11/108 tâches. Les essais absents sont sans verdict dans ce relevé. Les reprises 52 sont exclues.
 
 | Tâche | Nouveaux | Existants | Appels | Verdict |
 |---|---:|---:|---:|---|
 | clack-async-autocomplete-options | 65/82 | 643/643 | 111 | nouveaux tests incomplets |
+| eicrud-keyset-pagination-cursor | 14/14 | 168/168 | 310 | résolu |
 | fastapi-deprecation-response-headers | 129/137 | 3134/3134 | 148 | nouveaux tests incomplets |
+| python-statemachine-state-data-scoping | 45/72 | 1286/1286 | 229 | nouveaux tests incomplets |
+| ofetch-per-origin-circuit-breaker | 39/47 | 13/13 | 294 | nouveaux tests incomplets |
 | task-task-graph-export | 19/20 | 17/17 | 161 | nouveaux tests incomplets |
 
-H114 résout 0/3. Meilleure référence sur ces mêmes essais 3/3. Rang local 25/26 avec 1 autre(s) harnais à égalité.
+H114 résout 1/6. Meilleure référence sur ces mêmes essais 6/6. Rang local 25/26 avec 1 autre(s) harnais à égalité.
+
+[Suivi H114–H117, verdicts par tâche et comparaison des trajectoires](coverage116.md)
 
 ## Trois premiers verdicts communs, du 20 décembre
 
@@ -80,7 +86,7 @@ La [CLI 0.1.8](https://github.com/dubrouarthur/Bird-Harness/tree/88ce3ada58d69c8
 
 [OpenHands SDK](https://github.com/OpenHands/software-agent-sdk/blob/504a88cab0fb48ee5226238ad7b8f1d865fa84a8/openhands-sdk/openhands/sdk/context/prompts/sections/static.py#L246-L264) demande de reproduire un défaut, d’emprunter le vrai chemin de code et de tester les limites. [Notre audit](errors113.md) compare aussi les statuts de processus de deux autres terminaux. L’expérience suivante distingue une suite qui passait déjà d’une preuve du changement demandé. Une commande et un nombre de tests identiques ne garantissent pas des assertions identiques. Il faut vérifier un exemple qui distingue les deux versions, puis une limite ou un cas négatif avec un résultat attendu observable.
 
-## H115, validation en cours
+## H115, protocole de validation
 
 [Branche expérimentale](https://github.com/dubrouarthur/Bird-Harness/tree/c02048c4297095897fffba5998c2f04b84615cf9) · [3 661 tests réussis](https://huggingface.co/jobs/adubrou/6b283a04b24e6835cb5c8ce1). Les compteurs de tests déjà réussis avant l’édition couvrent désormais les rapports complets de Go, Cargo, Jest, Vitest et npm avec Node. Les 48 cas ciblés passent contre 35 avec H114. La comparaison exige des rapports compatibles et une même sélection. Elle donne un indice au modèle, sans confirmer automatiquement le changement. Les sorties partielles restent exclues.
 

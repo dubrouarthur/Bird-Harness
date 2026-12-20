@@ -3,16 +3,28 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
 
+### DeepSWE 1.1 · Experimental results
+
+Qwen4-35B-A3B, high effort. First attempts with a verdict. The fixed draw covers 11/108 tasks (10.2%). H115 is a targeted diagnostic. Each row uses its own tasks. Ranks compare Bird with 25 public controls on those same slots, not the full leaderboard.
+
+| Version | Graded | Coverage | Solved | Local rank | Best public | Calls | Model USD |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [H114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | 6/11 | 5.6% | 1/6 | =25/26 | 6/6 | 1253 | 0.4639 |
+| [H115](https://github.com/dubrouarthur/Bird-Harness/tree/c02048c4297095897fffba5998c2f04b84615cf9) | 1/3 | 0.9% | 1/1 | =1/26 | 1/1 | 345 | 0.1223 |
+| [H116](https://github.com/dubrouarthur/Bird-Harness/tree/dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9) | 2/11 | 1.9% | 0/2 | =23/26 | 2/2 | 89 | 0.0395 |
+
+[Task verdicts and analysis of 165 public trajectories](campaign/random20/coverage116.md). Compare revisions on the same tasks only. Inference excludes compute.
+
 ### DeepSWE 1.1 · H114 experiment
 
-First attempts graded **3/11** on the 11/108 draw (10.2%). H107 and H114 share 3 comparable tasks. [All grades and exclusions](campaign/random20/diagnostic114.md). Trials without a grade and repeated attempts do not count here.
+First attempts graded **6/11** on the 11/108 draw (10.2%). H107 and H114 share 4 comparable tasks. [All grades and exclusions](campaign/random20/diagnostic114.md). Trials without a grade and repeated attempts do not count here.
 
 | Same tasks | Solved | New tests | Calls | Inference USD | Local rank |
 |---|---:|---:|---:|---:|---:|
-| H107 | 2/3 | 223/239 | 672 | 0.2908 | =4/26 |
-| H114 | 0/3 | 213/239 | 420 | 0.1625 | =25/26 |
+| H107 | 2/4 | 286/311 | 975 | 0.4419 | =5/26 |
+| H114 | 0/4 | 258/311 | 649 | 0.2448 | 26/26 |
 
-Best observed on these tasks **3/3** (deepseek-harness, mini-swe-agent, openhands-sdk). Each Bird revision is compared separately with the 25 public controls. Bird uses Pearl, the Hub uses a pinned FP8 endpoint. No official rank.
+Best observed on these tasks **4/4** (deepseek-harness, openhands-sdk). Each Bird revision is compared separately with the 25 public controls. Bird uses Pearl, the Hub uses a pinned FP8 endpoint. No official rank.
 
 ### Bird 107 · DeepSWE first attempts
 
@@ -91,7 +103,9 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 109](https://github.com/dubrouarthur/Bird-Harness/tree/1c32aec976f3f18f7216efee6cd9895c2d8d865e) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 117 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 112](https://github.com/dubrouarthur/Bird-Harness/tree/8f62021846584238496f84fe01b374a7e4b21ca4) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 469 | — | — | =18/26 | 100.0% |
 | [Bird 113](https://github.com/dubrouarthur/Bird-Harness/tree/c54d7af927f25a40891dbd6c564c9d797e7f4f42) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 158 | — | — | =18/26 | 100.0% |
-| [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 3/108 · 2.8% | 0/3 · 0.0% | 420 | 0/3 | 1144 | =25/26 | 100.0% |
+| [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 6/108 · 5.6% | 2/7 · 16.7% | 1576 | — | — | 26/26 | 100.0% |
+| [Bird 115](https://github.com/dubrouarthur/Bird-Harness/tree/c02048c4297095897fffba5998c2f04b84615cf9) | DeepSWE 1.1 | 1/108 · 0.9% | 1/1 · 100.0% | 345 | 0/1 | 145 | =1/26 | 100.0% |
+| [Bird 116](https://github.com/dubrouarthur/Bird-Harness/tree/dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 89 | 0/2 | 284 | =23/26 | 100.0% |
 
 ### DeepSWE · Three common tasks
 

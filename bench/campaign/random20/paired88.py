@@ -119,6 +119,8 @@ PILOTS = {
     112: "8f62021846584238496f84fe01b374a7e4b21ca4",
     113: "c54d7af927f25a40891dbd6c564c9d797e7f4f42",
     114: "d274ce742e997efac857a0493574cca661123b67",
+    115: "c02048c4297095897fffba5998c2f04b84615cf9",
+    116: "dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9",
 }
 
 
@@ -155,6 +157,37 @@ def matched_diagnostics(en):
         lines.append(f"| Bird {v} | " + " | ".join(columns) +
                      f" | {passed}/{sum(old)} | {patches}/3 | {solved}/3 | {calls} | {price:.4f} |")
     return lines + [""]
+
+
+def recent_grades(en, path):
+    """Provisional scope by revision. Repeats never count as additional tasks."""
+    tr = lambda a, b: a if en else b
+    data = experiments()
+    first = sorted(i for i, t in PLAN.items() if t["benchmark"] == "deep-swe" and t["attempt"] == "1")
+    lines = [tr("### DeepSWE 1.1 · Experimental results", "### DeepSWE 1.1 · Résultats expérimentaux"), "",
+             tr("Qwen4-35B-A3B, high effort. First attempts with a verdict. The fixed draw covers 11/108 tasks (10.2%). H115 is a targeted diagnostic. "
+                "Each row uses its own tasks. Ranks compare Bird with 25 public controls on those same slots, not the full leaderboard.",
+                "Qwen4-35B-A3B, effort élevé. Premiers essais notés. Le tirage fixe couvre 11/108 tâches (10,2 %). H115 est un diagnostic ciblé. "
+                "Chaque ligne a son propre périmètre. Rang local de Bird face à 25 témoins sur les mêmes essais, hors classement officiel."), "",
+             tr("| Version | Graded | Coverage | Solved | Local rank | Best public | Calls | Model USD |",
+                "| Version | Notées | Couverture | Résolues | Rang local | Meilleur public | Appels | Modèle USD |"),
+             "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for v in (114, 115, 116):
+        ids = [i for i in first if i in data.get(v, {})]
+        if not ids:
+            continue
+        r = [data[v][i] for i in ids]
+        refs = {h: sum(d[i] for i in ids) for h, d in REFERENCE.items()}
+        top = max(refs.values())
+        n = len(ids)
+        solved = sum(x["reward"] for x in r)
+        rank = 1 + sum(x > solved for x in refs.values())
+        tie = "=" if solved in refs.values() else ""
+        lines.append(f"| [H{v}](https://github.com/dubrouarthur/Bird-Harness/tree/{PILOTS[v]}) | {n}/{3 if v == 115 else 11} | "
+                     f"{100*n/108:.1f}% | {solved}/{n} | {tie}{rank}/26 | {top}/{n} | "
+                     f"{sum(x['calls'] for x in r)} | {sum(x['nano'] for x in r)/1e9:.4f} |")
+    return lines + ["", tr(f"[Task verdicts and analysis of 165 public trajectories]({path}/coverage116.md). Compare revisions on the same tasks only. Inference excludes compute.",
+                           f"[Verdicts par tâche et analyse de 165 trajectoires publiques]({path}/coverage116.md). Comparer les versions uniquement à tâches identiques. Les montants excluent la location des machines."), ""]
 
 
 def current_panel(en, path):
@@ -359,7 +392,7 @@ def brief(en, link):
         rows += [f"[{tr('Go graph export', 'Export du graphe Go')}]({path}/go102.svg) · "
                  + tr("New tests passed", "Nouveaux tests réussis") + " · " + observations + ". "
                  + tr("Fully solved first attempts", "Premiers essais entièrement réussis") + f" {wins}/{len(go)}.", ""]
-    return current_panel(en, path) + progress_panel(en, path) + first_panel(en) + rows + pilot_table(en)
+    return recent_grades(en, path) + current_panel(en, path) + progress_panel(en, path) + first_panel(en) + rows + pilot_table(en)
 
 
 def details():

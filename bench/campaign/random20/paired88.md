@@ -103,7 +103,9 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 109](https://github.com/dubrouarthur/Bird-Harness/tree/1c32aec976f3f18f7216efee6cd9895c2d8d865e) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 117 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 112](https://github.com/dubrouarthur/Bird-Harness/tree/8f62021846584238496f84fe01b374a7e4b21ca4) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 469 | — | — | =18/26 | 100.0% |
 | [Bird 113](https://github.com/dubrouarthur/Bird-Harness/tree/c54d7af927f25a40891dbd6c564c9d797e7f4f42) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 158 | — | — | =18/26 | 100.0% |
-| [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 3/108 · 2.8% | 0/3 · 0.0% | 420 | 0/3 | 1144 | =25/26 | 100.0% |
+| [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 6/108 · 5.6% | 2/7 · 16.7% | 1576 | — | — | 26/26 | 100.0% |
+| [Bird 115](https://github.com/dubrouarthur/Bird-Harness/tree/c02048c4297095897fffba5998c2f04b84615cf9) | DeepSWE 1.1 | 1/108 · 0.9% | 1/1 · 100.0% | 345 | 0/1 | 145 | =1/26 | 100.0% |
+| [Bird 116](https://github.com/dubrouarthur/Bird-Harness/tree/dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 89 | 0/2 | 284 | =23/26 | 100.0% |
 
 | Version | Slot | Task | Verdict | Calls | Model USD | Patch bytes | New tests |
 |---|---:|---|---|---:|---:|---:|---:|
@@ -172,9 +174,16 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | 109 | 19 | task-task-graph-export | fail | 117 | 0.038243 | 28400 | 18/20 |
 | 112 | 52 | eicrud-keyset-pagination-cursor | fail | 469 | 0.180931 | 0 | 0/14 |
 | 113 | 52 | eicrud-keyset-pagination-cursor | fail | 158 | 0.041365 | 21145 | 10/14 |
+| 114 | 52 | eicrud-keyset-pagination-cursor | pass | 323 | 0.124276 | 23680 | 14/14 |
 | 114 | 9 | clack-async-autocomplete-options | fail | 111 | 0.048755 | 40961 | 65/82 |
+| 114 | 17 | python-statemachine-state-data-scoping | fail | 229 | 0.082320 | 38761 | 45/72 |
+| 114 | 12 | eicrud-keyset-pagination-cursor | pass | 310 | 0.093404 | 17098 | 14/14 |
+| 114 | 18 | ofetch-per-origin-circuit-breaker | fail | 294 | 0.125674 | 39383 | 39/47 |
 | 114 | 19 | task-task-graph-export | fail | 161 | 0.061587 | 27877 | 19/20 |
 | 114 | 15 | fastapi-deprecation-response-headers | fail | 148 | 0.052178 | 66338 | 129/137 |
+| 115 | 15 | fastapi-deprecation-response-headers | pass | 345 | 0.122269 | 65507 | 137/137 |
+| 116 | 15 | fastapi-deprecation-response-headers | fail | 14 | 0.002287 | 0 | 0/137 |
+| 116 | 18 | ofetch-per-origin-circuit-breaker | fail | 75 | 0.037202 | 0 | 0/47 |
 
 [Experimental receipts](receipts89.json). Dashes indicate no complete baseline or a non-applicable metric. Running jobs and trials without a grading receipt are excluded from all scores. Equal percentages on a handful of trials do not establish parity. No pilot enters the paired score above.
 
