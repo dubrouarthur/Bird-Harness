@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-VERSION = "0.1.7.dev76"
+VERSION = "0.1.7.dev77"
 DEFAULT_MODEL = "Qwen/Qwen4-35B-A3B:pearl-research"
 HF_ROUTER = "https://router.huggingface.co/v1"
 _CSI = re.compile(r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
@@ -487,7 +487,7 @@ def _plan_schema():
                   todos={"type": "array", "minItems": 1, "maxItems": TODO_MAX, "items": {
                       "type": "object", "additionalProperties": False, "required": ["text", "status"],
                       "properties": {"id": {"type": "string", "maxLength": 8},
-                                     "text": {"type": "string", "minLength": 1, "maxLength": 120},
+                                     "text": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": r"\S"},
                                      "status": {"type": "string",
                                                 "enum": ["pending", "in_progress", "done", "completed"]}}}})
 
@@ -834,6 +834,8 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
             return answer, reason, {}
         ids = set()
         rendered = [answer]
+        one_review = False
+        groupable = True
         for index, call in enumerate(calls):
             if not isinstance(call, dict) or call.get("type", "function") != "function":
                 return malformed
@@ -889,6 +891,16 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
                 if name == "project_edit" and missing != "path":
                     return rejected("edit", index + 1)
                 return rejected("schema", index + 1, missing)
+            # This classifies a proposal, never a permission. No parallel shell
+            # execution. Each tool still goes through Loop in order. Admit at
+            # most one literal repository view alongside independent file reads.
+            if repo_tools and len(calls) > 1 and name != "project_read":
+                if (name == "project_run" and not one_review and set(args) == {"command"}
+                        and args["command"] in ("git status", "git status --short",
+                                                "git diff --stat", "git diff --check")):
+                    one_review = True
+                else:
+                    groupable = False
             # Keep JSON-looking strings (including whole files) strings in the text parser.
             packed = {k: json.dumps(v, ensure_ascii=False).replace("<", r"\u003c") if isinstance(v, str) else v
                       for k, v in args.items()}
@@ -899,7 +911,7 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
             return malformed
         # Classify malformed calls first. Precise schema errors retain the
         # normal bounded recovery. No valid prefix of a mixed batch may run.
-        if repo_tools and len(calls) > 1 and any(c["function"]["name"] != "project_read" for c in calls):
+        if not groupable:
             return rejected("mixed_actions")
         text = "\n".join(rendered)
         text.encode("utf-8")
@@ -1319,6 +1331,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
     class Client(Agent):
         single_repair = False
+        provider_requests = 0
 
         def _window(self):
             return context_window
@@ -1337,10 +1350,16 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 payload["reasoning_effort"] = effort
             payload.update(model=model, max_tokens=self.cfg.max_tokens)
             start = time.monotonic()
+            self.provider_requests += 1
+            if trajectory:
+                records.begin_request(self.provider_requests)
             data = transport(payload, None if external_limits else max(1, deadline - start))
             answer, reason, recovery = decode_response(
                 data, diagnostics=True, saved_output=bool(project.pages.items), repo_tools=planning)
             self.single_repair = (recovery.get("batch_issue") or {}).get("kind") == "mixed_actions"
+            if trajectory and not recovery:
+                calls = data["choices"][0]["message"].get("tool_calls") or []
+                records.expect_tools(c["function"]["name"] for c in calls)
             if verbose:
                 count = len(records)
                 activity = "1 action" if count == 1 else f"{count} actions"
@@ -1395,7 +1414,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         if track_commit:
             guide += (
                 "\nFor a complex change, use todo_write to track the requirements and verification. "
-                "Group up to three independent project_read calls. Use one call for any other action. "
+                "Group up to three independent project_read calls. One of the three may instead be a "
+                "project_run with only command git status --short or git diff --stat. Send other actions alone. "
                 "Read whole sections. Each command starts in the workspace or its given directory. "
                 "Reproduce the problem with a focused check before changing code when feasible. "
                 "If no existing test covers it, create a small reproducer. Run it again after your change."
@@ -1421,7 +1441,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                       "checkpoint. Review the diff and commit that change locally before attempting refinements, "
                       "unless the user requires one final commit. Keep improving and check that all requested "
                       "changes are included at the end. Use project_read for source "
-                      "inspection. Send each project_run separately for testing, reviewing the "
+                      "inspection. Use single actions for testing, reviewing the "
                       "diff and committing only the requested files. Confirm the final commit and status. "
                       "Never add unrelated changes or push without permission.")
             if not external_limits:
@@ -1458,7 +1478,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     conversation.pop(field, None)
         records.append({"answer": answer})
         return {"answer": answer, "stop": run.stop_reason, "calls": len(records) - 1,
-                "outstanding": outstanding, "usage": run.usage}
+                "provider_requests": agent.provider_requests, "outstanding": outstanding, "usage": run.usage}
     finally:
         agent.http.close()
 

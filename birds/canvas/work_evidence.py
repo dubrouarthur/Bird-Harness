@@ -1014,7 +1014,7 @@ def local_delivery(project, mem, head, args=None, *, shell_digest=""):
         return True
     cmd = args.get("command")
     if (args.get("directory") or args.get("background") or not isinstance(cmd, str) or len(cmd) > 1024
-            or not re.fullmatch(r"""git commit -m (?:[\w.-]+|'[\w .,:/()-]+'|"[\w .,:/()-]+") -- [a-zA-Z0-9_./ -]+""", cmd)):
+            or not re.fullmatch(r"""git commit -m (?:[\w.-]+|'[\w .,:/()#+!?-]+'|"[\w .,:/()#+!?'\-]+") -- [a-zA-Z0-9_./ -]+""", cmd)):
         return False
     words = shlex.split(cmd)
     return bool(words[3].strip() and _delivery_paths(words[5:], touched, shell_digest))
@@ -1619,6 +1619,10 @@ def save_plan(st, args):
     from birds.canvas.work import unforge
     from birds.harness import guard
 
+    # Reject the replacement as a whole before overwriting a useful plan.
+    if any(not isinstance(row, dict) or not str(row.get("text") or "").strip()
+           for row in (args.get("todos") or [])):
+        raise guard.ToolError("Each step needs a nonblank description. The previous plan was kept.")
     items = []
     for i, t in enumerate((args.get("todos") or [])[:TODO_MAX]):
         if isinstance(t, dict) and str(t.get("text") or "").strip():

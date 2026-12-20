@@ -1097,9 +1097,9 @@ def _native_retry(issue, lang):
         )
     if kind == "mixed_actions":
         return (
-            "Aucune action exécutée. Groupe uniquement des lectures project_read indépendantes. Envoie chaque autre action seule."
+            "Aucune action exécutée. Groupe les lectures project_read indépendantes avec au plus un git status --short. Envoie chaque autre action seule."
             if lang == "fr"
-            else "No action ran. Only independent project_read calls may be grouped. Send each other action in a separate turn."
+            else "No action ran. Group independent project_read calls with at most one git status --short. Send each other action in a separate turn."
         )
     if kind == "text_tool":
         return (
