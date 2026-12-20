@@ -1,0 +1,4 @@
+slot,benchmark,task,attempt,calls,usd,stop,reserved_usd
+7,deep-swe,bandit-structured-nosec-directives,1,95,0.028391076,provider_rate_limit,0.17
+11,terminal-bench-2.1,query-optimize,1,8,0.001707788,protective_stop,0
+9,deep-swe,clack-async-autocomplete-options,1,102,0.034905452,agent_runtime_error,

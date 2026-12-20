@@ -3,14 +3,14 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
-### Bird 79 · en cours
+### Bird 79 · résultats partiels
 
 | Banc | Verdicts | Bird 79 | Rang local | Tâches avec 3 verdicts |
 |---|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 2/27 | 1/2 | 5/26 · 18 ex æquo | 0/87 |
-| DeepSWE 1.1 | 1/33 | 0/1 | 17/26 · 10 ex æquo | 0/108 |
+| Terminal-Bench 2.1 | 5/27 | 3/5 | 4/26 · 9 ex æquo | 0/87 |
+| DeepSWE 1.1 | 5/33 | 0/5 | 25/26 · 2 ex æquo | 0/108 |
 
-[3/60 essais notés](./random20/progress79.md) · Mêmes tâches et numéros de tentative que les 25 harnais du Hub. Chaque tâche pèse autant dans son banc. Aucun rang officiel. [Bird 80 · tests locaux](./random20/sessions80.md).
+[10/60 essais notés](./random20/sessions81.md) · 3/10 pour la 52 et la 79. Les appels passent de 567 à 1 847. Trois incidents exclus. Aucun rang officiel. La 81 est expérimentale.
 
 ### Bird 52 · évaluation aléatoire
 

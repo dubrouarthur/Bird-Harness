@@ -3,14 +3,14 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
 
-### Bird 79 · in progress
+### Bird 79 · partial results
 
 | Benchmark | Graded | Bird 79 | Local rank | Tasks with 3 verdicts |
 |---|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 2/27 | 1/2 | 5/26 · 18 tied | 0/87 |
-| DeepSWE 1.1 | 1/33 | 0/1 | 17/26 · 10 tied | 0/108 |
+| Terminal-Bench 2.1 | 5/27 | 3/5 | 4/26 · 9 tied | 0/87 |
+| DeepSWE 1.1 | 5/33 | 0/5 | 25/26 · 2 tied | 0/108 |
 
-[3/60 scored attempts](campaign/random20/progress79.md) · Same tasks and attempt numbers as 25 Hub harnesses. Equal task weights within each suite. No official rank. [Bird 80 · offline checks](campaign/random20/sessions80.md).
+[10/60 scored attempts](campaign/random20/sessions81.md) · 52 and 79 each solved 3/10. Model calls rose from 567 to 1,847. Three incidents excluded. No official rank. Bird 81 is experimental.
 
 ### Bird 52 · random evaluation
 

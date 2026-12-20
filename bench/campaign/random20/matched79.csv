@@ -1,0 +1,11 @@
+slot,benchmark,task,attempt,revision,status,calls,usd,seconds
+1,terminal-bench-2.1,bn-fit-modify,1,fa3a400a324286d59678741eac8d86bc4fe69eb2,pass,44,0.011212484,178.552
+2,terminal-bench-2.1,adaptive-rejection-sampler,1,fa3a400a324286d59678741eac8d86bc4fe69eb2,fail,79,0.0661505,801.397
+3,deep-swe,boa-hierarchical-evaluation-cancellation,1,fa3a400a324286d59678741eac8d86bc4fe69eb2,fail,603,0.155524904,1613.625
+4,deep-swe,koota-pair-relation-tracking,1,fa3a400a324286d59678741eac8d86bc4fe69eb2,fail,150,0.037550648,329.639
+5,terminal-bench-2.1,fix-ocaml-gc,1,fa3a400a324286d59678741eac8d86bc4fe69eb2,fail,288,0.092154524,688.004
+6,terminal-bench-2.1,sqlite-with-gcov,1,fa3a400a324286d59678741eac8d86bc4fe69eb2,pass,23,0.002496664,71.771
+8,terminal-bench-2.1,configure-git-webserver,1,fa3a400a324286d59678741eac8d86bc4fe69eb2,pass,13,0.002147656,36.706
+10,deep-swe,sqlite-utils-safe-import-checkpoints,1,fa3a400a324286d59678741eac8d86bc4fe69eb2,fail,351,0.128222236,1251.584
+12,deep-swe,eicrud-keyset-pagination-cursor,1,fa3a400a324286d59678741eac8d86bc4fe69eb2,fail,9,0.00081496,17.119
+18,deep-swe,ofetch-per-origin-circuit-breaker,1,fa3a400a324286d59678741eac8d86bc4fe69eb2,fail,287,0.084737824,960.601

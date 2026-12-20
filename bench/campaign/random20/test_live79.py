@@ -30,6 +30,27 @@ class Progress(unittest.TestCase):
                     r["status"] == "pass",
                 )
 
+    def test_later_matched_snapshot(self):
+        panel, rows = live79.snapshot("matched79.csv")
+        with (live79.HERE / "trials52.csv").open() as f:
+            before = {x["slot"]: x for x in csv.DictReader(f)}
+        self.assertEqual(len(rows), 10)
+        previous = [before[x["slot"]] for x in rows]
+        for x, y in zip(rows, previous, strict=True):
+            for key in ("benchmark", "task", "attempt"):
+                self.assertEqual(x[key], y[key])
+        for batch, calls in ((previous, 567), (rows, 1847)):
+            self.assertEqual(sum(r["status"] == "pass" for r in batch), 3)
+            self.assertEqual(sum(int(r["calls"]) for r in batch), calls)
+        for suite, rank in (("terminal-bench-2.1", (4, 9)), ("deep-swe", (25, 2))):
+            selected = [int(x["slot"]) for x in rows if x["benchmark"] == suite]
+            self.assertEqual(len(selected), 5)
+            self.assertEqual(live79.position(panel, selected), rank)
+        for english in (True, False):
+            brief = "\n".join(live79.brief(english, "campaign"))
+            self.assertIn("10/60", brief)
+            self.assertIn("sessions81.md", brief)
+
     def test_exact_ties(self):
         good = {1: ("pass", 10), 2: ("pass", 8)}
         bad = {1: ("pass", 9), 2: ("fail", 10)}

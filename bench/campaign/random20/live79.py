@@ -20,7 +20,8 @@ SUITES = {
 }
 
 
-def snapshot():
+def snapshot(filename="graded79.csv"):
+    """Detailed diagnostic snapshot by default. The dashboard also tracks later graded trials."""
     path = HERE / "controls79.csv"
     if hashlib.sha256(path.read_bytes()).hexdigest() != DIGEST:
         raise ValueError("Reference panel changed")
@@ -32,7 +33,7 @@ def snapshot():
         set(t) != set(range(1, 61)) for t in controls.values()
     ):
         raise ValueError("Incomplete panel")
-    rows = results.read(HERE / "graded79.csv")
+    rows = results.read(HERE / filename)
     results.summarize(rows, VERSION)
     if any(x["status"] not in ("pass", "fail") for x in rows):
         raise ValueError("Manual incident review required")
@@ -60,10 +61,10 @@ def position(panel, slots):
 
 
 def brief(en, link):
-    panel, rows = snapshot()
+    panel, rows = snapshot("matched79.csv")
     tr = lambda a, b: a if en else b
     lines = [
-        tr("### Bird 79 · in progress", "### Bird 79 · en cours"),
+        tr("### Bird 79 · partial results", "### Bird 79 · résultats partiels"),
         "",
         tr(
             "| Benchmark | Graded | Bird 79 | Local rank | Tasks with 3 verdicts |",
@@ -88,12 +89,8 @@ def brief(en, link):
     lines += [
         "",
         tr(
-            f"[{len(rows)}/60 scored attempts]({link}/random20/progress79.md) · Same tasks and attempt numbers as 25 Hub harnesses. "
-            "Equal task weights within each suite. No official rank. "
-            f"[Bird 80 · offline checks]({link}/random20/sessions80.md).",
-            f"[{len(rows)}/60 essais notés]({link}/random20/progress79.md) · Mêmes tâches et numéros de tentative que les 25 harnais du Hub. "
-            "Chaque tâche pèse autant dans son banc. Aucun rang officiel. "
-            f"[Bird 80 · tests locaux]({link}/random20/sessions80.md).",
+            f"[{len(rows)}/60 scored attempts]({link}/random20/sessions81.md) · 52 and 79 each solved 3/10. Model calls rose from 567 to 1,847. Three incidents excluded. No official rank. Bird 81 is experimental.",
+            f"[{len(rows)}/60 essais notés]({link}/random20/sessions81.md) · 3/10 pour la 52 et la 79. Les appels passent de 567 à 1 847. Trois incidents exclus. Aucun rang officiel. La 81 est expérimentale.",
         ),
         "",
     ]
