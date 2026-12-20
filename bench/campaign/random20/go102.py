@@ -49,8 +49,18 @@ def observations(steps):
                 if FAIL.search(clean)
                 else "ok" if OK.search(clean) else "unknown"
             )
-            tests.append((turn, int(bool(FOCUS.search(command))), int(linked), signal))
-    for pos, (n, focus, linked, signal) in enumerate(tests):
+            # Exact command text, with the explicit directory if present. Never emit this key.
+            key = (
+                command,
+                tuple(
+                    t["arguments"].get(k)
+                    for k in ("cwd", "workdir", "directory", "working_directory")
+                ),
+            )
+            tests.append(
+                (turn, int(bool(FOCUS.search(command))), int(linked), signal, key)
+            )
+    for pos, (n, focus, linked, signal, key) in enumerate(tests):
         edit = next((e for e in edits if e > n), 0)
         after = [item for item in tests[pos + 1 :] if edit and item[0] > edit]
         yield dict(
@@ -60,7 +70,10 @@ def observations(steps):
             signal=signal,
             next_edit=edit,
             next_test_after_edit=after[0][0] if after else 0,
-            later_ok_after_edit=int(any(t[-1] == "ok" for t in after)),
+            later_ok_after_edit=int(any(t[3] == "ok" for t in after)),
+            repeated=int(any(t[4] == key for t in tests[:pos])),
+            same_after_edit=int(any(t[4] == key for t in after)),
+            same_ok_after_edit=int(any(t[4] == key and t[3] == "ok" for t in after)),
         )
 
 

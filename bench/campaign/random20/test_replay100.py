@@ -108,7 +108,7 @@ class PublicTraces(unittest.TestCase):
     def test_go_observations(self):
         rows = pinned(
             "go102.csv",
-            "a2fe5b0da29efee5c680d7f086953e2308b044d32d666ec4941a205406eed000",
+            "04665ab08dcde2bd8762c8e08748849b8b56d12870c91e318e62cca4c423eaab",
         )
         traces = [r for r in phases.read() if r["slot"] == "19"]
         self.assertEqual(len(rows), 199)
@@ -121,6 +121,8 @@ class PublicTraces(unittest.TestCase):
                 ("1", "ok"): 75,
             },
         )
+        self.assertEqual(sum(int(r["repeated"]) for r in rows), 7)
+        matched = Counter()
         recovered = Counter()
         for row in traces:
             tests = [
@@ -141,7 +143,11 @@ class PublicTraces(unittest.TestCase):
                     )
                 )
                 recovered[row["verdict"]] += 1
+                if any(int(r["same_after_edit"]) for r in failed):
+                    self.assertTrue(any(int(r["same_ok_after_edit"]) for r in failed))
+                    matched[row["verdict"]] += 1
         self.assertEqual(recovered, {"pass": 15, "fail": 2})
+        self.assertEqual(matched, {"pass": 6})
 
     def test_graph(self):
         from pathlib import Path
@@ -164,3 +170,30 @@ class PublicTraces(unittest.TestCase):
             9
             + sum(19 in data for v, data in phases.p.experiments().items() if v >= 99),
         )
+
+    def test_offsets(self):
+        rows = pinned(
+            "offsets104.csv",
+            "bf9bdc04bd21026442c00ec42ddeff5f6058de73f57d8d6c4ad663f34d4b0adf",
+        )
+        cohorts = {
+            "deepseek-harness": (441, 171, 0, 175),
+            "qwen-code": (1133, 550, 35, 583),
+            "claude-code": (684, 271, 0, 272),
+        }
+        self.assertEqual(len(rows), 99)
+        expected = {
+            tuple(r[k] for k in KEY) for r in phases.read() if r["harness"] in cohorts
+        }
+        self.assertEqual(expected, {tuple(r[k] for k in KEY) for r in rows})
+        for h, counts in cohorts.items():
+            batch = [r for r in rows if r["harness"] == h]
+            self.assertEqual(
+                tuple(
+                    sum(int(r[k]) for r in batch)
+                    for k in ("reads", "offset", "offset_zero", "limit")
+                ),
+                counts,
+            )
+        zeros = [r for r in rows if int(r["offset_zero"])]
+        self.assertEqual((len(zeros), len({r["slot"] for r in zeros})), (15, 9))

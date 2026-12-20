@@ -2,7 +2,7 @@
 
 ![Observed scores on matched tasks](paired88.svg)
 
-Snapshot 20 December 2026 at 17:28 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
+Snapshot 20 December 2026 at 17:36 UTC. Only slots with two verifier verdicts enter the paired comparison. The first-attempt panel is independent. Every other recorded verdict is listed below. Longer runs can change the sample. This snapshot favors tasks that finish early and includes repeated trials. No official rank, inference price parity, or statistically significant advantage is claimed.
 
 ## Qwen4-35B-A3B · First attempt on all 20 sampled tasks
 
@@ -95,6 +95,7 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 99](https://github.com/dubrouarthur/Bird-Harness/tree/f4bca7d539e5dad64399cdb52cad5e0309eeab67) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 214 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 100](https://github.com/dubrouarthur/Bird-Harness/tree/dc5f01d93907b690c97b99af37446b1877ea8c12) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 201 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 101](https://github.com/dubrouarthur/Bird-Harness/tree/67c2b5a625f0d6a1d841a01b0ee56ecfd9eb9d9f) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 39 | 0/1 | 958 | =22/26 | 100.0% |
+| [Bird 102](https://github.com/dubrouarthur/Bird-Harness/tree/bfc9a958e6172aeb90321c9d9ff4611dc4b8992f) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 108 | 0/1 | 958 | =22/26 | 100.0% |
 
 | Version | Slot | Task | Verdict | Calls | Model USD | Patch bytes | New tests |
 |---|---:|---|---|---:|---:|---:|---:|
@@ -139,6 +140,7 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | 99 | 19 | task-task-graph-export | fail | 214 | 0.076006 | 0 | 0/20 |
 | 100 | 19 | task-task-graph-export | fail | 201 | 0.067712 | 28015 | 19/20 |
 | 101 | 19 | task-task-graph-export | fail | 39 | 0.011235 | 0 | 0/20 |
+| 102 | 19 | task-task-graph-export | fail | 108 | 0.030258 | 26749 | 17/20 |
 
 [Experimental receipts](receipts89.json). Dashes indicate no complete baseline or a non-applicable metric. Running jobs and trials without a grading receipt are excluded from all scores. Equal percentages on a handful of trials do not establish parity. No pilot enters the paired score above.
 

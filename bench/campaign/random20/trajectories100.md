@@ -15,10 +15,14 @@ Tâche publique `task-task-graph-export`, premier essai de chaque version. Les a
 | 99 | 214 | 39 | — | 0 | 0 | 0/20 | 17/17 | Non |
 | 100 | 201 | 29 | 156 | 13 | 28015 | 19/20 | 17/17 | Non |
 | 101 | 39 | 32 | — | 0 | 0 | 0/20 | 17/17 | Non |
+| 102 | 108 | 29 | 45 | 28 | 26749 | 17/20 | 17/17 | Non |
 
 * **99** effectue 17 écritures. On compte 114 commandes contenant au moins un des termes `go build`, `go run`, `go test` ou `go list`. Le détecteur de suite ne repère aucun `go test` littéral. Il y a trois lots mixtes refusés, 16 exécutions refusées et un dépassement de délai. La révision finale n’incorpore pas les deux fichiers non suivis et les trois modifications non indexées. Le vérificateur reçoit zéro octet. Ces données ne permettent pas de mesurer la qualité du travail resté sur disque.
 * **100** effectue 15 commandes contenant `go build` et 13 contenant `go test`, dont huit ciblées par `-run`. Le premier test arrive après 77 % des appels. Quatre refus de `project_commit` indiquent un désaccord sur le fichier. Un commit en ligne de commande échoue faute d’identité. Un autre aboutit. Le diff fait 28 015 octets, l’arbre est propre et un nouveau test échoue. La version n’a fusionné aucune paire d’éditions sur cet essai. On ne peut pas attribuer les 19 tests réussis au regroupement.
 * **101** s’arrête avec `empty_output` et un fichier non suivi. Les compteurs indiquent cinq rejets liés à la lecture et deux lots mixtes avec une commande. Aucun appel Go détecté. L’incitation à passer des compilations répétées à un test ciblé n’a jamais été déclenchée. L’essai ne dit donc rien sur son efficacité. Les agrégats ne permettent pas de reconstituer le dernier appel invalide.
+* **102** produit un commit local vérifié au premier appel à l’outil dédié. Le compteur relève 28 commandes contenant `go test`, dont 24 ciblées. Le premier test arrive à l’appel 45. La 102 consomme 108 appels, 4 616 428 jetons d’entrée cumulés et 0,030258 USD d’inférence déclarée, contre 201 appels, 13 304 965 jetons et 0,067712 USD pour la 100. Soit 46,3 % d’appels et 55,3 % de coût d’inférence en moins sur cet essai. La couverture des nouveaux tests descend toutefois de 19 à 17 sur 20. Le compteur de relance restreinte ne se déclenche pas. Un seul rejet de lecture est observé, sans indice de borne initiale inférieure à 1. La première vérification précède le seuil de trois compilations. Cette comparaison ne permet donc pas d’attribuer l’économie à ces modifications.
+
+**Décision** · Aucune promotion sur ce résultat. Les nouvelles versions ont été testées sur un cas connu. La 102 est plus rapide ici (376 s contre 789 s hors vérificateur). La 100 passe davantage de tests indépendants. Les deux obtiennent zéro tâche résolue. Les montants excluent la machine, le vérificateur et les essais interrompus.
 
 Les classes de commandes se chevauchent. Un compteur indique la présence de texte dans une commande proposée à l’exécuteur. Il ne prouve ni l’exécution d’un test ni son succès. Le compteur de la 99 cherche un espace littéral dans `go test`. Depuis la 100, les compteurs par verbe acceptent tout espace blanc. Les étapes publiques ci-dessous sont numérotées par tour avec outil. Un tour peut contenir plusieurs actions et leur nombre est distinct du nombre d’appels au modèle.
 
@@ -37,6 +41,22 @@ Sur les trois essais, les 25 réussites et **les deux échecs** contiennent `go 
 Nous avons [relié 180 des 199 commandes aux observations](go102.csv) par identifiant explicite. Les 19 restantes proviennent de mini-swe-agent et restent sans attribution. Un détecteur conservateur reconnaît 54 sorties contenant un marqueur d’échec Go et 75 avec un marqueur de paquet réussi. Pour les 51 autres sorties reliées, il ne tranche pas. Un paquet réussi ne prouve pas une suite verte.
 
 Dans les **17 trajectoires** où un marqueur d’échec est visible, on voit ensuite une édition et un test avec au moins un paquet réussi. Quinze aboutissent, deux échouent au vérificateur. Ce comptage ne garantit ni le même test ni le même paquet. Il montre pourquoi Bird doit conserver la sélection précise du test, observer son résultat sur la nouvelle révision puis vérifier ce qui reste à couvrir.
+
+Le contrôle plus strict recherche, après une édition, une commande au texte identique avec les mêmes arguments explicites de répertoire. Il retrouve ce motif après un échec dans **6 des 17** trajectoires. Ces six ont ensuite un marqueur positif pour cette commande, et réussissent au vérificateur. Sur 199 commandes, seules sept répètent exactement une précédente de la même trajectoire. Les variations de syntaxe, les répertoires implicites et les nouveaux filtres limitent cette analyse. Un changement de commande peut être utile pour préciser une erreur. Il n’équivaut pas à une validation du test initial.
+
+## Contre-exemple sur Koota
+
+Sur les 27 essais publics Qwen du problème `koota-pair-relation-tracking`, 16 réussissent. Leur médiane est de 180 appels au modèle, contre 147 pour les échecs. Sur Go, les 25 réussites ont une médiane de 76 appels. Une limite fixe à la médiane de Go écarterait les **16 réussites** de Koota, dont la plus courte demande 106 appels.
+
+| Koota, premier essai | Appels | Nouveaux tests | Tests existants | Verdict |
+|---|---:|---:|---:|---|
+| DeepSeek Harness | 194 | — | — | Réussi |
+| OpenHands SDK | 179 | — | — | Réussi |
+| Claude Code | 141 | — | — | Échec |
+| Bird 96 | 418 | 31/38 | 172/172 | Échec |
+| Bird 97 | 539 | 22/38 | 172/172 | Échec |
+
+Les nombres de tests par catégorie ne sont pas extraits pour les harnais publics. Les 27 trajectoires publiques contiennent une commande de commit détectable, y compris les onze échecs.  La priorité est de repérer une boucle qui ne produit plus de nouvelle observation, en distinguant les véritables changements de code, les tests dont le périmètre change et les répétitions à résultat identique.
 
 ## Comparer à tâche et harnais constants
 
@@ -86,21 +106,36 @@ La dernière ligne est une simulation de conversion des chemins, limitée au rej
 
 Le [second rejeu](matches100.csv) essaie les 541 paires en mémoire sur la révision Git de départ. Le regroupement produit le même texte que deux remplacements successifs dans 328 cas. Pour 137 paires, il manque une source exploitable à cette révision. Pour 75, aucune méthode ne s’applique. Une paire ne marche qu’en séquence. Sur les **208 premières éditions apparentes** d’un fichier, 197 donnent le même texte, neuf échouent des deux façons, une n’a pas de source exploitable et une exige deux étapes. La méthode ne reconstruit pas l’état exact au tour concerné. Une commande shell peut avoir modifié un fichier sans appel d’édition structuré.
 
+## Pourquoi une lecture valide ailleurs peut échouer ici
+
+[Qwen Code 0.25.2](https://github.com/QwenLM/qwen-code/blob/8a415cb628db88844e0196bdfdcce83b4f88d812/packages/core/src/tools/read-file.ts#L650-L666) commence ses lignes à zéro. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db/packages/fs/tool-fs/src/read.ts#L48-L85) commence à un. Tous deux appellent ce paramètre `offset` et utilisent `limit` comme longueur. Bird utilise `start` et `to_line` comme première et dernière lignes incluses à partir de un.
+
+Le [comptage des lectures](offsets104.csv) porte sur 99 traces déjà incluses dans les 297, avec quatre noms d’outils explicites et seulement des valeurs entières pour les paramètres. Sur 1 133 lectures détectées chez Qwen Code, 550 précisent un décalage entier. **35 utilisent zéro dans 15 essais sur neuf tâches**. DeepSeek Harness n’en utilise aucun sur 171 décalages entiers (441 lectures). Claude Code n’en utilise aucun sur 271 (684 lectures). Aucun des trois essais Go de Qwen Code ne contient de décalage nul. Ces mesures ne permettent pas d’attribuer l’arrêt de Bird 101 à une erreur de ligne zéro. Il faut connaître le protocole de départ pour convertir les plages. Bird ne devine pas une origine de ligne à partir d’un champ ambigu.
+
 ## Ce que les autres font dans leur code
 
 | Source examinée | Comportement vérifié | Conséquence pour Bird |
 |---|---|---|
 | DeepSeek Harness, [ordonnancement](https://github.com/deepseek-ai/deepseek-harness/blob/66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db/packages/core/tools/src/batch.ts#L109-L221) | Réévalue les actions avant le départ et sérialise les écritures exclusives. | [Bird 100](https://github.com/dubrouarthur/Bird-Harness/blob/dc5f01d93907b690c97b99af37446b1877ea8c12/birds/standalone.py#L1089-L1118) peut regrouper deux ou trois remplacements explicites sur le même fichier. Il vérifie l’unicité, le chevauchement et l’empreinte avant l’écriture unique. Il ne lance pas un lot mixte de commandes. |
 | DeepSeek Harness, [lecture](https://github.com/deepseek-ai/deepseek-harness/blob/66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db/packages/fs/tool-fs/src/read.ts#L48-L85) | Définit l’origine des lignes et les valeurs par défaut de `offset` et `limit`, puis contrôle les bornes. | Bird utilise deux bornes inclusives. Son ancien schéma acceptait zéro pour `start`, alors que son décodeur le refusait. La [102](https://github.com/dubrouarthur/Bird-Harness/commit/bfc9a958e6172aeb90321c9d9ff4611dc4b8992f) explicite le minimum et le chemin non vide. En reprise Git restreinte, une lecture avec plage reste rejetée, avec une seule nouvelle demande limitée au chemin. |
+| Qwen Code, [lectures initiales](https://github.com/QwenLM/qwen-code/blob/8a415cb628db88844e0196bdfdcce83b4f88d812/packages/core/src/services/loopDetectionService.ts#L1559-L1588) et [inspections shell](https://github.com/QwenLM/qwen-code/blob/8a415cb628db88844e0196bdfdcce83b4f88d812/packages/core/src/services/loopDetectionService.ts#L931-L967) | Distingue la découverte initiale d’une concentration de lectures plus tard. Il compte aussi les inspections successives de même nature. | Mesurer le progrès après une écriture et la nouveauté des observations, sans pénaliser une exploration initiale utile. Les seuils de cette implémentation ne sont pas un résultat de benchmark. |
 | OpenHands SDK, [erreurs répétées](https://github.com/OpenHands/software-agent-sdk/blob/504a88cab0fb48ee5226238ad7b8f1d865fa84a8/openhands-sdk/openhands/sdk/conversation/stuck_detector.py#L225-L305) et [boucle](https://github.com/OpenHands/software-agent-sdk/blob/504a88cab0fb48ee5226238ad7b8f1d865fa84a8/openhands-sdk/openhands/sdk/conversation/impl/local_conversation.py#L808-L831) | Regroupe les erreurs par type et chemin de validation, puis avertit avant d’arrêter une répétition. | La 102 différencie les refus de format, de lecture et de reprise restreinte dans les compteurs d’arrêt. Il reste à comparer des signatures d’erreur sur une même révision. |
 | OpenHands SDK, [adaptateur du Hub](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/c331c58f2a3852711c2bd3d901e3d295bda7014f/hlb/data/openhands_run.py#L64-L94) | Le contrôle des répétitions est actif, le critique et ses raffinements sont désactivés. | On ne peut pas attribuer le score public à une deuxième passe de critique. |
 | DeepSeek Harness, [durée des commandes](https://github.com/deepseek-ai/deepseek-harness/blob/66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db/packages/shell/tool-bash/src/index.ts#L296-L366) | Une commande enregistrée peut rester en cours avec une récupération ultérieure du résultat. | Un seul dépassement de délai observé sur le Go de la 99. Conserver un résultat en cours mérite une expérience séparée avec identifiant, annulation et révision de départ. |
 
 La [101](https://github.com/dubrouarthur/Bird-Harness/commit/67c2b5a625f0d6a1d841a01b0ee56ecfd9eb9d9f) ajoute un conseil de test ciblé après trois compilations ou inspections reconnues et réussies dans le même contexte de travail. Elle n’exécute pas de commande à la place du modèle. La [103](https://github.com/dubrouarthur/Bird-Harness/commit/216892b0af252f1e63fa82babd8a585deca9628a) distingue un écart de contenu d’un refus portant sur la nature du fichier, les liens, la taille ou le mode. La relecture seule ne renouvelle pas l’empreinte. Les quatre refus de la 100 partageaient l’ancien message, leur cause individuelle reste inconnue.
 
+### Un seuil interne qui faussait le diagnostic
+
+La 100 termine avec 12 contrôles ouverts dont 10 attachés à des révisions anciennes. La 102 en a 12 sur d’anciennes révisions. Aucun compteur de dépassement n’est actif. Une expérience indépendante sur la [103](https://github.com/dubrouarthur/Bird-Harness/blob/216892b0af252f1e63fa82babd8a585deca9628a/birds/canvas/work_evidence.py#L655-L722) montre un problème pour **le treizième contrôle distinct** et les suivants. La trace d’exécution d’une suite Go complète et vérifiable était ignorée pour le résumé positif parce que le harnais ne conservait plus sa commande pour une éventuelle relance. La douzième position n’avait pas ce défaut.
+
+Le [test de régression](https://github.com/dubrouarthur/Bird-Harness/blob/641c512cd4d0575dadcb27838c19af9e5dfe1a03/tests/test_late_evidence104.py) injecte des reçus synthétiques structurés, change de révision, enregistre une suite complète, puis revalide chaque contrôle sur la nouvelle révision. La 103 échoue avec 12, 13, 35 et 127 contrôles préalables, alors que le cas à 11 passe. La [104](https://github.com/dubrouarthur/Bird-Harness/commit/641c512cd4d0575dadcb27838c19af9e5dfe1a03) reconnaît le résumé positif après les revalidations. Le stockage de commandes au-delà des douze premières reste interdit, ainsi que leur relance automatique. Une erreur, un changement de fichiers pendant le test, une sortie ambiguë ou une ancienne révision ne peut pas valider le scénario. Les 237 tests ciblés et les 3 373 tests de la suite complète passent. Ce défaut de suivi est reproductible. Les compteurs de la 100 et de la 102 s’arrêtent à douze contrôles distincts et ne démontrent pas qu’elles l’ont rencontré.
+
 Le code des autres harnais établit ce qu’ils savent faire. Il ne prouve pas qu’un mécanisme particulier a causé une réussite. Les changements Bird sont expérimentaux. La prochaine comparaison doit conserver les mêmes tâches, les mêmes essais et le même fournisseur, avec des rejouages sur des tâches de contrôle distinctes. Les nouveaux tests réussis, les régressions et les refus expliquent le résultat. Seul le verdict indépendant compte pour le classement.
 
 ## Périmètre et reproduction
+
+La 103 et la 104 ont été vérifiées par les tests du logiciel uniquement. Aucune des deux ne reçoit de rang ni de score DeepSWE à ce stade.
 
 Cinq interruptions d’authentification sans verdict ont touché les essais 87 sur Go et Boa, 98 et 99 sur Koota, et un contrôle mini-swe-agent sur Koota. Elles sont exclues des taux. Les appels avant incident ne sont pas inclus dans les coûts des essais notés. Les reçus ne constituent donc pas une facture. Le dernier rang comparable est celui des versions avec un panel commun dans le [tableau des résultats](paired88.md).
 
@@ -120,7 +155,7 @@ set -eu
 d=bench/campaign/random20
 out=$(mktemp -d)
 export PYTHONPATH="$PWD/bench:$PWD/bench/campaign"
-for name in sequence100 models100 go102
+for name in sequence100 models100 go102 offsets104
 do
   python -B "$d/$name.py" > "$out/$name.csv"
   cmp "$out/$name.csv" "$d/$name.csv"

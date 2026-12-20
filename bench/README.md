@@ -33,7 +33,7 @@ Each version faces 25 public harnesses on the same trials. = indicates a tie. 11
 
 ![Paired scores and DeepSWE history](campaign/random20/paired88.svg)
 
-[Go graph export](campaign/random20/go102.svg) · New tests passed · Bird 99 0/20 · Bird 100 19/20 · Bird 101 0/20. Fully solved attempts 0/3.
+[Go graph export](campaign/random20/go102.svg) · New tests passed · Bird 99 0/20 · Bird 100 19/20 · Bird 101 0/20 · Bird 102 17/20. Fully solved attempts 0/4.
 
 ### Exploratory runs
 
@@ -56,6 +56,7 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 99](https://github.com/dubrouarthur/Bird-Harness/tree/f4bca7d539e5dad64399cdb52cad5e0309eeab67) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 214 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 100](https://github.com/dubrouarthur/Bird-Harness/tree/dc5f01d93907b690c97b99af37446b1877ea8c12) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 201 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 101](https://github.com/dubrouarthur/Bird-Harness/tree/67c2b5a625f0d6a1d841a01b0ee56ecfd9eb9d9f) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 39 | 0/1 | 958 | =22/26 | 100.0% |
+| [Bird 102](https://github.com/dubrouarthur/Bird-Harness/tree/bfc9a958e6172aeb90321c9d9ff4611dc4b8992f) | DeepSWE 1.1 | 1/108 | 0/1 · 0.0% | 108 | 0/1 | 958 | =22/26 | 100.0% |
 
 ### DeepSWE · Three common tasks
 

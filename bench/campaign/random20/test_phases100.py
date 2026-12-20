@@ -41,3 +41,20 @@ class Sequences(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 p.groups([dict(self.rows[0], **{key: value})] + self.rows[1:])
+
+    def test_timing_by_task(self):
+        from statistics import median
+
+        go = [
+            int(r["calls"])
+            for r in self.rows
+            if r["slot"] == "19" and r["verdict"] == "pass"
+        ]
+        self.assertEqual((len(go), min(go), median(go), max(go)), (25, 51, 76, 146))
+        koota = [r for r in self.rows if r["slot"] == "4"]
+        self.assertEqual(sum(bool(int(r["last_commit"])) for r in koota), 27)
+        wins = [int(r["calls"]) for r in koota if r["verdict"] == "pass"]
+        losses = [int(r["calls"]) for r in koota if r["verdict"] == "fail"]
+        self.assertEqual(
+            (len(wins), min(wins), median(wins), median(losses)), (16, 106, 180, 147)
+        )
