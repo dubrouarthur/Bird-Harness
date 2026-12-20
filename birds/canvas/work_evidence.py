@@ -616,6 +616,48 @@ def red_baseline_prompt(project, mem, lang):
     return ""
 
 
+_GO_DISPLAY = re.compile(
+    r"(?P<base>go test(?: [a-zA-Z0-9_./:=,+-]+)*)(?: 2>&1)?[ \t]*\|[ \t]*(?:head|tail)"
+    r"(?:[ \t]+-(?:n[ \t]*)?[1-9][0-9]{0,4})?"
+)
+_GO_ONE_CASE = re.compile(
+    r"go test -v -run[ =](Test[A-Za-z0-9_]{1,120})(?: \./[A-Za-z0-9_/-]+)?"
+)
+
+
+def _go_recheck(project, checks, key, scope, cmd, row, receipt, output):
+    """Retire only an earlier display-only uncertainty, never execute a command.
+
+    The filter gets no result or replay rights. Only an independently observed
+    foreground run can discharge it. An explicit focused run is not a full suite.
+    """
+    if (row["runner"] != "go test" or row["head"] != project.get("head")
+            or project.get("check_overflow") or len(cmd) > 512 or not cmd.isascii()
+            or receipt.get("ok") is not True or receipt["exit"] != 0
+            or (row.get("no_replay") and not row.get("metadata_only"))
+            or any(receipt.get(k) for k in ("empty_suite", "changed_during_run", "capture_incomplete",
+                                            "suite_issue", "truncated", "clipped", "omitted", "error"))):
+        return
+    if display := _GO_DISPLAY.fullmatch(cmd):
+        row["go_display_of"] = hashlib.sha256(json.dumps([scope, display["base"]]).encode()).hexdigest()[:32]
+        return
+    older = [k for k, item in checks.items() if k != key and item.get("runner") == "go test"
+             and item.get("status") == "unknown" and item.get("go_display_of") == key]
+    if not older or len(output) > 8192:
+        return
+    if case := _GO_ONE_CASE.fullmatch(cmd):
+        text = _COLOR.sub("", output).replace("\r\n", "\n").strip()
+        text = text.removeprefix("exit 0\n").removesuffix("\n[exit code 0]")
+        lines = [s.strip() for s in text.split("\n") if s.strip()]
+        if (len(lines) != 4 or any(len(s) > 512 for s in lines)
+                or not re.fullmatch(r"=== RUN[ \t]+" + case[1], lines[0]) or not _go_pass(lines)):
+            return
+    elif not _other_pass(cmd, output, receipt):
+        return
+    for old in older:
+        del checks[old]
+
+
 def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
             long_repository: bool = False) -> None:
     """Record only a matching receipt. A lost result revokes an earlier pass."""
@@ -681,6 +723,8 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
     if (receipt.get("complete") is not True or receipt.get("unverified") or receipt.get("timed_out")
             or type(receipt.get("exit")) is not int or not row["head"]):
         return
+    if long_repository is True and scoped == cmd and not wrapper:
+        _go_recheck(project, checks, key, scope, cmd, row, receipt, output)
     if (wrapper or scoped != cmd) and not _ENV_PLAIN.fullmatch(suite):
         return  # shell syntax can replace or hide the suite's exit status
     if receipt["exit"] or not receipt.get("ok"):
