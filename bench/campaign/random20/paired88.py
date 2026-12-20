@@ -121,6 +121,7 @@ PILOTS = {
     114: "d274ce742e997efac857a0493574cca661123b67",
     115: "c02048c4297095897fffba5998c2f04b84615cf9",
     116: "dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9",
+    117: "06e45ea12e91f2983c06eac7454f66e09a5588fa",
 }
 
 
@@ -172,7 +173,7 @@ def recent_grades(en, path):
              tr("| Version | Graded | Coverage | Solved | Local rank | Best public | Calls | Model USD |",
                 "| Version | Notées | Couverture | Résolues | Rang local | Meilleur public | Appels | Modèle USD |"),
              "|---|---:|---:|---:|---:|---:|---:|---:|"]
-    for v in (114, 115, 116, 117):
+    for v in (114, 115, 116, 117, 118):
         ids = [i for i in first if i in data.get(v, {})]
         if not ids:
             continue
@@ -186,7 +187,8 @@ def recent_grades(en, path):
         lines.append(f"| [H{v}](https://github.com/dubrouarthur/Bird-Harness/tree/{PILOTS[v]}) | {n}/{3 if v == 115 else 11} | "
                      f"{100*n/108:.1f}% | {solved}/{n} | {tie}{rank}/26 | {top}/{n} | "
                      f"{sum(x['calls'] for x in r)} | {sum(x['nano'] for x in r)/1e9:.4f} |")
-    return lines + ["", tr(f"[Task verdicts and analysis of 165 public trajectories]({path}/coverage116.md). Compare revisions on the same tasks only. Inference excludes compute.",
+    return lines + ["", tr(f"[Read the action audit and compare first attempts]({path}/trace118.md) · [Paired figure]({path}/matched118.svg)",
+                           f"[Étude des actions et comparaison des premiers essais]({path}/trace118.md) · [Graphique apparié]({path}/matched118.svg)"), "", tr(f"[Task verdicts and analysis of 165 public trajectories]({path}/coverage116.md). Compare revisions on the same tasks only. Inference excludes compute.",
                            f"[Verdicts par tâche et analyse de 165 trajectoires publiques]({path}/coverage116.md). Comparer les versions uniquement à tâches identiques. Les montants excluent la location des machines."), ""]
 
 

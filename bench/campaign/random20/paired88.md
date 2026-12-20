@@ -103,9 +103,10 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 109](https://github.com/dubrouarthur/Bird-Harness/tree/1c32aec976f3f18f7216efee6cd9895c2d8d865e) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 117 | 0/1 | 958 | =22/26 | 100.0% |
 | [Bird 112](https://github.com/dubrouarthur/Bird-Harness/tree/8f62021846584238496f84fe01b374a7e4b21ca4) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 469 | — | — | =18/26 | 100.0% |
 | [Bird 113](https://github.com/dubrouarthur/Bird-Harness/tree/c54d7af927f25a40891dbd6c564c9d797e7f4f42) | DeepSWE 1.1 | 1/108 · 0.9% | 0/1 · 0.0% | 158 | — | — | =18/26 | 100.0% |
-| [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 8/108 · 7.4% | 2/9 · 12.5% | 2004 | — | — | 26/26 | 87.5% |
-| [Bird 115](https://github.com/dubrouarthur/Bird-Harness/tree/c02048c4297095897fffba5998c2f04b84615cf9) | DeepSWE 1.1 | 1/108 · 0.9% | 1/1 · 100.0% | 345 | 0/1 | 145 | =1/26 | 100.0% |
-| [Bird 116](https://github.com/dubrouarthur/Bird-Harness/tree/dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9) | DeepSWE 1.1 | 2/108 · 1.9% | 0/2 · 0.0% | 89 | 0/2 | 284 | =23/26 | 100.0% |
+| [Bird 114](https://github.com/dubrouarthur/Bird-Harness/tree/d274ce742e997efac857a0493574cca661123b67) | DeepSWE 1.1 | 9/108 · 8.3% | 2/10 · 11.1% | 2383 | — | — | 26/26 | 88.9% |
+| [Bird 115](https://github.com/dubrouarthur/Bird-Harness/tree/c02048c4297095897fffba5998c2f04b84615cf9) | DeepSWE 1.1 | 2/108 · 1.9% | 1/2 · 50.0% | 505 | 0/2 | 186 | =4/26 | 100.0% |
+| [Bird 116](https://github.com/dubrouarthur/Bird-Harness/tree/dbe127e45d7767b3ad42ffb0682b89cb0a0e61d9) | DeepSWE 1.1 | 4/108 · 3.7% | 0/4 · 0.0% | 430 | 0/4 | 1374 | 26/26 | 100.0% |
+| [Bird 117](https://github.com/dubrouarthur/Bird-Harness/tree/06e45ea12e91f2983c06eac7454f66e09a5588fa) | DeepSWE 1.1 | 2/108 · 1.9% | 2/2 · 100.0% | 300 | 0/2 | 1097 | =1/26 | 100.0% |
 
 | Version | Slot | Task | Verdict | Calls | Model USD | Patch bytes | New tests |
 |---|---:|---|---|---:|---:|---:|---:|
@@ -176,6 +177,7 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | 112 | 52 | eicrud-keyset-pagination-cursor | fail | 469 | 0.180931 | 0 | 0/14 |
 | 113 | 52 | eicrud-keyset-pagination-cursor | fail | 158 | 0.041365 | 21145 | 10/14 |
 | 114 | 52 | eicrud-keyset-pagination-cursor | pass | 323 | 0.124276 | 23680 | 14/14 |
+| 114 | 4 | koota-pair-relation-tracking | fail | 379 | 0.200461 | 37783 | 24/38 |
 | 114 | 9 | clack-async-autocomplete-options | fail | 111 | 0.048755 | 40961 | 65/82 |
 | 114 | 17 | python-statemachine-state-data-scoping | fail | 229 | 0.082320 | 38761 | 45/72 |
 | 114 | 7 | bandit-structured-nosec-directives | fail | 339 | 0.133123 | 34033 | 67/69 |
@@ -184,9 +186,14 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | 114 | 19 | task-task-graph-export | fail | 161 | 0.061587 | 27877 | 19/20 |
 | 114 | 15 | fastapi-deprecation-response-headers | fail | 148 | 0.052178 | 66338 | 129/137 |
 | 114 | 14 | kgateway-consistent-hash-policy | fail | 89 | 0.032044 | 41316 | 0/2 |
+| 115 | 9 | clack-async-autocomplete-options | fail | 160 | 0.068875 | 42996 | 78/82 |
 | 115 | 15 | fastapi-deprecation-response-headers | pass | 345 | 0.122269 | 65507 | 137/137 |
+| 116 | 19 | task-task-graph-export | fail | 131 | 0.070805 | 34801 | 19/20 |
 | 116 | 15 | fastapi-deprecation-response-headers | fail | 14 | 0.002287 | 0 | 0/137 |
+| 116 | 4 | koota-pair-relation-tracking | fail | 210 | 0.094413 | 35390 | 0/38 |
 | 116 | 18 | ofetch-per-origin-circuit-breaker | fail | 75 | 0.037202 | 0 | 0/47 |
+| 117 | 18 | ofetch-per-origin-circuit-breaker | pass | 158 | 0.061951 | 37247 | 47/47 |
+| 117 | 19 | task-task-graph-export | pass | 142 | 0.052432 | 31680 | 20/20 |
 
 [Experimental receipts](receipts89.json). Dashes indicate no complete baseline or a non-applicable metric. Running jobs and trials without a grading receipt are excluded from all scores. Equal percentages on a handful of trials do not establish parity. No pilot enters the paired score above.
 

@@ -17,6 +17,18 @@ Le [premier lot Go](https://huggingface.co/jobs/adubrou/6b2836c4b24e6835cb5c8aad
 
 Recalculer les tableaux avec `python -B coverage116.py`. Les sources sont les [profils d’actions](action-profile.csv), les [verdicts](receipts89.json) et les témoins publics contrôlés par empreinte. Les résultats d’un unique essai sont très sensibles à la trajectoire.
 
+## Ce qui sépare l’observation du résultat
+
+[Évolution H107–H114 sur les mêmes exercices](matched118.svg) · [Analyse des 165 traces revérifiées](trace118.md)
+
+[H117 sur ofetch](https://huggingface.co/jobs/adubrou/6b2842871ba84414f287fa72) résout la tâche en 158 appels avec 47/47 nouveaux tests et 13/13 anciens, après un appel de reprise repéré dès le troisième tour. H116 n’avait remis aucun patch sur cet exercice. Les conditions ne permettent pas d’attribuer l’écart à cette seule intervention. Sur [Clack](https://huggingface.co/jobs/adubrou/6b283b11b24e6835cb5c8dc7), H115 réussit 78/82 nouveaux tests contre 65/82 pour H114, mais ne préserve que 617/643 tests existants. Cette régression empêche une promotion.
+
+Le candidat H118 répare le déclenchement du conseil après des suites non autorisées à la relance automatique, distingue les assertions Go et ajoute un diagnostic au seuil d’arrêt. Il ne valide pas une commande dont la preuve est insuffisante. Le même scénario est évalué sur les mêmes tâches en conservant les échecs et les erreurs d’infrastructure séparés.
+
+[H117 sur l’export de graphe Go](https://huggingface.co/jobs/adubrou/6b2842881ba84414f287fa74) passe 20/20 nouveaux tests et 17/17 existants en 142 appels. Un rappel de lecture a été observé au treizième appel. Les 32 commandes reconnues comme des tests Go incluent un filtre de sortie. Au terme du travail, les 24 entrées de contrôle interne concernent des états plus anciens. Le correcteur externe a réussi sur le patch livré. Le verdict externe ne doit pas servir à certifier rétroactivement les contrôles internes. Deux réussites sur deux premiers verdicts ne représentent que 2/108 tâches.
+
+[H118](https://github.com/dubrouarthur/Bird-Harness/tree/2ef567a92e8104d07662a935ae322a5f917f5bb1) passe [3 702 tests logiciels](https://huggingface.co/jobs/adubrou/6b28448ab24e6835cb5c9617). Le nouveau diagnostic de répétition conserve le compteur d’échecs, demande un changement de méthode et refuse de valider une sortie filtrée seule. Les essais indépendants en cours sont [Go, Clack, statemachine](https://huggingface.co/jobs/adubrou/6b2845b01ba84414f287fc52), [ofetch, Koota, kgateway](https://huggingface.co/jobs/adubrou/6b2845b0b24e6835cb5c96fc), [FastAPI](https://huggingface.co/jobs/adubrou/6b2845b11ba84414f287fc54) et [eicrud, Bandit, sqlite-utils, Boa](https://huggingface.co/jobs/adubrou/6b2845b1b24e6835cb5c96ff). Aucun résultat de test logiciel n’entre dans le score du banc.
+
 ## Retester le comportement pendant les modifications
 
 Sur les 96 trajectoires publiques réussies, 49 présentent une première suite repérée après la première édition et une suite après la dernière édition. Une comparaison exigeant une mesure avant écriture ne couvre donc pas tous ces parcours.
@@ -36,16 +48,16 @@ Les catégories sont des indices lexicaux. Elles ne prouvent ni l’exécution n
 
 Chaque cellule indique les nouveaux tests réussis, les anciens tests préservés et le verdict. La note porte sur la tâche entière. Les tirets indiquent l’absence de verdict. H115 vise trois cas de développement sélectionnés sur les échecs de H114.
 
-| Tâche | H114 | H115 | H116 | H117 | Réussites publiques au même essai |
-|---|---|---|---|---|---:|
-| boa-hierarchical-evaluation-cancellation | — | — | — | — | 16/25 |
-| koota-pair-relation-tracking | — | — | — | — | 12/25 |
-| bandit-structured-nosec-directives | 67/69 · 282/282 · nouveaux tests incomplets | — | — | — | 4/25 |
-| clack-async-autocomplete-options | 65/82 · 643/643 · nouveaux tests incomplets | — | — | — | 5/25 |
-| sqlite-utils-safe-import-checkpoints | — | — | — | — | 16/25 |
-| eicrud-keyset-pagination-cursor | 14/14 · 168/168 · résolu | — | — | — | 13/25 |
-| kgateway-consistent-hash-policy | 0/2 · 214/214 · nouveaux tests incomplets | — | — | — | 12/25 |
-| fastapi-deprecation-response-headers | 129/137 · 3134/3134 · nouveaux tests incomplets | 137/137 · 3134/3134 · résolu | 0/137 · 3134/3134 · diff vide | — | 17/25 |
-| python-statemachine-state-data-scoping | 45/72 · 1286/1286 · nouveaux tests incomplets | — | — | — | 5/25 |
-| ofetch-per-origin-circuit-breaker | 39/47 · 13/13 · nouveaux tests incomplets | — | 0/47 · 13/13 · diff vide | — | 19/25 |
-| task-task-graph-export | 19/20 · 17/17 · nouveaux tests incomplets | — | — | — | 21/25 |
+| Tâche | H114 | H115 | H116 | H117 | H118 | Réussites publiques au même essai |
+|---|---|---|---|---|---|---:|
+| boa-hierarchical-evaluation-cancellation | — | — | — | — | — | 16/25 |
+| koota-pair-relation-tracking | 24/38 · 172/172 · nouveaux tests incomplets | — | 0/38 · 172/172 · nouveaux tests incomplets | — | — | 12/25 |
+| bandit-structured-nosec-directives | 67/69 · 282/282 · nouveaux tests incomplets | — | — | — | — | 4/25 |
+| clack-async-autocomplete-options | 65/82 · 643/643 · nouveaux tests incomplets | 78/82 · 617/643 · régression observée | — | — | — | 5/25 |
+| sqlite-utils-safe-import-checkpoints | — | — | — | — | — | 16/25 |
+| eicrud-keyset-pagination-cursor | 14/14 · 168/168 · résolu | — | — | — | — | 13/25 |
+| kgateway-consistent-hash-policy | 0/2 · 214/214 · nouveaux tests incomplets | — | — | — | — | 12/25 |
+| fastapi-deprecation-response-headers | 129/137 · 3134/3134 · nouveaux tests incomplets | 137/137 · 3134/3134 · résolu | 0/137 · 3134/3134 · diff vide | — | — | 17/25 |
+| python-statemachine-state-data-scoping | 45/72 · 1286/1286 · nouveaux tests incomplets | — | — | — | — | 5/25 |
+| ofetch-per-origin-circuit-breaker | 39/47 · 13/13 · nouveaux tests incomplets | — | 0/47 · 13/13 · diff vide | 47/47 · 13/13 · résolu | — | 19/25 |
+| task-task-graph-export | 19/20 · 17/17 · nouveaux tests incomplets | — | 19/20 · 17/17 · nouveaux tests incomplets | 20/20 · 17/17 · résolu | — | 21/25 |
