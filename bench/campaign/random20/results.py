@@ -123,6 +123,19 @@ def reference():
     return scores
 
 
+def bounds(summary,controls):
+    """Extremes only, never estimate or replace an ungraded attempt."""
+    values = {}
+    for key, row in summary.items():
+        if key == "overall":
+            continue
+        n = 3*row["target"]
+        values[key] = (D(row["wins"])/n, D(row["wins"] + n - row["graded"])/n)
+    low, high = (sum(pair[i] for pair in values.values())/len(values) for i in (0, 1))
+    refs = controls["overall"]
+    return low, high, 1 + sum(r > high for r in refs.values()), 1 + sum(r > low for r in refs.values())
+
+
 def report():
     from twelve.leaderboard import DISPLAY
 
@@ -166,13 +179,15 @@ def report():
         stalled = sum(r["stop"] == "no_progress" for r in repo)
         if repo:
             out += [f"**Bird {series}** · {len(repo)-empty}/{len(repo)} correctifs non vides. "
-                    f"{empty} comparaisons Git vides. Arrêts sur tous les essais de dépôt notés, "
-                    f"toutes causes de livraison confondues, dont {failed} sorties inexploitables et "
-                    f"{stalled} arrêts pour absence de progrès.", ""]
+                    f"{empty} comparaisons Git vides. Sur l’ensemble des tentatives de dépôt, "
+                    f"les sorties inexploitables représentent {failed}/{len(repo)} essais et les arrêts pour absence de progrès {stalled}/{len(repo)}.", ""]
         if summary['overall']['graded'] < 60:
-            bounds = [D(r["wins"]+3*r["target"]-r["graded"])/(3*r["target"]) for name,r in summary.items() if name != "overall"]
-            out += [f"Si tous les essais en attente réussissaient, la moyenne de Bird {series} sur le tirage "
-                    f"atteindrait au plus **{fmt(sum(bounds)/2)}**. Cette borne arithmétique ne prédit pas le score final.", ""]
+            lo,hi,best,worst = bounds(summary, controls)
+            places = f"{best}" if best == worst else f"{best} à {worst}"
+            out += [f"**Bird {series}** · moyenne possible de {fmt(lo)} à {fmt(hi)} "
+                    f"(position théorique {places} sur {1+len(controls['overall'])}). "
+                    "Ces deux extrêmes supposent que tous les verdicts manquants soient des échecs ou des succès. "
+                    "Ce sont des bornes arithmétiques sur ce tirage, sans estimation du résultat ni rang officiel.", ""]
     from random20.diagnostics import details
     for series, _ in reversed(list(entries())):
         out.extend(details(series))

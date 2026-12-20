@@ -3,7 +3,7 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds
 2,terminal-bench-2.1,adaptive-rejection-sampler,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,27,0.010785228,190.123
 3,deep-swe,boa-hierarchical-evaluation-cancellation,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,322,0.097953276,1166.308
 4,deep-swe,koota-pair-relation-tracking,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,17,0.001773236,31.59
-5,terminal-bench-2.1,fix-ocaml-gc,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,68,0.009243832,1642.392
+5,terminal-bench-2.1,fix-ocaml-gc,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,603,0.169824128,2721.551
 6,terminal-bench-2.1,sqlite-with-gcov,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,24,0.002647820,122.147
 7,deep-swe,bandit-structured-nosec-directives,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,37,0.012760936,144.313
 8,terminal-bench-2.1,configure-git-webserver,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,18,0.003374696,72.599
@@ -14,7 +14,7 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds
 13,terminal-bench-2.1,code-from-image,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,62,0.010365332,198.501
 14,deep-swe,kgateway-consistent-hash-policy,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,395,0.156266596,1080.356
 15,deep-swe,fastapi-deprecation-response-headers,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,17,0.006109156,70.707
-16,terminal-bench-2.1,tune-mjcf,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,0,0.000000000,0.383
+16,terminal-bench-2.1,tune-mjcf,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,46,0.009986904,262.417
 17,deep-swe,python-statemachine-state-data-scoping,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,51,0.009929132,135.726
 18,deep-swe,ofetch-per-origin-circuit-breaker,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,231,0.065848216,772.434
 19,deep-swe,task-task-graph-export,1,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,135,0.040913624,363.669
@@ -36,6 +36,7 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds
 35,deep-swe,fastapi-deprecation-response-headers,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,539,0.209147636,1625.033
 36,terminal-bench-2.1,tune-mjcf,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,infra,159,0.060382360,900
 37,deep-swe,python-statemachine-state-data-scoping,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,6,0.000765896,17.199
+38,deep-swe,ofetch-per-origin-circuit-breaker,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,600,0.226119316,1951.148
 39,deep-swe,task-task-graph-export,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,261,0.067005716,725.267
 40,terminal-bench-2.1,gcode-to-text,2,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,fail,169,0.055355812,555.734
 41,terminal-bench-2.1,bn-fit-modify,3,2cec4ec8c5e7a18bc5f0b59ac3cb8ce8008d6762,pass,30,0.008038904,128.15

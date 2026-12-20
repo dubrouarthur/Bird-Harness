@@ -3,17 +3,17 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
-### Bird 35 · évaluation aléatoire
+### Bird 52 · évaluation aléatoire
 
 | Banc | Tirage | Tâches couvertes | Essais notés | Réussis | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10,34 % | 6/87 · 6,90 % | 23/27 | 11 | 47,83 % |
-| DeepSWE 1.1 | 11/108 · 10,19 % | 10/108 · 9,26 % | 32/33 | 0 | 0,00 % |
-| **Ensemble** | 20/195 · 10,26 % | 16/195 · 8,21 % | 55/60 | 11 | — |
+| Terminal-Bench 2.1 | 9/87 · 10,34 % | 0/87 · 0,00 % | 6/27 | 3 | 50,00 % |
+| DeepSWE 1.1 | 11/108 · 10,19 % | 0/108 · 0,00 % | 8/33 | 0 | 0,00 % |
+| **Ensemble** | 20/195 · 10,26 % | 0/195 · 0,00 % | 14/60 | 3 | — |
 
-Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. [Incidents techniques exclus](campaign/random20/incidents35.csv) · 10 remplacés, 4 en attente. Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.
+Trois verdicts, échecs compris, rendent une tâche comparable. Les scores restent provisoires jusqu’au 60ᵉ verdict. Chaque banc pèse 50 % du score final. [Incidents techniques exclus](campaign/random20/incidents52.csv) · 0 remplacés, 0 en attente.
 
-[Comparaison](campaign/random20/scores.md) · [Audit Git et variantes](campaign/random20/experiments.md) · [Tirage figé](campaign/random20/) · [Essais Bird 35](campaign/random20/trials35.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
+[Comparaison](campaign/random20/scores.md) · [Audit Git et variantes](campaign/random20/experiments.md) · [Tirage figé](campaign/random20/) · [Essais Bird 52](campaign/random20/trials52.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel.
 
 ### Pilote de développement · mêmes tâches pour les deux versions
 

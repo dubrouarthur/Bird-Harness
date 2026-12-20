@@ -1,0 +1,15 @@
+slot,benchmark,task,attempt,revision,status,calls,usd,seconds
+1,terminal-bench-2.1,bn-fit-modify,1,9bffc00624cffa657ad320ab63f4f01d377a4911,pass,16,0.002820356,51.719
+2,terminal-bench-2.1,adaptive-rejection-sampler,1,9bffc00624cffa657ad320ab63f4f01d377a4911,pass,32,0.027910424,499.7
+3,deep-swe,boa-hierarchical-evaluation-cancellation,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,139,0.036092424,356.157
+4,deep-swe,koota-pair-relation-tracking,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,78,0.017237248,148.633
+5,terminal-bench-2.1,fix-ocaml-gc,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,144,0.027585844,306.638
+6,terminal-bench-2.1,sqlite-with-gcov,1,9bffc00624cffa657ad320ab63f4f01d377a4911,pass,22,0.002920012,82.418
+7,deep-swe,bandit-structured-nosec-directives,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,131,0.031787620,328.098
+8,terminal-bench-2.1,configure-git-webserver,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,16,0.002646384,50.308
+9,deep-swe,clack-async-autocomplete-options,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,77,0.022435340,223.06
+10,deep-swe,sqlite-utils-safe-import-checkpoints,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,32,0.011420580,155.413
+12,deep-swe,eicrud-keyset-pagination-cursor,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,61,0.011101452,165.23
+13,terminal-bench-2.1,code-from-image,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,107,0.021813968,284.117
+14,deep-swe,kgateway-consistent-hash-policy,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,42,0.009347080,78.955
+18,deep-swe,ofetch-per-origin-circuit-breaker,1,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,27,0.013976660,204.407

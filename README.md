@@ -15,17 +15,17 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
 
-### Bird 35 · random evaluation
+### Bird 52 · random evaluation
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Passed | Score |
 |---|---:|---:|---:|---:|---:|
-| Terminal-Bench 2.1 | 9/87 · 10.34 % | 6/87 · 6.90 % | 23/27 | 11 | 47.83 % |
-| DeepSWE 1.1 | 11/108 · 10.19 % | 10/108 · 9.26 % | 32/33 | 0 | 0.00 % |
-| **Overall** | 20/195 · 10.26 % | 16/195 · 8.21 % | 55/60 | 11 | — |
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 0/87 · 0.00 % | 6/27 | 3 | 50.00 % |
+| DeepSWE 1.1 | 11/108 · 10.19 % | 0/108 · 0.00 % | 8/33 | 0 | 0.00 % |
+| **Overall** | 20/195 · 10.26 % | 0/195 · 0.00 % | 14/60 | 3 | — |
 
-A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](bench/campaign/random20/incidents35.csv) · 10 replaced, 4 unresolved. Inference charges are incomplete. No cost or combined ranking.
+A task requires three verdicts, including failures. The 60-trial evaluation is provisional until complete. The final score weights both suites equally. [Excluded technical incidents](bench/campaign/random20/incidents52.csv) · 0 replaced, 0 unresolved.
 
-[Comparison](bench/campaign/random20/scores.md) · [Git audit and pilots](bench/campaign/random20/experiments.md) · [Frozen draw](bench/campaign/random20/) · [Bird 35 receipts](bench/campaign/random20/trials35.csv) · Independent runs on Hugging Face. No official rank.
+[Comparison](bench/campaign/random20/scores.md) · [Git audit and pilots](bench/campaign/random20/experiments.md) · [Frozen draw](bench/campaign/random20/) · [Bird 52 receipts](bench/campaign/random20/trials52.csv) · Independent runs on Hugging Face. No official rank.
 
 ### Development pilot · same tasks for both versions
 

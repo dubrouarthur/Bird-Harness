@@ -75,3 +75,15 @@ Les [neuf essais de livraison](git-release.csv) utilisent trois petits projets P
 | 0.1.6 | 3/3 | 3/3 | 38 | 0,003796 |
 
 Le modèle réussissait ces trois petits projets même sans le contrôle du harnais. La formulation « commit your changes locally » empêchait ce contrôle de s’activer. La correction distingue la demande de commit local d’une interdiction de publier. Les neuf essais ne permettent pas de conclure à un gain général de coût ou de résolution. Une suite qui passait avant une modification et échoue ensuite déclenche aussi une alerte de régression. Le test d’alerte utilise vingt exécutions locales de Node et pytest, distinctes des essais du modèle.
+
+## Nouvelle vérification de la remise Git
+
+Sur 33 verdicts de la série 35, un seul essai a passé le vérificateur de dépôts. Parmi les 26 correctifs vides, certains essais ont pourtant enregistré des opérations d’écriture. Le correcteur compare les commits. Le volume de travail dans une copie locale ne permet donc pas de déduire le score.
+
+Dans la version 0.1.6, le compteur de commandes sans édition pouvait atteindre huit après des inspections distinctes. La revue, la mise à l’index et le commit se disputaient alors les dernières commandes disponibles. Un second défaut arrêtait certaines trajectoires après deux lectures dont le format était refusé.
+
+Nous avons isolé le premier défaut sur des dépôts temporaires avec Git et pytest réels, les actions du modèle étant simulées. Après une édition et six à dix inspections, le scénario demande un test, une revue de l’état et du diff, une mise à l’index puis un commit local du fichier modifié. La 0.1.6 transmet le changement dans **0 cas sur 5**. Les prototypes 51 et 53 le transmettent dans **5 cas sur 5** chacun. Dans les trois versions, le cas témoin avec échec du test ne produit aucun commit. Ces contrôles ne donnent aucun point sur DeepSWE.
+
+La série 53 teste la combinaison de la revue Git, de la reconnaissance des nouvelles observations et d’une reprise limitée à la lecture quand deux appels de lecture sont ambigus. Le modèle doit toujours demander les actions. Une réponse ambiguë ne peut déclencher ni écriture ni commande. Le contrôleur respecte aussi la réduction de la taille de réponse demandée par le harnais lors d’un compactage. Le transport vérifie les doublons et les justificatifs de facturation.
+
+Les six créneaux de diagnostic sont les numéros 3, 4, 7, 10, 12 et 18 du [calendrier](schedule.csv). Le choix inclut les trois tâches des dernières comparaisons, des erreurs de format et la tâche déjà réussie une fois. Ce choix ciblé ne permet aucune extrapolation. Chaque créneau utilise une nouvelle sandbox, le même modèle, le même effort, la même route et les vérificateurs de la série 52. Ni remplacement de résultat noté ni changement du classement. Empreinte SHA-256 des modules testés `46ba76cf67008bd3b758d9e8ee1908a08bf76c88f6f2b978e0dcd310ee3358ef`.

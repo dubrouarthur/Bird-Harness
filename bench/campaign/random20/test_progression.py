@@ -40,6 +40,23 @@ def curves(root):
 
 
 class ProgressionTests(unittest.TestCase):
+    def test_bounds_with_no_data_and_whole_wave(self):
+        controls = results.reference()
+        self.assertEqual(results.bounds(wave(0,0,missing=range(1,61)), controls), (0,1,1,26))
+        lo,hi,b,w = results.bounds(wave(27,0),controls)
+        self.assertEqual(lo,hi)
+        self.assertEqual(lo,results.D("0.5"))
+        self.assertEqual(b,w)
+        self.assertEqual(b,1+sum(x>lo for x in controls["overall"].values()))
+
+    def test_bounds_for_incident_and_unequal_suite_sizes(self):
+        controls = results.reference()
+        # Slot 3 is a DeepSWE trial. One unknown changes the macro by 1/66.
+        lo,hi,b,w = results.bounds(wave(0,0,incidents=(3,)),controls)
+        self.assertEqual(lo,0)
+        self.assertEqual(hi,results.D(1)/33/2)
+        self.assertLessEqual(b,w)
+
     def test_registered_receipts(self):
         for en in (True, False):
             svg = figure.render(en)

@@ -43,3 +43,9 @@ Cette série porte sur le [tag 0.1.6](https://github.com/dubrouarthur/Bird-Harne
 Le contrôleur arrête les nouveaux appels d’outil six secondes avant la fin. Il mesure aussi le délai restant dans la sandbox et borne chaque commande afin de laisser le temps de l’arrêter. Les requêtes tardives du modèle ne servent qu’au rapprochement de la facturation. Une interruption sans reçu, des comptes de tests incohérents ou une suite incomplète annoncée réussie restent sans verdict. Les scripts de test de la tâche sont inchangés. Le contrôle a passé 20 tests locaux et un essai d’arrêt sur une machine distante. Cela ne garantit pas l’arrêt de processus détachés indépendants. La comparaison entre séries porte donc sur deux versions du harnais et du contrôleur ensemble.
 
 La version publiée conserve les alertes sur les tests qui réussissaient avant modification et la correction Git isolée. Les variantes 46 à 51 restent expérimentales. Les essais de débogage ne contribuent aux scores d’aucune série.
+
+## Limites de comparaison
+
+La référence publique utilise une révision FP8 identifiée sur SGLang. Le fournisseur Pearl Research annonce du FP8 pour Qwen4‑35B‑A3B sans garantie de révision identique. Les prix de cette route diffèrent aussi. Les taux intermédiaires de Bird divisent les réussites par les essais notés. Cette pondération rejoint la moyenne par tâche seulement lorsque chaque tâche a trois verdicts. Les deux bancs pèsent alors chacun 50 %. Les positions sur le tirage ne sont ni un rang officiel ni une comparaison à coût ou vitesse identique. Les mesures d’inférence ne comprennent pas l’hébergement.
+
+Le contrôleur de la série 52 exige une taille de réponse fixe sur le transport. Une réduction après compactage peut donc causer un incident. Ce défaut a été reproduit hors ligne. Il ne justifie pas de retirer un échec déjà noté. Le protocole et le code restent figés pour toute la série.
