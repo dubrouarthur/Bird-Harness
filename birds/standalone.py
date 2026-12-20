@@ -2173,6 +2173,18 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             # not a fixed number of shell commands since the last file write.
             # All action checks, task deadlines and accounting remain active.
             live["repo_milestones"] = True
+            # Suppress optional advice on any ambiguous execution restriction.
+            # This flag never grants permission to run a command.
+            if not re.search(
+                r"\b(?:never|without|avoid|don.t|not|no|skip|only|forbid\w*|restrict\w*|"
+                r"sans|pas|aucun\w*|interdit\w*|seulement|uniquement)\b[^.!?]{0,100}"
+                r"\b(?:test\w*|check\w*|run\w*|execut\w*|shell|command\w*|terminal|"
+                r"lanc\w*|exécut\w*|pytest|unittest|jest|vitest|tools?)\b|"
+                r"\b(?:tests?|execut\w*|commands?|shell|exécut\w*|commandes?)\b[^.!?]{0,64}"
+                r"\b(?:forbidden|disabled|prohibited|not allowed|off.limits|interdit\w*|désactivé\w*)\b",
+                task, re.IGNORECASE,
+            ):
+                live["pre_edit_allowed"] = True
             if project.isolated_base:
                 live["pending_git_change"] = pending_git_change
                 live["idle_review"] = idle_review
@@ -2315,7 +2327,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
                              "revision_events", "revision_probes", "revision_reviews", "checkpoint_read",
-                             "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry",
+                             "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry", "pre_edit_hint",
                              "microcompactions", "compactions", "piped_check_prompt", "writes", "runs"}
                     and type(v) is int}
         if report.get("stop_detail") in ("idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch", "partial_text"):

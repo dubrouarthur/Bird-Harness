@@ -2843,3 +2843,28 @@ def status_ready(project, head):
                 and receipt.get("complete") is True
                 and not any(receipt.get(k) for k in ("timed_out", "unverified", "background", "changed_during_run", "error"))
                 and not project.get("check_overflow") and not pending(project, head))
+
+
+def pre_edit_role(path):
+    """Classify a fresh native read without retaining its path or contents."""
+    if not isinstance(path, str) or not re.fullmatch(r"[\w./-]{1,512}", path):
+        return ""
+    parts = path.removeprefix("./").split("/")
+    if any(not p or p.startswith(".") or p in {"vendor", "node_modules", "fixtures", "generated"} for p in parts):
+        return ""
+    stem, _, ext = parts[-1].rpartition(".")
+    if not stem or ext not in {"py", "js", "ts", "tsx", "jsx", "rs", "go", "java", "kt", "rb", "cs", "cpp", "c"}:
+        return ""
+    if stem in {"conftest", "setup", "__init__"} or stem.endswith((".config", ".d", ".min")):
+        return ""
+    if (re.match(r"^(?:test|spec)_", stem) or re.search(r"(?:[_.](?:test|spec)|Test|Tests|Spec)$", stem)
+            or set(parts[:-1]) & {"tests", "test", "__tests__", "spec"}):
+        return "test"
+    return "source"
+
+
+PRE_EDIT_HINT = (
+    "Before editing, identify the smallest case that distinguishes the requested behavior "
+    "from the current one and a nearby case that should stay unchanged. If permitted and feasible, "
+    "observe the expected failure first. Keep existing tests intact and stay within the requested scope."
+)

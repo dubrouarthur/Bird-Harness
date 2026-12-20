@@ -1372,9 +1372,13 @@ class Loop:
         windows = []
         reminders = {}
         delivery_notice = ""
+        pre_edit_roles = set()
+        pre_edit_head = self.project.get("head") if self.live.get("pre_edit_allowed") is True else None
+        pre_edit_rendered = False
 
         def render_prompt(tok, rows, tools, think):
-            nonlocal history_length
+            nonlocal history_length, pre_edit_rendered
+            pre_edit_rendered = False
             if tools and mem.get("read_retry_only"):
                 tools = [
                     {
@@ -1444,6 +1448,19 @@ class Loop:
                     gen, self.project, lang,
                     commit_requested=callable(getattr(self, "live", {}).get("git_check")),
                 )
+                if (not advice and len(pre_edit_roles) == 2 and not mem.get("pre_edit_hint")
+                        and validating() and self.live.get("pre_edit_allowed") is True
+                        and self.live.get("repo_milestones") is True and callable(self.live.get("git_check"))
+                        and not resume and not policy.wrote and not delivery_notice
+                        and pre_edit_head and pre_edit_head == self.project.get("head")
+                        and not any(self.project.get(k) for k in (
+                            "made", "check_evidence", "check_overflow", "script_diagnostic"))
+                        and not (mem.get("delivered_at_limit") or mem.get("malformed") or mem.get("gates"))
+                        and (runner := self.tools.get("project_run")) and runner.origin == "project"
+                        and runner.kind == "exec" and runner.sandboxed and not policy.capped(runner)
+                        and any(t.get("function", {}).get("name") == "project_run" for t in tools)):
+                    advice = work_evidence.PRE_EDIT_HINT
+                    pre_edit_rendered = True
                 if advice and set(self.tools) == {"project_read"}:
                     advice = READ_NUDGE[lang]
                 if advice:
@@ -2053,6 +2070,7 @@ class Loop:
                 "after_commit_review",
                 "first_check_prompt",
                 "build_test_hint",
+                "pre_edit_hint",
                 "example_test_hint",
                 "read_schema_retry",
                 "checkpoint_read",
@@ -2677,6 +2695,8 @@ class Loop:
                 if mem["compact"]["n"] != handoffs and t_gen + MIN_GENERATION_S > segment_end:
                     return defer_generation()
                 try:
+                    if pre_edit_rendered:
+                        mem["pre_edit_hint"] = 1
                     out, stream = generate(prompt, think, hard_end, room)
                 except EndpointError as e:
                     if e.kind in ("context_full", "context_too_long") and context_retries < MAX_CONTEXT_RETRIES:
@@ -4145,6 +4165,21 @@ class Loop:
                 run.steps.append(step)
                 if hooks.on_step_end:
                     hooks.on_step_end(len(run.steps) - 1, step)
+                # A shell script may already have exercised the behavior without a
+                # recognized suite receipt. Only known inspections keep this hint.
+                if (pre_edit_head and name == "project_run" and not coverage
+                        and not re.fullmatch(r"(?:git (?:status|diff|log|branch|switch|checkout|rev-parse)|"
+                                             r"rg|grep|ls|pwd)(?: [\w./=+ -]{1,512})?", str(args.get("command")))):
+                    pre_edit_head = None
+                if (name == "project_read" and coverage and coverage[1] > 0 and validated_batch
+                        and (batch_size == 1 or read_batch is not None)
+                        and pre_edit_head and not mem.get("pre_edit_hint")
+                        and head == pre_edit_head == self.project.get("head")
+                        and tool.read_only and tool.sandboxed and not (step.error or step.flags or clipped)
+                        and (role := work_evidence.pre_edit_role(args.get("path")))):
+                    pre_edit_roles.add(role)
+                else:
+                    pre_edit_roles.clear()
                 read_progress.observe(
                     gen, self.project, name, args, measured_result,
                     coverage=coverage if read_batch is not None or (batch_size == 1 and not resume) else None,
