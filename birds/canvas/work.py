@@ -1278,6 +1278,13 @@ class Loop:
                     compact = [*view[:2], *_index_cleared_reads(view[2:])]
                     indexed = len(compact) < len(view)
                     view = compact
+                if (
+                    tools
+                    and (not mem.get("read_retry_only"))
+                    and (not mem.get("asset_recovery"))
+                    and (checkpoint := work_evidence.exploration_note(self.project, mem, gen))
+                ):
+                    view = [*view, {"role": "user", "content": harness_note(checkpoint)}]
             prompt = render(tok, _model_view(view), tools, think)
             history_length = len(prompt)
             if window and (
@@ -3205,7 +3212,7 @@ class Loop:
                     ):
                         observation = "page:" + digest
                     if name == "project_read":
-                        if (
+                        measured_read = (
                             self.live.get("repo_milestones") is True
                             and step.decision == "allow"
                             and callable(self.live.get("git_check"))
@@ -3219,8 +3226,15 @@ class Loop:
                                 )
                             )
                             and (len(result) <= result_cap())
-                            and work_evidence.repeated_read(mem, args, measured_result)
+                        )
+                        if (
+                            measured_read
+                            and head == self.project.get("head")
+                            and (not step.flags)
+                            and measured_result.startswith("Total lines: ")
                         ):
+                            work_evidence.exploration_turn(mem, gen, head)
+                        if measured_read and work_evidence.repeated_read(mem, args, measured_result):
                             mem["read_overlaps"] = mem.get("read_overlaps", 0) + 1
                             if (
                                 removed_pages
@@ -3268,6 +3282,21 @@ class Loop:
                                 overlap = work_evidence.filtered_overlap(
                                     self.project, mem, head, args, measured_result
                                 )
+                                if not step.flags and (
+                                    evidence
+                                    or overlap
+                                    or (
+                                        head
+                                        and head == receipt.get("head") == self.project.get("head")
+                                        and (receipt.get("ok") is True)
+                                        and (receipt.get("exit") == 0)
+                                        and (not receipt.get("changed_during_run"))
+                                        and work_evidence._filtered_view(
+                                            args.get("command"), args.get("directory") or ""
+                                        )
+                                    )
+                                ):
+                                    work_evidence.exploration_turn(mem, gen, head)
                                 if overlap and (not evidence):
                                     observation = ""
                                 if evidence:
@@ -3572,6 +3601,23 @@ class Loop:
                     )
                     if window_seen:
                         windows.append(window_seen)
+                        del windows[:-24]
+                if (
+                    not cache_seen
+                    and name == "project_read"
+                    and (tool.origin == "project")
+                    and (not (step.error or step.flags or mem.get("steer_seen") or mem.get("steer_pending")))
+                    and (step.decision == "allow")
+                    and (self.project.get("head") == head)
+                    and validating()
+                    and (self.live.get("repo_milestones") is True)
+                    and callable(self.live.get("git_check"))
+                ):
+                    entry = work_focus.read_window(
+                        len(messages) - 1, args, head, result, guard.wrap_untrusted("", run.lang)
+                    )
+                    if entry:
+                        windows.append(entry)
                         del windows[:-24]
                 if (
                     focus

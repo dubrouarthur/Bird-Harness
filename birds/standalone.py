@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-VERSION = "0.1.7.dev78"
+VERSION = "0.1.7.dev79"
 DEFAULT_MODEL = "Qwen/Qwen4-35B-A3B:pearl-research"
 HF_ROUTER = "https://router.huggingface.co/v1"
 _CSI = re.compile(r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
@@ -1030,6 +1030,27 @@ def _only_git(command):
                                  r"""(?: [\w./=+\-@ '":,]+)?""", command.strip()))
 
 
+def _required_commit(text):
+    """Match only a direct, complete instruction. Ambiguity leaves tracking off."""
+    # Do not infer this request from a quotation or part of a longer obligation.
+    # Only an unambiguous change request may precede the new form.
+    match = re.fullmatch(
+        r"(?:(?P<request>(?:please )?(?:fix|correct|repair|implement|update|add|change|refactor|"
+        r"corrigez?|réparez?|ajoutez?|modifiez?|implémentez?) [\w ._/-]{1,160})[.!] )?"
+        r"(?:(?:you must|you are required to) "
+        r"(?:commit (?:your work|(?:your|all|the) changes|everything)|(?:create|make) a (?:git )?commit)"
+        r"(?: locally)?(?: before finishing)?|(?:tu dois|vous devez) "
+        r"(?:committ?er (?:tes|vos|les) (?:changements|modifications)|(?:créer|faire) un commit)"
+        r"(?: localement)?)[.!]?(?: (?:do not push|don't push|ne pousse pas|ne poussez pas)[.!]?)?", text)
+    if not match:
+        return False
+    return not re.search(
+        r"\. |\b(?:commit\w*|not|never|no|avoid|without|if|unless|provided|until|wait|only|optional\w*|"
+        r"approval|permission|confirmation|example|quote\w*|sentence|message|text|wording|instruction\w*|"
+        r"pas|jamais|sans|si|sauf|attend\w*|seulement|uniquement|condition|accord|validation|autorisation|"
+        r"exemple|citation|phrase|texte|consigne\w*)\b", match["request"] or "")
+
+
 def commit_requested(task):
     """Recognize an explicit Git deliverable. This never authorizes or executes a write."""
     text = " ".join(task.lower().split()).replace("’", "'")
@@ -1047,6 +1068,8 @@ def commit_requested(task):
         return False
     if re.search(r"^(?:how |explain|show me how|what |describe|comment |explique|décris|review|analyse)", text):
         return False
+    if _required_commit(text):
+        return True
     return bool(re.search(
         r"(?:^|[.!;,] |\b(?:and|then|please|et|puis) )(?:(?:git|finally|also) )?"
         r"(?:commit(?: (?:everything|all|it|them|(?:your|the|these) (?:changes|fix|files|patch)))?"

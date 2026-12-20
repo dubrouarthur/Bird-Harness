@@ -1831,6 +1831,50 @@ def filtered_overlap(project, mem, head, args, result):
     return False
 
 
+def exploration_turn(mem, gen, head):
+    """An uninterrupted run of observed source views. A batch counts once.
+
+    This counter is advisory. It never advances the task, consumes retries,
+    certifies a check or requests an action from the worker.
+    """
+    if not head:
+        return
+    prev, last, count = mem.get("source_span") or (None, -1, 0)
+    if head == prev and gen == last:
+        return
+    count = count + 1 if head == prev and gen == last + 1 else 1
+    mem["source_span"] = (head, gen, count)
+
+
+def exploration_note(project, mem, gen):
+    """Bring the current acceptance gap back into focus without quoting workspace data."""
+    head, last, count = mem.get("source_span") or (None, -1, 0)
+    if (not head or head != project.get("head") or last != gen
+            or count not in (44, 80, 160, 320, 640, 1280)):
+        return ""
+    checks = list((project.get("check_evidence") or {}).values())
+    unresolved = len(pending(project, head))
+    confirmed = sum(r.get("confirmed_summary") is True and r["status"] == "ok" and r["head"] == head
+                 for r in checks)
+    summary = (f"Review point after {count} consecutive source inspection turns. "
+               f"Recorded workspace revisions: {len(project.get('made') or [])}. "
+               f"Passing test summaries on this revision: {confirmed}. Stale or unresolved checks: {unresolved}. ")
+    if count >= 80:
+        summary += ("Revisit the original request. Identify the smallest observable difference between "
+                    "the required and current behavior. Avoid repeating a broad search. ")
+    if unresolved or project.get("check_overflow") or project.get("script_diagnostic"):
+        return summary + ("Resolve the outstanding check first. Reproduce the failure, fix its cause and "
+                          "rerun that same check. If blocked, identify the specific obstacle.")
+    if not project.get("made"):
+        return summary + ("Turn one requirement into a focused reproducer. Confirm its result before and "
+                          "after the smallest relevant change. Do not edit just to record activity.")
+    if not current_test(project, head):
+        return summary + ("Review the saved diff. Test one requested behavior on these files now. "
+                          "If the suite is unavailable, isolate the dependency or run a minimal example.")
+    return summary + ("Match the diff to each requirement and verify missing cases. Review Git status. "
+                      "Follow the user's delivery instructions only for the intended files.")
+
+
 def inspection_step(project, mem):
     """Only counters inform this guidance. Never repeat or prescribe a specific command."""
     scope = mem.pop("inspection_due", False)
