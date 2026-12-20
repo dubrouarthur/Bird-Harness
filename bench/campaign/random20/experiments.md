@@ -283,3 +283,29 @@ Les suites du standalone donnent 1 710 tests réussis et 3 ignorés pour la 60, 
 |---|---|
 | 60 | `6514ddb602661ce7d4cc4299ed15bea9e6105382e415cc21d07378d3d92ab7b5` |
 | 61 | `a807fae456f421f4b2bdc6d46739ff02ac2a2f0cfffaeb0eca1f6e3eba77cc0a` |
+
+## Branche de départ et attestation de livraison · 62 à 65
+
+**Pourquoi vérifier l’origine de la branche ?** Les onze demandes de dépôt du tirage précisent une nouvelle branche et un commit. Bird reconnaissait les deux consignes dans les onze cas. En revanche, le harnais pouvait valider un changement issu d’une branche différente de celle demandée. Rien ne permet d’attribuer à ce défaut les échecs observés sur le tirage.
+
+Sur la série 52, on mesure un autre problème à plus grande échelle. D’après la [ventilation de l’inférence](scores.md), les 28 diffs vides représentent 3 605 des 4 268 appels DeepSWE notés, soit 1,061503 des 1,220816 USD d’inférence. Ce sont 87,0 % des dépenses d’inférence sur ces essais. Certains changements ont pu rester dans la copie de travail. Ce montant ne mesure pas le coût évitable.
+
+La [matrice de livraison](base-probe65.csv) compare des propositions identiques dans de vrais dépôts jetables. Le modèle est simulé. On vérifie hors du harnais le point de départ, les branches préservées, le diff attendu, le contenu et la propreté de la copie de travail. Le point n’est accordé que si le plan, le résultat Git et le verdict de Bird concordent. Un plan invalide correctement signalé vaut une décision correcte. Il ne s’agit donc pas d’un nombre de tâches résolues.
+
+| Prototype | Identité Git locale | Aucune identité configurée | Décision |
+|---|---:|---:|---|
+| 60 | 3/13 | 3/13 | Témoin. Sept livraisons non conformes sont attestées à tort dans la première colonne. |
+| 62 | 13/13 | 10/13 | Vérifie la référence demandée. Quatre tests de compatibilité échouent. |
+| 63 | 13/13 | — | Vérifie la base avant les commandes Git simples du dépôt supervisé. Les quatre échecs de compatibilité subsistent. |
+| 64 | 13/13 | 13/13 | Corrige la compatibilité et la vérification de l’identité temporaire après un changement de branche prouvé. |
+| 65 | 13/13 | 13/13 | Exige une observation du point de départ exact, même quand le dépôt s’ouvre déjà sur la bonne branche. |
+
+Sans identité configurée, on neutralise la configuration système et on vérifie son absence avant l’essai. Une première passe où l’identité système restait disponible est exclue. La 65 repart de la 60, sans la restriction qui réduisait les livraisons dans la 61.
+
+**Trois contrôles supplémentaires.** Une branche issue d’un descendant non demandé satisfaisait à tort le contrôle d’ascendance. La 64 reconnaît deux cas sur trois sans identité. La 65 reconnaît les trois, avec et sans identité. Les deux autres cas sont une branche divergente et un déplacement de la base après ajout à l’index. Un déplacement après le commit est signalé sans réécriture de l’historique. Les contrôles avant ajout ou commit portent sur les commandes simples à la racine du dépôt supervisé. Ils ne couvrent pas toutes les formulations ni toutes les commandes composées.
+
+Sur les 32 cas de la 65, 12 livraisons sont conformes, 18 commits sont suspendus avant exécution et deux changements externes postérieurs au commit sont signalés. Le [contrôle indépendant à deux commits](two-commits65.csv) réussit ses huit parcours, quatre avec identité configurée et quatre sans identité. Il vérifie la filiation, les deux étapes de test, les identités attendues et la préservation des références.
+
+Les prototypes 64 et 65 passent chacun 1 734 tests du standalone et 2 379 tests sur la copie AskBird. Trois et vingt-sept tests sont respectivement ignorés. Deux avertissements subsistent dans la suite AskBird. Les 34 modules comparés correspondent après régénération. Ces preuves permettent de préparer une évaluation réelle. Aucun de ces prototypes n’a de score de classement.
+
+Empreinte SHA-256 des modules de la 65 dans cette expérience hors ligne · `0c5086aa59e7700c8f462da5100f3f11b2c513e6c48fdc3df9af565e8138ceca`.

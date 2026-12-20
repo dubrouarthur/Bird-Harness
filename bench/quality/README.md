@@ -28,6 +28,8 @@ Même tâche et même numéro d’essai, avec deux verdicts. Le coût inclut les
 
 Sur les 16 tâches avec trois verdicts par version, la moyenne des deux bancs de Bird 35 à 52 passe de 28,04 % · 26/26 à 19,05 % · 26/26. Meilleure référence sur ces tâches · DeepSeek Harness 67,99 %. Seul ce diagnostic écarte les tâches incomplètes.
 
+[Contrôles de branche · 65](../campaign/random20/experiments.md) · 13/13 décisions correctes sur scénarios Git simulés, avec et sans identité configurée. Aucun verdict Qwen pour la 65.
+
 [Contrôles Git hors ligne · 60 → 61](../campaign/random20/experiments.md) · Commits erronés bloqués 2/4 → 4/4. Correctifs valides livrés 8/12 → 4/12. Aucun déploiement.
 [Pilotes Qwen sur dépôts, hors tirage](../campaign/random20/pilot-comparison.md)
 

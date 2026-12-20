@@ -151,6 +151,8 @@ def table(en, link):
     from random20 import complete
     lines.extend(complete.brief(en))
     if series == "52":
+        lines.extend([tr(f"[Branch checks · 65]({link}/random20/experiments.md) · 13/13 decisions on scripted Git cases, with and without a configured identity. No Qwen result for 65.",
+                         f"[Contrôles de branche · 65]({link}/random20/experiments.md) · 13/13 décisions correctes sur scénarios Git simulés, avec et sans identité configurée. Aucun verdict Qwen pour la 65."), ""])
         lines.extend([tr(f"[Offline Git checks · 60 → 61]({link}/random20/experiments.md) · Incorrect commits blocked 2/4 → 4/4. Valid patches delivered 8/12 → 4/12. No rollout.",
                          f"[Contrôles Git hors ligne · 60 → 61]({link}/random20/experiments.md) · Commits erronés bloqués 2/4 → 4/4. Correctifs valides livrés 8/12 → 4/12. Aucun déploiement."),
                       tr(f"[Qwen repository pilots, separate from the draw]({link}/random20/pilot-comparison.md)",
@@ -265,6 +267,8 @@ def report():
                     f"(position théorique {places} sur {1+len(controls['overall'])}). "
                     "Ces deux extrêmes supposent que tous les verdicts manquants soient des échecs ou des succès. "
                     "Ce sont des bornes arithmétiques sur ce tirage, sans estimation du résultat ni rang officiel.", ""]
+    from random20 import cost_flow
+    out.extend(cost_flow.report())
     from random20.diagnostics import details
     for series, _ in reversed(list(entries())):
         out.extend(details(series))

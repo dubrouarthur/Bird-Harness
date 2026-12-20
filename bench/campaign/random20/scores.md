@@ -66,6 +66,19 @@ Les sommes de tests dépendent de la taille des dépôts. Un diff vide peut pré
 
 **Bird 52** · moyenne possible de 20,37 % à 25,25 % (position théorique 26 sur 26). Ces deux extrêmes supposent que tous les verdicts manquants soient des échecs ou des succès. Ce sont des bornes arithmétiques sur ce tirage, sans estimation du résultat ni rang officiel.
 
+### Où passe l’inférence sur DeepSWE ?
+
+Chaque série couvre ses essais notés, y compris les échecs. Les temps agent sont additionnés. Les montants excluent machines et incidents. Une réserve sur un essai noté masque son montant de groupe et toutes les parts de cette série. Les groupes n’indiquent pas ce qui aurait pu être économisé.
+
+| Bird | Résultat du vérificateur | Essais | Appels | Minutes | Inférence USD | Part des USD |
+|---|---|---:|---:|---:|---:|---:|
+| 35 | Diff vide | 26 | 4271 | 223,5 | 1,345444 | 62,1 % |
+| 35 | Diff non vide en échec | 6 | 1745 | 86,2 | 0,593497 | 27,4 % |
+| 35 | Réussite | 1 | 600 | 32,5 | 0,226119 | 10,4 % |
+| 52 | Diff vide | 28 | 3605 | 165,9 | 1,061503 | 87,0 % |
+| 52 | Diff non vide en échec | 3 | 663 | 26,8 | 0,159313 | 13,0 % |
+| 52 | Réussite | 0 | 0 | 0,0 | 0,000000 | 0,0 % |
+
 ## Bird 52 · les 20 tâches
 
 Chaque cellule montre le verdict puis les contrôles réussis. ✓ réussi, × échoué, — en attente. Les nouvelles exigences et les tests existants sont séparés pour les dépôts. Un correctif vide signifie que la comparaison des commits est vide. Cela ne permet pas de savoir si le modèle a modifié des fichiers sans les enregistrer dans Git.
