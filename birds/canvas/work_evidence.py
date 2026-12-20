@@ -2390,6 +2390,55 @@ def exploration_note(project, mem, gen):
                       "Follow the user's delivery instructions only for the intended files.")
 
 
+def inspection_review(project, mem, notice, generation):
+    """Replace one repeated inspection hint with evidence from this revision.
+
+    Only on the existing Git milestone path. No new tool, budget, replay or
+    permission. Never include a path, command, output or model text.
+    """
+    head = project.get("head")
+    made = project.get("made")
+    reads = mem.get("inspections", 0)
+    wrote = mem.get("wrote_at")
+    # Short but legitimate excerpts can exhaust the idle allowance before
+    # the usual 12-view milestone. Use the existing warning for those.
+    pressure = mem.get("runs_idle") in (5, 6, 7) and type(reads) is int and reads >= 5
+    if (notice != NO_LOCAL_COMMIT or not head or not made or made[-1] != head
+            or head != mem.get("inspection_head") or head == mem.get("reviewed_inspection_head")
+            or type(reads) is not int or (not pressure and reads < 12)
+            or type(wrote) is not int or wrote < 1 or type(generation) is not int or generation - wrote < (5 if pressure else 8)
+            or (not pressure and reads < 24 and not mem.get("overlap_streak"))
+            or any(project.get(k) for k in ("check_overflow", "script_diagnostic", "save_error", "save_uncertain"))
+            or any(mem.get(k) for k in ("steer_pending", "steer_seen", "partial", "resuming_empty",
+                                        "delivered_at_limit", "asset_recovery", "read_retry_only", "finish_review"))):
+        return ""
+    last = project.get("last_run") or {}
+    if any(last.get(k) for k in ("unverified", "background", "timed_out", "capture_incomplete", "changed_during_run")):
+        return ""
+    rows = list((project.get("check_evidence") or {}).values())
+    current = [r for r in rows if r.get("head") == head]
+    failed = sum(r.get("status") == "failed" for r in current)
+    uncertain = sum(r.get("status") not in {"ok", "failed"} for r in current)
+    stale = len(rows) - len(current)
+    if failed:
+        action = "Inspect the first failing check on this revision and repair its cause. Retest the same behavior."
+    elif uncertain:
+        action = "Resolve an inconclusive check next. For filtered tests, run the exact selection directly if permitted."
+    elif stale:
+        action = "Recheck the affected behavior on these files. Older results cannot verify this revision."
+    elif not any(r.get("confirmed_summary") is True for r in current):
+        action = "Test one requested behavior with an assertion that distinguishes it from the original code."
+    else:
+        action = "Compare the diff with each requirement and check a boundary case. A passing test alone is insufficient."
+    mem["reviewed_inspection_head"] = head
+    mem["inspection_reviews"] = mem.get("inspection_reviews", 0) + 1
+    return (f"Review the current diff before more broad reading. {reads} source inspections since this revision. "
+            f"Checks: {failed} failing, {uncertain} inconclusive, {stale} from earlier revisions. " + action +
+            " Review git status --short and both diffs. Preserve unrelated work. If the requested changes are ready, "
+            "follow the original local commit instructions with explicit paths and verify HEAD and status. "
+            "If blocked, identify the specific gap. Never commit just to stop the loop.")
+
+
 def inspection_step(project, mem):
     """Only counters inform this guidance. Never repeat or prescribe a specific command."""
     scope = mem.pop("inspection_due", False)
