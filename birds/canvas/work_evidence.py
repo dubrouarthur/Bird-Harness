@@ -658,6 +658,49 @@ def _go_recheck(project, checks, key, scope, cmd, row, receipt, output):
         del checks[old]
 
 
+_DISPLAY_ONLY = re.compile(
+    r"(?P<base>(?:(?:python3? -m )?pytest|cargo test|npm test|"
+    r"(?:(?:npx|pnpm exec|yarn) )?(?:jest|vitest))(?: [a-zA-Z0-9_./:=,+@%-]+)*)"
+    r"(?: 2>&1)?[ \t]*\|[ \t]*tail(?:[ \t]+-(?:n[ \t]*)?[1-9][0-9]{0,4})?"
+)
+
+
+def _display_recheck(project, checks, key, scope, cmd, row, receipt, output):
+    """Match only a clean display followed by its exact, unfiltered verification.
+
+    The filter gets no result and no replay rights. Never match a failed or
+    mutated run, another directory, another selection, or a stale revision.
+    """
+    if (row["head"] != project.get("head") or project.get("check_overflow")
+            or project.get("script_diagnostic") or len(cmd) > 512 or not cmd.isascii()
+            or receipt.get("ok") is not True or receipt["exit"] != 0
+            or (row.get("no_replay") and not row.get("metadata_only"))
+            or any(receipt.get(k) for k in ("empty_suite", "changed_during_run", "capture_incomplete",
+                                            "suite_issue", "truncated", "clipped", "omitted", "error"))):
+        return
+    if receipt.get("checked_tail") is True:
+        if display := _DISPLAY_ONLY.fullmatch(cmd):
+            row["display_of"] = hashlib.sha256(json.dumps([scope, display["base"]]).encode()).hexdigest()[:32]
+        return
+    if (row.get("status") != "ok" or row.get("confirmed_summary") is not True
+            or len(output) > 8192 or not output or (row["runner"].endswith("pytest") and _INCOMPLETE.search(output))):
+        return
+    older = [k for k, item in checks.items() if k != key and item.get("runner") == row["runner"]
+             and item.get("head") == row["head"] and item.get("status") == "unknown"
+             and item.get("display_of") == key]
+    if not older:
+        return
+    if row["runner"].endswith("pytest"):
+        text = _COLOR.sub("", output).replace("\r\n", "\n").strip().removeprefix("exit 0\n")
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if not lines or not _local_pytest_pass(lines):
+            return
+    elif not _other_pass(cmd, output, receipt):
+        return
+    for old in older:
+        del checks[old]
+
+
 def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
             long_repository: bool = False) -> None:
     """Record only a matching receipt. A lost result revokes an earlier pass."""
@@ -725,6 +768,15 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
         return
     if long_repository is True and scoped == cmd and not wrapper:
         _go_recheck(project, checks, key, scope, cmd, row, receipt, output)
+        if receipt.get("checked_tail") is True:
+            _display_recheck(project, checks, key, scope, cmd, row, receipt, output)
+    if receipt.get("checked_tail") is True:
+        # Worker observation only. A nonzero status is a pipeline failure, not
+        # necessarily an assertion. A filtered success cannot establish a pass.
+        if (receipt["exit"] != 0 and receipt.get("ok") is False
+                and not receipt.get("changed_during_run") and not receipt.get("capture_incomplete")):
+            row["status"] = "failed"
+        return
     if (wrapper or scoped != cmd) and not _ENV_PLAIN.fullmatch(suite):
         return  # shell syntax can replace or hide the suite's exit status
     if receipt["exit"] or not receipt.get("ok"):
@@ -770,6 +822,8 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
                     or (runner.endswith("unittest") and _UNIT_RUN.search(text)
                         and re.search(r"(?m)^OK$", text) and not _NEGATIVE.search(text))):
                 row["confirmed_summary"] = True
+    if long_repository is True and scoped == cmd and not wrapper and row.get("confirmed_summary") is True:
+        _display_recheck(project, checks, key, scope, cmd, row, receipt, output)
     if (scoped == cmd and not wrapper and not row.get("no_replay") and receipt.get("head") == project.get("head")
             and _ENV_PLAIN.fullmatch(cmd) and not project.get("check_overflow")):
         made = project.get("made") or []
@@ -1367,7 +1421,9 @@ def first_check_hint(project, mem, generation, action):
             if not re.fullmatch(r"[ \t]*(?:head|tail)(?:[ \t]+-(?:n[ \t]*)?[1-9][0-9]{0,4})?", view):
                 return ""
             key = "piped_check_prompt"
-            note = ("The exit code is for the output filter. It cannot confirm the test result. "
+            note = (("The pipeline exited cleanly, but only the tail is visible. "
+                     if last.get("checked_tail") is True else "The exit code is for the output filter. ")
+                    + "It cannot confirm the test result. "
                     "Inspect the first failure if visible. For a permitted verification, run the same "
                     "test selection directly in the same directory without piping. Keep all earlier "
                     "failures open until resolved.")
