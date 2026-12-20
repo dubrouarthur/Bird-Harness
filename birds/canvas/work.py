@@ -1229,6 +1229,7 @@ class Loop:
         history_length = 0
         cache_seen = False
         windows = []
+        delivery_notice = ""
 
         def render_prompt(tok, rows, tools, think):
             nonlocal history_length
@@ -1285,6 +1286,10 @@ class Loop:
                     and (checkpoint := work_evidence.exploration_note(self.project, mem, gen))
                 ):
                     view = [*view, {"role": "user", "content": harness_note(checkpoint)}]
+            if tools and delivery_notice and (not mem.get("read_retry_only")):
+                timed = delivery_clock.reminder(self.clock(), self.project, delivery_notice)
+                if timed:
+                    view = [*view, {"role": "user", "content": harness_note(timed)}]
             prompt = render(tok, _model_view(view), tools, think)
             history_length = len(prompt)
             if window and (
@@ -1300,6 +1305,7 @@ class Loop:
         cfg.work = policy
         lang = self.lang if self.lang in LANGS else "fr"
         t0 = self.clock()
+        delivery_clock = work_evidence.DeliveryClock(t0, self.live.get("delivery_deadline"))
         segment_end = t0 + policy.segment_s
         hard_end = segment_end + 30.0
         if self.deadline is not None:
@@ -1813,6 +1819,7 @@ class Loop:
                 "source_rows",
                 "new_rows",
                 "inspection_prompts",
+                "post_commit_status",
             ):
                 if counter in mem:
                     run.report["work"][counter] = mem[counter]
@@ -2079,6 +2086,7 @@ class Loop:
         self.live.pop("verified_page", None)
         unproven_page = repeated_call = None
         repeated_batches = 0
+        delivery_receipt = None
         context_retries = 0
         retry_output = max_out
         while True:
@@ -2198,6 +2206,7 @@ class Loop:
                             else "After these reads, check the saved change with a case that could fail. Address any missing requirement before finishing."
                         )
                     ).strip()
+                delivery_notice = ""
                 check = getattr(self, "live", {}).get("git_check")
                 if (
                     callable(check)
@@ -2205,6 +2214,26 @@ class Loop:
                     and (not mem.get("steer_pending"))
                     and (not mem.get("resuming_empty"))
                 ):
+                    if (
+                        gen
+                        and "delivery_deadline" in self.live
+                        and ("project_run" in self.tools)
+                        and (
+                            not (
+                                self.extra.get("page")
+                                or mem.get("steer_seen")
+                                or mem.get("asset_recovery")
+                                or mem.get("read_retry_only")
+                                or mem.get("delivered_at_limit")
+                            )
+                        )
+                        and delivery_clock.due(self.clock())
+                    ):
+                        delivery_notice = check()
+
+                        def check(receipt=delivery_notice):
+                            return receipt
+
                     if (
                         validating()
                         and self.live.get("repo_milestones") is True
@@ -2856,6 +2885,7 @@ class Loop:
                 looks = (tool.kind == "exec" or name == "check_page") and (not c.get("gate"))
                 shell_digest = ""
                 shell_stage = False
+                delivery_candidate = False
                 if (
                     looks
                     and name == "project_run"
@@ -3016,6 +3046,7 @@ class Loop:
                     )
                 ):
                     mem["delivered_at_limit"] = True
+                    delivery_candidate = True
                     looks = False
                 if (
                     looks
@@ -3059,6 +3090,40 @@ class Loop:
                         note = "Command not run. Repeated shell inspection is paused. Use project_read for a specific file. Fix a real missing requirement with project_edit or project_write. Do not touch files just to reset the counter. If blocked, report the gap."
                         if work_evidence.current_test(self.project, head) and (mem["files"] or shell_digest):
                             note = "Command not run. A test passed. Review with git status --short and git diff --stat. For explicitly requested local delivery use separate calls to git add -- PATHS and git commit -m 'message' -- PATHS for edited files only. No unrelated paths. If blocked, report why."
+                        if mem.get("delivered_at_limit"):
+                            note = "Command not run. A local commit was already attempted. Do not repeat it. Report any remaining uncertainty."
+                            status = self.live.get("delivery_status")
+                            if (
+                                delivery_receipt is not None
+                                and delivery_receipt is self.project.get("last_run")
+                                and (name == "project_run")
+                                and (tool.origin == "project")
+                                and (set(args) == {"command"})
+                                and (args["command"] in ("git status", "git status --short", "git status -s"))
+                                and callable(status)
+                                and head
+                                and (policy.end_gates > 0)
+                                and (
+                                    not (
+                                        self.extra.get("page")
+                                        or run.flagged
+                                        or policy.tainted
+                                        or policy.ask_runs
+                                        or mem.get("steer_seen")
+                                        or mem.get("steer_pending")
+                                        or mem["partial"]
+                                        or mem.get("resuming_empty")
+                                        or policy.capped(tool)
+                                        or policy.confirm(tool, args)
+                                        or budget_left()
+                                    )
+                                )
+                                and work_evidence.current_test(self.project, head)
+                            ):
+                                delivery_receipt = None
+                                if status(head) is True:
+                                    mem["post_commit_status"] = 1
+                                    note = "Command not run. An independent Git check confirms a new local commit and clean working tree on the tested files. This does not prove all requirements. Do not repeat the commit."
                     messages.append({"role": "tool", "content": note})
                     continue
                 redo = 0
@@ -3413,6 +3478,13 @@ class Loop:
                             )
                         )
                     ):
+                        if (
+                            delivery_candidate
+                            and (not c.get("gate"))
+                            and (observed.get("command") == args["command"])
+                            and work_evidence.current_test(self.project, head)
+                        ):
+                            delivery_receipt = observed
                         if checked := work_evidence.reviewed_head(self.project, args, result, prior_check):
                             mem["checked_before_inspection"] = checked
                     if observed.get("regression"):

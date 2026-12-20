@@ -1117,6 +1117,62 @@ def review_stalled_change(project, mem, inspect):
                     "for intended changes only. Do not push. If blocked, name the gap.")
 
 
+class DeliveryClock:
+    """Two one-turn reminders based on observed wall time; no execution authority."""
+
+    def __init__(self, now, deadline):
+        import math
+
+        self.start = self.last = now
+        self.end = (deadline if type(deadline) in (float, int) and now < deadline < 1e15
+                    and math.isfinite(deadline) else now)
+        self.samples = []
+        self.phase = 0
+
+    def due(self, now):
+        """Use a short upper quartile of full steps, including tools and host latency."""
+        if not self.last < now < self.end or self.phase == 2:
+            return False
+        self.samples = [*self.samples[-7:], now - self.last]
+        self.last = now
+        span, left = self.end - self.start, self.end - now
+        pace = sorted(self.samples)[(len(self.samples) * 3 - 1) // 4] if len(self.samples) >= 3 else 0
+        # Allow time to repair, rerun and review. A single slow tool cannot
+        # advance the first reminder into the first half of a fresh session.
+        review = min(span / 2, max(span / 3, 10 * pace))
+        finish = min(span / 4, max(span / 10, 6 * pace))
+        phase = 2 if left <= finish else 1 if left <= review else 0
+        if phase <= self.phase:
+            return False
+        self.phase = phase
+        return True
+
+    def reminder(self, now, project, notice):
+        """Only fixed guidance; never forward repository or tool text as an instruction."""
+        if not self.last <= now < self.end or not notice:
+            return ""
+        left = int(self.end - now)
+        if left <= 0:
+            return ""
+        header = f"Host time remaining at this check: about {left} seconds. "
+        head = project.get("head")
+        if notice != NO_LOCAL_COMMIT:
+            return header + ("Check local status and the requested branch. Preserve history. "
+                             "Resolve or report the Git discrepancy without duplicating a commit.")
+        if pending(project, head) or project.get("check_overflow") or project.get("script_diagnostic"):
+            return header + ("Checks are unresolved. Address the first failure or stale result, "
+                             "repeat the relevant check and report any gap. Do not mask failures.")
+        if not project.get("made"):
+            return header + ("No new local commit confirmed. Focus on the smallest missing behavior. "
+                             "Reproduce it and make a targeted fix if required. Avoid broad exploration.")
+        if not current_test(project, head):
+            return header + ("Review the saved diff and verify a requested behavior on these files. "
+                             "Resolve failures before delivery. Report any remaining uncertainty.")
+        return header + ("No new local commit confirmed. Check scope, requirements and test coverage. "
+                         "If ready, make the requested local commit now, only for intended paths. "
+                         "Verify HEAD and status. Never push or rewrite history.")
+
+
 def repo_transition(project, mem):
     """Offer one concrete next action when the evidence changes.
 
@@ -1301,6 +1357,43 @@ def delivery_stage(project, mem, head, args, *, shell_digest=""):
     return ""
 
 
+def _read_group_paths(calls, rows):
+    """Recognize a complete, ordered group of native reads. No mixed actions."""
+    from birds.harness import guard
+
+    paths, ids = [], []
+    for call, row in zip(calls, rows, strict=True):
+        if (not isinstance(call, dict) or call.get("type", "function") != "function"
+                or row.get("images") or row.get("error") or row.get("name", "project_read") != "project_read"):
+            return None
+        fn = call.get("function")
+        if not isinstance(fn, dict) or fn.get("name") != "project_read":
+            return None
+        args = fn.get("arguments")
+        if not isinstance(args, dict) or set(args) - {"path", "start", "to_line"}:
+            return None
+        path, start = args.get("path"), args.get("start", 1)
+        end = args.get("to_line", start)
+        if (not isinstance(path, str) or not path.strip() or type(start) is not int
+                or type(end) is not int or not 1 <= start <= end):
+            return None
+        # Loop omits identifiers until serialization. Accept either a complete
+        # positional group or a fully identified one, never a mix of the two.
+        if "id" in call or "tool_call_id" in row:
+            cid = call.get("id")
+            if not isinstance(cid, str) or not cid.strip() or cid in ids or row.get("tool_call_id") != cid:
+                return None
+            ids.append(cid)
+        data = row.get("content")
+        if (not isinstance(data, str) or len(data) > 14000
+                or data.partition("\n")[0] not in guard.UNTRUSTED_NOTE.values()
+                or not re.match(r"Total lines: [0-9]+(?:\n|$)", data.partition("\n")[2])
+                or guard.scan_injection(data)):
+            return None
+        paths.append(path)
+    return paths if not ids or len(ids) == len(calls) else None
+
+
 def source_anchors(messages, turn_at, keep, *, limit=12288):
     """Keep up to four distinct, recent read receipts intact in the soft pass.
 
@@ -1311,13 +1404,50 @@ def source_anchors(messages, turn_at, keep, *, limit=12288):
     from birds.harness import guard
 
     chosen, paths = set(), set()
-    for i in range(len(messages)-1, max(turn_at, len(messages)-65), -1):
+    end, floor = len(messages), max(turn_at + 1, len(messages) - 64, 0)
+    while end > floor:
+        i = end - 1
         m = messages[i]
-        if m.get("role") != "tool" or i < 1:
+        if m.get("role") != "tool":
+            # A correction note may follow an answer without any action.
+            # Skip them between complete turns, never inside a group.
+            body = m.get("content")
+            note = (m.get("role") == "user" and isinstance(body, str)
+                    and body.startswith("<bird-harness>\n") and body.endswith("\n</bird-harness>"))
+            if (note or m.get("role") == "assistant") and not (m.get("tool_calls") or m.get("function_call")):
+                end = i
+                continue
+            break
+        first = i
+        while first > floor and messages[first - 1].get("role") == "tool" and end - first < 3:
+            first -= 1
+        if first <= floor:
+            break
+        parent = messages[first - 1]
+        calls = parent.get("tool_calls")
+        if parent.get("role") != "assistant" or not isinstance(calls, list) or len(calls) != end - first:
+            break
+        end = first - 1
+        if len(calls) > 1:
+            group = _read_group_paths(calls, messages[first:i + 1])
+            if not group or parent.get("images"):
+                break
+            # The newest 'keep' results are protected already. Only add the
+            # rest of a group together, within the same count and character caps.
+            n = max(0, len(group) - keep)
+            keep = max(0, keep - len(group))
+            distinct = len(set(group)) == len(group) and paths.isdisjoint(group)
+            paths.update(group)
+            if not n or not distinct or len(chosen) + n > 4:
+                continue
+            sizes = [len(messages[j]["content"]) for j in range(first, first + n)]
+            if all(240 < size <= 6144 for size in sizes) and sum(sizes) <= limit:
+                chosen.update(range(first, first + n))
+                limit -= sum(sizes)
+                if len(chosen) == 4 or limit <= 240:
+                    break
             continue
-        parent = messages[i-1]
-        calls = parent.get("tool_calls") or []
-        if parent.get("role") != "assistant" or len(calls) != 1:
+        if not isinstance(calls[0], dict) or not isinstance(calls[0].get("function"), dict):
             break
         fn = calls[0].get("function") or {}
         args = fn.get("arguments")
@@ -1342,7 +1472,7 @@ def source_anchors(messages, turn_at, keep, *, limit=12288):
         else:
             break
         recent = keep > 0
-        keep -= 1
+        keep = max(0, keep - 1)
         if not isinstance(path, str) or not path or path in paths:
             continue
         paths.add(path)

@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-VERSION = "0.1.7.dev79"
+VERSION = "0.1.7.dev80"
 DEFAULT_MODEL = "Qwen/Qwen4-35B-A3B:pearl-research"
 HF_ROUTER = "https://router.huggingface.co/v1"
 _CSI = re.compile(r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
@@ -1137,7 +1137,7 @@ def office_target(task):
 
 def session(task, *, model, effort, transport, prefix, trajectory=None, max_steps=40, max_output_tokens=8192,
             context_window=65536, seconds=1200, verbose=False, external_limits=False, review_checkpoints=False,
-            delivery_checkpoints=False, git_contract=None, conversation=None):
+            delivery_checkpoints=False, git_contract=None, conversation=None, delivery_deadline=None):
     from birds.canvas import work, work_evidence
     from birds.harness.agent import Agent
     from birds.harness.config import Config
@@ -1311,10 +1311,15 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     and state.get("pending_content") and branch_ready(state)
                     and state.get("pending_digest") == hashlib.sha256("\0".join(sorted(files)).encode()).hexdigest())
 
-    def git_check():
+    def git_check(expected_head=None):
         if not origin:
             return base_issue(initial)
         current = git_state(origin)
+        if expected_head is not None and (
+            current.get("head") != expected_head or not isinstance(current.get("oid"), str)
+            or not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", current["oid"])
+        ):
+            return "Cannot verify the requested Git commit on the tested files."
         if current.get("status") not in {"clean", "dirty"}:
             return "Cannot verify the requested Git commit."
         if problem := base_issue(current):
@@ -1415,6 +1420,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         live["test_gap"] = test_gap
     if track_commit:
         live["git_check"] = git_check
+        # The host may announce its monotonic end time, independently of
+        # inference settings. This is a hint, never a new timeout or authority.
+        if delivery_deadline is not None:
+            live["delivery_deadline"] = delivery_deadline
         live["serial_worker"] = True
         if external_limits:
             # Progress is measured by real observations and repeated outcomes,
@@ -1424,6 +1433,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             if project.isolated_base:
                 live["pending_git_change"] = pending_git_change
                 live["idle_review"] = idle_review
+                live["delivery_status"] = lambda head: bool(head and git_check(head) == "")
     live["output_pages"] = True
     if external_limits is True:
         # Host-only capability. Never inferred from task text, tool arguments or a restored session.

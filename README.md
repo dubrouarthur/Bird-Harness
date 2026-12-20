@@ -1,5 +1,5 @@
-> **Experiment 79 · Qwen4‑35B‑A3B**
-> Offline successor to the [registered delivery pilot](bench/campaign/random20/method72.md). The installer below still installs the stable release. Results for Bird 52 do not describe this candidate.
+> **Experiment 80 · Qwen4‑35B‑A3B**
+> This candidate preserves grouped reads and checks Git delivery. [Current results on main](https://github.com/dubrouarthur/Bird-Harness/blob/main/README.md) include separate experiments. No live score for 80. The installer uses the stable version.
 >
 > To inspect this candidate locally in a separate Python 3.11+ virtual environment, run `python -m pip install '.[test]'` and `python -m pytest -q tests` from this checkout.
 
