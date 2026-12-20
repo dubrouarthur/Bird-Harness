@@ -375,3 +375,18 @@ Empreinte du code Python autonome `61eecea3b4f7038897dc2cc623137608327a35a25c952
 3. Garder la route Pearl Research, Qwen4‑35B‑A3B annoncé FP8, effort élevé, réseau coupé, durée des fiches officielles et vérification indépendante du diff entre la base et HEAD. Consigner budget, erreurs techniques, commandes proposées et retournées, révisions et tests. Ne transmettre au vérificateur ni l’index ni les modifications non commitées.
 4. Distinguer les réussites intégrales, les nouvelles exigences satisfaites et les anciens tests préservés. Un correctif qui échoue à un seul contrôle obligatoire compte comme un échec. Suivre aussi les appels, le temps et la dépense. Un incident reste hors score et sa dépense reste visible.
 5. Garder les pilotes hors du classement. Aucune promotion automatique. Une comparaison plus large exige le même tirage et trois verdicts par tâche, avec un lot distinct pour confirmer les choix.
+
+## Bird 79 · protocole enregistré avant exécution
+
+Le 20 décembre 2026, arrêt volontaire du pilote 72 au premier ticket sqlite-utils après 1 741 appels sans verdict. Les deux autres tickets prévus du pilote n’ont pas démarré. Les trois contrôles Git synthétiques restent séparés du classement.
+
+**Candidat expérimental** [0.1.7.dev79](https://github.com/dubrouarthur/Bird-Harness/tree/fa3a400a324286d59678741eac8d86bc4fe69eb2) · [Contrôles préalables](sessions79.md) · [Ordre des tentatives](schedule.csv).
+
+- Empreinte du code évalué `c4c324cf32e5721da1adf6955807e6889fe9b19013fdcf228f5e2f7372b80b4d`
+- Empreinte du paquet `f4e1978287fc7d8f166436a3a748ab29c092d093ed2f1f39a6295fb5f5282b36`
+- Qwen4‑35B‑A3B FP8, effort élevé, Pearl Research. Exécution indépendante. Le Hub utilise une autre infrastructure. Les coûts d’inférence facturés ne sont pas directement comparables aux prix normalisés du Hub.
+- Tirage conservé pour mesurer les changements sur les mêmes tâches, déjà utilisées en développement. 9/87 Terminal‑Bench 2.1 et 11/108 DeepSWE 1.1, soit 20/195 (10,26 %). Trois tentatives par tâche. Les 60 cases restent attribuées à l’avance.
+- Trois files indépendantes, une exécution active par file. Ordre des cases pour le premier passage `1 2 5 6 8 11 13 16 20`, `3 4 7 9 14 15`, `10 18 12 17 19`. Ajouter 20 puis 40 aux numéros pour les passages suivants. Aucun changement de candidat entre les cases. Un incident suspend la file concernée. L’absence de budget vérifié ou de garantie de fermeture suspend les travaux concernés.
+- Les vérificateurs de chaque tâche décident du résultat. DeepSWE reçoit la différence entre commits, vérifiée par empreinte et évaluée dans une machine distincte. Un incident technique reste sans note. Pour chaque tâche complète, moyenne des trois verdicts. Puis moyenne des tâches de chaque banc, enfin moyenne des deux bancs à poids égaux. Résultat final uniquement sur 60 verdicts. Les comparaisons partielles indiquent le dénominateur commun et ne donnent aucun rang officiel.
+
+Le suivi distingue les tâches terminées, les tentatives notées et les dépenses. Les observations intermédiaires ne déterminent pas le choix des tâches suivantes.
