@@ -71,9 +71,10 @@ def test_page_removed_by_a_read_cannot_be_restored_by_later_edit(monkeypatch):
     assert result.get("read_overlaps") and not result.get("read_restorations")
 
 
-def test_previously_cleared_page_is_not_an_edit_restoration(monkeypatch):
+@pytest.mark.parametrize("window,stop", [(131072, 1501), (1048576, 1501), (1048576, 4401)])
+def test_edit_restoration_requires_a_retained_page(monkeypatch, window, stop):
     page = read(51, 60)
-    others = [read(i, i + 135) for i in range(201, 1501, 140)]
+    others = [read(i, i + 135) for i in range(201, stop, 140)]
     removed = []
 
     def observe(n, payload):
@@ -81,6 +82,10 @@ def test_previously_cleared_page_is_not_an_edit_restoration(monkeypatch):
             removed.extend(m for m in payload["messages"]
                            if m["role"] == "tool" and "old result cleared" in m["content"])
 
-    rep, _ = simulate(monkeypatch, [page, *others, EDIT, page], hook=observe)
-    assert removed and rep.get("microcompactions")
-    assert not rep.get("read_restorations")
+    rep, _ = simulate(monkeypatch, [page, *others, EDIT, page], hook=observe, window=window)
+    if window == 1048576 and stop == 1501:
+        assert not removed and not rep.get("microcompactions")
+        assert rep["read_restorations"] == 1
+    else:
+        assert removed and rep.get("microcompactions")
+        assert not rep.get("read_restorations")

@@ -15,11 +15,15 @@ def read(a, b, path="example.py"):
     return "project_read", {"start": a, "to_line": b, "path": path}
 
 
-def simulate(monkeypatch, plan, *, track=True, hook=None):
+def simulate(monkeypatch, plan, *, track=True, hook=None, window=1048576):
     counts = Counter()
     state = {"r": "r0"}
     report = {}
-    lines = [f"def sample_{i}(): return {i * 7} # arbitrary text" for i in range(1, 1801)]
+    fixture_lines = 1800
+    for action in plan:
+        if isinstance(action, tuple) and action[0] == "project_read":
+            fixture_lines = max(fixture_lines, action[1].get("to_line", 0) + 1)
+    lines = [f"def sample_{i}(): return {i * 7} # arbitrary text" for i in range(1, fixture_lines + 1)]
 
     def rpc(self, name, args):
         counts[name] += 1
@@ -39,7 +43,7 @@ def simulate(monkeypatch, plan, *, track=True, hook=None):
         if args.get("full"):
             return dict(head=head, output="\n".join(lines))
         first, last = args["start"], args["to_line"]
-        rows = ["Total lines: 1800"]
+        rows = [f"Total lines: {len(lines)}"]
         rows += [f"{i}: " + lines[i - 1] for i in range(first, last + 1)]
         rows.append(f"Range complete. To read on: project_read start={last + 1}")
         return dict(head=head, output="\n".join(rows))
@@ -75,7 +79,7 @@ def simulate(monkeypatch, plan, *, track=True, hook=None):
         model="fixture",
         effort="high",
         prefix=[],
-        context_window=1048576,
+        context_window=window,
         max_output_tokens=393216,
         external_limits=True,
     )
@@ -140,9 +144,11 @@ def test_changed_line_is_fresh(monkeypatch):
     assert not rep.get("read_overlaps")
 
 
-@pytest.mark.parametrize("folded", [False, True])
-def test_reread_after_test_and_compaction(monkeypatch, folded):
-    extra = [read(n, n + 135) for n in range(201, 1501, 140)] if folded else []
+@pytest.mark.parametrize("window,stop", [(1048576, 201), (131072, 1501), (1048576, 1501), (1048576, 4401)])
+def test_reread_after_test_and_compaction(monkeypatch, window, stop):
+    # Exercise the original workload on a smaller window and exceed the
+    # large-window retention threshold with additional distinct source lines.
+    extra = [read(n, n + 135) for n in range(201, stop, 140)]
     plan = [read(1, 120), ("project_run", {"command": "pytest -q"}), *extra, read(10, 15)]
     last = []
 
@@ -150,8 +156,10 @@ def test_reread_after_test_and_compaction(monkeypatch, folded):
         if n in (len(plan), len(plan) + 1):
             last.append([m["content"] for m in payload["messages"] if m["role"] == "tool"])
 
-    rep, c = simulate(monkeypatch, plan, hook=capture)
-    if folded:
+    rep, c = simulate(monkeypatch, plan, hook=capture, window=window)
+    if window == 1048576 and stop == 1501:
+        assert rep["microcompactions"] == 0 and "def sample_10():" in last[0][0]
+    elif extra:
         assert rep["microcompactions"] > 0 and work.CLEARED in last[0][0]
     assert c["project_run"] == 1 and c["project_read"] == 2 + len(extra)
     assert "def sample_10():" in last[1][-1] and rep["reason"] == "answer"
