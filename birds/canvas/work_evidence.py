@@ -1517,6 +1517,113 @@ def _pipeline_window(mem, command, directory, body):
     return _record_source(mem, location[0], lines)
 
 
+# These parsers are post-execution observation only. Do not feed their
+# classifications into shell authorization, dispatch, replay or command folding.
+_AWK_RANGE = re.compile(
+    r"NR\s*>=\s*([1-9][0-9]{0,8})\s*&&\s*NR\s*<=\s*([1-9][0-9]{0,8})"
+    r'(?:\s*[{]\s*print(?:\s+(?:(?P<num>NR\s*(?:,\s*|"(?P<sep>: ?)"\s*)))?\$0)?\s*;?\s*[}])?')
+_SEARCH_LIMIT = re.compile(r"(?:head|tail) -(?:n ?)?[1-9][0-9]{0,8}")
+_SEARCH_FLAG = re.compile(r"-(?:[nHFiEws]+(?:[ABC][0-9]{1,6})?|[ABC][0-9]{1,6})")
+
+
+def _located_search(mem, command, directory, body):
+    """Recognize plain AWK ranges and line-numbered grep context on one file.
+
+    A changing combination of grep, awk and sed may show no new source.
+    Compare only complete rows tied to an explicit literal file and line.
+    Anything ambiguous returns None without touching the coverage index.
+    """
+    if (len(command) > 1024 or not body or any(token in command for token in ("\n", "\r", "\0", chr(96)))
+            or re.search(r"[\x00-\x08\x0b-\x1f\x7f]", body)):
+        return None
+    lex = shlex.shlex(command, posix=True, punctuation_chars=";&|<>()")
+    lex.whitespace_split = True
+    lex.commenters = ""
+    try:
+        parts = list(lex)
+    except ValueError:
+        return None
+    if len(parts) >= 5 and parts[0] == "cd" and parts[2] == "&&":
+        folder = parts[1]
+        if not re.fullmatch(r"[\w./][\w./-]{0,511}", folder, re.ASCII):
+            return None
+        directory = folder if folder.startswith("/") or not directory else directory + "/" + folder
+        parts = parts[3:]
+    if parts[:2] == ["git", "grep"]:
+        parts = parts[1:]
+    if len(parts) < 3 or parts[0] not in ("awk", "grep", "rg"):
+        return None
+    utility = parts[0]
+    if utility != "awk":
+        if "$" in command or parts.count("|") > 2:
+            return None
+        while "|" in parts:
+            split = max(i for i, word in enumerate(parts) if word == "|")
+            if not _SEARCH_LIMIT.fullmatch(" ".join(parts[split+1:])):
+                return None
+            parts = parts[:split]
+    if len(parts) < 3 or not re.fullmatch(r"[\w.][\w./-]{0,511}", parts[-1], re.ASCII):
+        return None
+    path = parts[-1]
+    location = literal_source("cat " + path, directory)
+    if not location:
+        return None
+    rows = body.removesuffix("\n").split("\n")
+    lines = []
+    if utility == "awk":
+        if len(parts) != 3 or ("$" in command and "'" + parts[1] + "'" not in command):
+            return None
+        bounds = _AWK_RANGE.fullmatch(parts[1].strip())
+        if not bounds:
+            return None
+        first, last = map(int, bounds.group(1, 2))
+        if not 0 < len(rows) <= last - first + 1:
+            return None
+        for line, row in enumerate(rows, first):
+            if bounds["num"]:
+                prefix = str(line) + (bounds["sep"] or " ")
+                if not row.startswith(prefix):
+                    return None
+                row = row[len(prefix):]
+            lines.append((line, row))
+    else:
+        flags = parts[1:-2]
+        if flags[-1:] == ["--"]:
+            flags.pop()
+        elif parts[-2].startswith("-"):
+            return None
+        if not parts[-2].strip() or parts[-2].startswith("#") or re.fullmatch(r"[;&|<>()]+", parts[-2]):
+            return None
+        opts = set()
+        while flags:
+            option = flags.pop()
+            if flags and flags[-1] in ("-A", "-B", "-C") and re.fullmatch("[0-9]{1,6}", option):
+                option = flags.pop() + option
+            if option == "--line-number":
+                option = "-n"
+            if not _SEARCH_FLAG.fullmatch(option):
+                return None
+            opts.update(option)
+        if "n" not in opts:
+            return None
+        context = bool(opts.intersection("ABC"))
+        prev = 0
+        for row in rows:
+            if row == "--" and context:
+                continue
+            if "H" in opts:
+                if not row.startswith((path + ":", path + "-")):
+                    return None
+                row_separator, row = row[len(path)], row[len(path)+1:]
+            numbered = re.fullmatch(r"([1-9][0-9]{0,8})([:-])(.*)", row)
+            if (not numbered or (numbered[2] == "-" and not context) or int(numbered[1]) <= prev
+                    or "H" in opts and row_separator != numbered[2]):
+                return None
+            prev = int(numbered[1])
+            lines.append((prev, numbered[3]))
+    return _record_source(mem, location[0], lines)
+
+
 def source_window(project, mem, head, args, result):
     """Return (visible nonblank lines, new lines), or None for uncertain receipts.
 
@@ -1547,7 +1654,8 @@ def source_window(project, mem, head, args, result):
             cmd, flags=re.ASCII,
         )
         if not suffix:
-            return _pipeline_window(mem, cmd, cwd, result[7:])
+            return (_pipeline_window(mem, cmd, cwd, result[7:])
+                    or _located_search(mem, cmd, cwd, result[7:]))
         path_info = literal_source("cat " + suffix[3], cwd)
         if (not path_info or len(cmd) > 1024 or re.search(r"[\x00-\x08\x0b-\x1f\x7f]", result)
                 or re.search(r"(?m)^(?:tail|sh|/bin/sh|bash):", result)):
@@ -1591,11 +1699,148 @@ def _record_source(mem, path, lines):
     return total, fresh
 
 
+def _filtered_view(command, directory):
+    """Recognize filters for duplicate-output warnings only, never for permission or replay."""
+    if (not isinstance(command, str) or not 1 <= len(command) <= 1024
+            or any(c in command for c in "\x00\n\r`") or "$(" in command):
+        return None
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|<>()")
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    try:
+        words = list(lexer)
+    except ValueError:
+        return None
+    prefix = directory
+    if len(words) >= 5 and words[0] == "cd" and words[2] == "&&":
+        if not re.fullmatch(r"[\w./][\w./-]{0,255}", words[1]) or ".." in words[1].split("/"):
+            return None
+        prefix = words[1] if words[1].startswith("/") or not directory else directory + "/" + words[1]
+        words = words[3:]
+    if any(re.fullmatch(r"[;&|<>()]+", w) and w not in ("|", ";") for w in words):
+        return None
+    # Compare a compound read only to the same set of literal source files.
+    # Do not attribute any output to a line or an individual file.
+    chunks = [[]]
+    for word in words:
+        if word == ";":
+            chunks.append([])
+        else:
+            chunks[-1].append(word)
+    if not chunks[-1]:
+        chunks.pop()
+    if not 1 <= len(chunks) <= 8:
+        return None
+    paths = set()
+    filtered = len(chunks) > 1
+    for part in chunks:
+        resolved = _view_chunk(part, prefix)
+        if not resolved:
+            return None
+        paths.add(resolved[0])
+        filtered = filtered or resolved[1]
+    return "\\0".join(sorted(paths)), filtered
+
+
+def _view_chunk(words, prefix):
+    if not words or words[0] not in ("sed", "awk", "cat", "nl", "head", "tail", "grep", "rg"):
+        return None
+    # Compare visible output across spellings without claiming positional
+    # coverage. A grep number after sed starts at one, not the file offset.
+    groups = [[]]
+    for word in words:
+        if word == "|":
+            groups.append([])
+        else:
+            groups[-1].append(word)
+    if len(groups) > 8 or any(not g or g[0] not in (
+            "sed", "awk", "cat", "nl", "head", "tail", "grep", "rg", "cut", "sort", "uniq") for g in groups):
+        return None
+    first = groups[0]
+    if len(first) < 2 or not re.fullmatch(r"[\w./][\w./-]{0,511}", first[-1]):
+        return None
+    if first[0] == "awk":
+        if len(first) != 3 or not re.search(r"\bNR\b", first[1]):
+            return None
+        if re.search(r"system|getline|print\s*[^}]*>|BEGIN|END", first[1]):
+            return None
+    elif not literal_source(shlex.join(first), prefix):
+        return None
+    loc = literal_source("cat " + first[-1], prefix)
+    return (loc[0], len(groups) > 1 or first[0] == "awk") if loc else None
+
+
+def filtered_overlap(project, mem, head, args, result):
+    """A second, negative-only signal for filtered reads with no reliable offsets.
+
+    Preserve case, indentation and digits. Compare only on the same revision,
+    same file and same directory. Bound the evidence by count and bytes. Never
+    substitute a successful command, test, read receipt or workflow permission.
+    """
+    last = project.get("last_run") or {}
+    cmd, cwd = args.get("command"), args.get("directory") or ""
+    if (not head or head != project.get("head") or head != last.get("head")
+            or not isinstance(cwd, str) or (last.get("directory") or "") != cwd
+            or not isinstance(cmd, str) or last.get("command") != cmd.strip()
+            or last.get("complete") is not True or last.get("ok") is not True
+            or type(last.get("exit")) is not int or last["exit"] != 0 or args.get("background")
+            or any(last.get(k) for k in ("timed_out", "background", "changed_during_run", "unverified",
+                                         "error", "suite_issue", "empty_suite"))
+            or not isinstance(result, str) or not result.startswith("exit 0\n")
+            or len(result) > 14000 or any(m in result for m in (
+                "bytes omitted", "[diagnostic excerpt]", "[truncated output", "characters cut", "�", "\0"))):
+        return False
+    parsed = _filtered_view(cmd, cwd)
+    if not parsed:
+        return False
+    path, filtered = parsed
+    rows = result[7:].splitlines()
+    if not 2 <= len(rows) <= 400:
+        return False
+    # Remove relative grep / nl prefixes only when the entire view is
+    # numbered. Numeric-only values are data, never collapsed to placeholders.
+    numbered = (("|" in cmd and re.search(r"\b(?:grep|rg|nl)\b", cmd))
+                and all(re.match(r"^ *[0-9]{1,9}[:\t-]", r) or r in ("--", "") for r in rows))
+    if numbered:
+        rows = [re.sub(r"^ *[0-9]{1,9}[:\t-]", "", row) for row in rows]
+    texts = {row for row in rows if row.strip() and row != "--"}
+    if len(texts) < 2 or not any(len(r.strip()) >= 12 for r in texts):
+        return False
+    base = hashlib.sha256((path + "\0").encode("utf-8", "replace"))
+    keys = set()
+    for row in texts:
+        digest = base.copy()
+        digest.update(row.encode("utf-8", "replace"))
+        keys.add(digest.hexdigest()[:24])
+    if mem.get("filter_head") != head:
+        mem.update(filter_head=head, filter_seen={}, filter_recent=[])
+    seen = mem["filter_seen"]
+    overlap = not keys.difference(seen)
+    seen.update(dict.fromkeys(sorted(keys), True))
+    if len(seen) > 8192:
+        mem["filter_seen"] = dict(list(seen.items())[-6144:])
+    if not filtered:
+        return False
+    recent = mem["filter_recent"] = (mem["filter_recent"] + [int(overlap)])[-12:]
+    if overlap and sum(recent) >= 3:
+        mem["filter_repeated"] = mem.get("filter_repeated", 0) + 1
+        if mem["filter_repeated"] in (1, 4, 12, 24) or mem["filter_repeated"] % 48 == 0:
+            mem["inspection_due"] = True
+            mem["filter_due"] = (sum(recent), len(recent))
+        return True
+    return False
+
+
 def inspection_step(project, mem):
     """Only counters inform this guidance. Never repeat or prescribe a specific command."""
     scope = mem.pop("inspection_due", False)
     if not scope:
         return ""
+    if (mem.get("overlap_streak", 0) >= 2 and mem.get("inspection_head") == project.get("head")
+            and not project.get("made")):
+        return ("No new source lines in the last overlapping inspections. Rephrasing the same searches "
+                "will not help. Use a focused test or a small working edit now. If a necessary fact "
+                "is still unavailable, read only its precise location.")
     if not project.get("made"):
         return ("Source inspection has covered several excerpts without a change. "
                 "Use the relevant lines now for a small working edit or a reproducing test. "

@@ -2229,6 +2229,12 @@ class Loop:
                         else:
                             note = work_evidence.inspection_step(self.project, mem)
                             if note:
+                                repeated = mem.pop("filter_due", None)
+                                if repeated and self.project.get("head") == mem.get("filter_head"):
+                                    note = (
+                                        f"{repeated[0]} of the last {repeated[1]} filtered views only repeated source lines already seen. Change strategy. "
+                                        + note
+                                    )
                                 mem["inspection_prompts"] = mem.get("inspection_prompts", 0) + 1
                             else:
                                 note = work_evidence.repository_step(self.project, mem, gen)
@@ -3259,6 +3265,11 @@ class Loop:
                                 evidence = work_evidence.source_window(
                                     self.project, mem, head, args, measured_result
                                 )
+                                overlap = work_evidence.filtered_overlap(
+                                    self.project, mem, head, args, measured_result
+                                )
+                                if overlap and (not evidence):
+                                    observation = ""
                                 if evidence:
                                     seen_rows, added_rows = evidence
                                     fresh_window = added_rows == seen_rows == 1
