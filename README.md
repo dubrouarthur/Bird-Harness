@@ -1,5 +1,5 @@
-> **Experiment 80 · Qwen4‑35B‑A3B**
-> This candidate preserves grouped reads and checks Git delivery. [Current results on main](https://github.com/dubrouarthur/Bird-Harness/blob/main/README.md) include separate experiments. No live score for 80. The installer uses the stable version.
+> **Experiment 81 · Qwen4‑35B‑A3B**
+> This candidate indexes long searches, checks test receipts and shortens repeated inspection history. [Current results on main](https://github.com/dubrouarthur/Bird-Harness/blob/main/README.md) include separate experiments. No full task score for 81. The installer uses the stable version.
 >
 > To inspect this candidate locally in a separate Python 3.11+ virtual environment, run `python -m pip install '.[test]'` and `python -m pytest -q tests` from this checkout.
 

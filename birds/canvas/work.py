@@ -670,7 +670,33 @@ def _history_view(messages):
     return view
 
 
-def _fold_inspections(rows):
+_FOLD_WORD = "(?:[\\w.][\\w./-]*|'[\\w.][\\w./-]*'|\"[\\w.][\\w./-]*\")"
+_FOLD_SEARCH = "(?:grep|rg)(?:[ \\t]+-(?:[nHFiEws]+|[ABC][0-9]{1,5})){0,4}[ \\t]+(?:[\\w.]+|'[\\w.][\\w. -]*'|\"[\\w.][\\w. -]*\")"
+_FOLD_START = re.compile(
+    "(?:cd[ \\t]+(?:[\\w./][\\w./-]*|'[\\w./][\\w./-]*'|\"[\\w./][\\w./-]*\")[ \\t]*&&[ \\t]*)?(?:(?:awk[ \\t]+'NR[ \\t]*>=[ \\t]*[1-9][0-9]{0,8}[ \\t]*&&[ \\t]*NR[ \\t]*<=[ \\t]*[1-9][0-9]{0,8}(?:[ \\t]*\\{[ \\t]*print(?:[ \\t]+(?:NR[ \\t]*,[ \\t]*)?\\$0)?[ \\t]*\\})?'|sed[ \\t]+-n[ \\t]+(?P<quote>['\"]?)[1-9][0-9]{0,8}(?:,[1-9][0-9]{0,8})?p(?P=quote))|"
+    + _FOLD_SEARCH
+    + ")[ \\t]+"
+    + _FOLD_WORD,
+    re.ASCII,
+)
+_FOLD_FILTER = re.compile(_FOLD_SEARCH + "|(?:head|tail)[ \\t]+-(?:n[ \\t]*)?[1-9][0-9]{0,8}", re.ASCII)
+
+
+def _cleared_shell_view(command, directory):
+    if (
+        len(command) > 1024
+        or len(directory) > 512
+        or ".." in command
+        or (".." in directory)
+        or (not re.fullmatch("[\\w./-]*", directory, re.ASCII))
+        or (command.count("|") > 2)
+    ):
+        return False
+    start, *filters = (part.strip(" \t") for part in command.split("|"))
+    return bool(_FOLD_START.fullmatch(start) and all(_FOLD_FILTER.fullmatch(f) for f in filters))
+
+
+def _fold_inspections(rows, reminders=None):
 
     def cleared_pair(i):
         req, res = (rows[i], rows[i + 1])
@@ -719,19 +745,43 @@ def _fold_inspections(rows):
         if fn.get("name") != "project_run" or res.get("content") != "exit 0\n" + CLEARED:
             return False
         command, directory = (a.get("command"), a.get("directory", ""))
-        return bool(
-            isinstance(command, str)
-            and isinstance(directory, str)
-            and work_evidence.literal_source(command, directory)
-        )
+        if (
+            not isinstance(command, str)
+            or not isinstance(directory, str)
+            or set(a) - {"command", "directory", "timeout", "background"}
+            or req.get("reasoning_content")
+            or res.get("error")
+            or res.get("flags")
+        ):
+            return False
+        return _cleared_shell_view(command, directory) or bool(work_evidence.literal_source(command, directory))
 
     out = []
     i = 0
     end = len(rows) - 5
     eligible, seen = (set(), set())
+    repeated, newer = (set(), set())
     j = end - 1
     while j >= 0:
         entry = cleared_pair(j)
+        if entry is True and reminders and (j >= 3) and (rows[j - 1].get("role") == "user"):
+            row = rows[j - 1]
+            mark = reminders.get(id(row))
+            if (
+                mark
+                and mark[0] is row
+                and (row == {"role": "user", "content": mark[1]})
+                and (cleared_pair(j - 3) is True)
+            ):
+                if mark[1] in newer:
+                    repeated.add(j - 1)
+                newer.add(mark[1])
+                eligible.add(j)
+                seen.clear()
+                j -= 3
+                continue
+        if entry is not True:
+            newer.clear()
         if not entry:
             seen.clear()
             j -= 1
@@ -743,9 +793,13 @@ def _fold_inspections(rows):
         j -= 2
     while i < end:
         start = i
-        while i in eligible:
-            i += 2
-        count = (i - start) // 2
+        count = 0
+        while i in eligible or i in repeated:
+            if i in repeated:
+                i += 1
+            else:
+                i += 2
+                count += 1
         if count >= 3:
             out.append(
                 {
@@ -753,7 +807,7 @@ def _fold_inspections(rows):
                     "content": f"[{count} earlier source inspections omitted. No test or change inferred.]",
                 }
             )
-        elif count:
+        elif i > start:
             out.extend(rows[start:i])
         else:
             out.append(rows[i])
@@ -1229,6 +1283,7 @@ class Loop:
         history_length = 0
         cache_seen = False
         windows = []
+        reminders = {}
         delivery_notice = ""
 
         def render_prompt(tok, rows, tools, think):
@@ -1274,10 +1329,12 @@ class Loop:
                 and (not mem.get("partial"))
                 and (len(view) >= 24)
             ):
-                view = _fold_inspections(view)
+                before_fold = view
+                view = _fold_inspections(view, reminders)
+                indexed = len(view) < len(before_fold)
                 if turn_at == 1 and len(view) >= 24 and (view[:2] == rows[:2]):
                     compact = [*view[:2], *_index_cleared_reads(view[2:])]
-                    indexed = len(compact) < len(view)
+                    indexed = indexed or len(compact) < len(view)
                     view = compact
                 if (
                     tools
@@ -1606,6 +1663,7 @@ class Loop:
             shift = len(new) - len(tail) - last_a
             mem["reads"] = [[r[0] + shift, *r[1:]] for r in mem["reads"] if r[0] >= last_a]
             messages[:] = new
+            reminders.clear()
             comp["n"], comp["at"] = (comp["n"] + 1, gen)
             return True
 
@@ -1820,6 +1878,11 @@ class Loop:
                 "new_rows",
                 "inspection_prompts",
                 "post_commit_status",
+                "terminal_views",
+                "delivery_review",
+                "first_check_prompt",
+                "piped_check_prompt",
+                "scope_check_prompt",
             ):
                 if counter in mem:
                     run.report["work"][counter] = mem[counter]
@@ -2249,7 +2312,18 @@ class Loop:
                             and ("project_run" in self.tools)
                         ):
                             note = work_evidence.repo_transition(self.project, mem)
-                        if note:
+                            if (
+                                not note
+                                and run.steps
+                                and (run.steps[-1].decision == "allow")
+                                and (not (run.steps[-1].flags or run.steps[-1].error))
+                            ):
+                                guidance = work_evidence.first_check_hint(
+                                    self.project, mem, gen, run.steps[-1].tool
+                                )
+                        if guidance:
+                            mem.pop("inspection_due", None)
+                        elif note:
                             mem.pop("inspection_due", None)
                             notice = check()
                             if notice == work_evidence.NO_LOCAL_COMMIT:
@@ -2347,7 +2421,10 @@ class Loop:
                     mem["steps_told"] = left_n
                     guidance = (STEPS_LEFT[lang].format(n=left_n) + " " + guidance).strip()
                 if guidance:
-                    messages.append({"role": "user", "content": harness_note(guidance)})
+                    row = {"role": "user", "content": harness_note(guidance)}
+                    messages.append(row)
+                    if validating() and self.live.get("repo_milestones") is True and callable(check):
+                        reminders[id(row)] = (row, row["content"])
                 recent = mem["speed"][-3:]
                 est = (
                     MIN_GENERATION_S
@@ -2647,6 +2724,30 @@ class Loop:
                     if mem["steer_pending"] or (box is not None and box.waiting()):
                         continue
                     gate = self._gate(mem, budget_left(), unproven_page)
+                    if (
+                        gate is None
+                        and validating()
+                        and (policy.ran < policy.execs)
+                        and (self.live.get("repo_milestones") is True)
+                        and ("project_run" in self.tools)
+                        and (mem["gates"] < policy.end_gates)
+                        and (mem["runs_idle"] < policy.runs_idle[1])
+                        and (
+                            not (
+                                resume
+                                or budget_left()
+                                or policy.capped(self.tools["project_run"])
+                                or (hooks.cancel and hooks.cancel.is_set())
+                            )
+                        )
+                        and (
+                            review := work_evidence.missing_delivery(
+                                self.project, mem, self.live.get("git_check")
+                            )
+                        )
+                    ):
+                        mem["delivery_review"] = 1
+                        gate = ("note", review)
                     if gate is None:
                         return finish("answer", content)
                     mem["gates"] += 1
@@ -3448,6 +3549,33 @@ class Loop:
                                 and (len(mem["source_observations"]) in (6, 16, 32, 64))
                             ):
                                 result += "\n[You have inspected multiple source excerpts. Identify the exact gap, make one targeted change and check it. Review the diff, cover the remaining requirements and follow the user's Git instructions.]"
+                        if (
+                            looks
+                            and name == "project_run"
+                            and (step.decision == "allow")
+                            and (self.live.get("terminal_inspection") is True)
+                            and (not self.live.get("repo_milestones"))
+                            and (not self.live.get("git_check"))
+                            and (policy.runs_idle == (5, 8))
+                            and (not resume)
+                            and (not step.flags)
+                            and (
+                                not (
+                                    mem.get("steer_seen")
+                                    or mem.get("steer_pending")
+                                    or mem["partial"]
+                                    or mem.get("resuming_empty")
+                                    or args.get("background")
+                                )
+                            )
+                            and (len(result) <= result_cap())
+                            and work_evidence.terminal_source(self.project, mem, head, args, measured_result)
+                        ):
+                            looks = False
+                            mem["runs_idle"] = 0
+                            mem["terminal_views"] = mem.get("terminal_views", 0) + 1
+                            if mem["terminal_views"] in (8, 24, 64):
+                                result += "\n[You have located several sections. Check the behavior in question, then use a focused change if required. Do not edit to reset a counter.]"
                         mem["targets"].append(observation)
                         mem["idle"] = 0
                 failures = 0

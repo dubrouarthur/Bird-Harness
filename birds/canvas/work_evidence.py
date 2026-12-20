@@ -479,6 +479,14 @@ def _scoped_suite(cmd: str) -> str:
     return cmd
 
 
+def _root_suite(command):
+    """Match the worker's literal root-prefix grammar. Never resolve a model path on the host."""
+    m = re.fullmatch(r"cd (/[A-Za-z0-9_./-]{1,255}) && ([A-Za-z0-9_./:+,@%= \t-]{1,768})", command)
+    if not m or set(m[1].split("/")[1:]) & {"", ".", ".."} or not _SUITE.match(_runner_command(m[2])):
+        return ""
+    return m[2]
+
+
 def _contrast_count(runner, output, receipt):
     """Conservative counts for guidance only. No authorization or test verdict."""
     if (len(output) > 8192 or receipt.get("ok") is not True
@@ -612,6 +620,19 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
             or (receipt.get("directory") or "") != cwd):
         return
     scoped = _scoped_suite(cmd)
+    # A worker may have verified an absolute cd to its own root. Never
+    # authorize replay, strip a user option, or merge the two identities.
+    root = _root_suite(cmd) if not cwd else ""
+    if root:
+        if receipt.get("root_cd") is True:
+            scoped = root
+        else:
+            # Missing or outdated attestation cannot preserve an earlier pass.
+            prev = hashlib.sha256(json.dumps(["", cmd]).encode()).hexdigest()[:32]
+            prior = (project.get("check_evidence") or {}).get(prev)
+            if prior and prior.get("status") == "ok":
+                prior["status"] = "unknown"
+                prior.pop("confirmed_summary", None)
     wrapper = _ENV.match(scoped)
     suite = scoped[wrapper.end():] if wrapper else scoped
     match = _SUITE.match(_runner_command(suite))
@@ -1173,6 +1194,65 @@ class DeliveryClock:
                          "Verify HEAD and status. Never push or rewrite history.")
 
 
+def first_check_hint(project, mem, generation, action):
+    """Explain a missing observation once. No shell text, replay or change to verification."""
+    head = project.get("head")
+    if (not head or not isinstance(generation, int) or generation < 1
+            or project.get("script_diagnostic") or project.get("check_overflow")
+            or any(mem.get(k) for k in ("steer_pending", "steer_seen", "partial", "resuming_empty",
+                                        "delivered_at_limit", "read_retry_only", "asset_recovery"))):
+        return ""
+    if action in ("project_edit", "project_write"):
+        if (mem.get("wrote_at") != generation or not project.get("made") or project["made"][-1] != head
+                or project.get("check_evidence") or any(mem.get(k) for k in _CHECK_PROMPTS)):
+            return ""
+        key = "first_check_prompt"
+        note = ("A file was saved. No test suite recorded yet. When ready, exercise one requested behavior "
+                "now. Compare the observed result to the expected one. Preserve all required checks. "
+                "Use the project directory and run the test directly so its exit is visible.")
+    elif action == "project_run":
+        last = project.get("last_run") or {}
+        cmd = last.get("command")
+        if (not isinstance(cmd, str) or not cmd.isascii() or len(cmd) > 1024
+                or last.get("head") != head or last.get("complete") is not True
+                or last.get("ok") is not True or type(last.get("exit")) is not int or last["exit"] != 0
+                or any(last.get(k) for k in ("error", "unverified", "background", "timed_out",
+                                               "changed_during_run", "empty_suite", "suite_issue"))):
+            return ""
+        cd = _CD_SUITE.match(cmd)
+        absolute = bool(cd and cd["path"].startswith("/") and ".." not in cd["path"].split("/"))
+        suite = cmd[cd.end():] if absolute else _scoped_suite(cmd)
+        base, sep, view = suite.partition("|")
+        check = base.rstrip().removesuffix(" 2>&1") if sep else base
+        if not (_ENV_PLAIN.fullmatch(check) and _SUITE.match(_runner_command(check))
+                and not _DISCOVERY.search(check)):
+            return ""
+        if sep:
+            if not re.fullmatch(r"[ \t]*(?:head|tail)(?:[ \t]+-(?:n[ \t]*)?[1-9][0-9]{0,4})?", view):
+                return ""
+            key = "piped_check_prompt"
+            note = ("The exit code is for the output filter. It cannot confirm the test result. "
+                    "Inspect the first failure if visible. For a permitted verification, run the same "
+                    "test selection directly in the same directory without piping. Keep all earlier "
+                    "failures open until resolved.")
+        elif absolute and last.get("root_cd") is not True:
+            key = "scope_check_prompt"
+            note = ("Bird cannot verify the test scope of an absolute cd. Check the directory. "
+                    "If it is the workspace root, project_run starts there. For a project subdirectory "
+                    "use directory. Keep the exact test selection and respect any limits on reruns.")
+        else:
+            return ""
+    else:
+        return ""
+    if mem.get(key):
+        return ""
+    mem[key] = generation
+    return note
+
+
+_CHECK_PROMPTS = ("first_check_prompt", "piped_check_prompt", "scope_check_prompt")
+
+
 def repo_transition(project, mem):
     """Offer one concrete next action when the evidence changes.
 
@@ -1292,6 +1372,41 @@ def focused_lookup(mem, result):
         return False
     recent.append(key)
     return True
+
+
+def terminal_source(project, mem, head, args, result):
+    """Recognize useful views, never grants, edits, commands to replay or proof of a test."""
+    cmd = args.get("command")
+    directory = args.get("directory") or ""
+    if (not isinstance(cmd, str) or not isinstance(directory, str)
+            or not literal_source(cmd.strip(), directory) or not isinstance(result, str)
+            or len(result) > 14000 or "project_output" in result or "[stderr]" in result):
+        return False
+    observed = source_window(project, mem, head, args, result)
+    if not observed:
+        return False
+    total, fresh = observed
+    # Moving a window by one row or varying line numbers is not progress.
+    if fresh < 2 or 2 * fresh < total:
+        return False
+    return new_repo_output(project, mem, head, result)
+
+
+def missing_delivery(project, mem, check):
+    """One read-only check after repeated premature completion on unchanged files."""
+    head = project.get("head")
+    if (not head or not callable(check) or not mem.get("git_notice")
+            or mem.get("git_review_head") != head or not project.get("made")
+            or project["made"][-1] != head or mem.get("inspection_prompts", 0) < 2
+            or any(mem.get(k) for k in ("steer_seen", "steer_pending", "partial", "resuming_empty",
+                                         "delivery_review", "delivered_at_limit", "git_after_repair",
+                                         "read_retry_only", "asset_recovery"))
+            or not current_test(project, head) or check(head) != NO_LOCAL_COMMIT):
+        return ""
+    return ("Delivery check: the tested files still have no new local commit. The user requested a commit. "
+            "Uncommitted edits will not be part of the committed diff. Verify the branch and inspect git diff. "
+            "If the work is complete, stage only intended paths and commit them locally as requested. "
+            "Verify HEAD and status. Never push or change unrelated files. If blocked, identify the blocker.")
 
 
 def new_repo_output(project, mem, head, result):

@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-VERSION = "0.1.7.dev80"
+VERSION = "0.1.7.dev81"
 DEFAULT_MODEL = "Qwen/Qwen4-35B-A3B:pearl-research"
 HF_ROUTER = "https://router.huggingface.co/v1"
 _CSI = re.compile(r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
@@ -413,7 +413,15 @@ def main(name,a):
             return dict(status='present')
         except (FileNotFoundError,zipfile.BadZipFile,KeyError):return dict(status='missing')
 
-    if name=='project_run':return run(a)
+    if name=='project_run':
+        # Observe only the literal root of this process, never an environment
+        # variable, log line, normalized path, symlink or model-supplied flag.
+        # Execute the original command exactly once, with unchanged privileges.
+        mark=re.fullmatch(r'cd (/[A-Za-z0-9_./-]{1,255}) && [A-Za-z0-9_./:+,@%= \t-]{1,768}',a['command'])
+        root=mark and not a.get('directory') and not a.get('background') and mark[1]==os.getcwd()
+        result=run(a)
+        if root and mark[1]==os.getcwd():result['root_cd']=True
+        return result
     if name=='project_write':return _save(a)
     p=target(a['path'])
     if name=='project_read':
@@ -514,13 +522,45 @@ _SAVED_OUTPUT = schema(
 )
 
 
+def _grep_pages(command, text):
+    """Navigation only. Rank omitted files by page without quoting workspace data."""
+    if (not re.match(r"[ \t]*(?:grep|rg|git[ \t]+grep)[ \t]", command)
+            or re.search(r"[\r\n|&;$\x60<>()]", command)):
+        return []
+    # Mirror the worker's byte windows. Offsets for project_output are characters.
+    raw = text.encode("utf-8")
+    left = len(raw[:4000].decode("utf-8", "ignore"))
+    right = len(raw[:-7000].decode("utf-8", "ignore"))
+    start = 0
+    seen, hidden = set(), {}
+    for row in text.splitlines(keepends=True):
+        match = re.match(r"(?:\./)?([a-zA-Z0-9_][a-zA-Z0-9_./-]{0,255}):[1-9]\d{0,8}:", row)
+        if not match or ".." in match[1] or "//" in match[1]:
+            return []
+        path = match[1]
+        if start < left or start + len(row) > right:
+            seen.add(path)
+        else:
+            hidden.setdefault(path, start // _PAGE_SIZE * _PAGE_SIZE)
+        start += len(row)
+    counts, likely = {}, set()
+    for path, offset in hidden.items():
+        if path in seen:
+            continue
+        counts[offset] = counts.get(offset, 0) + 1
+        if re.search(r"(?i)(?:^|/)(?:tests?/|__tests__/|specs?/|test_|spec_)|(?:[._]test|[._]spec)\.", path):
+            likely.add(offset)
+    order = sorted(counts, key=lambda offset: (offset not in likely, -counts[offset], offset))
+    return [(offset, counts[offset], offset in likely) for offset in order[:4]]
+
+
 class _OutputPages:
     """Session-local snapshots. Never write into a project, transcript, or shared cache."""
 
     def __init__(self):
         self.items = {}
 
-    def keep(self, receipt):
+    def keep(self, receipt, *, command=""):
         from birds.canvas import work
         from birds.harness import guard
 
@@ -556,6 +596,14 @@ class _OutputPages:
                     break
         first = spots[0] if spots else (_PAGE_SIZE if len(text) > _PAGE_SIZE else 0)
         hint = " Diagnostic pages at " + ", ".join(map(str, spots)) + "." if spots else ""
+        # Diagnostics take precedence. Skip ambiguous, redacted or transformed output.
+        if not spots and text == value and type(receipt.get("exit")) is int and receipt["exit"] == 0:
+            pages = _grep_pages(command, text)
+            if pages:
+                first = pages[0][0]
+                hint = " Omitted search paths by offset (sample): " + ", ".join(
+                    f"{offset} ({count}" + (", likely test" if likely else "") + ")"
+                    for offset, count, likely in pages) + "."
         return (f"[Saved output, {len(text)} characters. Read without rerunning via project_output "
                 + json.dumps({"id": rid, "offset": first}) + "." + hint + "]\n")
 
@@ -697,7 +745,7 @@ class Project:
             if (self.note_switch and not result["timed_out"] and result["exit"] == 0
                     and re.match(r"git\s+(?:switch|checkout)\b", args["command"].strip())):
                 self.note_switch()
-            saved = self.pages.keep(result)
+            saved = self.pages.keep(result, command=args["command"] if head == previous else "")
             # Sanitize before recording a run, not only on delivery to the model.
             text = work.unforge(guard.defang(guard.redact(text)))
             ok = result["exit"] == 0 and not result["timed_out"]
@@ -705,6 +753,8 @@ class Project:
                                       "head": previous, "complete": True, "ok": ok, "exit": result["exit"],
                                       "timed_out": result["timed_out"], "error": "" if ok else text[-500:],
                                       "failed_checks": "" if ok else work.failed_checks(text, "")}
+            if result.get("root_cd") is True:
+                self.state["last_run"]["root_cd"] = True
             if result.get("capture_incomplete"):
                 # The exit code still describes the process. Its output cannot
                 # establish a passing check or authorize an implicit replay.
@@ -1438,6 +1488,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
     if external_limits is True:
         # Host-only capability. Never inferred from task text, tool arguments or a restored session.
         live["external_validation"] = True
+        if not initial and not commit_requested(task):
+            live["terminal_inspection"] = True
     loop = work.Loop(agent, {t.name: t for t in tools}, policy, "en", False, project.state,
                      head=lambda: project.state["head"], live=live,
                      extra={"review_checkpoints": review_checkpoints,
