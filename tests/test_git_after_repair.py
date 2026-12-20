@@ -44,7 +44,7 @@ def _session(monkeypatch, script, *, external=False, refuse=False, failed=True, 
             assert script[len(prompts) - 1] == _COMMIT
             committed = current
             return {"head": current, "exit": 0, "timed_out": False, "output": "Committed."}
-        if cmd.startswith("echo inspect-"):
+        if cmd.startswith(("echo inspect-", "git diff", "git add", "git status")):
             return {"head": current, "exit": 0, "timed_out": False, "output": cmd}
         assert cmd == _TEST
         bad = failed and current == "r1"
@@ -52,7 +52,7 @@ def _session(monkeypatch, script, *, external=False, refuse=False, failed=True, 
                 "output": "1 failed in 0.02s" if bad else "1 passed in 0.02s"}
 
     def send(payload, timeout):
-        assert len(prompts) < 18, "The same Git reminder must not loop."
+        assert len(prompts) < max(18, len(script) + 2), "The same Git reminder must not loop."
         index = len(prompts)
         action = script[index] if index < len(script) else "done"
         prompts.append(payload["messages"])
@@ -169,3 +169,48 @@ def test_git_handoff_at_inspection_limit(monkeypatch, n, success, external):
     result, commands, _, _, _ = _session(monkeypatch, script, external=external, failed=not success)
     assert commands == [*reads, _TEST] + ([_COMMIT] if success else [])
     assert bool(result["outstanding"]) is not success
+
+
+@pytest.mark.parametrize("external", [False, True])
+@pytest.mark.parametrize("count", [6, 7, 8])
+@pytest.mark.parametrize("review", ["git diff --stat", "git add -- fixture.py", "git status --short"])
+def test_delivery_after_git_inspection(monkeypatch, count, external, review):
+    script = ["r1", *(f"echo inspect-{k}" for k in range(count)), _TEST, review, _COMMIT, "done"]
+    result, commands, _, receipts, _ = _session(monkeypatch, script, external=external, failed=False)
+    assert commands[-3:] == [_TEST, review, _COMMIT]
+    assert receipts[-1][-1] == "clean"
+    assert not result["outstanding"]
+
+
+@pytest.mark.parametrize("task, failed", [
+    ("Fix it and commit your changes.", True),
+    ("Fix it.", False),
+    ("Fix it. Do not commit.", False),
+    ("Do not commit. Report suggested changes.", False),
+])
+def test_review_does_not_grant_authority_or_clear_failure(monkeypatch, task, failed):
+    script = ["r1", *(f"echo inspect-{k}" for k in range(6)), _TEST, "git status --short", _COMMIT, "done"]
+    result, commands, _, _, _ = _session(monkeypatch, script, external=True, failed=failed, task=task)
+    assert _COMMIT not in commands
+    if failed:
+        assert result["outstanding"]
+
+
+@pytest.mark.parametrize("text", [
+    "Run tests without network access. Create a new branch and commit everything when you are done.",
+    "Run tests without a database. Then commit your changes.",
+    "Fais les tests sans Internet. Puis crée un commit.",
+])
+def test_scoped_negation(text):
+    assert standalone.commit_requested(text)
+
+
+@pytest.mark.parametrize("text", [
+    "Do not fix foo.py and commit your changes.",
+    "Don't commit anything. Please show the status.",
+    "Do not make a commit. Commit everything only after further approval.",
+    "Show me how to commit everything.",
+    "Ne fais pas de commit. Puis montre les tests.",
+])
+def test_direct_negative_still_wins(text):
+    assert not standalone.commit_requested(text)

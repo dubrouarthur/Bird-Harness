@@ -153,8 +153,205 @@ _RUST_TOTAL = re.compile(r"test result: (ok|FAILED)\. (\d{1,9}) passed; (\d{1,9}
                         r" \d+ measured; \d+ filtered out;(?: finished in [\d.]+s)?")
 
 
+# Extra summaries can corroborate an observed run, never authorize one. Restrict
+# the exact command, reject omitted output and parse the report from end to end.
+_JS_VERIFY = re.compile(
+    r"(?:(?:npx|pnpm exec|yarn) |(?:\./)?node_modules/\.bin/)?"
+    r"(?:(jest)(?: --(?:runInBand|ci|silent|no-cache|no-color|colors=false))*|"
+    r"vitest (?:run|--run)(?: --(?:silent|no-color|color=false|globals|no-file-parallelism|maxWorkers=[1-9][0-9]{0,2}))*)")
+_INCOMPLETE = re.compile(
+    r"(?i)\b(?:fail(?:ed|ure|ures)?|errors?|panic|truncated|omitted|clipped|skipped|todo|"
+    r"pending|cancelled|aborted|interrupted|échecs?|erreurs?|tronqué[es]*|omis)\b")
+_RUST_OK = re.compile(
+    r"test result: ok\. ([0-9]{1,9}) passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;"
+    r" finished in [0-9]+(?:\.[0-9]+)?s")
+
+
+def _runner_command(command):
+    # Identity remains the full observed command. These literal launchers are
+    # matched for interpreting their output only, not for automatic reruns.
+    for entry, name in (("node node_modules/jest/bin/jest.js", "jest"),
+                        ("node node_modules/vitest/vitest.mjs", "vitest")):
+        if command == entry or command.startswith(entry + " "):
+            return name + command[len(entry):]
+    return command
+
+
+def _js_pass(lines, jest):
+    """Match both independent totals, an intact footer, and only compatible progress rows."""
+    size = 5 if jest else 4
+    if len(lines) < size:
+        return False
+    progress, footer = lines[:-size], lines[-size:]
+    if jest:
+        suites = re.fullmatch(r"Test Suites:\s+([1-9][0-9]{0,8}) passed, \1 total", footer[0])
+        tests = re.fullmatch(r"Tests:\s+([1-9][0-9]{0,8}) passed, \1 total", footer[1])
+        if (not re.fullmatch(r"Snapshots:\s+(?:0 total|([1-9][0-9]{0,8}) passed, \1 total)", footer[2])
+                or not re.fullmatch(r"Time:\s+[0-9]+(?:\.[0-9]+)?\s*s(?:, estimated [0-9]+ s)?", footer[3])
+                or footer[4] != "Ran all test suites."):
+            return False
+        files = cases = 0
+        for line in progress:
+            if re.fullmatch(r"PASS\s+.+", line):
+                files += 1
+            elif files and re.fullmatch(r"✓\s+.+", line):
+                cases += 1
+            else:
+                return False
+        if (suites and progress and files != int(suites[1])) or (tests and cases and cases != int(tests[1])):
+            return False
+    else:
+        suites = re.fullmatch(r"Test Files\s+([1-9][0-9]{0,8}) passed \(\1\)", footer[0])
+        tests = re.fullmatch(r"Tests\s+([1-9][0-9]{0,8}) passed \(\1\)", footer[1])
+        if (not re.fullmatch(r"Start at\s+[0-9]{2}:[0-9]{2}:[0-9]{2}", footer[2])
+                or not re.fullmatch(r"Duration\s+[0-9]+(?:\.[0-9]+)?(?:ms|s)(?: \([^()]*\))?", footer[3])):
+            return False
+        if progress and re.fullmatch(r"RUN\s+v[0-9][\w.-]*\s+.+", progress[0]):
+            progress = progress[1:]
+        counts = [re.fullmatch(r"✓\s+.+ \(([1-9][0-9]{0,8}) tests?\)\s+[0-9.]+(?:ms|s)", s) for s in progress]
+        if (progress and suites and tests and (not all(counts) or len(counts) != int(suites[1])
+                or sum(int(c[1]) for c in counts) != int(tests[1]))):
+            return False
+    return bool(suites and tests and int(suites[1]) <= int(tests[1]))
+
+
+def _cargo_pass(lines):
+    expected = None
+    total = passed = 0
+    for line in lines:
+        if expected is None and line.startswith(("Finished ", "Running ", "Doc-tests ", "Compiling ")):
+            continue
+        if expected is None and (start := re.fullmatch(r"running ([0-9]{1,9}) tests?", line)):
+            expected = int(start[1])
+            passed = 0
+        elif expected is not None and re.fullmatch(r"test .+ \.\.\. ok", line):
+            passed += 1
+        elif (summary := _RUST_OK.fullmatch(line)) and passed == expected == int(summary[1]):
+            # A final empty doctest binary is allowed only alongside real passes.
+            total += passed
+            expected = None
+        else:
+            return False
+    return bool(total and expected is None and _RUST_OK.fullmatch(lines[-1]))
+
+
+def _go_pass(lines):
+    """A plain 'ok module' may describe a cached run or exclusively skipped tests."""
+    running, passed = set(), set()
+    final = False
+    packages = set()
+    for line in lines:
+        if final:
+            result = re.fullmatch(r"ok\s+([\w./-]+)\s+[0-9]+(?:\.[0-9]+)?s", line)
+            if not result or result[1] in packages:
+                return False
+            packages.add(result[1])
+            running.clear()
+            passed.clear()
+            final = False
+        elif case := re.fullmatch(r"=== RUN\s+(Test[\w./#-]+)", line):
+            if case[1] in running:
+                return False
+            running.add(case[1])
+        elif case := re.fullmatch(r"--- PASS: (Test[\w./#-]+) \([0-9]+(?:\.[0-9]+)?s\)", line):
+            if case[1] not in running or case[1] in passed:
+                return False
+            passed.add(case[1])
+        elif line == "PASS" and passed and passed == running:
+            final = True
+        else:
+            return False
+    return bool(packages and not running and not final)
+
+
+def _npm_node_pass(lines):
+    """Match the entire default npm banner and a flat Node spec or TAP report."""
+    if (len(lines) < 11 or lines[1] != "> node --test"
+            or not re.fullmatch(r"> (?:(?:@[\w.-]+/)?[\w.-]+@[0-9][\w.+-]* )?test", lines[0], re.ASCII)):
+        return False
+    progress, footer = lines[2:-8], lines[-8:]
+    tap = progress[0] == "TAP version 13"
+    prefix = "# " if tap else "ℹ "
+    total = re.fullmatch(prefix + r"tests ([1-9][0-9]{0,3})", footer[0])
+    if not total or not re.fullmatch(prefix + r"duration_ms [0-9]+(?:\.[0-9]+)?", footer[-1]):
+        return False
+    count = int(total[1])
+    expected = ["suites 0", f"pass {count}", "fail 0", "cancelled 0", "skipped 0", "todo 0"]
+    if footer[1:-1] != [prefix + line for line in expected] or any(_INCOMPLETE.search(s) for s in progress):
+        return False
+    if not tap:
+        return len(progress) == count and all(re.fullmatch(r"✔ .+ \([0-9]+(?:\.[0-9]+)?ms\)", s)
+                                              for s in progress)
+    if progress[-1] != f"1..{count}":
+        return False
+    i = 1
+    for number in range(1, count + 1):
+        title = progress[i].removeprefix("# Subtest: ")
+        if (not title or title == progress[i] or i + 4 >= len(progress) - 1
+                or progress[i + 1:i + 3] != [f"ok {number} - {title}", "---"]
+                or not re.fullmatch(r"duration_ms: [0-9]+(?:\.[0-9]+)?", progress[i + 3])):
+            return False
+        i += 4
+        if progress[i] == "type: 'test'":
+            i += 1
+        if progress[i] != "...":
+            return False
+        i += 1
+    return i == len(progress) - 1
+
+
+def _local_pytest_pass(lines):
+    """Require a full quiet run with one success dot per reported test."""
+    footer = re.fullmatch(r"([1-9][0-9]{0,3}) passed in [0-9]+\.[0-9]+s", lines[-1])
+    if not footer or len(lines) < 2:
+        return False
+    total = int(footer[1])
+    seen = 0
+    for line in lines[:-1]:
+        bar = re.fullmatch(r"(\.+) +\[ *([0-9]{1,3})%\]", line)
+        if not bar:
+            return False
+        seen += len(bar[1])
+        if int(bar[2]) != 100 * seen // total:
+            return False
+    return seen == total
+
+
+def _other_pass(cmd, output, receipt):
+    if (len(cmd) > 512 or len(output) > 8192 or receipt.get("ok") is not True
+            or any(receipt.get(k) for k in ("suite_issue", "truncated", "clipped", "omitted", "error"))):
+        return False
+    js = _JS_VERIFY.fullmatch(_runner_command(cmd))
+    cargo = re.fullmatch(r"cargo test(?: --(?:workspace|lib|bins|tests|locked|offline|release|all-features))*", cmd)
+    go = re.fullmatch(r"go test(?: -(?:race|count=1))* -v(?: -(?:race|count=1))*(?: [\w.][\w./-]*)*", cmd)
+    npm = cmd == "npm test"
+    local = re.fullmatch(r"(?:env )?PYTHONPATH=\. (?:python3? -m )?pytest -q", cmd)
+    if (npm or local) and (receipt.get("directory") not in (None, "", ".") or receipt.get("capture_incomplete")):
+        return False
+    if not (js or cargo or go or npm or local):
+        return False
+    text = _COLOR.sub("", output).replace("\r\n", "\n")
+    if any(not c.isprintable() and c not in "\t\n" for c in text):
+        return False
+    text = text.strip().removeprefix("exit 0\n").removesuffix("\n[exit code 0]")
+    lines = [s.strip() for s in text.splitlines() if s.strip()]
+    if not lines or any(len(s) > 512 for s in lines):
+        return False
+    if npm:
+        return _npm_node_pass(lines)
+    if local:
+        return _local_pytest_pass(lines)
+    if cargo:
+        return _cargo_pass(lines) and not any(_INCOMPLETE.search(s) and not _RUST_OK.fullmatch(s) for s in lines)
+    if _INCOMPLETE.search(text):
+        return False
+    return _js_pass(lines, bool(js[1])) if js else _go_pass(lines)
+
+
 def _other_issue(runner: str, text: str) -> str:
     """Conservative footer checks for common JS runners and Rust test binaries."""
+    if runner == "go test":
+        return "conflict" if re.search(r"(?m)^(?:[ \t]*(?:--- FAIL:|FAIL(?:[ \t]|$)|panic:)|[^\n]*\[build failed\]$)", text) else ""
     rust = runner == "cargo test"
     if not rust and not (runner.endswith(("jest", "vitest")) or runner.startswith(("npm ", "yarn ", "pnpm ", "bun "))):
         return ""
@@ -228,6 +425,11 @@ def _suite_issue(runner: str, output: str) -> str:
                 and counts.get("skipped", 0) + counts.get("todo", 0) == counts["tests"]):
             return "skipped"
     else:
+        # npm can report a zero exit even when its script masks a failing
+        # node --test process. Only carry over negative evidence here.
+        if runner == "npm test" and re.search(r"(?m)^> node --test(?:[ \t]|$)", text):
+            if issue := _suite_issue("node --test", text):
+                return issue
         return _other_issue(runner, text)
     return ""
 
@@ -244,7 +446,7 @@ def command_issue(command: str, output: str) -> str:
     wrapper = _ENV.match(suite)
     if wrapper:
         suite = suite[wrapper.end():]
-    match = _SUITE.match(suite)
+    match = _SUITE.match(_runner_command(suite))
     if not match or _DISCOVERY.search(suite) or re.search(r"[;|\n&<>`]", suite):
         return ""
     return _suite_issue(" ".join(match["runner"].split()), output)
@@ -277,6 +479,140 @@ def _scoped_suite(cmd: str) -> str:
     return cmd
 
 
+def _root_suite(command):
+    """Match the worker's literal root-prefix grammar. Never resolve a model path on the host."""
+    m = re.fullmatch(r"cd (/[A-Za-z0-9_./-]{1,255}) && ([A-Za-z0-9_./:+,@%= \t-]{1,768})", command)
+    if not m or set(m[1].split("/")[1:]) & {"", ".", ".."} or not _SUITE.match(_runner_command(m[2])):
+        return ""
+    return m[2]
+
+
+def _contrast_count(runner, output, receipt):
+    """Conservative counts for guidance only. No authorization or test verdict."""
+    if (len(output) > 8192 or receipt.get("ok") is not True
+            or any(receipt.get(k) for k in ("error", "suite_issue", "truncated", "clipped", "omitted"))):
+        return 0
+    body = _COLOR.sub("", output).replace("\r\n", "\n").strip()
+    body = body.removeprefix("exit 0\n").removesuffix("\n[exit code 0]").strip()
+    if (not body or _NEGATIVE.search(body) or any(not c.isprintable() and c not in "\t\n" for c in body)
+            or re.search(r"(?i)\b(?:omitted|truncated|clipped|deselected|xfailed|xpassed|cut)\b", body)):
+        return 0
+    if runner.endswith("pytest"):
+        if len(_POS_PYTEST.findall(body)) == 1 and not re.search(r"\bskipped\b", body):
+            if m := re.fullmatch(r"([1-9][0-9]{0,8}) passed(?:, [1-9][0-9]* warnings?)? in [0-9.]+s",
+                                 body.splitlines()[-1].strip(" \t=")):
+                return int(m[1])
+    elif runner.endswith("unittest"):
+        if len(_UNIT_RUN.findall(body)) == 1 and not (_UNIT_FAIL.search(body) or _UNIT_SKIP.search(body)):
+            if m := re.search(r"(?m)^Ran ([1-9][0-9]{0,8}) tests? in [0-9.]+s\n\s*OK\Z", body):
+                return int(m[1])
+    elif runner == "node --test":
+        items = _NODE_TOTAL.findall(body)
+        counts = dict(items)
+        other = ("fail", "skipped", "todo", "cancelled")
+        if (len(items) == len(counts) == 6 and counts.get("tests") == counts.get("pass")
+                and all(counts.get(k) == "0" for k in other)
+                and re.fullmatch(r"(?:#|ℹ) (?:duration_ms [0-9.]+|(?:todo|cancelled) 0)", body.splitlines()[-1])):
+            return int(counts["pass"])
+    return 0
+
+
+def _contrast(project: dict, lang: str):
+    """Describe only direct observations. Equal counts do not imply equal tests."""
+    head = project.get("head")
+    if (not project.get("made") or project["made"][-1] != head or not current_test(project, head)
+            or (project.get("last_run") or {}).get("error")):
+        return "", ""
+    rows = list(project["check_evidence"].values())
+    same = 0
+    for row in rows:
+        before, after = row.get("contrast_before"), row.get("contrast_after")
+        if (not row.get("confirmed_summary") or not row.get("baseline") or row["baseline"] == head
+                or row.get("no_replay") or not all(type(n) is int and 0 < n < 10**9 for n in (before, after))):
+            continue
+        if after < before:
+            return "drop", (f"La même commande a réussi {after} test{'s' if after != 1 else ''} contre {before} avant les modifications. "
+                    "Vérifier la sélection des tests." if lang == "fr" else
+                    f"One command reports {after} passing test{'s' if after != 1 else ''}, down from {before} before the edits. "
+                    "Check test discovery and selection.")
+        same += int(before == after)
+    if same and same == len(rows):
+        if lang == "fr":
+            return "same", ("Ces vérifications réussissaient déjà avant les modifications. "
+                    "Le nombre de tests réussis est inchangé.")
+        msg = ("This check already passed before the edits." if same == 1 else
+               "These checks already passed before the edits.")
+        return "same", msg + " The number of passing tests is unchanged."
+    return "", ""
+
+
+def contrast_note(project: dict, lang: str) -> str:
+    return _contrast(project, lang)[1]
+
+
+def contrast_prompt(project, mem, lang):
+    kind, note = _contrast(project, lang)
+    if not note:
+        return ""
+    if mem.get("contrast_" + kind):
+        return ""
+    mem["contrast_" + kind] = True
+    return note + (" Pour chaque comportement demandé, vérifie un cas concret avec son résultat attendu. "
+                   "Pour une correction, choisis un cas où le code initial échouerait. Garde les tests existants."
+                   if lang == "fr" else
+                   " For each requested behavior, check a concrete input and its expected result. "
+                   "For a fix, choose a case the original code would fail. Preserve existing tests.")
+
+
+def _red_baseline(row, receipt, output):
+    """Recognize a narrow pre-edit failure report, never a successful repair."""
+    if (row.get("assertion_failed") is not True or row.get("status") != "failed"
+            or receipt.get("ok") is not False or len(output) > 8192
+            or any(receipt.get(k) for k in ("empty_suite", "suite_issue", "truncated", "clipped", "omitted"))):
+        return False
+    report = _COLOR.sub("", output).replace("\r\n", "\n").strip().removesuffix("\n[exit code 1]").strip()
+    if (not report or _EMPTY.search(report) or _POS_PYTEST.search(report)
+            or re.search(r"(?i)\b(?:truncated|omitted|clipped|deselected|skipped|xfailed|xpassed|"
+                         r"ImportError|ModuleNotFoundError|ERROR collecting|interrupted)\b", report)):
+        return False
+    if row["runner"].endswith("pytest"):
+        return bool(re.search(r"(?m)^E[ \t]+(?:assert\b|AssertionError\b)", report)
+                    and re.fullmatch(r"[1-9][0-9]{0,8} failed(?:, [1-9][0-9]{0,8} passed)?"
+                                     r"(?:, [1-9][0-9]{0,8} warnings?)? in [0-9]+(?:\.[0-9]+)?s",
+                                     report.splitlines()[-1].strip(" \t=")))
+    return bool(row["runner"].endswith("unittest") and re.search(r"(?m)^AssertionError\b", report)
+                and len(_UNIT_RUN.findall(report)) == 1
+                and re.search(r"(?m)^FAILED \(failures=[1-9][0-9]{0,8}\)\Z", report))
+
+
+def red_baseline_prompt(project, mem, lang):
+    """Remind once about a stale failure. Never replay, authorize, or attest to a fix."""
+    head = project.get("head")
+    origins = project.get("red_origin")
+    if (not head or not origins or not project.get("made") or project["made"][-1] != head
+            or project.get("check_overflow") or project.get("script_diagnostic")
+            or any(mem.get(k) for k in ("red_baseline_told", "steer_pending", "steer_seen", "partial",
+                                         "resuming_empty", "delivered_at_limit"))):
+        return ""
+    checks = project.get("check_evidence") or {}
+    if any(r.get("head") == head and r.get("status") != "ok" for r in checks.values()):
+        return ""
+    for key, original in origins.items():
+        row = checks.get(key) or {}
+        if (original and original != head and row.get("head") == original
+                and row.get("status") == "failed" and row.get("assertion_failed") is True
+                and not row.get("no_replay")):
+            mem["red_baseline_told"] = True
+            return ("Avant les modifications, une assertion a échoué. Vérifie le même cas avec la même "
+                    "commande et le même dossier sur le code actuel, si autorisé. Conserve les tests et "
+                    "leur sélection. Si le contrôle est impossible, indique ce qui reste à vérifier."
+                    if lang == "fr" else
+                    "A pre-edit assertion failed. If permitted, recheck that case on the saved changes "
+                    "with the same command and directory. Preserve the tests and their selection. "
+                    "If blocked, report what remains unverified.")
+    return ""
+
+
 def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
     """Record only a matching receipt. A lost result revokes an earlier pass."""
     cmd, cwd = str(args.get("command") or "").strip(), args.get("directory") or ""
@@ -284,9 +620,22 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
             or (receipt.get("directory") or "") != cwd):
         return
     scoped = _scoped_suite(cmd)
+    # A worker may have verified an absolute cd to its own root. Never
+    # authorize replay, strip a user option, or merge the two identities.
+    root = _root_suite(cmd) if not cwd else ""
+    if root:
+        if receipt.get("root_cd") is True:
+            scoped = root
+        else:
+            # Missing or outdated attestation cannot preserve an earlier pass.
+            prev = hashlib.sha256(json.dumps(["", cmd]).encode()).hexdigest()[:32]
+            prior = (project.get("check_evidence") or {}).get(prev)
+            if prior and prior.get("status") == "ok":
+                prior["status"] = "unknown"
+                prior.pop("confirmed_summary", None)
     wrapper = _ENV.match(scoped)
     suite = scoped[wrapper.end():] if wrapper else scoped
-    match = _SUITE.match(suite)
+    match = _SUITE.match(_runner_command(suite))
     node = bool(_NODE.match(suite) and not _NODE_TEST.search(suite))
     if not match and not node and not _PYTHON.search(cmd):
         return
@@ -316,6 +665,10 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
     if previous.get("baseline"):
         row["baseline"] = previous["baseline"]
     checks[key] = row
+    # Any later matching attempt, even an inconclusive one, ends this
+    # reminder. The ordinary ledger alone decides what remains outstanding.
+    if project.get("red_origin"):
+        project["red_origin"].pop(key, None)
     if (receipt.get("complete") is not True or receipt.get("unverified") or receipt.get("timed_out")
             or type(receipt.get("exit")) is not int or not row["head"]):
         return
@@ -323,6 +676,15 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
         return  # shell syntax can replace or hide the suite's exit status
     if receipt["exit"] or not receipt.get("ok"):
         row["status"] = "failed"
+        # A process error can also be a missing dependency or a launcher issue.
+        # Preserve a boolean only for explicit foreground test failure summaries.
+        if (type(receipt.get("exit")) is int and receipt["exit"] == 1
+                and not receipt.get("changed_during_run") and not wrapper
+                and not re.search(r"[;|\n&<>$`]", suite)
+                and re.search(r"(?m)^(?:FAILED \(failures=[1-9]\d*(?:, [^\n)]*)?\)"
+                              r"|[= ]*[1-9]\d* failed(?:, [^\n]+)? in [0-9.]+s[= ]*)\s*$",
+                              _COLOR.sub("", output[-8192:]).replace("\r\n", "\n"))):
+            row["assertion_failed"] = True
     elif wrapper and "$" in wrapper[0] and not _positive_summary(row["runner"], output):
         return  # the variable may expand to multiple words, zero exit alone is insufficient
     elif re.search(r"[;|\n&<>$`]", suite):
@@ -339,7 +701,10 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
         row["status"] = "ok"
         # Additional evidence only for a bounded reminder, never for a permission.
         # Keep a boolean, never a copy of the test output or a path.
-        if not wrapper:
+        if (scoped == cmd and row["head"] == project.get("head") and not row.get("no_replay")
+                and not project.get("check_overflow") and _other_pass(cmd, output, receipt)):
+            row["confirmed_summary"] = True
+        elif not wrapper:
             text = _COLOR.sub("", output[-8192:]).replace("\r\n", "\n")
             runner = row["runner"]
             if (_positive_summary(runner, text)
@@ -351,6 +716,19 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
     if (scoped == cmd and not wrapper and not row.get("no_replay") and receipt.get("head") == project.get("head")
             and _ENV_PLAIN.fullmatch(cmd) and not project.get("check_overflow")):
         made = project.get("made") or []
+        count = _contrast_count(row["runner"], output, receipt) if row.get("confirmed_summary") else 0
+        if not made and _red_baseline(row, receipt, output):
+            # Private to this run. Keep no test output, paths, or shell text.
+            project.setdefault("red_origin", {})[key] = row["head"]
+        if not made:
+            # This map is private to this run. Never restore it from the terminal conversation.
+            original = project.setdefault("contrast_origin", {})
+            original.pop(key, None)
+            if count and len(original) < MAX_CHECKS:
+                original[key] = (row["head"], count)
+        elif count and (origin := (project.get("contrast_origin") or {}).get(key)):
+            if origin[0] == row.get("baseline") and origin[0] != row["head"]:
+                row.update(contrast_before=origin[1], contrast_after=count)
         if not made:
             if row.get("confirmed_summary"):
                 row["baseline"] = row["head"]
@@ -393,6 +771,90 @@ def final_suite(project: dict, args: dict, head) -> bool:
         return False
     # A previous attempt at this revision, even if inconclusive, already had its turn.
     return not any(row.get("head") == head for row in (project.get("check_evidence") or {}).values())
+
+
+def requested_recheck(project, args, head):
+    """One previously observed root suite, explicitly proposed before delivery.
+
+    A new focused pass cannot stand in for a different suite from the baseline.
+    Never reconstruct the command or run it here. Require the exact previous
+    suite and an independent positive check on the final saved files.
+    """
+    cmd = args.get("command")
+    if (not head or project.get("head") != head or not project.get("made")
+            or project["made"][-1] != head or project.get("check_overflow")
+            or project.get("script_diagnostic") or args.get("directory") or args.get("background")
+            or not isinstance(cmd, str) or not cmd.isascii() or not _literal(cmd, "")
+            or not re.fullmatch(r"(?:(?:python3? -m )?(?:pytest|unittest)|node --test)(?: .*)?", cmd)):
+        return False
+    stale = pending(project, head)
+    if len(stale) != 1:
+        return False
+    row = stale[0]
+    if (row.get("status") != "ok" or row.get("no_replay") or row.get("confirmed_summary") is not True
+            or row.get("command") != cmd or row.get("directory") != ""
+            or not row.get("head") or row.get("head") == head or row.get("baseline") != row["head"]):
+        return False
+    known = project.get("check_evidence") or {}
+    key = hashlib.sha256(json.dumps(["", cmd]).encode()).hexdigest()[:32]
+    if known.get(key) is not row:
+        return False
+    current = {k: r for k, r in known.items() if k != key}
+    return current_test({**project, "check_evidence": current}, head)
+
+
+_TEST_FILE = r"(?:[A-Za-z_]\w*/)*(?:test_\w+|\w+_test)\.py"
+_FOCUSED = re.compile(
+    r"(?:(?P<u>python3? -m unittest(?: -[vq])? (?:[a-zA-Z_]\w*\.){0,16}test_\w+)"
+    r"\.[A-Z]\w*\.test\w+|"
+    rf"(?P<p>(?:python3? -m )?pytest(?: -[vq])? {_TEST_FILE})(?:::\w+)?::test\w+)", re.ASCII)
+
+
+def focused_scope(project: dict, head) -> str:
+    """Return a scope for exact matching only. Never add a replay or execute it."""
+    receipt = project.get("last_run") or {}
+    cmd = receipt.get("command")
+    rows = project.get("check_evidence") or {}
+    if (not isinstance(cmd, str) or not 1 <= len(cmd) <= 512 or receipt.get("directory")
+            or not project.get("made") or project["made"][-1] != head
+            or len(rows) != 1 or not current_test(project, head)):
+        return ""
+    match = _FOCUSED.fullmatch(cmd)
+    if not match:
+        return ""
+    key = hashlib.sha256(json.dumps(["", cmd]).encode()).hexdigest()[:32]
+    row = rows.get(key) or {}
+    if row.get("no_replay") or row.get("confirmed_summary") is not True or row.get("status") != "ok":
+        return ""
+    return match["u"] or match["p"]
+
+
+def requested_coverage(project: dict, args: dict, head) -> bool:
+    """Allow the model to propose the enclosing module as its next explicit test."""
+    cmd = args.get("command")
+    return bool(isinstance(cmd, str) and cmd and not args.get("background")
+                and not args.get("directory") and cmd == focused_scope(project, head))
+
+
+def requested_repo_suite(project, args, head):
+    """First explicit suite at a verified repository's inactivity boundary.
+
+    The caller enforces all normal caps and permissions. Never used to build a
+    replay, add a command to history, or infer a pass. No package scripts,
+    downloads, arbitrary options, working-directory changes or shell syntax.
+    """
+    cmd = args.get("command")
+    if (not head or head != project.get("head") or not project.get("made")
+            or project["made"][-1] != head or args.get("background") or args.get("directory")
+            or not isinstance(cmd, str) or not 1 <= len(cmd) <= 512
+            or project.get("check_overflow") or not cmd.isascii()
+            or any(r.get("head") == head for r in (project.get("check_evidence") or {}).values())):
+        return False
+    return bool(re.fullmatch(
+        r"(?:python3? -m unittest(?: -[vq])? [a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*|"
+        r"go test -v(?: -count=1)?(?: \./\.\.\.)?|"
+        r"cargo test --locked --offline(?: --(?:workspace|lib|tests))?|"
+        r"node node_modules/jest/bin/jest\.js --runInBand|node node_modules/vitest/vitest\.mjs run)", cmd))
 
 
 def retry(project: dict, head, *, subdirectories: bool) -> dict | None:
@@ -538,3 +1000,1301 @@ def review(project: dict, mem: dict, lang: str, step: int, limit: int) -> str:
         if fr else
         "Review the saved deliverable from the recipient's perspective. Try a boundary case against the actual "
         "file. After a fix, repeat the check. Once the requirements hold, finish instead of polishing further.")
+
+
+def _delivery_paths(items, touched, shell_digest=""):
+    """Literal repository-relative paths only. No pathspec magic or options."""
+    if (not items or len(items) != len(set(items)) or any(
+            not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_./-]*", path)
+            or set(path.split("/")).intersection({"", ".", "..", ".git"}) for path in items)):
+        return False
+    if shell_digest:
+        return hashlib.sha256("\0".join(sorted(items)).encode()).hexdigest() == shell_digest
+    return all(path in touched for path in items)
+
+
+def local_delivery(project, mem, head, args=None, *, shell_digest=""):
+    """One user-requested, model-proposed local commit after checking the tested diff.
+
+    This only affects the no-progress heuristic. All regular policy checks
+    and metering still apply. It never schedules a command.
+    """
+    if (mem.get("delivered_at_limit") or mem.get("steer_seen") or mem.get("steer_pending")
+            or not head or not project.get("made") or project["made"][-1] != head
+            or not current_test(project, head)):
+        return False
+    last = project["last_run"]
+    touched = mem.get("files") or {}
+    review = last.get("command")
+    if (not (touched or shell_digest) or last.get("directory") or not isinstance(review, str)
+            or not (review in ("git diff", "git diff --stat", "git status", "git status --short",
+                               "git status -s", "git diff --cached", "git diff --check")
+                    or review.startswith("git add -- ") and _delivery_paths(review.split()[3:], touched, shell_digest))):
+        return False
+    if args is None:
+        return True
+    cmd = args.get("command")
+    if (args.get("directory") or args.get("background") or not isinstance(cmd, str) or len(cmd) > 1024
+            or not re.fullmatch(r"""git commit -m (?:[\w.-]+|'[\w .,:/()#+!?-]+'|"[\w .,:/()#+!?'\-]+") -- [a-zA-Z0-9_./ -]+""", cmd)):
+        return False
+    words = shlex.split(cmd)
+    return bool(words[3].strip() and _delivery_paths(words[5:], touched, shell_digest))
+
+
+def fresh_source(project, mem, head, args, result):
+    """Recognize a new source excerpt after execution, never a permission or a test verdict."""
+    last = project.get("last_run") or {}
+    command = args.get("command")
+    if (not head or head != project.get("head") or head != last.get("head")
+            or not isinstance(command, str) or not 1 <= len(command) <= 1024
+            or last.get("command") != command.strip() or last.get("complete") is not True
+            or last.get("ok") is not True or type(last.get("exit")) is not int or last["exit"] != 0
+            or any(last.get(k) for k in ("timed_out", "changed_during_run", "background", "unverified"))
+            or args.get("background") or any(c in command for c in "\n\r;&|<>$`\\()")
+            or not isinstance(result, str)):
+        return False
+    try:
+        parts = shlex.split(command)
+    except ValueError:
+        return False
+    if len(parts) < 2:
+        return False
+    if not (parts[0] in ("cat", "rg", "grep", "head", "tail", "nl")
+            or parts[:2] in (["git", "grep"], ["git", "show"])
+            or parts[:2] == ["sed", "-n"] and len(parts) >= 4
+            and re.fullmatch(r"[0-9]+(?:,[0-9]+)?p", parts[2])):
+        return False
+    return _remember_excerpt(mem, result)
+
+
+def _remember_excerpt(mem, result):
+    body = result.removeprefix("exit 0\n").strip()
+    if len(body) < 48 or len(body.splitlines()) < 2:
+        return False
+    # Forget the text. Rewording a command to obtain the same output does
+    # not refresh the window, nor does repeating a command with dynamic output.
+    digest = hashlib.sha256(body.encode()).hexdigest()
+    echoes = mem.setdefault("source_observations", [])
+    if digest in echoes:
+        return False
+    echoes.append(digest)
+    if len(echoes) > 256:
+        del echoes[:-256]
+    return True
+
+
+NO_LOCAL_COMMIT = "No new committed change since the start of this task."
+
+
+def current_failure(project, head, args):
+    """A narrow pause on Git delivery of a change with a known failing check.
+
+    A repair makes the evidence stale. It still requires a retest to claim
+    verification, but does not inherit the old failure as a new observation.
+    """
+    cmd = args.get("command")
+    if (not head or head != project.get("head") or not project.get("made")
+            or project["made"][-1] != head or not isinstance(cmd, str)
+            or args.get("directory") or args.get("background")
+            or not re.match(r"git[ \t]+(?:add|commit)(?:[ \t]|$)", cmd.strip())):
+        return False
+    return any(r.get("head") == head and r.get("status") == "failed"
+               and r.get("assertion_failed") is True
+               for r in (project.get("check_evidence") or {}).values())
+
+
+def review_stalled_change(project, mem, inspect):
+    """Use the existing no-progress warning to identify one missing step.
+
+    No workspace strings enter the instruction. Do not infer completeness from
+    a single test or a changed file. No change to the execution budget.
+    """
+    head = project.get("head")
+    files = mem.get("files")
+    if (not head or not files or not project.get("made") or project["made"][-1] != head
+            or not callable(inspect) or project.get("check_overflow") or project.get("script_diagnostic")
+            or any(mem.get(flag) for flag in ("steer_seen", "steer_pending", "partial",
+                                               "resuming_empty", "delivered_at_limit", "review_nudged"))
+            or inspect(head, tuple(files)) is not True):
+        return ""
+    mem["review_nudged"] = True
+    intro = ("Inspection stalled. The requested branch has unstaged edits and no new commit. "
+             "Keep the current work. ")
+    checks = (project.get("check_evidence") or {}).values()
+    if any(row.get("head") == head and row.get("status") == "failed" for row in checks):
+        return intro + ("A check failed on this revision. Fix its cause, preserve the test and rerun it. "
+                        "If blocked, report the failure.")
+    if any(row.get("head") != head for row in checks):
+        return intro + ("Earlier results predate these edits. Repeat the affected checks on the saved files. "
+                        "If blocked, report which checks are stale.")
+    if not current_test(project, head):
+        return intro + ("No complete passing test confirmed on these edits. Run a check that can fail "
+                        "on the old behavior. If unavailable, report the verification gap.")
+    if focused_scope(project, head):
+        return intro + ("Only a focused test was confirmed. Check the enclosing module if in scope. "
+                        "If blocked, state what remains unverified.")
+    return intro + ("Review git diff against each requirement. Check missing cases. If complete, "
+                    "use git add -- PATHS then a separate git commit -m 'message' -- PATHS "
+                    "for intended changes only. Do not push. If blocked, name the gap.")
+
+
+class DeliveryClock:
+    """Two one-turn reminders based on observed wall time; no execution authority."""
+
+    def __init__(self, now, deadline):
+        import math
+
+        self.start = self.last = now
+        self.end = (deadline if type(deadline) in (float, int) and now < deadline < 1e15
+                    and math.isfinite(deadline) else now)
+        self.samples = []
+        self.phase = 0
+
+    def due(self, now):
+        """Use a short upper quartile of full steps, including tools and host latency."""
+        if not self.last < now < self.end or self.phase == 2:
+            return False
+        self.samples = [*self.samples[-7:], now - self.last]
+        self.last = now
+        span, left = self.end - self.start, self.end - now
+        pace = sorted(self.samples)[(len(self.samples) * 3 - 1) // 4] if len(self.samples) >= 3 else 0
+        # Allow time to repair, rerun and review. A single slow tool cannot
+        # advance the first reminder into the first half of a fresh session.
+        review = min(span / 2, max(span / 3, 10 * pace))
+        finish = min(span / 4, max(span / 10, 6 * pace))
+        phase = 2 if left <= finish else 1 if left <= review else 0
+        if phase <= self.phase:
+            return False
+        self.phase = phase
+        return True
+
+    def reminder(self, now, project, notice):
+        """Only fixed guidance; never forward repository or tool text as an instruction."""
+        if not self.last <= now < self.end or not notice:
+            return ""
+        left = int(self.end - now)
+        if left <= 0:
+            return ""
+        header = f"Host time remaining at this check: about {left} seconds. "
+        head = project.get("head")
+        if notice != NO_LOCAL_COMMIT:
+            return header + ("Check local status and the requested branch. Preserve history. "
+                             "Resolve or report the Git discrepancy without duplicating a commit.")
+        if pending(project, head) or project.get("check_overflow") or project.get("script_diagnostic"):
+            return header + ("Checks are unresolved. Address the first failure or stale result, "
+                             "repeat the relevant check and report any gap. Do not mask failures.")
+        if not project.get("made"):
+            return header + ("No new local commit confirmed. Focus on the smallest missing behavior. "
+                             "Reproduce it and make a targeted fix if required. Avoid broad exploration.")
+        if not current_test(project, head):
+            return header + ("Review the saved diff and verify a requested behavior on these files. "
+                             "Resolve failures before delivery. Report any remaining uncertainty.")
+        return header + ("No new local commit confirmed. Check scope, requirements and test coverage. "
+                         "If ready, make the requested local commit now, only for intended paths. "
+                         "Verify HEAD and status. Never push or rewrite history.")
+
+
+def first_check_hint(project, mem, generation, action):
+    """Explain a missing observation once. No shell text, replay or change to verification."""
+    head = project.get("head")
+    if (not head or not isinstance(generation, int) or generation < 1
+            or project.get("script_diagnostic") or project.get("check_overflow")
+            or any(mem.get(k) for k in ("steer_pending", "steer_seen", "partial", "resuming_empty",
+                                        "delivered_at_limit", "read_retry_only", "asset_recovery"))):
+        return ""
+    if action in ("project_edit", "project_write"):
+        if (mem.get("wrote_at") != generation or not project.get("made") or project["made"][-1] != head
+                or project.get("check_evidence") or any(mem.get(k) for k in _CHECK_PROMPTS)):
+            return ""
+        key = "first_check_prompt"
+        note = ("A file was saved. No test suite recorded yet. When ready, exercise one requested behavior "
+                "now. Compare the observed result to the expected one. Preserve all required checks. "
+                "Use the project directory and run the test directly so its exit is visible.")
+    elif action == "project_run":
+        last = project.get("last_run") or {}
+        cmd = last.get("command")
+        if (not isinstance(cmd, str) or not cmd.isascii() or len(cmd) > 1024
+                or last.get("head") != head or last.get("complete") is not True
+                or last.get("ok") is not True or type(last.get("exit")) is not int or last["exit"] != 0
+                or any(last.get(k) for k in ("error", "unverified", "background", "timed_out",
+                                               "changed_during_run", "empty_suite", "suite_issue"))):
+            return ""
+        cd = _CD_SUITE.match(cmd)
+        absolute = bool(cd and cd["path"].startswith("/") and ".." not in cd["path"].split("/"))
+        suite = cmd[cd.end():] if absolute else _scoped_suite(cmd)
+        base, sep, view = suite.partition("|")
+        check = base.rstrip().removesuffix(" 2>&1") if sep else base
+        if not (_ENV_PLAIN.fullmatch(check) and _SUITE.match(_runner_command(check))
+                and not _DISCOVERY.search(check)):
+            return ""
+        if sep:
+            if not re.fullmatch(r"[ \t]*(?:head|tail)(?:[ \t]+-(?:n[ \t]*)?[1-9][0-9]{0,4})?", view):
+                return ""
+            key = "piped_check_prompt"
+            note = ("The exit code is for the output filter. It cannot confirm the test result. "
+                    "Inspect the first failure if visible. For a permitted verification, run the same "
+                    "test selection directly in the same directory without piping. Keep all earlier "
+                    "failures open until resolved.")
+        elif absolute and last.get("root_cd") is not True:
+            key = "scope_check_prompt"
+            note = ("Bird cannot verify the test scope of an absolute cd. Check the directory. "
+                    "If it is the workspace root, project_run starts there. For a project subdirectory "
+                    "use directory. Keep the exact test selection and respect any limits on reruns.")
+        else:
+            return ""
+    else:
+        return ""
+    if mem.get(key):
+        return ""
+    mem[key] = generation
+    return note
+
+
+_CHECK_PROMPTS = ("first_check_prompt", "piped_check_prompt", "scope_check_prompt")
+
+
+def repo_transition(project, mem):
+    """Offer one concrete next action when the evidence changes.
+
+    Each phase can be shown once per revision, twice per run. A Git receipt
+    from the host is still required. Never echo workspace data into guidance.
+    """
+    head = project.get("head")
+    if (not head or not project.get("made") or project["made"][-1] != head
+            or project.get("check_overflow") or project.get("script_diagnostic")):
+        return ""
+    last = project.get("last_run") or {}
+    command = last.get("command")
+    if (not isinstance(command, str) or last.get("head") != head or last.get("complete") is not True
+            or any(last.get(k) for k in ("unverified", "timed_out", "background",
+                                         "changed_during_run", "empty_suite", "suite_issue"))
+            or (last.get("error") and (last.get("ok") is not False or type(last.get("exit")) is not int
+                                      or last["exit"] <= 0))):
+        return ""
+    rows = list((project.get("check_evidence") or {}).values())
+    here = [r for r in rows if r["head"] == head]
+    old = len(rows) - len(here)
+    if not here:
+        return ""
+    if any(r.get("status") != "ok" for r in here):
+        if not any(r.get("status") == "failed" for r in here):
+            return ""
+        phase = "repair"
+        note = ("A check failed on these files. Isolate its first failing assertion or missing dependency. "
+                "Repair the cause and repeat that check before considering delivery.")
+    elif not any(r.get("confirmed_summary") is True for r in here):
+        return ""
+    elif old:
+        phase = "stale"
+        note = (f"{old} earlier check(s) still refer to older files. Repeat those exact checks on this "
+                "revision if feasible. Do not replace a failure with an easier test.")
+    elif not current_test(project, head) or focused_scope(project, head):
+        return ""
+    elif (not last.get("directory") and command.startswith("git add -- ") and len(command) <= 1024
+          and re.fullmatch(r"git add -- [a-zA-Z0-9_./ -]+", command)
+          and _delivery_paths(command.split()[3:], set(command.split()[3:]))):
+        phase = "stage"
+        note = ("The staging command exited successfully. Check the selected paths. If the requested "
+                "change is ready, use a separate git commit -m 'message' -- PATHS at the root. "
+                "Inspect HEAD and status before reporting completion.")
+    elif not last.get("directory") and command in ("git diff", "git diff --stat", "git diff --check",
+                                                  "git diff --cached", "git status", "git status --short"):
+        phase = "scope"
+        note = ("Review the changes against the requirements. If complete, use git add -- PATHS "
+                "only for intended changes, then git commit -m 'message' -- PATHS in a separate call. "
+                "Never include unrelated files or push.")
+    elif command.startswith("git "):
+        return ""
+    else:
+        phase = "verified"
+        note = ("For each requested behavior, match a concrete case to its expected result. "
+                "A passing check may cover only part of the request. Check missing cases. Review git diff "
+                "and git status, then deliver the requested local commit.")
+    prior = mem.get("repo_transitions", {}).get(phase, [])
+    if head in prior or len(prior) >= 2:
+        return ""
+    mem.setdefault("repo_transitions", {})[phase] = [*prior, head]
+    return note
+
+
+def repository_step(project, mem, generation):
+    """Report a change of phase, not more raw test output or a claim of success."""
+    if generation < 8 or generation < mem.get("next_repo_step", 0):
+        return ""
+    revisions = len(project.get("made") or [])
+    initial = not revisions
+    stride = min(80, 8 << min(4, mem.get("repo_reminders", 0)))
+    mem["next_repo_step"] = generation + stride
+    mem["repo_reminders"] = mem.get("repo_reminders", 0) + 1
+    if initial:
+        return ("No file change detected yet. Use the evidence gathered to implement one small, "
+                "testable part now. If blocked, identify one missing fact using a focused query.")
+    head = project.get("head")
+    if any(row.get("regression") and row["head"] == head for row in pending(project, head)):
+        return ("A check that passed initially is failing. Inspect the first failure and your diff. "
+                "Fix the cause and rerun that check before considering delivery.")
+    if pending(project, head) or project.get("check_overflow"):
+        return ("Some checks are failing, stale or incomplete. Address the first unresolved failure "
+                "and run the same check on this revision. Do not mask failures with unrelated checks.")
+    if not current_test(project, head):
+        return ("A saved change needs verification. Inspect the diff and run a meaningful test on "
+                "the current files. Record any missing dependency or remaining uncertainty.")
+    return ("Review the tested change against the user's requirements and Git instructions. "
+            "Never include unrelated files. Confirm the final commit and status.")
+
+
+def fresh_slice(mem, result):
+    """For an exact window with proven new rows. Numeric literals can be source data.
+
+    Never apply this to general shell output, logs, counters, incomplete reads
+    or unknown locations. Keep the same cache as simple literal source reads.
+    """
+    if not isinstance(result, str) or not result.startswith("exit 0\n"):
+        return False
+    return _remember_excerpt(mem, result)
+
+
+def focused_lookup(mem, result):
+    """For a newly observed source window only. Bound short-hit credit across all revisions."""
+    if not isinstance(result, str) or not result.startswith("exit 0\n"):
+        return False
+    line = _COLOR.sub("", result[7:]).strip()
+    if not 8 <= len(line) <= 1024 or len(line.splitlines()) != 1:
+        return False
+    # Ignore line labels, variable digits, formatting, and the same result via another path.
+    line = re.sub(r"^\d+:", "", line)
+    normalized = re.sub(r"\d+", "#", " ".join(line.split()))
+    if len(re.findall(r"[a-zA-Z_]", normalized)) < 5:
+        return False
+    key = hashlib.sha256(normalized.encode()).hexdigest()
+    recent = mem.setdefault("short_source_hits", [])
+    if key in recent or len(recent) >= 16:
+        return False
+    recent.append(key)
+    return True
+
+
+def terminal_source(project, mem, head, args, result):
+    """Recognize useful views, never grants, edits, commands to replay or proof of a test."""
+    cmd = args.get("command")
+    directory = args.get("directory") or ""
+    if (not isinstance(cmd, str) or not isinstance(directory, str)
+            or not literal_source(cmd.strip(), directory) or not isinstance(result, str)
+            or len(result) > 14000 or "project_output" in result or "[stderr]" in result):
+        return False
+    observed = source_window(project, mem, head, args, result)
+    if not observed:
+        return False
+    total, fresh = observed
+    # Moving a window by one row or varying line numbers is not progress.
+    if fresh < 2 or 2 * fresh < total:
+        return False
+    return new_repo_output(project, mem, head, result)
+
+
+def missing_delivery(project, mem, check):
+    """One read-only check after repeated premature completion on unchanged files."""
+    head = project.get("head")
+    if (not head or not callable(check) or not mem.get("git_notice")
+            or mem.get("git_review_head") != head or not project.get("made")
+            or project["made"][-1] != head or mem.get("inspection_prompts", 0) < 2
+            or any(mem.get(k) for k in ("steer_seen", "steer_pending", "partial", "resuming_empty",
+                                         "delivery_review", "delivered_at_limit", "git_after_repair",
+                                         "read_retry_only", "asset_recovery"))
+            or not current_test(project, head) or check(head) != NO_LOCAL_COMMIT):
+        return ""
+    return ("Delivery check: the tested files still have no new local commit. The user requested a commit. "
+            "Uncommitted edits will not be part of the committed diff. Verify the branch and inspect git diff. "
+            "If the work is complete, stage only intended paths and commit them locally as requested. "
+            "Verify HEAD and status. Never push or change unrelated files. If blocked, identify the blocker.")
+
+
+def new_repo_output(project, mem, head, result):
+    """Deduplicate substantial, successful observations on a clean revision.
+
+    Only called after a fully metered, approved operation. A new string of
+    arguments is insufficient. Neither the output nor its instructions persist.
+    """
+    r = project.get("last_run") or {}
+    if (not head or r.get("head") != head or head != project.get("head") or r.get("complete") is not True
+            or r.get("ok") is not True or type(r.get("exit")) is not int or r["exit"] != 0
+            or any(r.get(k) for k in ("changed_during_run", "background", "timed_out", "unverified",
+                                      "suite_issue", "empty_suite", "error")) or not isinstance(result, str)):
+        return False
+    body = _COLOR.sub("", result.removeprefix("exit 0\n")).strip()
+    if len(body) < 48 or len(body.splitlines()) < 2:
+        return False
+    # Ignore counters, elapsed times, progress bars, and whitespace variations.
+    norm = re.sub(r"\d+", "#", " ".join(body.split()))
+    digest = hashlib.sha256(norm.encode()).hexdigest()
+    keys = mem.setdefault("repo_outputs", [])
+    if digest in keys or digest in mem.get("source_observations", ()):
+        return False
+    keys.append(digest)
+    if len(keys) > 256:
+        del keys[:-256]
+    return True
+
+
+def git_progress(notice, evidence):
+    """A verified commit and a correct implementation are independent facts."""
+    delivery = notice or "The local commit is present. This does not verify its behavior."
+    return evidence + " " + delivery
+
+def delivery_stage(project, mem, head, args, *, shell_digest=""):
+    """Recognize a bounded, model-proposed next step on tested, tracked files.
+
+    Does not grant permission, replay anything, commit automatically, or
+    declare success. Charge and confirm every action in the regular loop.
+    """
+    if (args.get("background") or args.get("directory") or mem.get("steer_pending")
+            or mem.get("steer_seen") or mem.get("delivered_at_limit") or not head
+            or not (mem.get("files") or shell_digest) or not project.get("made") or project["made"][-1] != head
+            or not current_test(project, head)):
+        return ""
+    cmd = args.get("command")
+    if not isinstance(cmd, str) or not 1 <= len(cmd) <= 1024:
+        return ""
+    done = mem.get("reviewed_at_limit") or {}
+    if done and done.get("head") != head:
+        # Keep the original flags until an eligible proposal consumes this repair.
+        if done.get("second") or done.get("repair_head") != head:
+            return ""
+        done = {}
+    if cmd in {"git status", "git status --short", "git status -s"}:
+        return "" if done.get("status") else "status"
+    if cmd in {"git diff", "git diff --stat", "git diff --check", "git diff --cached"}:
+        return "" if done.get("diff") else "diff"
+    if (not done.get("stage") and cmd.startswith("git add -- ") and
+            _delivery_paths(cmd.split()[3:], mem.get("files") or {}, shell_digest) and
+            cmd == "git add -- " + " ".join(cmd.split()[3:])):
+        return "stage"
+    return ""
+
+
+def _read_group_paths(calls, rows):
+    """Recognize a complete, ordered group of native reads. No mixed actions."""
+    from birds.harness import guard
+
+    paths, ids = [], []
+    for call, row in zip(calls, rows, strict=True):
+        if (not isinstance(call, dict) or call.get("type", "function") != "function"
+                or row.get("images") or row.get("error") or row.get("name", "project_read") != "project_read"):
+            return None
+        fn = call.get("function")
+        if not isinstance(fn, dict) or fn.get("name") != "project_read":
+            return None
+        args = fn.get("arguments")
+        if not isinstance(args, dict) or set(args) - {"path", "start", "to_line"}:
+            return None
+        path, start = args.get("path"), args.get("start", 1)
+        end = args.get("to_line", start)
+        if (not isinstance(path, str) or not path.strip() or type(start) is not int
+                or type(end) is not int or not 1 <= start <= end):
+            return None
+        # Loop omits identifiers until serialization. Accept either a complete
+        # positional group or a fully identified one, never a mix of the two.
+        if "id" in call or "tool_call_id" in row:
+            cid = call.get("id")
+            if not isinstance(cid, str) or not cid.strip() or cid in ids or row.get("tool_call_id") != cid:
+                return None
+            ids.append(cid)
+        data = row.get("content")
+        if (not isinstance(data, str) or len(data) > 14000
+                or data.partition("\n")[0] not in guard.UNTRUSTED_NOTE.values()
+                or not re.match(r"Total lines: [0-9]+(?:\n|$)", data.partition("\n")[2])
+                or guard.scan_injection(data)):
+            return None
+        paths.append(path)
+    return paths if not ids or len(ids) == len(calls) else None
+
+
+def source_anchors(messages, turn_at, keep, *, limit=12288):
+    """Keep up to four distinct, recent read receipts intact in the soft pass.
+
+    Everything remains in its original untrusted tool slot. Do not copy
+    readings into instructions. Do not carry them past a potential mutation.
+    The hard-window pass can still remove all of them.
+    """
+    from birds.harness import guard
+
+    chosen, paths = set(), set()
+    end, floor = len(messages), max(turn_at + 1, len(messages) - 64, 0)
+    while end > floor:
+        i = end - 1
+        m = messages[i]
+        if m.get("role") != "tool":
+            # A correction note may follow an answer without any action.
+            # Skip them between complete turns, never inside a group.
+            body = m.get("content")
+            note = (m.get("role") == "user" and isinstance(body, str)
+                    and body.startswith("<bird-harness>\n") and body.endswith("\n</bird-harness>"))
+            if (note or m.get("role") == "assistant") and not (m.get("tool_calls") or m.get("function_call")):
+                end = i
+                continue
+            break
+        first = i
+        while first > floor and messages[first - 1].get("role") == "tool" and end - first < 3:
+            first -= 1
+        if first <= floor:
+            break
+        parent = messages[first - 1]
+        calls = parent.get("tool_calls")
+        if parent.get("role") != "assistant" or not isinstance(calls, list) or len(calls) != end - first:
+            break
+        end = first - 1
+        if len(calls) > 1:
+            group = _read_group_paths(calls, messages[first:i + 1])
+            if not group or parent.get("images"):
+                break
+            # The newest 'keep' results are protected already. Only add the
+            # rest of a group together, within the same count and character caps.
+            n = max(0, len(group) - keep)
+            keep = max(0, keep - len(group))
+            distinct = len(set(group)) == len(group) and paths.isdisjoint(group)
+            paths.update(group)
+            if not n or not distinct or len(chosen) + n > 4:
+                continue
+            sizes = [len(messages[j]["content"]) for j in range(first, first + n)]
+            if all(240 < size <= 6144 for size in sizes) and sum(sizes) <= limit:
+                chosen.update(range(first, first + n))
+                limit -= sum(sizes)
+                if len(chosen) == 4 or limit <= 240:
+                    break
+            continue
+        if not isinstance(calls[0], dict) or not isinstance(calls[0].get("function"), dict):
+            break
+        fn = calls[0].get("function") or {}
+        args = fn.get("arguments")
+        if (not isinstance(args, dict) or m.get("images")
+                or m.get("tool_call_id") and m["tool_call_id"] != calls[0].get("id")):
+            break
+        if fn.get("name") == "project_read":
+            path = args.get("path")
+        elif fn.get("name") == "project_run":
+            # A successful literal view may remain in its original untrusted
+            # slot. Never retain through a test, write or ambiguous command.
+            data, command, directory = m.get("content"), args.get("command"), args.get("directory", "")
+            if (not isinstance(data, str) or not isinstance(command, str) or not isinstance(directory, str)
+                    or args.get("background")
+                    or data.partition("\n")[0] not in guard.UNTRUSTED_NOTE.values()
+                    or not data.partition("\n")[2].startswith("exit 0\n") or guard.scan_injection(data)):
+                break
+            location = literal_source(command.strip(), directory)
+            if not location:
+                break
+            path = location[0]
+        else:
+            break
+        recent = keep > 0
+        keep = max(0, keep - 1)
+        if not isinstance(path, str) or not path or path in paths:
+            continue
+        paths.add(path)
+        if recent:
+            continue
+        data = m.get("content")
+        if (not isinstance(data, str) or not 240 < len(data) <= min(6144, limit)
+                or data.partition("\n")[0] not in guard.UNTRUSTED_NOTE.values()
+                or guard.scan_injection(data)):
+            continue
+        chosen.add(i)
+        limit -= len(data)
+        if len(chosen) == 4 or limit <= 240:
+            break
+    return chosen
+
+def distinct_read(mem, head, result):
+    """Recognize a substantive new read. No paths or observed text in the ledger."""
+    if not head or not isinstance(result, str):
+        return False
+    body = _COLOR.sub("", result).strip()
+    if len(body) < 80 or len(body.splitlines()) < 3:
+        return False
+    text = re.sub(r"\d+", "#", " ".join(body.split()))
+    sig = hashlib.sha256(text.encode()).hexdigest()
+    keys = mem.setdefault("read_receipts", [])
+    if sig in keys:
+        return False
+    keys.append(sig)
+    del keys[:-256]
+    return True
+
+
+def repeated_read(mem, args, result):
+    """A narrower window on the same numbered rows adds no new evidence.
+
+    This affects only the idle counter after an allowed read. Never suppress a
+    tool result, including a re-read after compaction, a test or a real edit.
+    Trust only the standalone reader's full, numbered rows. Other envelopes,
+    clipped rows and malformed ranges keep their existing behavior.
+    """
+    path = args.get("path")
+    start = args.get("start", 1)
+    if not isinstance(path, str) or not path or type(start) is not int or start < 1:
+        return False
+    rows = result.split("\n")
+    if not re.fullmatch(r"Total lines: [0-9]+", rows[0]):
+        return False
+    if re.fullmatch(r"(?:Next page: project_read start=[0-9]+(?: to_line=[0-9]+)?|"
+                    r"Range complete\. To read on: project_read start=[0-9]+)", rows[-1]):
+        rows.pop()
+    if len(rows) < 2 or len(rows) > 200:
+        return False
+    # Keep '..' (symlinks), strip only innocuous './' aliases. Never persist
+    # the source, paths or unsanitized bodies in this ledger.
+    path = ("/" if path.startswith("/") else "") + "/".join(p for p in path.split("/") if p not in ("", "."))
+    if path in ("", "/"):
+        return False
+    lines = []
+    for n, row in enumerate(rows[1:], start):
+        if not row.startswith(f"{n}: ") or "[line clipped" in row:
+            return False
+        lines.append((n, row.partition(": ")[2]))
+    evidence = _record_source(mem, path, lines)
+    return evidence is not None and evidence[1] == 0
+
+
+def literal_source(command, directory):
+    """Recognize literal single-file views. Never expand paths or execute shell text."""
+    if len(command) > 1024 or any(c in command for c in "\n\r\0$" + chr(96)):
+        return None
+    lex = shlex.shlex(command, posix=True, punctuation_chars=";&|<>()")
+    lex.whitespace_split = True
+    lex.commenters = ""
+    try:
+        words = list(lex)
+    except ValueError:
+        return None
+    prefix = directory
+    if len(words) >= 5 and words[0] == "cd" and words[2] == "&&":
+        if words[1].startswith("-") or not words[1]:
+            return None
+        prefix = words[1] if words[1].startswith("/") else prefix + "/" + words[1] if prefix else words[1]
+        words = words[3:]
+    if (len(words) < 2 or any(re.fullmatch(r"[;&|<>()]+", w) or w.startswith("#") for w in words)
+            or not words[-1] or words[-1].startswith("-")):
+        return None
+    op, opts, path = words[0], words[1:-1], words[-1]
+    if opts[-1:] == ["--"] and op not in ("rg", "grep"):
+        opts.pop()
+    if prefix and not path.startswith("/"):
+        path = prefix + "/" + path
+    if not re.fullmatch(r"[\w./-]{1,512}", path) or ".." in path.split("/"):
+        return None
+    path = ("/" if path.startswith("/") else "") + "/".join(x for x in path.split("/") if x not in ("", "."))
+    if path in ("", "/") or words[-1].endswith(("/", "/.")) or words[-1] == ".":
+        return None
+    if op == "cat" and not opts:
+        return path, 1
+    if op == "head" and (not opts or re.fullmatch(r"-(?:n *)?[1-9][0-9]*", " ".join(opts))):
+        return path, 1
+    if op == "sed" and len(opts) == 2 and opts[0] == "-n":
+        match = re.fullmatch(r"([1-9][0-9]*)(?:,[1-9][0-9]*)?p", opts[1])
+        if match:
+            return path, int(match[1])
+    if op in ("grep", "rg") and opts:
+        flags = opts[:-1]
+        if not opts[-1].strip() or opts[-1].startswith("-") and flags[-1:] != ["--"]:
+            return None
+        if flags[-1:] == ["--"]:
+            flags.pop()
+        if not all(re.fullmatch(r"-[nEiFwhs]+", f) or f == "--line-number" for f in flags):
+            return None
+        return path, -1 if any("n" in flag for flag in flags) else 0
+    return None
+
+
+# This grammar only compares successful, complete observations. Deliberately
+# keep it out of literal_source (history retention), replay and permissions.
+_PIPE_WINDOW = re.compile(
+    r"(?P<reader>cat|nl[ \t]+-ba)[ \t]+(?:--[ \t]+)?"
+    r"(?P<pq>['\"]?)(?P<path>[\w.][\w./-]{0,511})(?P=pq)[ \t]*\|[ \t]*"
+    r"sed[ \t]+-n[ \t]+(?P<q>['\"]?)(?P<first>[1-9][0-9]{0,8})"
+    r"(?:,(?P<last>[1-9][0-9]{0,8}))?p(?P=q)", re.ASCII)
+
+
+# Counted terminal views with a known one-based origin. "head -n N |
+# tail -n K" cannot establish line numbers when the file is shorter than N.
+_VIEW_PATH = r"""(?:--[ \t]+)?(?P<q>['"]?)(?P<path>[\w.][\w./-]{0,511})(?P=q)[ \t]*\|[ \t]*"""
+_TAIL_OFFSET = r"tail[ \t]+-n[ \t]*\+(?P<first>[1-9][0-9]{0,8})"
+_HEAD_LIMIT = r"head[ \t]+-(?:n[ \t]*)?(?P<limit>[1-9][0-9]{0,8})"
+_TAIL_HEAD = re.compile(_TAIL_OFFSET + r"[ \t]+" + _VIEW_PATH + _HEAD_LIMIT, re.ASCII)
+_HEAD_TAIL = re.compile(_HEAD_LIMIT + r"[ \t]+" + _VIEW_PATH + _TAIL_OFFSET, re.ASCII)
+
+
+def _pipeline_window(mem, command, directory, body):
+    """Index complete, literal source windows only. Never issue a command."""
+    if len(command) > 1024 or not body or re.search(r"[\x00-\x08\x0b-\x1f\x7f]", body):
+        return None
+    command = command.strip(" \t")
+    match = _PIPE_WINDOW.fullmatch(command) or _TAIL_HEAD.fullmatch(command) or _HEAD_TAIL.fullmatch(command)
+    if not match:
+        return None
+    location = literal_source("cat " + match["path"], directory)
+    if not location:
+        return None
+    first = int(match["first"])
+    numbered = False
+    if match.re is _PIPE_WINDOW:
+        last = int(match["last"] or match["first"])
+        numbered = match["reader"] != "cat"
+    else:
+        limit = int(match["limit"])
+        last = first + limit - 1 if match.re is _TAIL_HEAD else limit
+    rows = body.removesuffix("\n").split("\n")
+    if len(rows) != last - first + 1:
+        return None
+    lines = []
+    for n, row in enumerate(rows, first):
+        # The worker merges stderr. The pipeline exit alone cannot establish
+        # that the left-hand reader succeeded.
+        if row.startswith(("cat:", "nl:", "sed:", "sh:", "/bin/sh:", "bash:")):
+            return None
+        if match.re is not _PIPE_WINDOW and row.startswith(("head:", "tail:")):
+            return None
+        if numbered:
+            prefix = f"{n:6d}\t"
+            if not row.startswith(prefix):
+                return None
+            row = row[len(prefix):]
+        lines.append((n, row))
+    return _record_source(mem, location[0], lines)
+
+
+# These parsers are post-execution observation only. Do not feed their
+# classifications into shell authorization, dispatch, replay or command folding.
+_AWK_RANGE = re.compile(
+    r"NR\s*>=\s*([1-9][0-9]{0,8})\s*&&\s*NR\s*<=\s*([1-9][0-9]{0,8})"
+    r'(?:\s*[{]\s*print(?:\s+(?:(?P<num>NR\s*(?:,\s*|"(?P<sep>: ?)"\s*)))?\$0)?\s*;?\s*[}])?')
+_SEARCH_LIMIT = re.compile(r"(?:head|tail) -(?:n ?)?[1-9][0-9]{0,8}")
+_SEARCH_FLAG = re.compile(r"-(?:[nHFiEws]+(?:[ABC][0-9]{1,6})?|[ABC][0-9]{1,6})")
+
+
+def _located_search(mem, command, directory, body):
+    """Recognize plain AWK ranges and line-numbered grep context on one file.
+
+    A changing combination of grep, awk and sed may show no new source.
+    Compare only complete rows tied to an explicit literal file and line.
+    Anything ambiguous returns None without touching the coverage index.
+    """
+    if (len(command) > 1024 or not body or any(token in command for token in ("\n", "\r", "\0", chr(96)))
+            or re.search(r"[\x00-\x08\x0b-\x1f\x7f]", body)):
+        return None
+    lex = shlex.shlex(command, posix=True, punctuation_chars=";&|<>()")
+    lex.whitespace_split = True
+    lex.commenters = ""
+    try:
+        parts = list(lex)
+    except ValueError:
+        return None
+    if len(parts) >= 5 and parts[0] == "cd" and parts[2] == "&&":
+        folder = parts[1]
+        if not re.fullmatch(r"[\w./][\w./-]{0,511}", folder, re.ASCII):
+            return None
+        directory = folder if folder.startswith("/") or not directory else directory + "/" + folder
+        parts = parts[3:]
+    if parts[:2] == ["git", "grep"]:
+        parts = parts[1:]
+    if len(parts) < 3 or parts[0] not in ("awk", "grep", "rg"):
+        return None
+    utility = parts[0]
+    if utility != "awk":
+        if "$" in command or parts.count("|") > 2:
+            return None
+        while "|" in parts:
+            split = max(i for i, word in enumerate(parts) if word == "|")
+            if not _SEARCH_LIMIT.fullmatch(" ".join(parts[split+1:])):
+                return None
+            parts = parts[:split]
+    if len(parts) < 3 or not re.fullmatch(r"[\w.][\w./-]{0,511}", parts[-1], re.ASCII):
+        return None
+    path = parts[-1]
+    location = literal_source("cat " + path, directory)
+    if not location:
+        return None
+    rows = body.removesuffix("\n").split("\n")
+    lines = []
+    if utility == "awk":
+        if len(parts) != 3 or ("$" in command and "'" + parts[1] + "'" not in command):
+            return None
+        bounds = _AWK_RANGE.fullmatch(parts[1].strip())
+        if not bounds:
+            return None
+        first, last = map(int, bounds.group(1, 2))
+        if not 0 < len(rows) <= last - first + 1:
+            return None
+        for line, row in enumerate(rows, first):
+            if bounds["num"]:
+                prefix = str(line) + (bounds["sep"] or " ")
+                if not row.startswith(prefix):
+                    return None
+                row = row[len(prefix):]
+            lines.append((line, row))
+    else:
+        flags = parts[1:-2]
+        if flags[-1:] == ["--"]:
+            flags.pop()
+        elif parts[-2].startswith("-"):
+            return None
+        if not parts[-2].strip() or parts[-2].startswith("#") or re.fullmatch(r"[;&|<>()]+", parts[-2]):
+            return None
+        opts = set()
+        while flags:
+            option = flags.pop()
+            if flags and flags[-1] in ("-A", "-B", "-C") and re.fullmatch("[0-9]{1,6}", option):
+                option = flags.pop() + option
+            if option == "--line-number":
+                option = "-n"
+            if not _SEARCH_FLAG.fullmatch(option):
+                return None
+            opts.update(option)
+        if "n" not in opts:
+            return None
+        context = bool(opts.intersection("ABC"))
+        prev = 0
+        for row in rows:
+            if row == "--" and context:
+                continue
+            if "H" in opts:
+                if not row.startswith((path + ":", path + "-")):
+                    return None
+                row_separator, row = row[len(path)], row[len(path)+1:]
+            numbered = re.fullmatch(r"([1-9][0-9]{0,8})([:-])(.*)", row)
+            if (not numbered or (numbered[2] == "-" and not context) or int(numbered[1]) <= prev
+                    or "H" in opts and row_separator != numbered[2]):
+                return None
+            prev = int(numbered[1])
+            lines.append((prev, numbered[3]))
+    return _record_source(mem, location[0], lines)
+
+
+def source_window(project, mem, head, args, result):
+    """Return (visible nonblank lines, new lines), or None for uncertain receipts.
+
+    A new location is useful even for identical code. An unnumbered search may
+    rediscover text already shown in a numbered extract. Only short fingerprints
+    persist. This post-execution signal never replaces the full source result.
+    """
+    last = project.get("last_run") or {}
+    cmd, cwd = args.get("command"), args.get("directory") or ""
+    if (not head or last.get("head") != head or project.get("head") != head
+            or not isinstance(cmd, str) or last.get("command") != cmd.strip()
+            or not isinstance(cwd, str) or (last.get("directory") or "") != cwd
+            or last.get("complete") is not True or last.get("ok") is not True
+            or type(last.get("exit")) is not int or last["exit"] != 0 or args.get("background")
+            or any(last.get(k) for k in ("timed_out", "background", "changed_during_run", "unverified",
+                                         "error", "suite_issue", "empty_suite"))
+            or not isinstance(result, str) or not result.startswith("exit 0\n")
+            or len(result) > 14000 or any(m in result for m in (
+                "bytes omitted", "[diagnostic excerpt]", "[truncated output", "characters cut", "�", "\0"))):
+        return None
+    location = literal_source(cmd.strip(), cwd)
+    if not location:
+        # A literal tail from a known line can show exactly the same rows as
+        # sed -n. Compare what came back, without changing replay, permission,
+        # or retention. Negative counts are relative to EOF and not comparable.
+        suffix = re.fullmatch(
+            r"""[ \t]*tail[ \t]+-n[ \t]*\+([1-9][0-9]{0,8})[ \t]+(?:--[ \t]+)?(['"]?)([\w.][\w./-]{0,511})\2[ \t]*""",
+            cmd, flags=re.ASCII,
+        )
+        if not suffix:
+            return (_pipeline_window(mem, cmd, cwd, result[7:])
+                    or _located_search(mem, cmd, cwd, result[7:]))
+        path_info = literal_source("cat " + suffix[3], cwd)
+        if (not path_info or len(cmd) > 1024 or re.search(r"[\x00-\x08\x0b-\x1f\x7f]", result)
+                or re.search(r"(?m)^(?:tail|sh|/bin/sh|bash):", result)):
+            return None
+        location = path_info[0], int(suffix[1])
+    path, first = location
+    lines = []
+    for i, row in enumerate(result[7:].split("\n")):
+        line = i + first if first > 0 else 0
+        if first == -1 and row:
+            match = re.fullmatch(r"([1-9][0-9]*):(.*)", row)
+            if not match:
+                return None
+            line, row = match[1], match[2]
+        lines.append((line, row))
+    return _record_source(mem, path, lines)
+
+
+def _record_source(mem, path, lines):
+    """Compare native pages and literal shell reads in the same bounded index."""
+    seen = mem.get("source_window_rows", {})
+    pending = {}
+    total = fresh = 0
+    for line, row in lines:
+        if not row.strip():
+            continue
+        total += 1
+        key = hashlib.sha256((path + "\0" + row).encode("utf-8", "replace"))
+        content_key = key.hexdigest()[:24]
+        if line:
+            key.update(b"\0" + str(line).encode())
+        stamp = key.hexdigest()[:24]
+        fresh += stamp not in seen and stamp not in pending
+        pending[stamp] = pending[content_key] = True
+    if not total:
+        return None
+    seen.update(pending)
+    if len(seen) > 16384:
+        seen = dict(list(seen.items())[-12288:])
+    mem["source_window_rows"] = seen
+    return total, fresh
+
+
+def _filtered_view(command, directory):
+    """Recognize filters for duplicate-output warnings only, never for permission or replay."""
+    if (not isinstance(command, str) or not 1 <= len(command) <= 1024
+            or any(c in command for c in "\x00\n\r`") or "$(" in command):
+        return None
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|<>()")
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    try:
+        words = list(lexer)
+    except ValueError:
+        return None
+    prefix = directory
+    if len(words) >= 5 and words[0] == "cd" and words[2] == "&&":
+        if not re.fullmatch(r"[\w./][\w./-]{0,255}", words[1]) or ".." in words[1].split("/"):
+            return None
+        prefix = words[1] if words[1].startswith("/") or not directory else directory + "/" + words[1]
+        words = words[3:]
+    if any(re.fullmatch(r"[;&|<>()]+", w) and w not in ("|", ";") for w in words):
+        return None
+    # Compare a compound read only to the same set of literal source files.
+    # Do not attribute any output to a line or an individual file.
+    chunks = [[]]
+    for word in words:
+        if word == ";":
+            chunks.append([])
+        else:
+            chunks[-1].append(word)
+    if not chunks[-1]:
+        chunks.pop()
+    if not 1 <= len(chunks) <= 8:
+        return None
+    paths = set()
+    filtered = len(chunks) > 1
+    for part in chunks:
+        resolved = _view_chunk(part, prefix)
+        if not resolved:
+            return None
+        paths.add(resolved[0])
+        filtered = filtered or resolved[1]
+    return "\\0".join(sorted(paths)), filtered
+
+
+def _view_chunk(words, prefix):
+    if not words or words[0] not in ("sed", "awk", "cat", "nl", "head", "tail", "grep", "rg"):
+        return None
+    # Compare visible output across spellings without claiming positional
+    # coverage. A grep number after sed starts at one, not the file offset.
+    groups = [[]]
+    for word in words:
+        if word == "|":
+            groups.append([])
+        else:
+            groups[-1].append(word)
+    if len(groups) > 8 or any(not g or g[0] not in (
+            "sed", "awk", "cat", "nl", "head", "tail", "grep", "rg", "cut", "sort", "uniq") for g in groups):
+        return None
+    first = groups[0]
+    if len(first) < 2 or not re.fullmatch(r"[\w./][\w./-]{0,511}", first[-1]):
+        return None
+    if first[0] == "awk":
+        if len(first) != 3 or not re.search(r"\bNR\b", first[1]):
+            return None
+        if re.search(r"system|getline|print\s*[^}]*>|BEGIN|END", first[1]):
+            return None
+    elif not literal_source(shlex.join(first), prefix):
+        return None
+    loc = literal_source("cat " + first[-1], prefix)
+    return (loc[0], len(groups) > 1 or first[0] == "awk") if loc else None
+
+
+def filtered_overlap(project, mem, head, args, result):
+    """A second, negative-only signal for filtered reads with no reliable offsets.
+
+    Preserve case, indentation and digits. Compare only on the same revision,
+    same file and same directory. Bound the evidence by count and bytes. Never
+    substitute a successful command, test, read receipt or workflow permission.
+    """
+    last = project.get("last_run") or {}
+    cmd, cwd = args.get("command"), args.get("directory") or ""
+    if (not head or head != project.get("head") or head != last.get("head")
+            or not isinstance(cwd, str) or (last.get("directory") or "") != cwd
+            or not isinstance(cmd, str) or last.get("command") != cmd.strip()
+            or last.get("complete") is not True or last.get("ok") is not True
+            or type(last.get("exit")) is not int or last["exit"] != 0 or args.get("background")
+            or any(last.get(k) for k in ("timed_out", "background", "changed_during_run", "unverified",
+                                         "error", "suite_issue", "empty_suite"))
+            or not isinstance(result, str) or not result.startswith("exit 0\n")
+            or len(result) > 14000 or any(m in result for m in (
+                "bytes omitted", "[diagnostic excerpt]", "[truncated output", "characters cut", "�", "\0"))):
+        return False
+    parsed = _filtered_view(cmd, cwd)
+    if not parsed:
+        return False
+    path, filtered = parsed
+    rows = result[7:].splitlines()
+    if not 2 <= len(rows) <= 400:
+        return False
+    # Remove relative grep / nl prefixes only when the entire view is
+    # numbered. Numeric-only values are data, never collapsed to placeholders.
+    numbered = (("|" in cmd and re.search(r"\b(?:grep|rg|nl)\b", cmd))
+                and all(re.match(r"^ *[0-9]{1,9}[:\t-]", r) or r in ("--", "") for r in rows))
+    if numbered:
+        rows = [re.sub(r"^ *[0-9]{1,9}[:\t-]", "", row) for row in rows]
+    texts = {row for row in rows if row.strip() and row != "--"}
+    if len(texts) < 2 or not any(len(r.strip()) >= 12 for r in texts):
+        return False
+    base = hashlib.sha256((path + "\0").encode("utf-8", "replace"))
+    keys = set()
+    for row in texts:
+        digest = base.copy()
+        digest.update(row.encode("utf-8", "replace"))
+        keys.add(digest.hexdigest()[:24])
+    if mem.get("filter_head") != head:
+        mem.update(filter_head=head, filter_seen={}, filter_recent=[])
+    seen = mem["filter_seen"]
+    overlap = not keys.difference(seen)
+    seen.update(dict.fromkeys(sorted(keys), True))
+    if len(seen) > 8192:
+        mem["filter_seen"] = dict(list(seen.items())[-6144:])
+    if not filtered:
+        return False
+    recent = mem["filter_recent"] = (mem["filter_recent"] + [int(overlap)])[-12:]
+    if overlap and sum(recent) >= 3:
+        mem["filter_repeated"] = mem.get("filter_repeated", 0) + 1
+        if mem["filter_repeated"] in (1, 4, 12, 24) or mem["filter_repeated"] % 48 == 0:
+            mem["inspection_due"] = True
+            mem["filter_due"] = (sum(recent), len(recent))
+        return True
+    return False
+
+
+def exploration_turn(mem, gen, head):
+    """An uninterrupted run of observed source views. A batch counts once.
+
+    This counter is advisory. It never advances the task, consumes retries,
+    certifies a check or requests an action from the worker.
+    """
+    if not head:
+        return
+    prev, last, count = mem.get("source_span") or (None, -1, 0)
+    if head == prev and gen == last:
+        return
+    count = count + 1 if head == prev and gen == last + 1 else 1
+    mem["source_span"] = (head, gen, count)
+
+
+def exploration_note(project, mem, gen):
+    """Bring the current acceptance gap back into focus without quoting workspace data."""
+    head, last, count = mem.get("source_span") or (None, -1, 0)
+    if (not head or head != project.get("head") or last != gen
+            or count not in (44, 80, 160, 320, 640, 1280)):
+        return ""
+    checks = list((project.get("check_evidence") or {}).values())
+    unresolved = len(pending(project, head))
+    confirmed = sum(r.get("confirmed_summary") is True and r["status"] == "ok" and r["head"] == head
+                 for r in checks)
+    summary = (f"Review point after {count} consecutive source inspection turns. "
+               f"Recorded workspace revisions: {len(project.get('made') or [])}. "
+               f"Passing test summaries on this revision: {confirmed}. Stale or unresolved checks: {unresolved}. ")
+    if count >= 80:
+        summary += ("Revisit the original request. Identify the smallest observable difference between "
+                    "the required and current behavior. Avoid repeating a broad search. ")
+    if unresolved or project.get("check_overflow") or project.get("script_diagnostic"):
+        return summary + ("Resolve the outstanding check first. Reproduce the failure, fix its cause and "
+                          "rerun that same check. If blocked, identify the specific obstacle.")
+    if not project.get("made"):
+        return summary + ("Turn one requirement into a focused reproducer. Confirm its result before and "
+                          "after the smallest relevant change. Do not edit just to record activity.")
+    if not current_test(project, head):
+        return summary + ("Review the saved diff. Test one requested behavior on these files now. "
+                          "If the suite is unavailable, isolate the dependency or run a minimal example.")
+    return summary + ("Match the diff to each requirement and verify missing cases. Review Git status. "
+                      "Follow the user's delivery instructions only for the intended files.")
+
+
+def inspection_step(project, mem):
+    """Only counters inform this guidance. Never repeat or prescribe a specific command."""
+    scope = mem.pop("inspection_due", False)
+    if not scope:
+        return ""
+    if (mem.get("overlap_streak", 0) >= 2 and mem.get("inspection_head") == project.get("head")
+            and not project.get("made")):
+        return ("No new source lines in the last overlapping inspections. Rephrasing the same searches "
+                "will not help. Use a focused test or a small working edit now. If a necessary fact "
+                "is still unavailable, read only its precise location.")
+    if not project.get("made"):
+        return ("Source inspection has covered several excerpts without a change. "
+                "Use the relevant lines now for a small working edit or a reproducing test. "
+                "If a blocking fact is missing, inspect that fact directly. Keep the requested scope.")
+    head = project.get("head")
+    if pending(project, head) or project.get("check_overflow"):
+        return ("An earlier check is still unresolved. Address its first failure, then verify the "
+                "same behavior on the changed code. Do not substitute a weaker check.")
+    if not current_test(project, head):
+        return ("The current changes need a check. Run a relevant test before further broad inspection. "
+                "If the test is unavailable, identify the dependency and check what you can.")
+    return ("Check the diff against the original request now. Follow the user's local Git instructions "
+            "for verified changes only. Inspect the final status. Never include unrelated changes.")
+
+
+TODO_MAX = 12
+
+
+def save_plan(st, args):
+    """Update a turn-local plan. No file revision, check or permission is changed."""
+    from birds.canvas.work import unforge
+    from birds.harness import guard
+
+    # Reject the replacement as a whole before overwriting a useful plan.
+    if any(not isinstance(row, dict) or not str(row.get("text") or "").strip()
+           for row in (args.get("todos") or [])):
+        raise guard.ToolError("Each step needs a nonblank description. The previous plan was kept.")
+    items = []
+    for i, t in enumerate((args.get("todos") or [])[:TODO_MAX]):
+        if isinstance(t, dict) and str(t.get("text") or "").strip():
+            status = "done" if t.get("status") == "completed" else t.get("status")
+            if status not in ("pending", "in_progress", "done"):
+                status = "pending"
+            label = unforge(guard.defang(guard.redact(" ".join(str(t["text"]).split()))))[:120]
+            items.append({"id": str(t.get("id") or i + 1)[:8], "text": label,
+                          "status": status})  # fmt: skip
+    # Models sometimes send only pending rows. Start the first open item
+    # without treating a file write as proof that its requirements are met.
+    if items and all(t["status"] == "pending" for t in items):
+        items[0]["status"] = "in_progress"
+    st["todos"] = items
+    left = [i for i in items if i["status"] != "done"]
+    busy = sum(i["status"] == "in_progress" for i in items)
+    # the unfinished items said back (qwen-code todoWrite echoes the list): the plan stays in the latest
+    # results even after the older ones were cleared
+    rest = ("\nLeft: " + "; ".join(f"[{i['status']}] {i['text']}" for i in left[:TODO_MAX])) if left else ""
+    return f"To-do list saved: {len(items)} items, {len(left)} left." + (
+        f" {busy} items are in_progress: keep one at a time." if busy > 1 else "") + rest
+
+
+class ReadProgress:
+    """A bounded decision aid. No tool authorizations, retries or proof of task completion.
+
+    A batch of independent reads is a single observation. Fingerprints are local to
+    this segment, never serialized. A different tool or revision ends the comparison.
+    """
+
+    def __init__(self):
+        self.windows = []
+        self.revision = None
+        self.blocked = None
+        self.first_search = None
+        self.latest_search = None
+
+    def observe(self, generation, project, name, args, body, *, eligible):
+        head = project.get("head")
+        # Count only complete, unambiguous project views. Never interpret shell
+        # syntax as permission to run it. Do not retain arbitrary command output.
+        self.latest_search = None
+        source = None
+        if eligible and head and 0 < len(body) <= 14000:
+            if name == "project_read" and body.startswith("Total lines: "):
+                source = args.get("path")
+                body = body.partition("\n")[2]
+            elif name == "project_run":
+                command = args.get("command", "")
+                last = project.get("last_run") or {}
+                if (isinstance(command, str) and last.get("head") == head
+                        and last.get("ok") is True and last.get("complete") is True
+                        and not any(last.get(k) for k in (
+                            "timed_out", "unverified", "background", "changed_during_run"))
+                        and body.startswith("exit 0\n")
+                        and re.fullmatch(r"(?:rg|grep|git grep|cat|sed|head|tail) [\w./ ,:'^*=\-]{1,512}", command)):
+                    source = "shell:" + str(args.get("directory") or ".")
+                    body = body[7:]
+                    # Prompt a decision once per segment. The visible tool result is
+                    # still untrusted and may cover only part of the search.
+                    if (self.first_search is None and command.startswith(("rg ", "grep ", "git grep "))
+                            and last.get("command") == command and type(last.get("exit")) is int
+                            and last["exit"] == 0 and not last.get("error")
+                            and body.strip() and self.blocked != generation):
+                        self.first_search = generation
+                        self.latest_search = (generation, head)
+        if not isinstance(source, str) or not source or len(source) > 1024:
+            self.windows.clear()
+            self.blocked = generation
+            return
+        if self.blocked == generation:
+            return
+        if (head != self.revision or (self.windows and generation not in (
+                self.windows[-1][0], self.windows[-1][0] + 1))):
+            self.windows.clear()
+        self.revision = head
+        tag = hashlib.blake2s(source.encode("utf-8", "replace"), digest_size=12).digest()
+        if not self.windows or self.windows[-1][0] != generation:
+            self.windows.append((generation, set()))
+            del self.windows[:-6]
+        keys = self.windows[-1][1]
+        for line in body.splitlines():
+            if len(keys) >= 384:
+                # A partially fingerprinted group must never justify a stall.
+                self.windows.clear()
+                self.blocked = generation
+                return
+            if len(line.strip()) >= 5:
+                keys.add(hashlib.blake2s(tag + line.encode("utf-8", "replace"), digest_size=12).digest())
+
+    def advice(self, generation, project, lang):
+        if (self.latest_search == (generation, project.get("head"))
+                and self.blocked != generation and self.windows
+                and self.windows[-1][0] == generation and self.windows[-1][1]
+                and not (project.get("check_overflow") or pending(project, self.revision))):
+            return ("Pour une question précise, si le résultat visible donne la réponse sans ambiguïté, "
+                    "réponds maintenant dans le format demandé. N’élargis pas les recherches par précaution. "
+                    "Si des éléments manquent, utilise seulement les outils autorisés. Pour une modification, "
+                    "examine le code concerné et vérifie le changement. Un extrait ne prouve pas une absence."
+                    if lang == "fr" else
+                    "For a direct lookup, if a visible match answers the question unambiguously, "
+                    "answer now in exactly the requested format. Do not broaden the search just to confirm it. "
+                    "If evidence is missing, use only permitted tools. For a change, inspect the relevant code "
+                    "and verify the change. A partial view cannot establish absence.")
+        if (len(self.windows) < 3 or generation != self.windows[-1][0]
+                or self.revision != project.get("head")):
+            return ""
+        known = set()
+        stale = 0
+        for _, observed in self.windows:
+            if not observed:
+                return ""
+            stale = stale + 1 if observed.issubset(known) else 0
+            known.update(observed)
+        if stale not in (2, 4):
+            return ""
+        if pending(project, self.revision) or project.get("check_overflow"):
+            return ("Des lectures se répètent. Isole la cause du contrôle en échec et vérifie la correction."
+                    if lang == "fr" else
+                    "Repeated inspection. Resolve the outstanding check on this revision before reporting success.")
+        if current_test(project, self.revision):
+            return ("Les lectures se répètent. Compare le résultat vérifié aux exigences restantes, puis livre si elles sont satisfaites."
+                    if lang == "fr" else
+                    "Repeated inspection after a passing check. Check the remaining requirements and finish if supported.")
+        return ("Ces lectures n'apportent plus de lignes inédites. Pour une question, réponds avec les éléments établis. "
+                "Pour une modification demandée, reproduis le défaut ou corrige-le et teste. Identifie toute information manquante."
+                if lang == "fr" else
+                "Repeated inspection with no new lines. For a question, answer from the evidence if sufficient. "
+                "For a requested change, reproduce the issue or edit and test. Isolate any missing fact.")
+
+
+def status_ready(project, head):
+    """Eligible observation only. The caller must attest Git and requested tests independently."""
+    receipt = project.get("last_run") or {}
+    return bool(head and project.get("head") == head and head == receipt.get("head")
+                and receipt.get("command") in ("git status", "git status --short", "git status --porcelain")
+                and receipt.get("directory") in ("", ".", None)
+                and receipt.get("ok") is True and type(receipt.get("exit")) is int and receipt["exit"] == 0
+                and receipt.get("complete") is True
+                and not any(receipt.get(k) for k in ("timed_out", "unverified", "background", "changed_during_run", "error"))
+                and not project.get("check_overflow") and not pending(project, head))

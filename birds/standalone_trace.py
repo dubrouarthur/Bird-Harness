@@ -76,29 +76,53 @@ class Trajectory:
     """Persist each observed action without needing a shutdown hook or a resumed session."""
 
     def __init__(self, path, task, model, records=()):
+        from birds.standalone import VERSION
+
         if not isinstance(task, str) or not isinstance(model, str):
             raise ValueError("the task and model must be strings")
         names = ("OPENAI_API_KEY", "BIRD_API_KEY", "HF_TOKEN", "HLB_SANDBOX_KEY")
         self._keys = [os.environ[k] for k in names if os.environ.get(k)]
         self._path = Path(path)
         self._trace = {"schema_version": "ATIF-v1.8", "session_id": str(uuid.uuid4()),
-                       "agent": {"name": "bird", "version": "0.1.6", "model_name": _clean(model, self._keys)},
+                       "agent": {"name": "bird", "version": VERSION, "model_name": _clean(model, self._keys)},
                        "steps": [{"step_id": 1, "source": "user", "message": _clean(task, self._keys)}]}
         self._previous = None
         self._closed = False
+        self._size = 0
+        self._pending = []
+        self._request = 0
         self._lock = threading.Lock()
         for record in records:
             self._add(record)
         self._checkpoint()
 
     def __len__(self):
-        return len(self._trace["steps"]) - 1
+        # Public API counts observed tools (and the final answer), not ATIF steps.
+        return self._size
+
+    def begin_request(self, number):
+        """Count transport attempts separately from observed actions and inference billing."""
+        with self._lock:
+            if self._closed or type(number) is not int or number != self._request + 1:
+                raise ValueError("invalid provider request number")
+            self._request = number
+            self._pending.clear()
+            # Persist at the next normal checkpoint. Never rewrite a trace for a
+            # retry with no observations, or store the prompt or provider IDs.
+            self._trace["extra"] = {"provider_requests": number}
+
+    def expect_tools(self, names):
+        """Only validated, named native calls can join a step. No unobserved action is logged."""
+        with self._lock:
+            if self._closed or not self._request:
+                raise ValueError("missing provider request")
+            self._pending = list(names)
 
     def _add(self, record):
         if self._closed:
             raise ValueError("trajectory already ended")
-        index = len(self) + 2
-        step = {"step_id": index, "source": "agent", "message": ""}
+        steps = self._trace["steps"]
+        step = {"step_id": len(steps) + 1, "source": "agent", "message": ""}
         if "answer" in record:
             if not isinstance(record["answer"], str):
                 raise ValueError("expected one terminal answer")
@@ -108,11 +132,25 @@ class Trajectory:
             tool, args, result = record["tool"], record["arguments"], record["result"]
             if not isinstance(tool, str) or not tool or not isinstance(args, dict) or not isinstance(result, str):
                 raise ValueError("invalid tool record")
-            call = f"call_{index}"
-            step["tool_calls"] = [{"tool_call_id": call, "function_name": _clean(tool, self._keys),
-                                   "arguments": _clean(args, self._keys)}]
-            step["observation"] = {"results": [{"source_call_id": call, "content": _clean(result, self._keys)}]}
-        self._trace["steps"].append(step)
+            # Some reads finish out of order. Allocate local IDs at observation
+            # time. A mismatched or automatic action always starts a separate step.
+            call = f"call_{self._size + 2}"
+            action = {"tool_call_id": call, "function_name": _clean(tool, self._keys),
+                      "arguments": _clean(args, self._keys)}
+            observation = {"source_call_id": call, "content": _clean(result, self._keys)}
+            if tool in self._pending:
+                self._pending.remove(tool)
+                if steps[-1].get("extra", {}).get("provider_request") == self._request:
+                    step = steps[-1]
+                else:
+                    step["extra"] = {"provider_request": self._request}
+            else:
+                self._pending.clear()
+            step.setdefault("tool_calls", []).append(action)
+            step.setdefault("observation", {"results": []})["results"].append(observation)
+        if step is not steps[-1]:
+            steps.append(step)
+        self._size += 1
 
     def _checkpoint(self):
         try:
