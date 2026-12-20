@@ -31,6 +31,10 @@ Seven of the eight additional passes came from lookups. The other came from a JS
 
 </details>
 
+### Experimental Bird 87 · Git
+
+[Bird 86 → 87](bench/campaign/random20/feedback84/closing87.md) · **24/24 → 24/24** complete within 36 calls. Calls after overlapping reads fell from 222 to 187. With a fresh start they rose from 176 to 181. One synthetic task, 24 variations. [How Bird compares](bench/campaign/random20/feedback84/leaders87.md). No Hub rank.
+
 ## Bird 79 · Local comparison with Harness Hub
 
 Bird 79 passed **3/10** trials and ranked **24/26** on the same tasks as 25 public harnesses. Only 10/60 trials were graded. No official rank.

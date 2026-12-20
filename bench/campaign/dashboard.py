@@ -4,7 +4,7 @@ import io
 from pathlib import Path
 
 from random20 import live79, progression, results
-from random20.feedback84 import report as feedback
+from random20.feedback84 import closing87, report as feedback
 from round35 import expanded, report
 from round34 import report as previous
 from trends import fixed_score, score_svg
@@ -30,6 +30,8 @@ def generate():
         writer.writerow([row["label"], row["wins"], 9, f"{row['usd']:.9f}",
                          "" if index is None else f"{index:.4f}", row["rank"]])
     files = {"trends/fixed_score.csv": data.getvalue()}
+    files["random20/feedback84/closing87.md"] = closing87.details()
+    files["random20/feedback84/closing87.svg"] = closing87.chart()
     files["random20/scores.md"] = results.report()
     for en, code in ((True, "en"), (False, "fr")):
         files[f"random20/feedback84/versions-{code}.svg"] = feedback.version_chart(en)
@@ -48,7 +50,8 @@ def readme(en, link):
     """Keep earlier campaigns in the benchmark reports linked from the two landing pages."""
     bench = Path(link).parent.as_posix()
     history = f"[Earlier results]({bench}/README.md)" if en else f"[Résultats précédents]({bench}/resultats.md)"
-    return [*feedback.overview(en, link), *feedback.history(en, link), *live79.brief(en, link, compact=True), history]
+    return [*feedback.overview(en, link), *feedback.history(en, link), *closing87.brief(en, link),
+            *live79.brief(en, link, compact=True), history]
 
 
 def dashboard(en, link):

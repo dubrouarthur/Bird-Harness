@@ -1,0 +1,32 @@
+<svg role="img" xmlns="http://www.w3.org/2000/svg" width="800" height="310" viewBox="0 0 800 310">
+<title>Appels de Qwen4‑35B‑A3B sur 24 variantes Git</title>
+<rect width="800" height="310" fill="#f7f9fc" rx="14"/>
+<g font-family="system-ui,sans-serif" fill="#142440">
+<text x="26" y="39" font-size="21" font-weight="700">Quand la 87 économise-t-elle des appels ?</text>
+<text x="26" y="67" font-size="15">12 variantes par groupe · 36 appels maximum par essai · moins, c’est mieux</text>
+<text x="26" y="117" font-size="17" font-weight="600">Après relectures</text>
+<text x="26" y="145" font-size="17">−15,8 %</text>
+<g id="row-0-86" font-size="16">
+<text x="199" y="116">Bird 86</text>
+<rect x="272" y="100" width="410.00" height="20" rx="4" fill="#526179"/>
+<text x="699" y="116" font-weight="700">222</text>
+</g>
+<g id="row-0-87" font-size="16">
+<text x="199" y="152">Bird 87</text>
+<rect x="272" y="136" width="345.36" height="20" rx="4" fill="#006d65"/>
+<text x="699" y="152" font-weight="700">187</text>
+</g>
+<text x="26" y="216" font-size="17" font-weight="600">Départ libre</text>
+<text x="26" y="244" font-size="17">+2,8 %</text>
+<g id="row-1-86" font-size="16">
+<text x="199" y="215">Bird 86</text>
+<rect x="272" y="199" width="325.05" height="20" rx="4" fill="#526179"/>
+<text x="699" y="215" font-weight="700">176</text>
+</g>
+<g id="row-1-87" font-size="16">
+<text x="199" y="251">Bird 87</text>
+<rect x="272" y="235" width="334.28" height="20" rx="4" fill="#006d65"/>
+<text x="699" y="251" font-weight="700">181</text>
+</g>
+</g>
+</svg>

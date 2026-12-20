@@ -31,6 +31,10 @@ Sur les huit réussites supplémentaires, sept viennent de la recherche et une d
 
 </details>
 
+### Bird 87 expérimentale · Git
+
+[Bird 86 → 87](../bench/campaign/random20/feedback84/closing87.md) · **24/24 → 24/24** parcours terminés en 36 appels maximum. Après des lectures répétées, les appels passent de 222 à 187. En départ libre, de 176 à 181. Un exercice synthétique, 24 variantes. [Comparaison avec les leaders](../bench/campaign/random20/feedback84/leaders87.md). Aucun rang sur le Hub.
+
 ## Bird 79 · Comparaison locale avec Harness Hub
 
 Bird 79 réussit **3/10** essais et se classe **24/26** face à 25 harnais publics sur les mêmes essais. Seuls 10 essais sur 60 ont été notés. Aucun rang officiel.
