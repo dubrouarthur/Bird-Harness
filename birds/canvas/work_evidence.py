@@ -661,13 +661,16 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
     row = {"runner": " ".join(match["runner"].split())[:40], "head": receipt.get("head"), "status": "unknown"}
     # Once a check changed the tree, even a later explicit read-only pass
     # cannot authorize executing it automatically after another edit.
-    if (receipt.get("changed_during_run") or checks.get(key, {}).get("no_replay")
-            or (key not in checks and len(checks) >= MAX_CHECKS)):
+    previous = checks.get(key, {})
+    if receipt.get("changed_during_run") or (previous.get("no_replay") and not previous.get("metadata_only")):
         row["no_replay"] = True
+    elif previous.get("metadata_only") or (not previous and len(checks) >= MAX_CHECKS):
+        # Capacity restricts storage and replay, not the validity of a complete
+        # foreground result. A mutation above permanently supersedes this flag.
+        row.update(no_replay=True, metadata_only=True)
     # Track only matching, positive suite evidence from before the first
     # change. Keep no test output or file names. An ambiguous retry never
     # becomes evidence of a regression, nor does it authorize a command.
-    previous = checks.get(key, {})
     if previous.get("baseline"):
         row["baseline"] = previous["baseline"]
     checks[key] = row
@@ -707,8 +710,12 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
         row["status"] = "ok"
         # Additional evidence only for a bounded reminder, never for a permission.
         # Keep a boolean, never a copy of the test output or a path.
-        if (scoped == cmd and row["head"] == project.get("head") and not row.get("no_replay")
-                and not project.get("check_overflow") and _other_pass(cmd, output, receipt)):
+        summary_eligible = not row.get("no_replay") or (
+            long_repository is True and row.get("metadata_only") is True
+        )
+        if (scoped == cmd and row["head"] == project.get("head") and summary_eligible
+                and not receipt.get("capture_incomplete") and not project.get("check_overflow")
+                and _other_pass(cmd, output, receipt)):
             row["confirmed_summary"] = True
         elif not wrapper:
             text = _COLOR.sub("", output[-8192:]).replace("\r\n", "\n")
