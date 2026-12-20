@@ -105,11 +105,58 @@ NEAR_CANDIDATES = 8
 NEAR_CHARS = 400
 
 
+def _aligned_hint(lines: list[str], want: list[str]) -> tuple[int, int] | None:
+    """Find a location to inspect, never a span to edit.
+
+    Based on OpenCode 2.2.6 missHint (see THIRD_PARTY_NOTICES.md). Restrict
+    voting to distinct anchors with bounded frequency and reject ties. Count
+    positions only. Repetitive punctuation cannot decide where a block lives.
+    """
+    if not 3 <= len(want) <= min(128, len(lines)):
+        return None
+
+    def anchor(s: str) -> str:
+        # Keep punctuation and literal spelling. This is intentionally more
+        # conservative than the whitespace/quote aliases used in line edits.
+        return " ".join(s.split()) if len(s) <= 512 else ""
+
+    requested = {}
+    for offset, line in enumerate(want):
+        value = anchor(line)
+        if len(value) >= 4 and any(c.isalnum() for c in value):
+            requested[value] = offset if value not in requested else None
+    positions = {key: [] for key, offset in requested.items() if offset is not None}
+    if len(positions) < 2:
+        return None
+    for i, line in enumerate(lines):
+        hits = positions.get(anchor(line))
+        if hits is not None and len(hits) <= 12:
+            hits.append(i)
+    votes = {}
+    for value, hits in positions.items():
+        if len(hits) > 12:
+            continue
+        for line in hits:
+            start = line - requested[value]
+            if 0 <= start <= len(lines) - len(want):
+                votes[start] = votes.get(start, 0) + 1
+    best = max(votes.values(), default=0)
+    if best < 2 or best * 2 < len(positions):
+        return None
+    winners = [start for start, n in votes.items() if n == best]
+    if len(winners) != 1:
+        return None
+    start = winners[0]
+    return start, start + len(want)
+
+
 def _nearest(lines: list[str], old: str, k: int = WINDOW) -> list[tuple[int, int]]:
     want = old.removesuffix("\n").split("\n")
     n = max(1, len(want))
     if not lines:
         return []
+    if k > 0 and (location := _aligned_hint(lines, want)) is not None:
+        return [location]
     exact = {x.strip() for x in want if x.strip()}
     words = set(_WORD.findall(old))
     per = []
