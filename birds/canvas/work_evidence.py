@@ -264,6 +264,59 @@ def _go_pass(lines):
     return bool(packages and not running and not final)
 
 
+def _npm_node_pass(lines):
+    """Match the entire default npm banner and a flat Node spec or TAP report."""
+    if (len(lines) < 11 or lines[1] != "> node --test"
+            or not re.fullmatch(r"> (?:(?:@[\w.-]+/)?[\w.-]+@[0-9][\w.+-]* )?test", lines[0], re.ASCII)):
+        return False
+    progress, footer = lines[2:-8], lines[-8:]
+    tap = progress[0] == "TAP version 13"
+    prefix = "# " if tap else "ℹ "
+    total = re.fullmatch(prefix + r"tests ([1-9][0-9]{0,3})", footer[0])
+    if not total or not re.fullmatch(prefix + r"duration_ms [0-9]+(?:\.[0-9]+)?", footer[-1]):
+        return False
+    count = int(total[1])
+    expected = ["suites 0", f"pass {count}", "fail 0", "cancelled 0", "skipped 0", "todo 0"]
+    if footer[1:-1] != [prefix + line for line in expected] or any(_INCOMPLETE.search(s) for s in progress):
+        return False
+    if not tap:
+        return len(progress) == count and all(re.fullmatch(r"✔ .+ \([0-9]+(?:\.[0-9]+)?ms\)", s)
+                                              for s in progress)
+    if progress[-1] != f"1..{count}":
+        return False
+    i = 1
+    for number in range(1, count + 1):
+        title = progress[i].removeprefix("# Subtest: ")
+        if (not title or title == progress[i] or i + 4 >= len(progress) - 1
+                or progress[i + 1:i + 3] != [f"ok {number} - {title}", "---"]
+                or not re.fullmatch(r"duration_ms: [0-9]+(?:\.[0-9]+)?", progress[i + 3])):
+            return False
+        i += 4
+        if progress[i] == "type: 'test'":
+            i += 1
+        if progress[i] != "...":
+            return False
+        i += 1
+    return i == len(progress) - 1
+
+
+def _local_pytest_pass(lines):
+    """Require a full quiet run with one success dot per reported test."""
+    footer = re.fullmatch(r"([1-9][0-9]{0,3}) passed in [0-9]+\.[0-9]+s", lines[-1])
+    if not footer or len(lines) < 2:
+        return False
+    total = int(footer[1])
+    seen = 0
+    for line in lines[:-1]:
+        bar = re.fullmatch(r"(\.+) +\[ *([0-9]{1,3})%\]", line)
+        if not bar:
+            return False
+        seen += len(bar[1])
+        if int(bar[2]) != 100 * seen // total:
+            return False
+    return seen == total
+
+
 def _other_pass(cmd, output, receipt):
     if (len(cmd) > 512 or len(output) > 8192 or receipt.get("ok") is not True
             or any(receipt.get(k) for k in ("suite_issue", "truncated", "clipped", "omitted", "error"))):
@@ -271,7 +324,11 @@ def _other_pass(cmd, output, receipt):
     js = _JS_VERIFY.fullmatch(_runner_command(cmd))
     cargo = re.fullmatch(r"cargo test(?: --(?:workspace|lib|bins|tests|locked|offline|release|all-features))*", cmd)
     go = re.fullmatch(r"go test(?: -(?:race|count=1))* -v(?: -(?:race|count=1))*(?: [\w.][\w./-]*)*", cmd)
-    if not (js or cargo or go):
+    npm = cmd == "npm test"
+    local = re.fullmatch(r"(?:env )?PYTHONPATH=\. (?:python3? -m )?pytest -q", cmd)
+    if (npm or local) and (receipt.get("directory") not in (None, "", ".") or receipt.get("capture_incomplete")):
+        return False
+    if not (js or cargo or go or npm or local):
         return False
     text = _COLOR.sub("", output).replace("\r\n", "\n")
     if any(not c.isprintable() and c not in "\t\n" for c in text):
@@ -280,6 +337,10 @@ def _other_pass(cmd, output, receipt):
     lines = [s.strip() for s in text.splitlines() if s.strip()]
     if not lines or any(len(s) > 512 for s in lines):
         return False
+    if npm:
+        return _npm_node_pass(lines)
+    if local:
+        return _local_pytest_pass(lines)
     if cargo:
         return _cargo_pass(lines) and not any(_INCOMPLETE.search(s) and not _RUST_OK.fullmatch(s) for s in lines)
     if _INCOMPLETE.search(text):
@@ -364,6 +425,11 @@ def _suite_issue(runner: str, output: str) -> str:
                 and counts.get("skipped", 0) + counts.get("todo", 0) == counts["tests"]):
             return "skipped"
     else:
+        # npm can report a zero exit even when its script masks a failing
+        # node --test process. Only carry over negative evidence here.
+        if runner == "npm test" and re.search(r"(?m)^> node --test(?:[ \t]|$)", text):
+            if issue := _suite_issue("node --test", text):
+                return issue
         return _other_issue(runner, text)
     return ""
 
@@ -561,12 +627,13 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "") -> None:
         row["status"] = "ok"
         # Additional evidence only for a bounded reminder, never for a permission.
         # Keep a boolean, never a copy of the test output or a path.
-        if not wrapper:
+        if (scoped == cmd and row["head"] == project.get("head") and not row.get("no_replay")
+                and not project.get("check_overflow") and _other_pass(cmd, output, receipt)):
+            row["confirmed_summary"] = True
+        elif not wrapper:
             text = _COLOR.sub("", output[-8192:]).replace("\r\n", "\n")
             runner = row["runner"]
             if (_positive_summary(runner, text)
-                    or (scoped == cmd and row["head"] == project.get("head") and not row.get("no_replay")
-                        and not project.get("check_overflow") and _other_pass(cmd, output, receipt))
                     or (runner == "node --test" and re.search(r"(?m)^ℹ pass [1-9]\d{0,8}$", text)
                         and not _NEGATIVE.search(text))
                     or (runner.endswith("unittest") and _UNIT_RUN.search(text)
@@ -1383,7 +1450,20 @@ def source_window(project, mem, head, args, result):
         return None
     location = literal_source(cmd.strip(), cwd)
     if not location:
-        return _pipeline_window(mem, cmd, cwd, result[7:])
+        # A literal tail from a known line can show exactly the same rows as
+        # sed -n. Compare what came back, without changing replay, permission,
+        # or retention. Negative counts are relative to EOF and not comparable.
+        suffix = re.fullmatch(
+            r"""[ \t]*tail[ \t]+-n[ \t]*\+([1-9][0-9]{0,8})[ \t]+(?:--[ \t]+)?(['"]?)([\w.][\w./-]{0,511})\2[ \t]*""",
+            cmd, flags=re.ASCII,
+        )
+        if not suffix:
+            return _pipeline_window(mem, cmd, cwd, result[7:])
+        path_info = literal_source("cat " + suffix[3], cwd)
+        if (not path_info or len(cmd) > 1024 or re.search(r"[\x00-\x08\x0b-\x1f\x7f]", result)
+                or re.search(r"(?m)^(?:tail|sh|/bin/sh|bash):", result)):
+            return None
+        location = path_info[0], int(suffix[1])
     path, first = location
     lines = []
     for i, row in enumerate(result[7:].split("\n")):

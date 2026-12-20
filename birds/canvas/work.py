@@ -1648,7 +1648,9 @@ class Loop:
                 return int(cfg.max_result_chars)
             return int(min(cfg.max_result_chars, max(RESULT_FLOOR, window * RESULT_SHARE * CPT)))
 
-        def supersede(path: str, span: tuple | None = None) -> None:
+        removed_pages = {}
+
+        def supersede(path: str, span: tuple | None = None, *, edited: bool = False) -> None:
             kept = []
             for r in mem["reads"]:
                 at, p = (r[0], r[1])
@@ -1662,6 +1664,17 @@ class Loop:
                 if p != path or not again:
                     kept.append(r)
                 elif at < len(messages) and messages[at].get("role") == "tool":
+                    if edited and 0 <= at and (not messages[at].get("images")):
+                        prior = messages[at].get("content")
+                        if (
+                            isinstance(prior, str)
+                            and prior.startswith(guard.wrap_untrusted("Total lines: ", lang))
+                            and (CLEARED not in prior)
+                            and (not guard.scan_injection(prior))
+                        ):
+                            removed_pages[_digest(path), _digest(prior)] = (a, b)
+                            if len(removed_pages) > 16:
+                                del removed_pages[next(iter(removed_pages))]
                     messages[at]["content"] = SUPERSEDED.format(path=path)
             mem["reads"] = kept
 
@@ -1755,7 +1768,14 @@ class Loop:
                 "stop_detail": mem.get("stop_detail") or "",
                 "max_steps": policy.max_steps,
             }
-            for counter in ("read_overlaps", "shell_overlaps", "source_rows", "new_rows", "inspection_prompts"):
+            for counter in (
+                "read_overlaps",
+                "read_restorations",
+                "shell_overlaps",
+                "source_rows",
+                "new_rows",
+                "inspection_prompts",
+            ):
                 if counter in mem:
                     run.report["work"][counter] = mem[counter]
             if self.project.get("check_evidence"):
@@ -3102,6 +3122,8 @@ class Loop:
                         k: v for k, v in mem["error_heads"].items() if not k.startswith(name + ":")
                     }
                 digest = _digest(result)
+                if removed_pages and (tool.kind == "write" or head != self.project.get("head")):
+                    removed_pages.clear()
                 if (
                     validating()
                     and tool.origin == "project"
@@ -3135,7 +3157,14 @@ class Loop:
                             and work_evidence.repeated_read(mem, args, measured_result)
                         ):
                             mem["read_overlaps"] = mem.get("read_overlaps", 0) + 1
-                            if mem["read_overlaps"] in (2, 8, 32):
+                            if (
+                                removed_pages
+                                and (_digest(str(args.get("path"))), digest) in removed_pages
+                                and (mem.get("read_restorations", 0) < 16)
+                            ):
+                                mem["read_restorations"] = mem.get("read_restorations", 0) + 1
+                                mem["idle"] = 0
+                            elif mem["read_overlaps"] in (2, 8, 32):
                                 result += "\n[These lines were shown earlier. Use them for a targeted change or check. If information is missing, inspect a different range.]"
                         else:
                             observation = "read:" + _digest(str(args.get("path"))) + ":" + digest
@@ -3249,7 +3278,11 @@ class Loop:
                     and (self.project.get("last_run") is not previous_receipt)
                 ):
                     observed = self.project.get("last_run") or {}
-                    work_evidence.observe(self.project, args, observed, result)
+                    if observed.get("ok") is True and (
+                        step.error or step.flags or (not result.startswith(guard.wrap_untrusted("", run.lang)))
+                    ):
+                        observed["unverified"] = True
+                    work_evidence.observe(self.project, args, observed, measured_result)
                     if (
                         tool.origin == "project"
                         and (not step.error)
@@ -3476,6 +3509,15 @@ class Loop:
                 path = str(args.get("path") or "")
                 if name == "project_read" and path and (not step.error):
                     first, last = (_read_first(args), _int(args.get("to_line")))
+                    if removed_pages:
+                        path_key = _digest(path)
+                        for page_key, (a, b) in list(removed_pages.items()):
+                            if (
+                                page_key[0] == path_key
+                                and (b is None or first <= b)
+                                and (last is None or a <= last)
+                            ):
+                                del removed_pages[page_key]
                     if not last or not (
                         clipped
                         or "Next page: project_read" in result
@@ -3486,7 +3528,31 @@ class Loop:
                     mem["reads"].append([len(messages) - 1, path, first, last])
                 elif tool.kind == "write" and (not step.error) and (name != "todo_write") and (not unchanged):
                     if name in ("project_edit", "project_write") and path:
-                        supersede(path)
+                        edited = (
+                            name == "project_edit"
+                            and validating()
+                            and (step.decision == "allow")
+                            and (tool.origin == "project")
+                            and (not c.get("gate"))
+                            and (not resume)
+                            and (self.live.get("repo_milestones") is True)
+                            and callable(self.live.get("git_check"))
+                            and (policy.runs_idle == (5, 8))
+                            and (
+                                not (
+                                    mem.get("steer_seen")
+                                    or mem.get("steer_pending")
+                                    or mem.get("resuming_empty")
+                                    or mem["partial"]
+                                )
+                            )
+                            and head
+                            and self.project.get("head")
+                            and (head != self.project.get("head"))
+                            and (len(self.project.get("made") or []) == made_n + 1)
+                            and (self.project["made"][-1] == self.project["head"])
+                        )
+                        supersede(path, edited=edited)
                     wrote_now = True
                     review = mem.get("reviewed_at_limit")
                     if (
