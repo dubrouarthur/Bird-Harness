@@ -1,0 +1,4 @@
+series,branches,expected_deliveries,double_commits,valid_changes,blocked,checks,unresolved_valid,cli,cli_skip,app,app_skip,shared,package_sha256
+69,32,12,8,8,4,8,4,1912,3,2557,27,34,0b385f918e32ac543f25bc740144afbd728815a5bf1878c511e57eabc257a9a6
+70,32,12,8,8,4,8,4,1950,3,2595,27,34,db16b38a19b1245beb4e0f191ebe3efeabf8692f62b75f836b9589c2c155c0a0
+71,32,12,8,8,4,8,4,1976,3,2621,27,34,086443b7f396eb9b4f8023f227138e9eaf371a9a818b91b5587ef31c6cef9417

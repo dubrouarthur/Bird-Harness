@@ -32,3 +32,20 @@ Les deux versions utilisent les mêmes dépôts temporaires et les mêmes scéna
 Dans le sixième cas, le transport ignore le rappel. Les deux versions s’arrêtent après 13 envois simulés sans commit. Sur les six autres témoins, la 71 n’envoie aucun rappel ciblé. Ces témoins couvrent une mauvaise base, un ajout extérieur, un dépôt modifié dès le départ, l’absence de demande de commit, l’absence de demande de branche séparée et un changement déjà livré. Le dernier préserve l’unique commit mais termine encore pour absence de progrès. Le rappel ne traite ni les réponses erronées qui semblent complètes ni les changements dont la portée n’a pas pu être établie.
 
 Les données proviennent du prototype 71, empreinte `086443b7f396eb9b4f8023f227138e9eaf371a9a818b91b5587ef31c6cef9417`. Les 26 tests ciblés du rappel vérifient les conditions d’activation et le choix du message. Le modèle n’a reçu aucun appel. Ces mesures ne modifient ni la courbe de résolution ni le classement local ou officiel. La prochaine comparaison utile portera sur les mêmes tâches, avec vérificateur externe, trois répétitions et suivi des coûts. La suspension du fournisseur pour solde indisponible empêche cette comparaison pour le moment.
+
+## Vérifications indépendantes du nouveau message
+
+Des scripts fixes rejouent les mêmes propositions sur les trois paquets, sans exploiter la formulation du rappel. Le [tableau des contrôles](controls71.csv) conserve leurs empreintes. Les décisions et les contenus de sortie contrôlés de ces essais restent identiques entre les trois versions.
+
+| Mesure hors ligne | 69 | 70 | 71 |
+|---|---:|---:|---:|
+| Décisions Git conformes au scénario | 32/32 | 32/32 | 32/32 |
+| Dont livraisons attendues et confirmées | 12 | 12 | 12 |
+| Suites de deux commits valides | 8/8 | 8/8 | 8/8 |
+| Modifications valides conservées | 8/8 | 8/8 | 8/8 |
+| Modifications avec échec explicite bloquées | 4/4 | 4/4 | 4/4 |
+| Modifications valides dont les tests restent à compléter | 4/8 | 4/8 | 4/8 |
+| Tests autonomes réussis | 1 912 | 1 950 | 1 976 |
+| Tests réussis sur copie d’AskBird | 2 557 | 2 595 | 2 621 |
+
+Les 32 décisions incluent des branches incorrectes ou déplacées pour lesquelles la livraison ne doit pas être attestée. Huit scénarios de guidage sont également inchangés. Chaque exécution autonome ignore 3 tests et chaque exécution intégrée en ignore 27. L’augmentation des effectifs provient de tests supplémentaires. Les 34 modules Python comparés concordent entre chaque export et sa source. Il s’agit de copies d’intégration locales. La fonctionnalité visant les dépôts supervisés n’est pas activée sur AskBird en production.
