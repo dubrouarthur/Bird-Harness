@@ -143,6 +143,11 @@ def table(en, link):
                      f"[Comparaison]({link}/random20/scores.md) · [Audit Git et variantes]({link}/random20/experiments.md) · [Tirage figé]({link}/random20/) · [Tirage élargi]({link}/random40/) · [Essais Bird {series}]({link}/random20/trials{series}.csv) · Mesures indépendantes sur Hugging Face. Aucun rang officiel."), ""]
     from random20 import paired
     lines.extend(paired.latest(en))
+    from random20 import complete
+    lines.extend(complete.brief(en))
+    if series == "52":
+        lines.extend([tr(f"[Git checks · dev59]({link}/random20/experiments.md) · 1,661 standalone tests passed, 3 skipped. Scripted actions, no DeepSWE score for this candidate.",
+                         f"[Contrôles Git · dev59]({link}/random20/experiments.md) · 1 661 tests du standalone réussis, 3 ignorés. Actions simulées, aucun score DeepSWE pour cette candidate."), ""])
     return lines
 
 
@@ -215,6 +220,8 @@ def report():
             "Les mesures ne constituent pas un classement officiel.", "", "[Méthode](README.md) · [Calendrier](schedule.csv)", ""]
     from random20 import paired
     out.extend(paired.report())
+    from random20 import complete
+    out.extend(complete.report())
 
     out += ["[Contrôles Git et prototypes](experiments.md)", "", "### Combien de changements sont arrivés au vérificateur de dépôts ?", ""]
     from random20.diagnostics import details, read as checked

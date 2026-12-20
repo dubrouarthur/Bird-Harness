@@ -193,3 +193,34 @@ Même route Pearl Research, effort élevé, un passage par petit dépôt Git. Le
 Sur ces contrôles, la version 58 coûte 32,4 % de plus à réussite égale. Trois tâches simples ne suffisent pas à mesurer un gain sur DeepSWE. [Résultats des essais sur dépôts réels](pilot-comparison.md).
 
 Un contrôle distinct a reproduit un refus de livraison en fin de parcours. Une modification effectuée par le terminal pouvait être testée avec succès sans entrer dans la liste des fichiers touchés par l’outil d’édition. Dans un prototype hors ligne, le dépôt initialement propre fournit une preuve du fichier suivi modifié. Le modèle doit toujours proposer la commande correspondant à la demande de l’utilisateur. Le test reproduit le refus avant correction. Après correction, 289 tests passent, dont onze nouveaux. Ce prototype utilise des actions simulées. Il ne modifie ni les essais 58 enregistrés ni le service en ligne.
+
+## Série 59 · livrer le changement réellement testé
+
+Les onze dépôts tirés demandent une nouvelle branche et un commit. Les onze commandes de collecte des fiches officielles comparent le commit initial à HEAD. La collecte ne retient donc pas une modification seulement enregistrée dans un fichier ou dans l’index.
+
+### Reproduction à actions identiques
+
+Le [script de contrôle](git_stress.py) remplace uniquement les réponses du modèle par une séquence fixe. Il initialise de vrais dépôts temporaires, lance unittest et mesure le diff Git. Les [28 lignes de résultat](git-stress.csv) couvrent sept cas sur quatre versions. Les commandes d’inspection sont simulées par sept sorties de terminal courtes et distinctes. Le nombre d’octets sert à constater la présence de la même modification, sans noter la qualité d’un programme.
+
+| Version | Branche créée, contrôle immédiat | Branche créée, puis 7 inspections avant contrôle | Test en échec |
+|---|---:|---:|---:|
+| 0.1.6 · série 52 | 135 octets | 9/13 commandes, 0 octet | aucun commit |
+| dev57 | 135 octets | 13/13 commandes, 135 octets | aucun commit |
+| dev58 | 135 octets | 13/13 commandes, 135 octets | aucun commit |
+| dev59 | 135 octets | 13/13 commandes, 135 octets | aucun commit |
+
+Le cas à sept inspections est résolu depuis la 57. Les quatre versions conservent un avertissement si HEAD reste détachée. Les cas ne demandant aucune branche servent uniquement de témoins. Pour rejouer les sept contrôles d’une version disponible localement, depuis la racine de sa copie de confiance, avec Python 3.12, Git et les dépendances du projet installées, lancer `python -B bench/campaign/random20/git_stress.py`. Les versions expérimentales restent en évaluation.
+
+### Changements propres à la 59
+
+- Après une édition par le terminal, le harnais vérifie les empreintes du contenu et de l’ensemble exact des fichiers suivis. Il recontrôle l’index et la branche avant les étapes exceptionnelles de livraison. Le modèle doit demander chaque commande. Aucun commit automatique. Les vérifications et l’action restent séparées, donc une modification concurrente au dernier instant reste possible.
+- Quand un test ciblé vient de réussir mais qu’une suite validée au départ est devenue obsolète, le contrôleur peut accepter la demande explicite de relancer cette suite dans le créneau existant. Sur la 58, il pouvait refuser ce contrôle puis le lancer après avoir déjà refusé la livraison. Les scénarios de réussite et de régression reproduisent ce décalage sur la 58. La 59 traite les deux dans l’ordre et garde le changement hors commit si le contrôle échoue.
+- Ce comportement vise les sessions supervisées, sur dépôt propre, avec demande explicite de commit. Les droits et les délais restent inchangés.
+
+Les contrôles du standalone donnent 1 661 réussites et 3 tests ignorés. La suite d’intégration donne 2 306 réussites, 27 tests ignorés et 2 avertissements. Ces suites se recouvrent. Les 34 modules communs régénérés sont identiques. Trois contrôles supplémentaires avec une nouvelle branche, une branche préexistante ou l’absence de branche réussissent. Ces résultats utilisent des propositions simulées.
+
+**Plan avant appels réels**. Empreinte SHA-256 des modules de la candidate `c0a43d4d8a19023c7cde26929a9c421ae2e3550c0a835d9c43bf8e4083187999`. Reprendre les trois dépôts synthétiques puis, si tous passent et que le transfert reste vérifiable, les créneaux de diagnostic 3, 4, 7, 10, 12 et 18, une fois sur la même route Qwen à effort élevé. Mesurer séparément les diffs non vides, les tests nouveaux et existants, les échecs d’application, les verdicts, appels, durées et coûts. Les diagnostics restent exclus du classement. Une livraison supplémentaire ne suffit pas à justifier une mise en production.
+
+### Écarts de protocole connus
+
+Le [barème public](https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/b440a1d965b6a02f991521321de96a6c56d5c76d/hlb/scoring.py#L325) distingue l’expiration du temps agent et une panne du fournisseur. Après expiration, la récompense décide même si le premier appel n’a pas produit de reçu. Hors exceptions d’infrastructure reconnues, une récompense absente compte comme une défaite. Le contrôleur local de la 52 peut exclure une expiration sans premier reçu ou un vérificateur sans récompense. Aucun de ces cas n’explique les 28 premiers échecs DeepSWE notés de la 52, tous accompagnés d’une récompense nulle. Le refus HTTP 429 et la perte du contrôleur sont suivis séparément. Les comparaisons restent indépendantes du classement officiel.
