@@ -58,4 +58,4 @@ slot,benchmark,task,attempt,revision,status,calls,usd,seconds
 57,deep-swe,python-statemachine-state-data-scoping,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,374,0.131369388,811.031
 58,deep-swe,ofetch-per-origin-circuit-breaker,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,262,0.066886420,632.045
 59,deep-swe,task-task-graph-export,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,27,0.007347244,92.223
-60,terminal-bench-2.1,gcode-to-text,3,9bffc00624cffa657ad320ab63f4f01d377a4911,infra,4,0.000512840,73.519
+60,terminal-bench-2.1,gcode-to-text,3,9bffc00624cffa657ad320ab63f4f01d377a4911,fail,215,0.099055592,782.816

@@ -55,3 +55,4 @@ slot,benchmark,microcompactions,missing_edits,missing_content,extra_read_fields,
 57,deep-swe,234,0,0,1,0
 58,deep-swe,114,2,0,2,0
 59,deep-swe,3,0,0,0,0
+60,terminal-bench-2.1,134,0,1,0,0

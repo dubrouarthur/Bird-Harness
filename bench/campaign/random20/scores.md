@@ -11,9 +11,9 @@ Chaque version conserve les mêmes 9 tâches de terminal et 11 tâches de dépô
 | [Bird 35](trials35.csv) | terminal-bench-2.1 | 7/87 · 8,05 % | 12/25 | 48,00 % | Bornes 13–17/26 | 66,67 % · Cline, goose |
 | [Bird 35](trials35.csv) | deep-swe | 11/108 · 10,19 % | 1/33 | 3,03 % | 26/26 | 72,73 % · DeepSeek Harness |
 | [Bird 35](trials35.csv) | Macro | 18/195 · 9,23 % | — | — | Place fixée · 26/26 | 65,15 % · goose |
-| [Bird 52](trials52.csv) | terminal-bench-2.1 | 7/87 · 8,05 % | 11/25 | 44,00 % | Bornes 14–19/26 | 66,67 % · Cline, goose |
+| [Bird 52](trials52.csv) | terminal-bench-2.1 | 8/87 · 9,20 % | 11/26 | 42,31 % | Bornes 17–19/26 | 66,67 % · Cline, goose |
 | [Bird 52](trials52.csv) | deep-swe | 9/108 · 8,33 % | 0/31 | 0,00 % | Place fixée · 26/26 | 72,73 % · DeepSeek Harness |
-| [Bird 52](trials52.csv) | Macro | 16/195 · 8,21 % | — | — | Place fixée · 26/26 | 65,15 % · goose |
+| [Bird 52](trials52.csv) | Macro | 17/195 · 8,72 % | — | — | Place fixée · 26/26 | 65,15 % · goose |
 
 Chaque position insère Bird parmi 25 harnais sur les mêmes tâches, avant arrondi. Le signe = indique une égalité. La macro fait la moyenne des deux taux. Les résultats publics proviennent des archives [Terminal-Bench](../qwen-terminal-bench-2.1.csv) et [DeepSWE](../qwen-deep-swe.csv) de Harness Hub 0.1.19. Les essais de Bird passent par Pearl Research et les sandboxes Hugging Face, avec un contrôleur indépendant. Les mesures ne constituent pas un classement officiel.
 
@@ -25,7 +25,7 @@ Chaque paire compare la même tâche et le même numéro d’essai, sur deux ex�
 
 | Bird 35 → 52 | Paires | Succès | Écart en points | Gagnés | Perdus | Appels | Minutes cumulées | Inférence USD |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| terminal-bench-2.1 | 24 | 12/24 → 10/24 | -8,33 | 3 | 5 | 2156 → 1806 | 187,7 → 141,2 | 0,6572 → 0,5311 |
+| terminal-bench-2.1 | 25 | 12/25 → 10/25 | -8,00 | 3 | 5 | 2354 → 2021 | 198,0 → 154,3 | 0,7139 → 0,6302 |
 | deep-swe | 31 | 1/31 → 0/31 | -3,23 | 0 | 1 | 6435 → 4268 | 335,6 → 192,7 | 2,1281 → 1,2208 |
 
 Les appels, les durées et l’inférence s’additionnent sur les seules paires affichées. Une facture en attente masque les deux coûts de la ligne. Les incidents et l’hébergement ne sont pas compris. Une durée moindre peut aussi indiquer un arrêt prématuré.
@@ -36,9 +36,9 @@ Ce contrôle a posteriori exclut toute tâche incomplète d’un côté ou de l�
 
 | Banc | Tâches communes | Bird 35 | Bird 52 | Évolution | Meilleure référence |
 |---|---:|---:|---:|---:|---|
-| terminal-bench-2.1 | 6/87 · 6,90 % | 61,11 % · =7/26 | 44,44 % · =24/26 | -16,67 pts | Cline · 77,78 % |
+| terminal-bench-2.1 | 7/87 · 8,05 % | 52,38 % · =13/26 | 38,10 % · =24/26 | -14,29 pts | goose · 76,19 % |
 | deep-swe | 9/108 · 8,33 % | 3,70 % · 26/26 | 0,00 % · 26/26 | -3,70 pts | DeepSeek Harness · 74,07 % |
-| Macro | 15/195 · 7,69 % | 32,41 % · 26/26 | 22,22 % · 26/26 | -10,19 pts | DeepSeek Harness · 70,37 % |
+| Macro | 16/195 · 8,21 % | 28,04 % · 26/26 | 19,05 % · 26/26 | -8,99 pts | DeepSeek Harness · 67,99 % |
 
 [Contrôles Git et prototypes](experiments.md)
 
@@ -64,7 +64,7 @@ Les sommes de tests dépendent de la taille des dépôts. Un diff vide peut pré
 
 Les sommes de tests dépendent de la taille des dépôts. Un diff vide peut préserver tous les tests existants sans apporter de solution. Ces compteurs ne donnent aucun point partiel. Pour réussir, chaque essai doit satisfaire les deux suites intégralement.
 
-**Bird 52** · moyenne possible de 20,37 % à 27,10 % (position théorique 26 sur 26). Ces deux extrêmes supposent que tous les verdicts manquants soient des échecs ou des succès. Ce sont des bornes arithmétiques sur ce tirage, sans estimation du résultat ni rang officiel.
+**Bird 52** · moyenne possible de 20,37 % à 25,25 % (position théorique 26 sur 26). Ces deux extrêmes supposent que tous les verdicts manquants soient des échecs ou des succès. Ce sont des bornes arithmétiques sur ce tirage, sans estimation du résultat ni rang officiel.
 
 ## Bird 52 · les 20 tâches
 
@@ -72,7 +72,7 @@ Chaque cellule montre le verdict puis les contrôles réussis. ✓ réussi, × �
 
 [Vérifications](checks52.csv) · [Mesures](trials52.csv)
 
-[Incidents et réserves](incidents52.csv) · 23 essais hors score, dont 19 remplacés. Ces essais comptent 1731 appels avec reçu et 0.550088464 USD observés, exclus du tableau. Seuls les incidents techniques peuvent être remplacés.
+[Incidents et réserves](incidents52.csv) · 23 essais hors score, dont 20 remplacés. Ces essais comptent 1731 appels avec reçu et 0.550088464 USD observés, exclus du tableau. Seuls les incidents techniques peuvent être remplacés.
 
 Réserve supplémentaire sur l’ensemble des essais · 0.680000000 USD. Le montant final est inconnu. Les lignes notées avec une réserve affichent — en USD. Aucun classement par coût ou score combiné.
 
@@ -88,7 +88,7 @@ Réserve supplémentaire sur l’ensemble des essais · 0.680000000 USD. Le mont
 | `query-optimize` | × 5/6 | × 4/6 · échéance | incident | 26 | 0,00490 |
 | `code-from-image` | × 1/2 | × 0/2 · sans progrès | ✓ 2/2 | 427 | 0,12877 |
 | `tune-mjcf` | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | 313 | 0,08668 |
-| `gcode-to-text` | × 1/2 | × 0/2 · sans progrès | incident | 337 | 0,11772 |
+| `gcode-to-text` | × 1/2 | × 0/2 · sans progrès | × 1/2 | 552 | 0,21678 |
 
 ### DeepSWE 1.1
 

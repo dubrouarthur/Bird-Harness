@@ -132,6 +132,11 @@ def table(en, link):
                       f"{infra-lost} pending. At most {maximum} grades.",
                       f"[Incidents techniques]({url}) · {replaced} reprises, {lost} clôtures sans verdict, "
                       f"{infra-lost} en attente. Au plus {maximum} verdicts.")
+            if infra == lost:
+                note = tr(f"Series closed at {maximum}/60 grades. [Technical incidents]({url}) · {replaced} retries, "
+                          f"{lost} missing verdicts after controller loss. No further reruns.",
+                          f"Série close à {maximum}/60 verdicts. [Incidents techniques]({url}) · {replaced} reprises, "
+                          f"{lost} verdicts manquants après interruption du contrôleur. Aucune nouvelle tentative prévue.")
         if any(D(r["reserved_usd"]) for r in events):
             note += tr(" Inference charges are incomplete. No cost or combined ranking.",
                        " Les coûts d’inférence restent incomplets. Aucun classement par coût ou score combiné.")

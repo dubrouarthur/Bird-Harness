@@ -7,13 +7,13 @@
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Bird | Rank | Leader on this draw |
 |---|---:|---:|---:|---:|---:|---|
-| Terminal-Bench 2.1 | 9/87 · 10.34 % | 7/87 · 8.05 % | 25/27 | 11/25 · 44.00 % | Bounds 14–19/26 | Cline, goose · 66.67 % |
+| Terminal-Bench 2.1 | 9/87 · 10.34 % | 8/87 · 9.20 % | 26/27 | 11/26 · 42.31 % | Bounds 17–19/26 | Cline, goose · 66.67 % |
 | DeepSWE 1.1 | 11/108 · 10.19 % | 9/108 · 8.33 % | 31/33 | 0/31 · 0.00 % | Fixed 26/26 | DeepSeek Harness · 72.73 % |
-| **Overall** | 20/195 · 10.26 % | 16/195 · 8.21 % | 56/60 | — | Fixed 26/26 | goose · 65.15 % |
+| **Overall** | 20/195 · 10.26 % | 17/195 · 8.72 % | 57/60 | — | Fixed 26/26 | goose · 65.15 % |
 
 Rank bounds assume every missing trial succeeds or every missing trial fails. These are limits on this sample, not a forecast. Each reference has three trials per task.
 
-A task requires three verdicts, including failures. A final score requires all 60 grades. The final score weights both suites equally. [Technical incidents](campaign/random20/incidents52.csv) · 19 retried, 3 closed without a grade, 1 pending. At most 57 grades. Inference charges are incomplete. No cost or combined ranking.
+A task requires three verdicts, including failures. A final score requires all 60 grades. The final score weights both suites equally. Series closed at 57/60 grades. [Technical incidents](campaign/random20/incidents52.csv) · 20 retries, 3 missing verdicts after controller loss. No further reruns. Inference charges are incomplete. No cost or combined ranking.
 
 [Comparison](campaign/random20/scores.md) · [Git audit and pilots](campaign/random20/experiments.md) · [Frozen draw](campaign/random20/) · [40-task plan](campaign/random40/) · [Bird 52 receipts](campaign/random20/trials52.csv) · Independent runs on Hugging Face. No official rank.
 
@@ -21,12 +21,12 @@ A task requires three verdicts, including failures. A final score requires all 6
 
 | Suite | Solved | Gained | Lost | Inference USD per solve |
 |---|---:|---:|---:|---:|
-| Terminal-Bench | 12/24 → 10/24 | 3 | 5 | 0.0548 → 0.0531 |
+| Terminal-Bench | 12/25 → 10/25 | 3 | 5 | 0.0595 → 0.0630 |
 | DeepSWE | 1/31 → 0/31 | 0 | 1 | 2.1281 → — |
 
 Same task and attempt number with two grades. Cost includes failed trials. Hosting and technical incidents are excluded. A dash means no success or an unsettled charge.
 
-On the 15 tasks with all three grades for both versions, the two-suite mean for Bird 35 → 52 is 32.41 % · 26/26 → 22.22 % · 26/26. Best reference on these tasks · DeepSeek Harness 70.37 %. Incomplete tasks are excluded from this diagnostic only.
+On the 16 tasks with all three grades for both versions, the two-suite mean for Bird 35 → 52 is 28.04 % · 26/26 → 19.05 % · 26/26. Best reference on these tasks · DeepSeek Harness 67.99 %. Incomplete tasks are excluded from this diagnostic only.
 
 [Offline Git checks · 60 → 61](campaign/random20/experiments.md) · Incorrect commits blocked 2/4 → 4/4. Valid patches delivered 8/12 → 4/12. No rollout.
 [Qwen repository pilots, separate from the draw](campaign/random20/pilot-comparison.md)
