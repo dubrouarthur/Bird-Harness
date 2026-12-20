@@ -122,7 +122,8 @@ def table(en, link):
     from twelve.leaderboard import DISPLAY
     refs = reference()
     names = ["Terminal-Bench 2.1", "DeepSWE 1.1", tr("**Overall**", "**Ensemble**")]
-    lines = [tr(f"### Bird {series} · random evaluation", f"### Bird {series} · évaluation aléatoire"), "",
+    from random20.live79 import brief as live_brief
+    lines = live_brief(en, link) + [tr(f"### Bird {series} · random evaluation", f"### Bird {series} · évaluation aléatoire"), "",
              tr("| Benchmark | Drawn | Completed tasks | Graded trials | Bird | Rank | Leader on this draw |",
                 "| Banc | Tirage | Tâches couvertes | Essais notés | Bird | Rang | Meilleur sur le tirage |"),
              "|---|---:|---:|---:|---:|---:|---|"]

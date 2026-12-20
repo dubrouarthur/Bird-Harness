@@ -1,0 +1,4 @@
+slot,benchmark,task,attempt,revision,status,calls,usd,seconds
+1,terminal-bench-2.1,bn-fit-modify,1,fa3a400a324286d59678741eac8d86bc4fe69eb2,pass,44,0.011212484,178.552
+2,terminal-bench-2.1,adaptive-rejection-sampler,1,fa3a400a324286d59678741eac8d86bc4fe69eb2,fail,79,0.0661505,801.397
+10,deep-swe,sqlite-utils-safe-import-checkpoints,1,fa3a400a324286d59678741eac8d86bc4fe69eb2,fail,351,0.128222236,1251.584

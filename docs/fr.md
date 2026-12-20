@@ -15,6 +15,15 @@ Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
+### Bird 79 · en cours
+
+| Banc | Verdicts | Bird 79 | Rang local | Tâches avec 3 verdicts |
+|---|---:|---:|---:|---:|
+| Terminal-Bench 2.1 | 2/27 | 1/2 | 5/26 · 18 ex æquo | 0/87 |
+| DeepSWE 1.1 | 1/33 | 0/1 | 17/26 · 10 ex æquo | 0/108 |
+
+[3/60 essais notés](../bench/campaign/random20/progress79.md) · Mêmes tâches et numéros de tentative que les 25 harnais du Hub. Chaque tâche pèse autant dans son banc. Aucun rang officiel. [Bird 80 · tests locaux](../bench/campaign/random20/sessions80.md).
+
 ### Bird 52 · évaluation aléatoire
 
 | Banc | Tirage | Tâches couvertes | Essais notés | Bird | Rang | Meilleur sur le tirage |

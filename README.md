@@ -15,6 +15,15 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Leaderboard and results
 
+### Bird 79 · in progress
+
+| Benchmark | Graded | Bird 79 | Local rank | Tasks with 3 verdicts |
+|---|---:|---:|---:|---:|
+| Terminal-Bench 2.1 | 2/27 | 1/2 | 5/26 · 18 tied | 0/87 |
+| DeepSWE 1.1 | 1/33 | 0/1 | 17/26 · 10 tied | 0/108 |
+
+[3/60 scored attempts](bench/campaign/random20/progress79.md) · Same tasks and attempt numbers as 25 Hub harnesses. Equal task weights within each suite. No official rank. [Bird 80 · offline checks](bench/campaign/random20/sessions80.md).
+
 ### Bird 52 · random evaluation
 
 | Benchmark | Drawn | Completed tasks | Graded trials | Bird | Rank | Leader on this draw |
