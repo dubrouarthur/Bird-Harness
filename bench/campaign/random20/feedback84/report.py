@@ -10,7 +10,7 @@ FIELDS="result accepted repair calls prompt output usd_nano ms refused pages che
 
 
 def read(stage):
-    if stage not in ("pilot","replica","git85"):
+    if stage not in ("pilot","replica","git85","lookup86","stress86"):
         raise ValueError("unregistered panel")
     with (ROOT / (stage+".csv")).open(newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -82,6 +82,28 @@ def git_brief(en,link):
     return f"{title} · Commits corrects {commits} · Terminés en 18 appels maximum {final} · Appels {calls}. Test synthétique distinct."
 
 
+def lookup_brief(en,link):
+    url=link+"/random20/feedback84/"
+    rows = [f"### [Bird 85 → 86 · {'paired diagnostics' if en else 'diagnostics appariés'}]({url})", "",
+            ("| Trial set | Bird | Verified | No refusals and verified | Calls | Inference USD |" if en else
+             "| Série | Bird | Vérifiés | Vérifiés sans refus | Appels | Inférence USD |"),
+            "|---|---:|---:|---:|---:|---:|"]
+    for stage,en_name,fr_name in (("lookup86","Fresh cases","Nouveaux cas"),("stress86","Extra matches + edits","Leurres et modifications")):
+        records=read(stage)
+        index=panel(records, PILOT)
+        for record in records:
+            j=int(record["case"])
+            expected=record["build"]=="new" and (stage=="stress86" or j<12)
+            if int(record["note"])!=int(expected) or int(record["first_seen"])!=int(j<12):
+                raise ValueError("unexpected context or treatment")
+        for build,tag in (("base","85"),("new","86")):
+            t=totals(index,build)
+            rows.append(f"| [{en_name if en else fr_name}]({url}{stage}.csv) | {tag} | {t['accepted']}/36 | {t['result']}/36 | {t['calls']} | {t['usd_nano']/1e9:.5f} |")
+    rows.extend(["",("Synthetic tests with Qwen4‑35B‑A3B high. Three templates, one trial per case. Bird 86 has no official rank. No deployment." if en else
+        "Tests synthétiques avec Qwen4‑35B‑A3B élevé. Trois gabarits, un essai par cas. Aucun rang officiel pour la 86. Aucun déploiement."),""])
+    return rows
+
+
 def brief(en, link):
     evidence=panel(read("replica"),REPLICA)
     url=link+"/random20/feedback84/"
@@ -96,4 +118,4 @@ def brief(en, link):
     rows.extend(["",("Qwen4‑35B‑A3B high. Three synthetic task families, one trial per case. No Hub score or production release." if en else
                      "Qwen4‑35B‑A3B élevé. Trois familles synthétiques, un essai par cas. Aucun score Hub ni déploiement en production."),""])
     rows.extend([git_brief(en,link),""])
-    return rows
+    return lookup_brief(en,link)+rows

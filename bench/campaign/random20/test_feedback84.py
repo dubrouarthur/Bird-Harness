@@ -34,3 +34,13 @@ class InternalChecks(unittest.TestCase):
                 f.git_panel(bad)
         for en in (True,False):
             self.assertIn("194 → 179",f.git_brief(en,"campaign"))
+
+    def test_lookup_crossed(self):
+        for name in ("lookup86", "stress86"):
+            data=f.panel(f.read(name), f.PILOT)
+            self.assertEqual(len(data),72)
+            self.assertEqual(f.totals(data, "new")["accepted"],36)
+        for en in (True,False):
+            lines=f.lookup_brief(en,"campaign")
+            self.assertEqual(sum("](campaign/random20/feedback84/" in l and ".csv)" in l for l in lines),4)
+            self.assertTrue(any("34/36" in line for line in lines))

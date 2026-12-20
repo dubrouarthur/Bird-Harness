@@ -24,6 +24,25 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 
 [10/60 scored attempts](bench/campaign/random20/sessions81.md) · Local macro rank 24/26. On 10 matched attempts, Bird 52 solved 3 and Bird 79 solved 3. Model calls 567 → 1,847. 3 incidents excluded. No official rank.
 
+| Local rank | Harness · matched trials | Score | Calls |
+|---:|---|---:|---:|
+| 1 | codex, openhands-sdk | 80% | 737–818 |
+| 3 | goose, openclaw, qwen-code, reasonix | 70% | 665–778 |
+| 24 | **Bird 79**, zcode | 30% | 975–1847 |
+
+Same ten first attempts, 5 per suite. Calls span each tie group. Bird used a different provider. Coverage 10/195 tasks (5.13%), 10/585 trials (1.71%).
+
+### [Bird 85 → 86 · paired diagnostics](bench/campaign/random20/feedback84/)
+
+| Trial set | Bird | Verified | No refusals and verified | Calls | Inference USD |
+|---|---:|---:|---:|---:|---:|
+| [Fresh cases](bench/campaign/random20/feedback84/lookup86.csv) | 85 | 33/36 | 33/36 | 131 | 0.00971 |
+| [Fresh cases](bench/campaign/random20/feedback84/lookup86.csv) | 86 | 36/36 | 34/36 | 118 | 0.00823 |
+| [Extra matches + edits](bench/campaign/random20/feedback84/stress86.csv) | 85 | 31/36 | 31/36 | 145 | 0.01091 |
+| [Extra matches + edits](bench/campaign/random20/feedback84/stress86.csv) | 86 | 36/36 | 36/36 | 111 | 0.00852 |
+
+Synthetic tests with Qwen4‑35B‑A3B high. Three templates, one trial per case. Bird 86 has no official rank. No deployment.
+
 ### [Bird 82 → 84 · internal checks](bench/campaign/random20/feedback84/)
 
 | Bird | Verified / 36 | Lookup | JSON | Python | Calls | Inference USD |

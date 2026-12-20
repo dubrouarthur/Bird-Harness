@@ -106,6 +106,24 @@ def brief(en, link):
             f"Appels modèle {first['calls']} → {second['calls']}. {events} incidents exclus. Aucun rang officiel.",
         ),
         "",
+        tr("| Local rank | Harness · matched trials | Score | Calls |", "| Rang local | Harnais · essais communs | Score | Appels |"),
+        "|---:|---|---:|---:|",
+    ]
+    slots=[int(x["slot"]) for x in rows]
+    for score in sorted(set(scores.values()), reverse=True):
+        names=sorted(name for name,v in scores.items() if v==score)
+        rank=1+sum(v>score for v in scores.values())
+        if rank>3 and BIRD not in names:
+            continue
+        calls=[metrics(panel[h],slots)[2] for h in names]
+        count=str(min(calls)) if min(calls)==max(calls) else f"{min(calls)}–{max(calls)}"
+        display=", ".join(f"**{h}**" if h==BIRD else h for h in names)
+        lines.append(f"| {rank} | {display} | {float(score):.0%} | {count} |")
+    lines += [
+        "",
+        tr("Same ten first attempts, 5 per suite. Calls span each tie group. Bird used a different provider. Coverage 10/195 tasks (5.13%), 10/585 trials (1.71%).",
+           "Dix premières tentatives, cinq par banc. Fourchette des appels par groupe d’ex æquo. Fournisseur différent pour Bird. Couverture de 10/195 tâches (5,13 %) et 10/585 essais (1,71 %)."),
+        "",
         *internal_brief(en, link),
     ]
     return lines

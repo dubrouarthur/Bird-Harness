@@ -12,6 +12,25 @@
 
 [10/60 essais notés](../campaign/random20/sessions81.md) · Rang local moyen des deux bancs 24/26. Sur 10 essais communs, Bird 52 en réussit 3 et Bird 79 en réussit 3. Appels modèle 567 → 1847. 3 incidents exclus. Aucun rang officiel.
 
+| Rang local | Harnais · essais communs | Score | Appels |
+|---:|---|---:|---:|
+| 1 | codex, openhands-sdk | 80% | 737–818 |
+| 3 | goose, openclaw, qwen-code, reasonix | 70% | 665–778 |
+| 24 | **Bird 79**, zcode | 30% | 975–1847 |
+
+Dix premières tentatives, cinq par banc. Fourchette des appels par groupe d’ex æquo. Fournisseur différent pour Bird. Couverture de 10/195 tâches (5,13 %) et 10/585 essais (1,71 %).
+
+### [Bird 85 → 86 · diagnostics appariés](../campaign/random20/feedback84/)
+
+| Série | Bird | Vérifiés | Vérifiés sans refus | Appels | Inférence USD |
+|---|---:|---:|---:|---:|---:|
+| [Nouveaux cas](../campaign/random20/feedback84/lookup86.csv) | 85 | 33/36 | 33/36 | 131 | 0.00971 |
+| [Nouveaux cas](../campaign/random20/feedback84/lookup86.csv) | 86 | 36/36 | 34/36 | 118 | 0.00823 |
+| [Leurres et modifications](../campaign/random20/feedback84/stress86.csv) | 85 | 31/36 | 31/36 | 145 | 0.01091 |
+| [Leurres et modifications](../campaign/random20/feedback84/stress86.csv) | 86 | 36/36 | 36/36 | 111 | 0.00852 |
+
+Tests synthétiques avec Qwen4‑35B‑A3B élevé. Trois gabarits, un essai par cas. Aucun rang officiel pour la 86. Aucun déploiement.
+
 ### [Bird 82 → 84 · contrôles internes](../campaign/random20/feedback84/)
 
 | Bird | Vérifiés / 36 | Lecture | JSON | Python | Appels | Inférence USD |

@@ -1,3 +1,29 @@
+# Bird 86 · Décider après une recherche
+
+[Standalone](https://github.com/dubrouarthur/Bird-Harness/tree/3eb55eb4751ee4c5cbe652f052cc9197572546f2) · [Branche BirdS](https://github.com/dubrouarthur/BirdS/tree/427f3f01161196bca3cdf8f5ffa8df8ae1646662) · [Classement local et couverture](../../../../README.md) · [Contrôles automatisés](https://github.com/dubrouarthur/Bird-Harness/blob/3eb55eb4751ee4c5cbe652f052cc9197572546f2/tests/test_read_progress.py)
+
+Bird 86 reste expérimental. Les 2 992 tests autonomes passent. La branche de production reste inchangée. Les essais suivants mesurent des tâches de développement contrôlées. Ni la 85 ni la 86 ne disposent ici d’un nouveau verdict du Hub.
+
+## Pourquoi intervenir juste après une recherche
+
+Sur douze lectures de diagnostic de la 85, la réponse attendue figurait déjà dans le premier résultat présenté au modèle. Seules six réponses respectaient exactement le format requis. Des tentatives supplémentaires refusées ont parfois amené le contrôleur à demander de détailler les limites. Il faut préserver les avertissements sur les opérations invérifiables.
+
+La 86 invite une fois le modèle à juger si les lignes visibles suffisent. Le rappel est conditionné par une recherche réussie sur la révision active, sans alerte ni contrôle en attente. Il distingue une question précise, une recherche incomplète et une correction demandée. Il ne contient aucun extrait du projet et ne modifie ni les droits, ni les vérifications, ni le texte de la réponse.
+
+## Deux séries nouvelles, même modèle, mêmes contraintes
+
+| Série | Bird | Lecture | JSON | Python | Vérifiés | Vérifiés sans refus | Appels | USD |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A | 85 | 9/12 | 12/12 | 12/12 | 33/36 | 33/36 | 131 | 0,009710216 |
+| A | 86 | 12/12 | 12/12 | 12/12 | 36/36 | 34/36 | 118 | 0,008232896 |
+| B | 85 | 8/12 | 11/12 | 12/12 | 31/36 | 31/36 | 145 | 0,010914056 |
+| B | 86 | 12/12 | 12/12 | 12/12 | 36/36 | 36/36 | 111 | 0,008521868 |
+
+- **A** · [72 essais](lookup86.csv) et [lanceur](lookup86.sh). Nouvelles valeurs, six lectures avec un second format de réponse. Les douze recherches initiales sont fournies à l’agent. Deux refus sur les cas JSON 17 et 18 pour la 86 avant correction. Aucun rappel de recherche sur ces deux cas.
+- **B** · [72 essais](stress86.csv) et [lanceur](stress86.sh). Ajout d’une ancienne valeur concurrente aux lectures et d’une recherche initiale aux 24 demandes de modification. Le modèle doit toujours modifier le fichier et exécuter les vérifications. Le rappel apparaît dans les 36 cas de la 86. Cette seconde série a été définie après observation de la première.
+
+Sur 72 paires, 64 → 72 résultats vérifiés, 64 → 70 si aucun refus n’est admis, 276 → 229 appels (−17,0 %) et 0,020624272 → 0,016754764 USD d’inférence (−18,8 %). La plupart des gains concernent la restitution exacte d’une valeur présente dans le contexte. Ce test n’évalue pas la capacité à trouver seul les bons fichiers. Les scénarios partagent trois gabarits et un seul essai par version, par cas. Les limites de six ou dix appels concernent uniquement ces diagnostics. Le modèle et les critères sont décrits ci-dessous. Le classement local de la 79 est distinct de ces deux tests.
+
 # Bird 84 · Distinguer une correction, sa livraison et la réponse
 
 [Code autonome](https://github.com/dubrouarthur/Bird-Harness/tree/c4fcefc956b99984f393cbd615a95e3a5829f316) · [Branche d’intégration BirdS](https://github.com/dubrouarthur/BirdS/tree/75d87b68320ed7eb8cdb09593e30bd8a68c2c8f5) · [Tests du contrôleur](https://github.com/dubrouarthur/Bird-Harness/blob/c4fcefc956b99984f393cbd615a95e3a5829f316/tests/test_read_progress.py) · [Derniers résultats partiels sur les tâches du Hub](../sessions81.md)
