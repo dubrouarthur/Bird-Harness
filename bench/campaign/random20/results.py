@@ -151,6 +151,8 @@ def table(en, link):
     from random20 import complete
     lines.extend(complete.brief(en))
     if series == "52":
+        lines.extend([tr(f"[Offline · 70 → 71]({link}/random20/idle-review.md) · Five types of stalled work distinguished in scripted tests. The unresponsive control still stops. [69 → 70]({link}/random20/read-index.md) · 7.20% fewer local input tokens over 444 paired sends. No new Qwen verdicts.",
+                         f"[Hors ligne · 70 → 71]({link}/random20/idle-review.md) · Cinq causes de blocage distinguées en simulation. Le témoin qui ignore le rappel s’arrête encore. [69 → 70]({link}/random20/read-index.md) · 7,20 % de jetons d’entrée en moins sur 444 envois comparés localement. Aucun nouveau verdict Qwen."), ""])
         lines.extend([tr(f"[Verification · 67 → 68 → 69]({link}/random20/verification.md) · Incorrect claims without a caveat fell from 8 to 4 to 4 out of 12 scripted partial fixes. All three builds still committed 8/12. No new Qwen score.",
                          f"[Vérification · 67 → 68 → 69]({link}/random20/verification.md) · Sur 12 corrections partielles simulées, les affirmations sans réserve passent de 8 à 4 puis 4. Les trois versions livrent encore 8/12 corrections partielles. Aucun nouveau score Qwen."), ""])
         lines.extend([tr(f"[DeepSWE delivery]({link}/random20/delivery-comparison.md) · On nine complete tasks, Bird 52 solved 0/27 trials (26/26), DeepSeek Harness 20/27. Local comparison.",

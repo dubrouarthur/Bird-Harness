@@ -40,6 +40,8 @@ Même tâche et même numéro d’essai, avec deux verdicts. Le coût inclut les
 
 Sur les 16 tâches avec trois verdicts par version, la moyenne des deux bancs de Bird 35 à 52 passe de 28,04 % · 26/26 à 19,05 % · 26/26. Meilleure référence sur ces tâches · DeepSeek Harness 67,99 %. Seul ce diagnostic écarte les tâches incomplètes.
 
+[Hors ligne · 70 → 71](../bench/campaign/random20/idle-review.md) · Cinq causes de blocage distinguées en simulation. Le témoin qui ignore le rappel s’arrête encore. [69 → 70](../bench/campaign/random20/read-index.md) · 7,20 % de jetons d’entrée en moins sur 444 envois comparés localement. Aucun nouveau verdict Qwen.
+
 [Vérification · 67 → 68 → 69](../bench/campaign/random20/verification.md) · Sur 12 corrections partielles simulées, les affirmations sans réserve passent de 8 à 4 puis 4. Les trois versions livrent encore 8/12 corrections partielles. Aucun nouveau score Qwen.
 
 [Livraison DeepSWE](../bench/campaign/random20/delivery-comparison.md) · Sur neuf tâches complètes, Bird 52 réussit 0/27 essais (26/26), DeepSeek Harness 20/27. Comparaison locale.
