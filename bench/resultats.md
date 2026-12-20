@@ -28,16 +28,11 @@ Même tâche et même numéro d’essai, avec deux verdicts. Le coût inclut les
 
 Sur les 16 tâches avec trois verdicts par version, la moyenne des deux bancs de Bird 35 à 52 passe de 28,04 % · 26/26 à 19,05 % · 26/26. Meilleure référence sur ces tâches · DeepSeek Harness 67,99 %. Seul ce diagnostic écarte les tâches incomplètes.
 
-[Contrôles Git avec Qwen · 58 → 67](campaign/random20/pilot-comparison.md) · 3/3 → 3/3, 52 → 47 appels sur trois tâches synthétiques. Hors classement.
-
 [Livraison DeepSWE](campaign/random20/delivery-comparison.md) · Sur neuf tâches complètes, Bird 52 réussit 0/27 essais (26/26), DeepSeek Harness 20/27. Comparaison locale.
 
-[Prototype 67](campaign/random20/experiments.md) · Les lectures simulées passent de 499 à 9. Quatre commits incorrects bloqués, huit correctifs valides conservés. Aucun effet sur le classement.
+[Pilotes Qwen hors tirage](campaign/random20/pilot-comparison.md) · Bird 52 et 57 réussissent chacun 0/3 essais DeepSWE comparables. L’inférence passe de 0,0365 à 0,6676 USD. Trois autres essais de la 57 sont restés sans verdict.
 
-[Contrôles de branche · 65](campaign/random20/experiments.md) · 13/13 décisions correctes sur scénarios Git simulés, avec et sans identité configurée. Aucun verdict Qwen pour la 65.
-
-[Contrôles Git hors ligne · 60 → 61](campaign/random20/experiments.md) · Commits erronés bloqués 2/4 → 4/4. Correctifs valides livrés 8/12 → 4/12. Aucun déploiement.
-[Pilotes Qwen sur dépôts, hors tirage](campaign/random20/pilot-comparison.md)
+[Contrôles Git avec Qwen · 58 → 67](campaign/random20/pilot-comparison.md) · 3/3 → 3/3, 52 → 47 appels sur trois tâches synthétiques. [Tests hors ligne et limites](campaign/random20/experiments.md). Les quatre essais DeepSWE interrompus des versions 58 et 67 restent sans verdict.
 
 ### Pilote de développement · mêmes tâches pour les deux versions
 

@@ -151,18 +151,12 @@ def table(en, link):
     from random20 import complete
     lines.extend(complete.brief(en))
     if series == "52":
-        lines.extend([tr(f"[Qwen Git checks · 58 → 67]({link}/random20/pilot-comparison.md) · 3/3 → 3/3, 52 → 47 model calls on three synthetic tasks. Outside the leaderboard.",
-                         f"[Contrôles Git avec Qwen · 58 → 67]({link}/random20/pilot-comparison.md) · 3/3 → 3/3, 52 → 47 appels sur trois tâches synthétiques. Hors classement."), ""])
         lines.extend([tr(f"[DeepSWE delivery]({link}/random20/delivery-comparison.md) · On nine complete tasks, Bird 52 solved 0/27 trials (26/26), DeepSeek Harness 20/27. Local comparison.",
                          f"[Livraison DeepSWE]({link}/random20/delivery-comparison.md) · Sur neuf tâches complètes, Bird 52 réussit 0/27 essais (26/26), DeepSeek Harness 20/27. Comparaison locale."), "",
-                      tr(f"[Prototype 67]({link}/random20/experiments.md) · Scripted inspections fell from 499 to 9. Four incorrect commits stopped, eight valid patches retained. No ranking impact.",
-                         f"[Prototype 67]({link}/random20/experiments.md) · Les lectures simulées passent de 499 à 9. Quatre commits incorrects bloqués, huit correctifs valides conservés. Aucun effet sur le classement."), ""])
-        lines.extend([tr(f"[Branch checks · 65]({link}/random20/experiments.md) · 13/13 decisions on scripted Git cases, with and without a configured identity. No Qwen result for 65.",
-                         f"[Contrôles de branche · 65]({link}/random20/experiments.md) · 13/13 décisions correctes sur scénarios Git simulés, avec et sans identité configurée. Aucun verdict Qwen pour la 65."), ""])
-        lines.extend([tr(f"[Offline Git checks · 60 → 61]({link}/random20/experiments.md) · Incorrect commits blocked 2/4 → 4/4. Valid patches delivered 8/12 → 4/12. No rollout.",
-                         f"[Contrôles Git hors ligne · 60 → 61]({link}/random20/experiments.md) · Commits erronés bloqués 2/4 → 4/4. Correctifs valides livrés 8/12 → 4/12. Aucun déploiement."),
-                      tr(f"[Qwen repository pilots, separate from the draw]({link}/random20/pilot-comparison.md)",
-                         f"[Pilotes Qwen sur dépôts, hors tirage]({link}/random20/pilot-comparison.md)"), ""])
+                      tr(f"[Qwen pilots, outside the draw]({link}/random20/pilot-comparison.md) · Bird 52 and 57 each solved 0/3 matched DeepSWE trials. Inference cost rose from $0.0365 to $0.6676. Three other 57 trials had infrastructure issues.",
+                         f"[Pilotes Qwen hors tirage]({link}/random20/pilot-comparison.md) · Bird 52 et 57 réussissent chacun 0/3 essais DeepSWE comparables. L’inférence passe de 0,0365 à 0,6676 USD. Trois autres essais de la 57 sont restés sans verdict."), "",
+                      tr(f"[Qwen Git checks · 58 → 67]({link}/random20/pilot-comparison.md) · 3/3 → 3/3, 52 → 47 model calls on three synthetic tasks. [Offline tests and limitations]({link}/random20/experiments.md). The four interrupted DeepSWE runs for 58 and 67 have no grades.",
+                         f"[Contrôles Git avec Qwen · 58 → 67]({link}/random20/pilot-comparison.md) · 3/3 → 3/3, 52 → 47 appels sur trois tâches synthétiques. [Tests hors ligne et limites]({link}/random20/experiments.md). Les quatre essais DeepSWE interrompus des versions 58 et 67 restent sans verdict."), ""])
     return lines
 
 

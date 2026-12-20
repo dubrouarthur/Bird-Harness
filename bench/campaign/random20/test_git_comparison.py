@@ -90,3 +90,19 @@ class FixedPilots(unittest.TestCase):
                             and r["apply_failed"] == "0" for r in graded))
         self.assertEqual({r["slot"]: (int(r["new_pass"]), int(r["new_total"])) for r in graded},
                          {"10": (0, 60), "12": (0, 14), "18": (44, 47)})
+
+    def test_infra_does_not_produce_a_grade(self):
+        from decimal import Decimal
+        slots = {("58", "3"), ("58", "4"), ("58", "7"), ("67", "3")}
+        rows = [r for r in read("deep-pilots.csv") if (r["series"], r["slot"]) in slots]
+        self.assertEqual(Counter((r["series"], r["slot"]) for r in rows), Counter(slots))
+        self.assertTrue(all(r["status"] == "infra" and r["new_pass"] == r["old_pass"] ==
+                            r["patch_bytes"] == r["transfer_verified"] == "" for r in rows))
+        self.assertEqual(sum(int(r["calls"]) for r in rows), 170)
+        self.assertEqual(sum(Decimal(r["usd"]) for r in rows), Decimal("0.049603432"))
+        self.assertEqual(sum(Decimal(r["reserved_usd"]) for r in rows), Decimal("0.17"))
+        for r in rows:
+            attempts = read(f"attempts{r['series']}.csv")
+            match, = [v for v in attempts if v["series"] == "run" + r["series"] and v["slot"] == r["slot"]]
+            for k in ("status", "calls", "usd", "reserved_usd", "seconds"):
+                self.assertEqual(r[k], match[k])

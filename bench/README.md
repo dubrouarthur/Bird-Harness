@@ -28,16 +28,11 @@ Same task and attempt number with two grades. Cost includes failed trials. Hosti
 
 On the 16 tasks with all three grades for both versions, the two-suite mean for Bird 35 → 52 is 28.04 % · 26/26 → 19.05 % · 26/26. Best reference on these tasks · DeepSeek Harness 67.99 %. Incomplete tasks are excluded from this diagnostic only.
 
-[Qwen Git checks · 58 → 67](campaign/random20/pilot-comparison.md) · 3/3 → 3/3, 52 → 47 model calls on three synthetic tasks. Outside the leaderboard.
-
 [DeepSWE delivery](campaign/random20/delivery-comparison.md) · On nine complete tasks, Bird 52 solved 0/27 trials (26/26), DeepSeek Harness 20/27. Local comparison.
 
-[Prototype 67](campaign/random20/experiments.md) · Scripted inspections fell from 499 to 9. Four incorrect commits stopped, eight valid patches retained. No ranking impact.
+[Qwen pilots, outside the draw](campaign/random20/pilot-comparison.md) · Bird 52 and 57 each solved 0/3 matched DeepSWE trials. Inference cost rose from $0.0365 to $0.6676. Three other 57 trials had infrastructure issues.
 
-[Branch checks · 65](campaign/random20/experiments.md) · 13/13 decisions on scripted Git cases, with and without a configured identity. No Qwen result for 65.
-
-[Offline Git checks · 60 → 61](campaign/random20/experiments.md) · Incorrect commits blocked 2/4 → 4/4. Valid patches delivered 8/12 → 4/12. No rollout.
-[Qwen repository pilots, separate from the draw](campaign/random20/pilot-comparison.md)
+[Qwen Git checks · 58 → 67](campaign/random20/pilot-comparison.md) · 3/3 → 3/3, 52 → 47 model calls on three synthetic tasks. [Offline tests and limitations](campaign/random20/experiments.md). The four interrupted DeepSWE runs for 58 and 67 have no grades.
 
 ### Development pilot · same tasks for both versions
 
