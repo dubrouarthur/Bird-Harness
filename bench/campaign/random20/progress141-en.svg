@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="937" viewBox="0 0 920 937" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="979" viewBox="0 0 920 979" role="img">
 <title>Bird vs H117 on shared tasks</title><desc>Local ranks against 25 public controls. The lower tables have row-specific samples.</desc>
-<rect width="920" height="937" rx="16" fill="#fafbff"/>
+<rect width="920" height="979" rx="16" fill="#fafbff"/>
 <g font-family="system-ui, sans-serif" fill="#192946">
 <text x="30" y="40" font-size="26" font-weight="720" fill="#192946">Bird vs H117 on shared tasks</text>
 <text x="30" y="69" font-size="15" font-weight="450" fill="#455474">Local ranks against 25 public controls. The lower tables have row-specific samples.</text>
@@ -72,66 +72,77 @@
 <text x="473" y="513" font-size="16" font-weight="550" fill="#626e82">4/10</text>
 <text x="585" y="513" font-size="16" font-weight="550" fill="#192946">9/10</text>
 <text x="762" y="513" font-size="16" font-weight="700" fill="#1655b4">=23/26</text>
-<text x="30" y="563" font-size="19" font-weight="710" fill="#192946">Terminal-Bench 2.1</text>
-<text x="30" y="588" font-size="14" font-weight="650" fill="#1655b4">Bird</text>
-<text x="122" y="588" font-size="14" font-weight="650" fill="#1655b4">Solved</text>
-<text x="473" y="588" font-size="14" font-weight="650" fill="#626e82">H117</text>
-<text x="585" y="588" font-size="14" font-weight="650" fill="#626e82">Best public</text>
-<text x="762" y="588" font-size="14" font-weight="650" fill="#1655b4">Bird rank</text>
-<text x="30" y="625" font-size="16" font-weight="700" fill="#192946">H120</text>
-<text x="122" y="625" font-size="16" font-weight="700" fill="#1655b4">3/9</text>
-<rect x="184" y="608" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="608" width="85.33" height="8" rx="3" fill="#1655b4"/>
-<rect x="184" y="621" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="621" width="113.78" height="8" rx="3" fill="#626e82"/>
-<text x="473" y="625" font-size="16" font-weight="550" fill="#626e82">4/9</text>
-<text x="585" y="625" font-size="16" font-weight="550" fill="#192946">7/9</text>
-<text x="762" y="625" font-size="16" font-weight="700" fill="#1655b4">=21/26</text>
-<text x="30" y="667" font-size="16" font-weight="700" fill="#192946">H124</text>
-<text x="122" y="667" font-size="16" font-weight="700" fill="#1655b4">3/7</text>
+<rect x="16" y="530" width="888" height="40" rx="8" fill="#e9f1ff"/>
+<text x="30" y="555" font-size="16" font-weight="700" fill="#192946">H147</text>
+<text x="122" y="555" font-size="16" font-weight="700" fill="#1655b4">0/4</text>
+<rect x="184" y="538" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="551" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="551" width="128.0" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="555" font-size="16" font-weight="550" fill="#626e82">2/4</text>
+<text x="585" y="555" font-size="16" font-weight="550" fill="#192946">3/4</text>
+<text x="762" y="555" font-size="16" font-weight="700" fill="#1655b4">26/26</text>
+<rect x="833" y="535" width="77" height="27" rx="6" fill="#ffefcf"/>
+<text x="842" y="553" font-size="13" font-weight="650" fill="#83470c">4 tasks</text>
+<text x="30" y="605" font-size="19" font-weight="710" fill="#192946">Terminal-Bench 2.1</text>
+<text x="30" y="630" font-size="14" font-weight="650" fill="#1655b4">Bird</text>
+<text x="122" y="630" font-size="14" font-weight="650" fill="#1655b4">Solved</text>
+<text x="473" y="630" font-size="14" font-weight="650" fill="#626e82">H117</text>
+<text x="585" y="630" font-size="14" font-weight="650" fill="#626e82">Best public</text>
+<text x="762" y="630" font-size="14" font-weight="650" fill="#1655b4">Bird rank</text>
+<text x="30" y="667" font-size="16" font-weight="700" fill="#192946">H120</text>
+<text x="122" y="667" font-size="16" font-weight="700" fill="#1655b4">3/9</text>
 <rect x="184" y="650" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="650" width="109.71" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="650" width="85.33" height="8" rx="3" fill="#1655b4"/>
 <rect x="184" y="663" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="663" width="109.71" height="8" rx="3" fill="#626e82"/>
-<text x="473" y="667" font-size="16" font-weight="550" fill="#626e82">3/7</text>
-<text x="585" y="667" font-size="16" font-weight="550" fill="#192946">6/7</text>
-<text x="762" y="667" font-size="16" font-weight="700" fill="#1655b4">=15/26</text>
-<text x="30" y="709" font-size="16" font-weight="700" fill="#192946">H126</text>
-<text x="122" y="709" font-size="16" font-weight="700" fill="#1655b4">2/2</text>
+<rect x="184" y="663" width="113.78" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="667" font-size="16" font-weight="550" fill="#626e82">4/9</text>
+<text x="585" y="667" font-size="16" font-weight="550" fill="#192946">7/9</text>
+<text x="762" y="667" font-size="16" font-weight="700" fill="#1655b4">=21/26</text>
+<text x="30" y="709" font-size="16" font-weight="700" fill="#192946">H124</text>
+<text x="122" y="709" font-size="16" font-weight="700" fill="#1655b4">3/7</text>
 <rect x="184" y="692" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="692" width="256.0" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="692" width="109.71" height="8" rx="3" fill="#1655b4"/>
 <rect x="184" y="705" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="705" width="128.0" height="8" rx="3" fill="#626e82"/>
-<text x="473" y="709" font-size="16" font-weight="550" fill="#626e82">1/2</text>
-<text x="585" y="709" font-size="16" font-weight="550" fill="#192946">2/2</text>
-<text x="762" y="709" font-size="16" font-weight="700" fill="#1655b4">=1/26</text>
-<rect x="833" y="689" width="77" height="27" rx="6" fill="#ffefcf"/>
-<text x="842" y="707" font-size="13" font-weight="650" fill="#83470c">2 tasks</text>
-<text x="30" y="751" font-size="16" font-weight="700" fill="#192946">H139</text>
-<text x="122" y="751" font-size="16" font-weight="700" fill="#1655b4">3/9</text>
+<rect x="184" y="705" width="109.71" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="709" font-size="16" font-weight="550" fill="#626e82">3/7</text>
+<text x="585" y="709" font-size="16" font-weight="550" fill="#192946">6/7</text>
+<text x="762" y="709" font-size="16" font-weight="700" fill="#1655b4">=15/26</text>
+<text x="30" y="751" font-size="16" font-weight="700" fill="#192946">H126</text>
+<text x="122" y="751" font-size="16" font-weight="700" fill="#1655b4">2/2</text>
 <rect x="184" y="734" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="734" width="85.33" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="734" width="256.0" height="8" rx="3" fill="#1655b4"/>
 <rect x="184" y="747" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="747" width="113.78" height="8" rx="3" fill="#626e82"/>
-<text x="473" y="751" font-size="16" font-weight="550" fill="#626e82">4/9</text>
-<text x="585" y="751" font-size="16" font-weight="550" fill="#192946">7/9</text>
-<text x="762" y="751" font-size="16" font-weight="700" fill="#1655b4">=21/26</text>
-<rect x="16" y="768" width="888" height="40" rx="8" fill="#e9f1ff"/>
-<text x="30" y="793" font-size="16" font-weight="700" fill="#192946">H147</text>
-<text x="122" y="793" font-size="16" font-weight="700" fill="#1655b4">0/1</text>
+<rect x="184" y="747" width="128.0" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="751" font-size="16" font-weight="550" fill="#626e82">1/2</text>
+<text x="585" y="751" font-size="16" font-weight="550" fill="#192946">2/2</text>
+<text x="762" y="751" font-size="16" font-weight="700" fill="#1655b4">=1/26</text>
+<rect x="833" y="731" width="77" height="27" rx="6" fill="#ffefcf"/>
+<text x="842" y="749" font-size="13" font-weight="650" fill="#83470c">2 tasks</text>
+<text x="30" y="793" font-size="16" font-weight="700" fill="#192946">H139</text>
+<text x="122" y="793" font-size="16" font-weight="700" fill="#1655b4">3/9</text>
 <rect x="184" y="776" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="776" width="85.33" height="8" rx="3" fill="#1655b4"/>
 <rect x="184" y="789" width="256" height="8" rx="3" fill="#dce2ee"/>
-<text x="473" y="793" font-size="16" font-weight="550" fill="#626e82">0/1</text>
-<text x="585" y="793" font-size="16" font-weight="550" fill="#192946">1/1</text>
-<text x="762" y="793" font-size="16" font-weight="700" fill="#1655b4">=25/26</text>
-<rect x="833" y="773" width="77" height="27" rx="6" fill="#ffefcf"/>
-<text x="842" y="791" font-size="13" font-weight="650" fill="#83470c">1 tasks</text>
-<rect x="30" y="827" width="24" height="8" rx="3" fill="#1655b4"/>
-<text x="63" y="837" font-size="14" font-weight="650" fill="#1655b4">Candidate</text>
-<rect x="172" y="827" width="24" height="8" rx="3" fill="#626e82"/>
-<text x="205" y="837" font-size="14" font-weight="650" fill="#626e82">H117</text>
-<text x="300" y="837" font-size="14" font-weight="550" fill="#192946">= tied on solves</text>
-<text x="583" y="837" font-size="14" font-weight="550" fill="#192946">First graded attempts only</text>
-<text x="30" y="864" font-size="14" font-weight="450" fill="#626e82">Qwen4-35B-A3B · high effort · local comparison only · missing grades excluded</text>
-<text x="30" y="889" font-size="14" font-weight="600" fill="#83470c">H139 · 19/20 graded · 1 interruption excluded · 330 ungraded calls (USD 0.1273)</text>
+<rect x="184" y="789" width="113.78" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="793" font-size="16" font-weight="550" fill="#626e82">4/9</text>
+<text x="585" y="793" font-size="16" font-weight="550" fill="#192946">7/9</text>
+<text x="762" y="793" font-size="16" font-weight="700" fill="#1655b4">=21/26</text>
+<rect x="16" y="810" width="888" height="40" rx="8" fill="#e9f1ff"/>
+<text x="30" y="835" font-size="16" font-weight="700" fill="#192946">H147</text>
+<text x="122" y="835" font-size="16" font-weight="700" fill="#1655b4">2/5</text>
+<rect x="184" y="818" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="818" width="102.4" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="831" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="831" width="102.4" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="835" font-size="16" font-weight="550" fill="#626e82">2/5</text>
+<text x="585" y="835" font-size="16" font-weight="550" fill="#192946">4/5</text>
+<text x="762" y="835" font-size="16" font-weight="700" fill="#1655b4">=20/26</text>
+<rect x="30" y="869" width="24" height="8" rx="3" fill="#1655b4"/>
+<text x="63" y="879" font-size="14" font-weight="650" fill="#1655b4">Candidate</text>
+<rect x="172" y="869" width="24" height="8" rx="3" fill="#626e82"/>
+<text x="205" y="879" font-size="14" font-weight="650" fill="#626e82">H117</text>
+<text x="300" y="879" font-size="14" font-weight="550" fill="#192946">= tied on solves</text>
+<text x="583" y="879" font-size="14" font-weight="550" fill="#192946">First graded attempts only</text>
+<text x="30" y="906" font-size="14" font-weight="450" fill="#626e82">Qwen4-35B-A3B · high effort · local comparison only · missing grades excluded</text>
+<text x="30" y="931" font-size="14" font-weight="600" fill="#83470c">H139 · 19/20 graded · 1 interruption excluded · 330 ungraded calls (USD 0.1273)</text>
 </g></svg>
