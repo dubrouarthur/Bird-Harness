@@ -21,6 +21,8 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 [Watch the MP4](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4) · Real output from `bird demo` and `bird check sales.xlsx --sheet Sales --charts 1` on 0.1.7. Both run offline. Playback is retimed for reading. The workbook preview is an illustration of the sample file.
 
 <!-- bird-progress -->
+**[H159 · DeepSWE 1.1 · Qwen4-35B-A3B](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159)** · 11/108 tasks drawn (10.19%). 0/11 graded. Awaiting independent verdicts. Experimental build. No official rank. [Trend](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/progress.svg) · [Task results](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/results.md)
+
 **DeepSeek V4.1 Flash · OVH.** Accepted deliveries on the same Git tasks, model calls in parentheses. H117 5/8 (164) · H156 5/8 (108) · H157 4/8 (81) · H158 5/8 (101) · mini* 7/8 (75). [* Adapted mini-swe-agent. Outside Harness Hub. Costs and exclusions](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh157).
 
 [DeepSWE · matched calls and failed deliveries](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh157/deepswe.md) · [Earlier Git trials](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh155) · [Python](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh154)

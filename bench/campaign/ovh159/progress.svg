@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360">
+<title>DeepSWE 1.1 · Qwen4-35B-A3B · dix tâches communes</title>
+<rect width="900" height="360" fill="#fafbfd" rx="14"/>
+<g font-family="system-ui,sans-serif" fill="#192d46" font-size="16">
+<text x="32" y="38" font-weight="700" font-size="22">DeepSWE 1.1 · Qwen4-35B-A3B</text>
+<text x="32" y="66">Tâches résolues sur 10 · premiers essais communs · comparaison locale</text>
+<text x="44" y="293" text-anchor="end">0</text>
+<path d="M56 288 H682" stroke="#cdd6df" stroke-dasharray="4 4"/>
+<text x="44" y="198" text-anchor="end">5</text>
+<path d="M56 193 H682" stroke="#836212" stroke-dasharray="4 4"/>
+<text x="700" y="198" fill="#836212">mini-swe-agent · 5</text>
+<text x="44" y="122" text-anchor="end">9</text>
+<path d="M56 117 H682" stroke="#836212" stroke-dasharray="4 4"/>
+<text x="700" y="122" fill="#836212">OpenHands SDK · 9</text>
+<text x="44" y="103" text-anchor="end">10</text>
+<path d="M56 98 H682" stroke="#cdd6df" stroke-dasharray="4 4"/>
+<polyline points="104,212 239,231 374,231 509,269" fill="none" stroke="#1461ba" stroke-width="3"/>
+<circle cx="104" cy="212" r="6" fill="#1461ba"/>
+<text x="104" y="199" text-anchor="middle" fill="#1461ba" stroke="#fafbfd" stroke-width="5" paint-order="stroke" font-weight="700">4</text>
+<text x="104" y="320" text-anchor="middle">H117</text>
+<circle cx="239" cy="231" r="6" fill="#1461ba"/>
+<text x="239" y="218" text-anchor="middle" fill="#1461ba" stroke="#fafbfd" stroke-width="5" paint-order="stroke" font-weight="700">3</text>
+<text x="239" y="320" text-anchor="middle">H119</text>
+<circle cx="374" cy="231" r="6" fill="#1461ba"/>
+<text x="374" y="218" text-anchor="middle" fill="#1461ba" stroke="#fafbfd" stroke-width="5" paint-order="stroke" font-weight="700">3</text>
+<text x="374" y="320" text-anchor="middle">H139</text>
+<circle cx="509" cy="269" r="6" fill="#1461ba"/>
+<text x="509" y="256" text-anchor="middle" fill="#1461ba" stroke="#fafbfd" stroke-width="5" paint-order="stroke" font-weight="700">1</text>
+<text x="509" y="320" text-anchor="middle">H147</text>
+<text x="644" y="320" text-anchor="middle">H159</text>
+<text x="644" y="343" text-anchor="middle" font-size="14">0/10 verdicts communs</text>
+</g></svg>

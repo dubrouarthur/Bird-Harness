@@ -3,6 +3,8 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
+**[H159 · DeepSWE 1.1 · Qwen4-35B-A3B](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159)** · 11/108 tâches tirées (10,19 %). 0/11 notées. Verdicts indépendants en attente. Version expérimentale. Aucun rang officiel. [Courbe](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/progress.svg) · [Détail](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/results.md)
+
 **DeepSeek V4.1 Flash · OVH.** Livraisons validées sur les mêmes tâches Git, appels entre parenthèses. H117 5/8 (164) · H156 5/8 (108) · H157 4/8 (81) · H158 5/8 (101) · mini* 7/8 (75). [* mini-swe-agent adapté. Hors Harness Hub. Coûts et exclusions](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh157).
 
 [DeepSWE · appels et échecs de livraison](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh157/deepswe.md) · [Essais Git précédents](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh155) · [Python](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh154)

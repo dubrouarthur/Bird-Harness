@@ -1,0 +1,22 @@
+{
+  "33d": {
+    "profile_job": "6b2962041ba84414f2893615",
+    "command_sha256": "f74a1dd16d34ae21f688e9d2e676b456a17478974298b77db52029a001a3bf39",
+    "lines": [
+      "profile159 {\"slot\": 15, \"v\": 159, \"revision\": \"ff18b053f7f710a65fbe0649e8a216ef13aef36f\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"effort\": \"high\", \"host\": 126, \"network\": \"loopback\", \"cap_nano\": 1650000000}",
+      "pinned 15 True",
+      "controller159 15 True",
+      "meter 15 159 1 130820 None 2633"
+    ]
+  },
+  "33f": {
+    "profile_job": "6b29621c1ba84414f2893639",
+    "command_sha256": "532ccc6c8276ee353dfbf13d5094bba3a061a46f60c0a83fa62a3287ffa6482b",
+    "lines": [
+      "profile159 {\"slot\": 14, \"v\": 159, \"revision\": \"ff18b053f7f710a65fbe0649e8a216ef13aef36f\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"effort\": \"high\", \"host\": 126, \"network\": \"loopback\", \"cap_nano\": 1650000000}",
+      "pinned 14 True",
+      "controller159 14 True",
+      "meter 14 159 1 112380 None 2337"
+    ]
+  }
+}
