@@ -1467,7 +1467,7 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
         return malformed
 
     if reason == "length" and (calls or msg.get("function_call")):
-        last = calls[-1] if isinstance(calls, list) and isinstance(calls[-1], dict) else {}
+        last = calls[-1] if isinstance(calls, list) and calls and isinstance(calls[-1], dict) else {}
         fn = last.get("function")
         name = fn.get("name") if isinstance(fn, dict) else ""
         return "", reason, {"cut_call": {"name": name if isinstance(name, str) and name in schemas else ""}}
@@ -1640,6 +1640,13 @@ def _completion_usage(usage):
         if len(counts) == 1:
             result["cached_tokens"] = counts.pop()
     return result
+
+
+def _controller_usage(usage):
+    """Keep billing metadata separate from tool decisions and recovery state."""
+    totals = _completion_usage(usage)
+    return {k: totals[k] for k in ("prompt_tokens", "completion_tokens", "cached_tokens")
+            if type(totals.get(k)) is int and totals[k] >= 0}
 
 
 def _post_completion(http, url, payload, timeout):
@@ -2291,7 +2298,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 count = len(records)
                 activity = "1 action" if count == 1 else f"{count} actions"
                 print(f"  Bird · {activity} · {reason} · {time.monotonic() - start:.1f}s", file=sys.stderr)
-            return {**_completion_usage(data.get("usage")), "text": answer, "finish_reason": reason,
+            return {**_controller_usage(data.get("usage")), "text": answer, "finish_reason": reason,
                     "literal_tool_example": False, **recovery, "native_transport": True,
                     "validated_calls": admitted,
                     "seconds": time.monotonic() - start}, None
