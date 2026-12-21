@@ -70,3 +70,67 @@ def test_bad_row(field, bad):
     data[147][4][field] = bad
     with pytest.raises(ValueError):
         m.panel(data)
+
+
+def test_no_global_rank_with_an_empty_benchmark():
+    for ids in ((1,), (1, 3), (4, 7)):
+        assert "Local rank" not in "\n".join(m.panel(fixture(*ids)))
+
+
+def test_paired_ranks_use_both_suites_and_one_bird_at_a_time(monkeypatch):
+    data = fixture(1, 2, 3, 4)
+    refs = {name: {s: int(s == 4) for s in p.PLAN} for name in p.REFERENCE}
+    monkeypatch.setattr(p, "REFERENCE", refs)
+    for version in (117, 139, 147):
+        for slot, result in zip(
+            [1, 2, 4], {117: [1, 1, 1], 139: [1, 1, 0], 147: [1, 0, 0]}[version]
+        ):
+            row = data[version][slot]
+            row["reward"] = result
+            if row["benchmark"] == "deep-swe":
+                if result:
+                    row.update(
+                        patch=1,
+                        f2p_passed=row["f2p_total"],
+                        p2p_passed=row["p2p_total"],
+                    )
+            else:
+                tests = row["ctrf"]["tests"]
+                row["ctrf"] = dict(
+                    row["ctrf"],
+                    passed=tests - (1 - result),
+                    failed=1 - result,
+                    skipped=0,
+                    other=0,
+                )
+    text = "\n".join(m.panel(data))
+    assert "3/195" in text
+    assert "| H117 | 3/3 | 100.0% | 1/26 |" in text
+    assert "| H139 | 2/3 | 50.0% | =1/26 |" in text
+    assert "| H147 | 1/3 | 25.0% | 26/26 |" in text
+    assert "| OpenHands SDK | 1/3 | 50.0% | =1/26 |" in text
+    assert text.count("| OpenHands SDK | 1/3 |") == 1
+    assert "<details><summary>Other public leaders (24)</summary>" in text
+    assert "| Oppi | 1/3 | 50.0% | =1/26 |" in text
+    assert "Classement provisoire" in "\n".join(m.panel(data, en=False))
+    assert "25,0 %" in "\n".join(m.panel(data, en=False))
+    refs["oppi"].pop(4)
+    with pytest.raises(ValueError):
+        m.panel(data)
+
+
+def test_single_leader_and_openhands_rank_include_only_h147(monkeypatch):
+    data = fixture(1, 2, 4)
+    refs = {name: {s: int(name == "oppi") for s in p.PLAN} for name in p.REFERENCE}
+    monkeypatch.setattr(p, "REFERENCE", refs)
+    text = "\n".join(m.panel(data))
+    assert "| Oppi | 3/3 | 100.0% | 1/26 |" in text
+    assert "| OpenHands SDK | 0/3 | 0.0% | =3/26 |" in text
+    assert "<details>" not in text
+
+
+@pytest.mark.parametrize("invalid", [True, -1, 2, None])
+def test_bad_public_grade_is_never_counted(monkeypatch, invalid):
+    monkeypatch.setitem(p.REFERENCE[m.OPENHANDS], 1, invalid)
+    with pytest.raises(ValueError, match="public verdicts"):
+        m.panel(fixture(1, 4))

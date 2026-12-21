@@ -10,7 +10,19 @@ Shared first attempts only. H147 totals and differences against H117 then H139. 
 | Suite | H147 graded | Shared | H117 | H139 | H147 | OpenHands SDK | Calls (Δ) | USD (Δ) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Terminal-Bench 2.1 | 5/87 (5.75%) | 5/87 | 2/5 | 2/5 | 2/5 | 3/5 | 383 (-14 / +167) | 0.1250 (+0.0476 / +0.0519) |
-| DeepSWE 1.1 | 4/108 (3.70%) | 4/108 | 2/4 | 2/4 | 0/4 | 3/4 | 718 (+68 / +38) | 0.2478 (+0.0162 / +0.0154) |
+| DeepSWE 1.1 | 5/108 (4.63%) | 5/108 | 2/5 | 2/5 | 0/5 | 4/5 | 899 (-16 / +120) | 0.3290 (-0.0819 / +0.0496) |
+
+**Provisional ranking · 10/195 shared tasks.** Each suite weighs 50%. Each Bird revision faces the same 25 public harnesses separately. Only H147 represents Bird in the public rows. = marks an exact tie.
+
+| Harness | Solved | Macro | Local rank |
+|---|---:|---:|---:|
+| H117 | 4/10 | 40.0% | =19/26 |
+| H139 | 4/10 | 40.0% | =19/26 |
+| H147 | 2/10 | 20.0% | 26/26 |
+| OpenHands SDK | 7/10 | 70.0% | =1/26 |
+| Copilot CLI | 7/10 | 70.0% | =1/26 |
+| DeepSeek Harness | 7/10 | 70.0% | =1/26 |
+| Reasonix | 7/10 | 70.0% | =1/26 |
 
 ### Qwen4-35B-A3B · High effort · 19 shared tasks
 
@@ -45,7 +57,7 @@ Qwen4-35B-A3B, high effort. First attempts with a verdict. The fixed draw covers
 | [H120](https://github.com/dubrouarthur/Bird-Harness/tree/0d9c53b8ca40648e802adb2fe405e78b411ef922) | 11/11 | 10.2% | 1/11 | =25/26 | 10/11 | 3117 | 1.3502 |
 | [H124](https://github.com/dubrouarthur/Bird-Harness/tree/e44525e166771130e62de7dfcccda4d399b77aaf) | 7/11 | 6.5% | 1/7 | =25/26 | 6/7 | 1302 | 0.6904 |
 | [H139](https://github.com/dubrouarthur/Bird-Harness/tree/66055fb660dad1cf83d36e94d4e1349ce421bc76) | 10/11 | 9.3% | 3/10 | =23/26 | 9/10 | 2517 | 1.1599 |
-| [H147](https://github.com/dubrouarthur/Bird-Harness/tree/2b09ee94d5cd4220e6b00b65e1c66ade2f92f4ab) | 4/11 | 3.7% | 0/4 | 26/26 | 3/4 | 718 | 0.2478 |
+| [H147](https://github.com/dubrouarthur/Bird-Harness/tree/2b09ee94d5cd4220e6b00b65e1c66ade2f92f4ab) | 5/11 | 4.6% | 0/5 | 26/26 | 4/5 | 899 | 0.3290 |
 
 ![Same tasks, first attempts · H86 0/7 · H117 4/7 · H118 4/7 · H119 2/7 · H120 1/7 · H124 1/7](campaign/random20/paired119-en.svg)
 
@@ -90,7 +102,7 @@ Same first attempts within each row. Scores show tasks solved and, for DeepSWE, 
 | DeepSWE 1.1 | H120 | 4/10 · 435/541 | 1/10 · 445/541 | +1 | -316 |
 | DeepSWE 1.1 | H124 | 4/7 · 322/371 | 1/7 · 167/371 | +1 | +36 |
 | DeepSWE 1.1 | H139 | 4/10 · 435/541 | 3/10 · 453/541 | 0 | -172 |
-| DeepSWE 1.1 | H147 | 2/4 · 223/228 | 0/4 · 194/228 | +1 | +68 |
+| DeepSWE 1.1 | H147 | 2/5 · 261/310 | 0/5 · 257/310 | +1 | -16 |
 
 ### Stability on kgateway
 
@@ -213,7 +225,7 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 139](https://github.com/dubrouarthur/Bird-Harness/tree/66055fb660dad1cf83d36e94d4e1349ce421bc76) | Terminal-Bench 2.1 | 9/87 · 10.3% | 3/9 · 33.3% | 544 | 5/9 | 551 | =21/26 | 77.8% |
 | [Bird 139](https://github.com/dubrouarthur/Bird-Harness/tree/66055fb660dad1cf83d36e94d4e1349ce421bc76) | DeepSWE 1.1 | 10/108 · 9.3% | 3/10 · 30.0% | 2517 | 0/10 | 2671 | =23/26 | 90.0% |
 | [Bird 147](https://github.com/dubrouarthur/Bird-Harness/tree/2b09ee94d5cd4220e6b00b65e1c66ade2f92f4ab) | Terminal-Bench 2.1 | 5/87 · 5.7% | 2/5 · 40.0% | 383 | 3/5 | 278 | =20/26 | 80.0% |
-| [Bird 147](https://github.com/dubrouarthur/Bird-Harness/tree/2b09ee94d5cd4220e6b00b65e1c66ade2f92f4ab) | DeepSWE 1.1 | 4/108 · 3.7% | 0/4 · 0.0% | 718 | 0/4 | 1323 | 26/26 | 75.0% |
+| [Bird 147](https://github.com/dubrouarthur/Bird-Harness/tree/2b09ee94d5cd4220e6b00b65e1c66ade2f92f4ab) | DeepSWE 1.1 | 5/108 · 4.6% | 0/5 · 0.0% | 899 | 0/5 | 1364 | 26/26 | 80.0% |
 
 ### DeepSWE · Three common tasks
 

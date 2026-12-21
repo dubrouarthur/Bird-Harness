@@ -74,15 +74,13 @@
 <text x="762" y="513" font-size="16" font-weight="700" fill="#1655b4">=23/26</text>
 <rect x="16" y="530" width="888" height="40" rx="8" fill="#e9f1ff"/>
 <text x="30" y="555" font-size="16" font-weight="700" fill="#192946">H147</text>
-<text x="122" y="555" font-size="16" font-weight="700" fill="#1655b4">0/4</text>
+<text x="122" y="555" font-size="16" font-weight="700" fill="#1655b4">0/5</text>
 <rect x="184" y="538" width="256" height="8" rx="3" fill="#dce2ee"/>
 <rect x="184" y="551" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="551" width="128.0" height="8" rx="3" fill="#626e82"/>
-<text x="473" y="555" font-size="16" font-weight="550" fill="#626e82">2/4</text>
-<text x="585" y="555" font-size="16" font-weight="550" fill="#192946">3/4</text>
+<rect x="184" y="551" width="102.4" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="555" font-size="16" font-weight="550" fill="#626e82">2/5</text>
+<text x="585" y="555" font-size="16" font-weight="550" fill="#192946">4/5</text>
 <text x="762" y="555" font-size="16" font-weight="700" fill="#1655b4">26/26</text>
-<rect x="833" y="535" width="77" height="27" rx="6" fill="#ffefcf"/>
-<text x="842" y="553" font-size="13" font-weight="650" fill="#83470c">4 tâches</text>
 <text x="30" y="605" font-size="19" font-weight="710" fill="#192946">Terminal-Bench 2.1</text>
 <text x="30" y="630" font-size="14" font-weight="650" fill="#1655b4">Bird</text>
 <text x="122" y="630" font-size="14" font-weight="650" fill="#1655b4">Résolues</text>

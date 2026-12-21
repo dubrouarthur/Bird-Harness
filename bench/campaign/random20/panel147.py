@@ -6,6 +6,20 @@ from random20 import collect147
 from random20 import paired88 as p
 
 VERSIONS = (117, 139, 147)
+OPENHANDS = "openhands-sdk"
+LABELS = {
+    OPENHANDS: "OpenHands SDK",
+    "copilot-cli": "Copilot CLI",
+    "deepseek-harness": "DeepSeek Harness",
+    "openclaw": "OpenClaw",
+    "opencode": "OpenCode",
+    "zcode": "ZCode",
+    "minimax-code": "MiniMax Code",
+    "mini-swe-agent": "mini-swe-agent",
+    "goose": "goose",
+    "pi": "pi",
+    "fx": "fx",
+}
 
 
 def compare(data):
@@ -53,8 +67,87 @@ def compare(data):
             else None
         )
         if sums:
-            sums["reward"].append(sum(p.REFERENCE["openhands-sdk"][s] for s in ids))
+            p.require(
+                len(p.REFERENCE) == 25
+                and OPENHANDS in p.REFERENCE
+                and all(
+                    type(ref.get(s)) is int and ref[s] in (0, 1)
+                    for ref in p.REFERENCE.values()
+                    for s in ids
+                ),
+                "public verdicts",
+            )
+            sums["reward"].append(sum(p.REFERENCE[OPENHANDS][s] for s in ids))
         yield label, total, len(graded), ids, sums
+
+
+def _ranking(data, rows, en):
+    """One Bird at a time. A public row competes against H147 and its other public peers."""
+    if len(rows) != len(p.SUITES) or not all(row[3] for row in rows):
+        return []
+    ids = [slot for row in rows for slot in row[3]]
+    coverage = f"{len(ids)}/{sum(total for _, total in p.SUITES.values())}"
+    refs = {name: p.score(ref, ids) for name, ref in p.REFERENCE.items()}
+    lines = [
+        "",
+        (
+            f"**Provisional ranking · {coverage} shared tasks.** Each suite weighs 50%. "
+            f"Each Bird revision faces the same {len(refs)} public harnesses separately. "
+            "Only H147 represents Bird in the public rows. = marks an exact tie."
+            if en
+            else f"**Classement provisoire · {coverage} tâches communes.** Chaque banc pèse 50 %. "
+            f"Chaque version de Bird affronte séparément les mêmes {len(refs)} harnais publics. "
+            "Pour classer les harnais publics, seule H147 représente Bird. = signale une égalité exacte."
+        ),
+        "",
+    ]
+    header = [
+        "| Harness | Solved | Macro | Local rank |"
+        if en
+        else "| Harnais | Résolues | Macro | Rang local |",
+        "|---|---:|---:|---:|",
+    ]
+    lines.extend(header)
+
+    def row(name, solved, value, peers):
+        rank = 1 + sum(other > value for other in peers)
+        tie = "=" if value in peers else ""
+        pct = p.pct(value)
+        if not en:
+            pct = pct.replace(".", ",").replace("%", " %")
+        return (
+            f"| {name} | {solved}/{len(ids)} | {pct} | {tie}{rank}/{len(peers) + 1} |"
+        )
+
+    bird = {}
+    for v in VERSIONS:
+        rewards = {s: data[v][s]["reward"] for s in ids}
+        bird[v] = p.score(rewards, ids)
+        lines.append(row(f"H{v}", sum(rewards.values()), bird[v], refs.values()))
+
+    def public(name):
+        peers = [score for other, score in refs.items() if other != name] + [bird[147]]
+        label = LABELS.get(name, name.replace("-", " ").title())
+        return row(label, sum(p.REFERENCE[name][s] for s in ids), refs[name], peers)
+
+    best = max(refs.values())
+    leaders = sorted(
+        name for name, value in refs.items() if value == best and name != OPENHANDS
+    )
+    lines.append(public(OPENHANDS))
+    if len(leaders) > 3:
+        label = (
+            ("Other public leaders" if en else "Autres harnais publics en tête")
+            if refs[OPENHANDS] == best
+            else ("Public leaders" if en else "Harnais publics en tête")
+        )
+        lines.extend(
+            ["", f"<details><summary>{label} ({len(leaders)})</summary>", "", *header]
+        )
+    lines.extend(public(name) for name in leaders)
+    if len(leaders) > 3:
+        lines.extend(["", "</details>"])
+    return lines
 
 
 def panel(data, en=True):
@@ -99,4 +192,4 @@ def panel(data, en=True):
         else:
             cells.extend(["—"] * 6)
         lines.append("| " + " | ".join(cells) + " |")
-    return [*lines, ""]
+    return [*lines, *_ranking(data, rows, en), ""]
