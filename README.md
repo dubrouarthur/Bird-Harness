@@ -51,7 +51,7 @@ Internet enabled. First attempts with verifier results on the fixed draw of 9/87
 | [H124](https://github.com/dubrouarthur/Bird-Harness/tree/e44525e166771130e62de7dfcccda4d399b77aaf) | 7/9 | 8.0% | 3/7 | =15/26 | 6/7 | 522 | 0.1716 |
 | [H126](https://github.com/dubrouarthur/Bird-Harness/tree/65e760b2d16ba9690f69ea2176034367af066861) | 2/9 | 2.3% | 2/2 | =1/26 | 2/2 | 117 | 0.0395 |
 
-**H126 is incomplete.** Only 2/20 first attempts have a verdict. [Provider interruption and H127 tests](bench/campaign/random20/audit126.md). No official Bird rank.
+**H126 is incomplete.** Only 2/20 first attempts have a verdict. [Provider interruption and H127–H128 tests](bench/campaign/random20/audit126.md). No official Bird rank.
 
 ### Each candidate vs. stable H117
 

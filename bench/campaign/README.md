@@ -33,7 +33,7 @@ Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches
 | [H124](https://github.com/dubrouarthur/Bird-Harness/tree/e44525e166771130e62de7dfcccda4d399b77aaf) | 7/9 | 8.0% | 3/7 | =15/26 | 6/7 | 522 | 0.1716 |
 | [H126](https://github.com/dubrouarthur/Bird-Harness/tree/65e760b2d16ba9690f69ea2176034367af066861) | 2/9 | 2.3% | 2/2 | =1/26 | 2/2 | 117 | 0.0395 |
 
-**H126 reste incomplète.** Seuls 2/20 premiers essais ont un verdict. [Interruption du fournisseur et tests H127](./random20/audit126.md). Bird n’a pas de rang officiel.
+**H126 reste incomplète.** Seuls 2/20 premiers essais ont un verdict. [Interruption du fournisseur et tests H127–H128](./random20/audit126.md). Bird n’a pas de rang officiel.
 
 ### Chaque candidate face à H117 stable
 

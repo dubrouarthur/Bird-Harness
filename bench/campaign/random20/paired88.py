@@ -296,9 +296,9 @@ def recent_grades(en, path):
     if 0 < len(first126) < 20:
         lines += ["", tr(
             f"**H126 is incomplete.** Only {len(first126)}/20 first attempts have a verdict. "
-            f"[Provider interruption and H127 tests]({path}/audit126.md). No official Bird rank.",
+            f"[Provider interruption and H127–H128 tests]({path}/audit126.md). No official Bird rank.",
             f"**H126 reste incomplète.** Seuls {len(first126)}/20 premiers essais ont un verdict. "
-            f"[Interruption du fournisseur et tests H127]({path}/audit126.md). Bird n’a pas de rang officiel.",
+            f"[Interruption du fournisseur et tests H127–H128]({path}/audit126.md). Bird n’a pas de rang officiel.",
         )]
     lines += against_stable(data, en)
     lines += kgateway_repeats(data, en)

@@ -70,6 +70,36 @@ Sur Boa, H119 a livré 37 178 octets au terme de 709 appels. Les 17 nouveaux tes
 
 Dans les [16 cas de test](https://github.com/dubrouarthur/Bird-Harness/blob/8eb8490130894fa6340cdb6d0dc59bb2ce545075/tests/test_delivery_refresh127.py), Git et les fichiers sont réels. Le modèle est programmé. Deux parcours, réponse normale et arrêt pour inactivité, passent de zéro à deux livraisons sur deux quand le modèle suit le rappel. S’il l’ignore, Bird ne crée aucun commit. Une première version du correctif confondait renouvellement de l’inode et modification du contenu. Réécriture identique, restauration des octets précédents et ajout sans empreinte finale ne consomment plus le rappel. Suite complète H127, 3 658 réussites et 4 tests ignorés. Aucun score de modèle n’est attribué à H127.
 
+### Quand la commande réussit mais change les fichiers
+
+Un test qui écrit un rapport dans le dépôt peut déclarer un succès sur les données qu’il a lues. Il n’a pas pour autant testé la révision obtenue à sa sortie. Dans [H127](https://github.com/dubrouarthur/Bird-Harness/blob/8eb8490130894fa6340cdb6d0dc59bb2ce545075/birds/canvas/work.py#L4296-L4310), au dernier créneau du terminal, un test encore valable peut préserver un créneau pour examiner la livraison. Le créneau reste consommé si le test a changé les fichiers. Le [contrôle de fin](https://github.com/dubrouarthur/Bird-Harness/blob/8eb8490130894fa6340cdb6d0dc59bb2ce545075/birds/canvas/work.py#L1616-L1635) peut alors refuser toute revue avant de consulter Git.
+
+Reproduction avec le contrôleur réel, Git et unittest. Le modèle programmé change de branche, édite le fichier, lance des commandes courtes puis la même commande de test. Il répète ensuite une lecture courte sans apporter d’information nouvelle, jusqu’à une revue ou à l’arrêt. Le rang de la commande est compté depuis la sauvegarde. Le nombre d’appels inclut toute la session.
+
+| Rang du test | Écriture d’un rapport | Test valable sur la révision finale | Revue après inactivité | Appels H127 et H128 |
+|---:|---|---|---|---:|
+| 7 | Non | Oui | Oui | 20 |
+| 7 | Oui | Non | Oui | 20 |
+| 8 | Non | Oui | Oui | 21 |
+| 8 | Oui | Non | Non | 20 |
+
+[H128](https://github.com/dubrouarthur/Bird-Harness/tree/c7f89f20a2c8bb03ada3585f6772604029e9995c) avertit le modèle à la première observation admissible d’un test réussi qui change la révision, avant les lectures répétitives. Le message indique de distinguer les fichiers générés du correctif utile. La décision finale reste identique si le modèle ignore cet avis. Le signal est vérifié dans la requête reçue par le modèle. Aucune commande, autorisation Git ou réexécution n’est ajoutée. Les traces de banc peuvent désormais indiquer le premier motif de refus au moment d’un arrêt pour inactivité, sans enregistrer le contenu de l’outil. Le motif du quatrième cas est `idle_review_shell`. Deux contre-exemples donnent les motifs distincts `idle_review_budget` et `idle_review_git`. Le septième contrôle supprime le conseil quand il n’est pas autorisé.
+
+Ce mécanisme peut produire le symptôme d’ofetch. Il reste impossible d’attribuer l’échec passé à ce mécanisme sans le compteur qui manquait. [Tests H128](https://github.com/dubrouarthur/Bird-Harness/blob/c7f89f20a2c8bb03ada3585f6772604029e9995c/tests/test_delivery_refresh127.py). Suite complète H128, 3 665 réussites et quatre tests ignorés. Version expérimentale sans score Qwen.
+
+### Faut-il imposer un test avant la première écriture ?
+
+Une édition est repérable dans 391 des 396 trajectoires DeepSWE étudiées. Pour chaque couple tâche et harnais avec des tentatives réussies et ratées, on compare les marqueurs d’action dans les deux groupes. Les moyennes par couple donnent le même poids à chaque couple. La dernière colonne donne d’abord le même poids aux harnais au sein d’une tâche, puis le même poids à chaque tâche.
+
+| Marqueur | Couples | Parmi les réussites | Parmi les échecs | Écart pondéré par tâche |
+|---|---:|---:|---:|---:|
+| Commande avant la première édition | 80 | 33,1 % | 28,1 % | +1,5 point |
+| Même comparaison, appels dans un rapport de 1 à 1,25 | 58 | 34,5 % | 29,3 % | +3,6 points |
+| Commande après la dernière édition | 80 | 84,4 % | 76,9 % | +8,0 points |
+| Même comparaison, appels dans un rapport de 1 à 1,25 | 58 | 88,8 % | 82,8 % | +6,7 points |
+
+Une commande détectée ne prouve ni le comportement testé ni la validité du résultat. Un arrêt précoce peut empêcher le dernier contrôle. Ces associations ne justifient pas de forcer une exécution à chaque début de session. Le prochain essai doit séparer la reproduction du défaut, le contrôle d’un comportement voisin et la remise du correctif. Les deux versions devront utiliser le même modèle et les mêmes tâches.
+
 ## Comment les autres traitent le terminal
 
 - [OpenHands SDK](https://github.com/OpenHands/software-agent-sdk/blob/504a88cab0fb48ee5226238ad7b8f1d865fa84a8/openhands-tools/openhands/tools/terminal/terminal/terminal_session.py#L289-L327) dissocie le code de sortie de l’affichage du terminal. Son [détecteur de répétitions](https://github.com/OpenHands/software-agent-sdk/blob/504a88cab0fb48ee5226238ad7b8f1d865fa84a8/openhands-sdk/openhands/sdk/conversation/stuck_detector.py#L157-L190) compare les actions **et** les observations sur une série. Cette règle nous a conduits à tester les fausses détections d’inactivité de Bird.
@@ -137,12 +167,13 @@ Le même tirage a servi au diagnostic puis à l’amélioration. Il faut confirm
 
 ### Reproduire les mesures publiques
 
-Depuis la racine de la branche principale, les trois premières commandes Python sont hors ligne. La dernière recharge les trajectoires publiques et vérifie leur empreinte.
+Depuis la racine de la branche principale, les quatre premières commandes Python sont hors ligne. La dernière recharge les trajectoires publiques et vérifie leur empreinte.
 
 ```sh
 export PYTHONPATH=bench:bench/campaign
+python -B -m random20.timing128
 python -B -m random20.delivery127
 python -B -m random20.analysis125
-python -B -m unittest random20.test_delivery127 random20.test_verification125 random20.test_chart119
+python -B -m unittest random20.test_timing128 random20.test_delivery127 random20.test_verification125 random20.test_chart119
 python -B -m random20.verification125 | diff -u bench/campaign/random20/verification125.csv -
 ```
