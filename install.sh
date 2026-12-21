@@ -1,9 +1,9 @@
 #!/bin/sh
 # Bird Harness for Linux, macOS and WSL. No sudo, profile edits or Docker pulls.
 # Release binaries are built from the immutable, checksum-verified source revision.
-version=0.1.9
-revision=541070bfd3b27e81bc006d89445da62d8ac42b33
-archive_sha256=b8de9293e87d4806744c2168aaea01fbbb845e8054ba97c0277307fc327fd461
+version=0.2.0
+revision=6962963fecea5fe7359e14e587906683098665fe
+archive_sha256=2ddcbcd63a774c97c7d7f73d15b34eecee536d8c9c7afcca53896e23ca5bea5c
 
 fail() { printf 'Bird installer: %s\n' "$*" >&2; exit 1; }
 
@@ -54,8 +54,8 @@ install_bird() {
     stage=$(mktemp -d "$root/release.$version.XXXXXXXX")
     export UV_NO_CONFIG=true UV_CACHE_DIR="$tmp/cache" UV_LINK_MODE=copy
     export UV_PYTHON_INSTALL_DIR="$root/python" UV_PYTHON_BIN_DIR="$root/python-bin"
-    "$uv" venv --quiet --python '>=3.11,<3.15' "$stage" ||
-        fail 'Could not prepare Python. Install Python 3.11–3.14 and try again.'
+    "$uv" venv --quiet --python '>=3.12,<3.15' "$stage" ||
+        fail 'Could not prepare Python. Install Python 3.12–3.14 and try again.'
     "$uv" pip install --quiet --python "$stage/bin/python" "$archive" ||
         fail 'Could not install Bird. Check PyPI connectivity and disk space.'
     [ "$("$stage/bin/bird" --version)" = "bird $version" ] &&

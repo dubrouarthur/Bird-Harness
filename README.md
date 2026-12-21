@@ -2,13 +2,13 @@
 
 **Bird Harness** edits and tests a copy of your code in Docker. Review each change before applying it. [Français](docs/fr.md) · [Terminal & VS Code](docs/terminal.md) · [Results](bench/campaign/random20/scores.md)
 
-[Install Bird 0.1.9](install.sh) on Linux, macOS or WSL
+[Install Bird 0.2.0](install.sh) on Linux, macOS or WSL
 
 ```sh
 curl -qfsSL --proto '=https' https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/install.sh | sh
 ```
 
-[What changed in 0.1.9](docs/release-0.1.9.md) · Bird can recover from a rejected group of tool calls, find errors in long logs and flag checks that missed the change. The scores below belong to the linked research revisions.
+[What changed in 0.2.0](docs/release-0.2.0.md) · The H166 controller matches every project action to its result and keeps approval and execution in the host.
 
 Try `bird demo` offline without Docker or a key. If needed, run `export PATH="$HOME/.local/bin:$PATH"`. For live tasks, start Docker and run `bird`. Inference may incur charges. [Quick start](#get-started)
 
@@ -19,6 +19,19 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 [![Run Bird offline, review a change and check a workbook with a native chart](docs/bird-demo.gif)](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4)
 
 [Watch the MP4](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4) · Real output from `bird demo` and `bird check sales.xlsx --sheet Sales --charts 1` on 0.1.7. Both run offline. Playback is retimed for reading. The workbook preview is an illustration of the sample file.
+
+### H166 research snapshot · Qwen4-35B-A3B · high effort
+
+First attempts graded independently via Pearl. Only graded trials contribute to totals. The research runner differs from the CLI. No official rank.
+
+| Benchmark | Graded / drawn | Coverage | Solved | Calls | Inference USD |
+|---|---:|---:|---:|---:|---:|
+| DeepSWE 1.1 | 2/11 | 2/108 | **2/2** | 329 | 0.2539 |
+| Terminal-Bench 2.1 | 5/9 | 5/87 | **5/5** | 132 | 0.0649 |
+
+[DeepSWE · loopback](bench/campaign/random20/snapshot166-ds11.json) · [Terminal · online](bench/campaign/random20/snapshot166-tb9.json) · [SDK](https://github.com/dubrouarthur/Bird-Harness/tree/142e21e25a78531afe7a9837e33f32e70a381088)
+
+### Earlier experiments
 
 <!-- bird-progress -->
 **DeepSeek-V4.1-Flash-1017 · OVHcloud** · One attempt per task. Success rate above estimated inference USD per task, excluding hosting. Only tasks graded for all three enter each row.
@@ -373,7 +386,7 @@ Same ten first attempts, 5 per suite. Calls span each tie group. Bird used a dif
 
 ## Get started
 
-Use Python 3.11+ on Linux, macOS or WSL. To try the demo without installing a persistent command, run this once.
+Use Python 3.12–3.14 on Linux, macOS or WSL. To try the demo without installing a persistent command, run this once.
 
 ```bash
 uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@27b7e29db9c559f7388fc834a0404be6231fe048 bird demo

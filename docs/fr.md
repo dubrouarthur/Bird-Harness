@@ -2,13 +2,13 @@
 
 **Bird Harness** modifie et teste une copie de votre code dans Docker. Examinez les changements avant de les appliquer. [English](../README.md) · [Terminal et VS Code](terminal.md) · [Résultats](../bench/campaign/random20/scores.md)
 
-[Installer Bird 0.1.9](../install.sh) sur Linux, macOS ou WSL
+[Installer Bird 0.2.0](../install.sh) sur Linux, macOS ou WSL
 
 ```sh
 curl -qfsSL --proto '=https' https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/install.sh | sh
 ```
 
-[Nouveautés de la 0.1.9](release-0.1.9.md) · Bird peut reprendre après un lot d’appels refusé, trouver une erreur dans un long journal et signaler un test qui ne couvre pas la modification. Les scores ci-dessous correspondent aux versions expérimentales indiquées.
+[Nouveautés de la 0.2.0](release-0.2.0.md) · Le contrôleur H166 relie chaque action de projet à son résultat. Bird conserve la gestion des autorisations et de l’exécution.
 
 Essayez `bird demo` hors ligne, sans Docker ni clé. Si nécessaire, lancez `export PATH="$HOME/.local/bin:$PATH"`. Pour discuter, démarrez Docker puis tapez `bird`. L’inférence peut être facturée. [Premiers pas](#installer-la-commande)
 
@@ -19,6 +19,19 @@ Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer
 [![Lancer Bird hors ligne, examiner une modification et contrôler un classeur avec un graphique natif](bird-demo.gif)](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4)
 
 [Voir la vidéo MP4](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4) · Sorties réelles de `bird demo` et `bird check sales.xlsx --sheet Sales --charts 1` avec la 0.1.7, hors ligne. Le montage adapte le rythme de lecture et ajoute un aperçu du classeur d’exemple.
+
+### H166 en cours d’évaluation · Qwen4-35B-A3B · effort élevé
+
+Premiers essais via Pearl avec vérificateur indépendant. Seuls les essais notés entrent dans les totaux. La CLI et l’environnement de recherche diffèrent. Aucun rang officiel.
+
+| Banc | Notées / tirées | Couverture | Résolues | Appels | Inférence USD |
+|---|---:|---:|---:|---:|---:|
+| DeepSWE 1.1 | 2/11 | 2/108 | **2/2** | 329 | 0.2539 |
+| Terminal-Bench 2.1 | 5/9 | 5/87 | **5/5** | 132 | 0.0649 |
+
+[DeepSWE · loopback](../bench/campaign/random20/snapshot166-ds11.json) · [Terminal · online](../bench/campaign/random20/snapshot166-tb9.json) · [SDK](https://github.com/dubrouarthur/Bird-Harness/tree/142e21e25a78531afe7a9837e33f32e70a381088)
+
+### Expériences antérieures
 
 <!-- bird-progress -->
 **DeepSeek-V4.1-Flash-1017 · OVHcloud** · Un essai par tâche. Taux de réussite puis coût moyen estimé de l’inférence par tâche en USD, hors hébergement. Chaque ligne retient les tâches notées pour les trois harnais.
@@ -373,7 +386,7 @@ Dix premières tentatives, cinq par banc. Fourchette des appels par groupe d’e
 
 ## Installer la commande
 
-Prévoyez Python 3.11 ou plus récent sous Linux, macOS ou WSL. Pour essayer la démo sans installer de commande permanente, utilisez `uvx`.
+Prévoyez Python 3.12 à 3.14 sous Linux, macOS ou WSL. Pour essayer la démo sans installer de commande permanente, utilisez `uvx`.
 
 ```bash
 uvx --from git+https://github.com/dubrouarthur/Bird-Harness.git@27b7e29db9c559f7388fc834a0404be6231fe048 bird demo
