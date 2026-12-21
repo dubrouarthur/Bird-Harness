@@ -3,6 +3,8 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
+**DeepSeek sur OVH · pilote Git interne.** Verdicts communs, appels entre parenthèses. 8K · H117 4/6 (120) · H154 4/6 (103) · H155 4/6 (62) · H156 4/6 (74) · mini* 5/6 (55). [* mini-swe-agent adapté. Hors Harness Hub. Détail, essais sans note et coûts](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh155).
+
 **Pilote interne DeepSeek · 10 exercices Python, trois essais chacun.** H117 29/30 (250 appels), [H154](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh154) 30/30 (224 appels), mini-swe-agent adapté 29/30 (168 appels). Hors classement Harness Hub. [Appels, coûts et limites](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh154).
 
 ### H147 · Qwen4-35B-A3B · Effort élevé

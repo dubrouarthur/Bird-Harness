@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 936 515" role="img">
+<title>OVH DeepSeek · matched delivery scores and model calls</title>
+<rect width="936" height="515" rx="14" fill="#f6f8fa"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#182638">
+<text x="25" y="34" font-size="20" font-weight="700">Delivery success and inference · matched trials</text>
+<text x="25" y="59" font-size="13" fill="#41546b">Each panel has its own task intersection. Bars show the share of accepted deliveries.</text>
+<text x="25" y="101" font-size="16" font-weight="bold">Python · no Git</text>
+<text x="25" y="134" font-size="14" font-weight="bold">H117</text>
+<text x="292" y="134" text-anchor="end" font-size="14" font-weight="bold">29/30</text>
+<rect x="25" y="142" width="267" height="8" rx="3" fill="#dce2ec"/>
+<rect x="25" y="142" width="258.10" height="8" rx="3" fill="#4d6488"/>
+<text x="25" y="168" font-size="12" fill="#354a65">250 calls · USD 0.3399</text>
+<text x="25" y="197" font-size="14" font-weight="bold">H154</text>
+<text x="292" y="197" text-anchor="end" font-size="14" font-weight="bold">30/30</text>
+<rect x="25" y="205" width="267" height="8" rx="3" fill="#dce2ec"/>
+<rect x="25" y="205" width="267.00" height="8" rx="3" fill="#4d6488"/>
+<text x="25" y="231" font-size="12" fill="#354a65">224 calls · USD 0.2967</text>
+<text x="25" y="260" font-size="14" font-weight="bold">H155</text>
+<text x="292" y="260" text-anchor="end" font-size="14" font-weight="bold">30/30</text>
+<rect x="25" y="268" width="267" height="8" rx="3" fill="#dce2ec"/>
+<rect x="25" y="268" width="267.00" height="8" rx="3" fill="#1a7667"/>
+<text x="25" y="294" font-size="12" fill="#354a65">220 calls · USD 0.2841</text>
+<text x="25" y="323" font-size="14" font-weight="bold">mini*</text>
+<text x="292" y="323" text-anchor="end" font-size="14" font-weight="bold">29/30</text>
+<rect x="25" y="331" width="267" height="8" rx="3" fill="#dce2ec"/>
+<rect x="25" y="331" width="258.10" height="8" rx="3" fill="#4d6488"/>
+<text x="25" y="357" font-size="12" fill="#354a65">168 calls · USD 0.2006</text>
+<text x="328" y="101" font-size="16" font-weight="bold">Git · 4,096 tokens</text>
+<text x="328" y="134" font-size="14" font-weight="bold">H117</text>
+<text x="595" y="134" text-anchor="end" font-size="14" font-weight="bold">0/4</text>
+<rect x="328" y="142" width="267" height="8" rx="3" fill="#dce2ec"/>
+<rect x="328" y="142" width="0.00" height="8" rx="3" fill="#4d6488"/>
+<text x="328" y="168" font-size="12" fill="#354a65">39 calls · USD 0.0965</text>
+<text x="328" y="197" font-size="14" font-weight="bold">H154</text>
+<text x="595" y="197" text-anchor="end" font-size="14" font-weight="bold">1/4</text>
+<rect x="328" y="205" width="267" height="8" rx="3" fill="#dce2ec"/>
+<rect x="328" y="205" width="66.75" height="8" rx="3" fill="#4d6488"/>
+<text x="328" y="231" font-size="12" fill="#354a65">41 calls · USD 0.0834</text>
+<text x="328" y="260" font-size="14" font-weight="bold">H155</text>
+<text x="595" y="260" text-anchor="end" font-size="14" font-weight="bold">0/4</text>
+<rect x="328" y="268" width="267" height="8" rx="3" fill="#dce2ec"/>
+<rect x="328" y="268" width="0.00" height="8" rx="3" fill="#1a7667"/>
+<text x="328" y="294" font-size="12" fill="#354a65">26 calls · USD 0.0778</text>
+<text x="328" y="323" font-size="14" font-weight="bold">mini*</text>
+<text x="595" y="323" text-anchor="end" font-size="14" font-weight="bold">1/4</text>
+<rect x="328" y="331" width="267" height="8" rx="3" fill="#dce2ec"/>
+<rect x="328" y="331" width="66.75" height="8" rx="3" fill="#4d6488"/>
+<text x="328" y="357" font-size="12" fill="#354a65">26 calls · USD 0.0914</text>
+<text x="631" y="101" font-size="16" font-weight="bold">Git · 8,192 tokens</text>
+<text x="631" y="134" font-size="14" font-weight="bold">H117</text>
+<text x="898" y="134" text-anchor="end" font-size="14" font-weight="bold">4/6</text>
+<rect x="631" y="142" width="267" height="8" rx="3" fill="#dce2ec"/>
+<rect x="631" y="142" width="178.00" height="8" rx="3" fill="#4d6488"/>
+<text x="631" y="168" font-size="12" fill="#354a65">120 calls · USD 0.2904</text>
+<text x="631" y="197" font-size="14" font-weight="bold">H154</text>
+<text x="898" y="197" text-anchor="end" font-size="14" font-weight="bold">4/6</text>
+<rect x="631" y="205" width="267" height="8" rx="3" fill="#dce2ec"/>
+<rect x="631" y="205" width="178.00" height="8" rx="3" fill="#4d6488"/>
+<text x="631" y="231" font-size="12" fill="#354a65">103 calls · USD 0.2585</text>
+<text x="631" y="260" font-size="14" font-weight="bold">H155</text>
+<text x="898" y="260" text-anchor="end" font-size="14" font-weight="bold">4/6</text>
+<rect x="631" y="268" width="267" height="8" rx="3" fill="#dce2ec"/>
+<rect x="631" y="268" width="178.00" height="8" rx="3" fill="#1a7667"/>
+<text x="631" y="294" font-size="12" fill="#354a65">62 calls · USD 0.1667</text>
+<text x="631" y="323" font-size="14" font-weight="bold">H156</text>
+<text x="898" y="323" text-anchor="end" font-size="14" font-weight="bold">4/6</text>
+<rect x="631" y="331" width="267" height="8" rx="3" fill="#dce2ec"/>
+<rect x="631" y="331" width="178.00" height="8" rx="3" fill="#1a7667"/>
+<text x="631" y="357" font-size="12" fill="#354a65">74 calls · USD 0.2400</text>
+<text x="631" y="386" font-size="14" font-weight="bold">mini*</text>
+<text x="898" y="386" text-anchor="end" font-size="14" font-weight="bold">5/6</text>
+<rect x="631" y="394" width="267" height="8" rx="3" fill="#dce2ec"/>
+<rect x="631" y="394" width="222.50" height="8" rx="3" fill="#4d6488"/>
+<text x="631" y="420" font-size="12" fill="#354a65">55 calls · USD 0.2327</text>
+<text x="25" y="462" font-size="12">* Adapted mini-swe-agent 2.4.6. Estimated inference cost for matched trials only. Unscored runs are listed separately.</text>
+<text x="25" y="486" font-size="12">Internal development tasks only. The Git profiles also differ in call limits and deadlines. No Harness Hub rank.</text></g></svg>

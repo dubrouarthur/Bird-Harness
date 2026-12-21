@@ -21,6 +21,8 @@ Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer
 [Voir la vidéo MP4](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4) · Sorties réelles de `bird demo` et `bird check sales.xlsx --sheet Sales --charts 1` avec la 0.1.7, hors ligne. Le montage adapte le rythme de lecture et ajoute un aperçu du classeur d’exemple.
 
 <!-- bird-progress -->
+**DeepSeek sur OVH · pilote Git interne.** Verdicts communs, appels entre parenthèses. 8K · H117 4/6 (120) · H154 4/6 (103) · H155 4/6 (62) · H156 4/6 (74) · mini* 5/6 (55). [* mini-swe-agent adapté. Hors Harness Hub. Détail, essais sans note et coûts](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh155).
+
 **Pilote interne DeepSeek · 10 exercices Python, trois essais chacun.** H117 29/30 (250 appels), [H154](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh154) 30/30 (224 appels), mini-swe-agent adapté 29/30 (168 appels). Hors classement Harness Hub. [Appels, coûts et limites](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh154).
 
 ### H147 · Qwen4-35B-A3B · Effort élevé
