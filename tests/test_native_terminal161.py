@@ -101,3 +101,74 @@ def test_delivery_review_is_once_and_never_grants_a_verdict():
     assert not commands and summary["review"] == 1 and summary["calls"] == 2
     assert "delivery" in seen[1][-1]["content"]
     assert "success" not in summary and "reward" not in summary
+
+
+def test_text_stop_needs_fresh_external_delivery():
+    from dataclasses import replace
+
+    from birds.harness.native_terminal import Delivery
+
+    text = {"finish_reason": "stop", "message": {"role": "assistant", "content": "Done."}}
+    proof = Delivery("a" * 40, "a" * 40, True, True, True, True)
+    _, actions, result = replay(reply(call()), text, delivery=lambda: proof)
+    assert actions == ["pwd"] and result["calls"] == 2 and result["verified_text_stop"] == 1
+    assert "reward" not in result
+    for invalid in (True, None, "pass", {"verified": True}, replace(proof, clean=False),
+                    replace(proof, branch_ok=False), replace(proof, scoped_change=False),
+                    replace(proof, tested_revision="b" * 40), replace(proof, checks_passed=False),
+                    replace(proof, clean=1), replace(proof, revision="", tested_revision="")):
+        _, commands, result = replay(reply(call()), text, DONE, DONE, delivery=lambda p=invalid: p)
+        assert commands == ["pwd"] and result["calls"] == 4 and "verified_text_stop" not in result
+
+
+@pytest.mark.parametrize("reason,content", [("length", "done"), ("stop", "<tool_call>"),
+                                            ("stop", " "), ("tool_calls", "done")])
+def test_bad_text_is_not_a_submission(reason, content):
+    from birds.harness.native_terminal import Delivery
+
+    proof = Delivery("a" * 40, "a" * 40, True, True, True, True)
+    msg = {"finish_reason": reason, "message": {"role": "assistant", "content": content}}
+    _, _, result = replay(reply(call()), msg, DONE, delivery=lambda: proof)
+    assert result["calls"] == 3 and not result.get("verified_text_stop")
+
+
+def test_repeated_truncation_changes_the_next_request_without_replaying_a_prefix():
+    cut = reply(call(7, raw='{"command":"never"}'), reason="length")
+    requests, commands, stats = replay(cut, cut, reply(call()), DONE)
+    assert commands == ["pwd"] and stats["cuts"] == 2 and stats["calls"] == 4
+    assert requests[1][-1]["content"] != requests[2][-1]["content"]
+    assert "never" not in str(requests)
+    requests, commands, stats = replay(cut, cut, cut)
+    assert not commands and stats["stop"] == "stuck" and stats["cuts"] == 3
+
+
+def test_verified_final_text_saves_one_request_in_real_git(tmp_path):
+    import subprocess
+
+    from birds.harness.native_terminal import Delivery
+
+    def git(*args):
+        return subprocess.check_output(["git", "-c", "user.name=Tester", "-c", "user.email=t@example.invalid",
+                                        *args], cwd=tmp_path, text=True, timeout=10).strip()
+
+    git("init", "-q", "-b", "base")
+    git("commit", "--allow-empty", "-qm", "base")
+    git("switch", "-qc", "experiment")
+    (tmp_path / "example").write_text("delivered")
+    git("add", "example")
+    git("commit", "-qm", "local")
+    tested = git("rev-parse", "HEAD")
+    passed = git("show", "HEAD:example") == "delivered"
+
+    def snapshot():
+        return Delivery(git("rev-parse", "HEAD"), tested, git("branch", "--show-current") == "experiment",
+                        git("diff", "--name-only", "base..HEAD") == "example", not git("status", "--porcelain"),
+                        passed)
+
+    text = {"finish_reason": "stop", "message": {"role": "assistant", "content": "Ready."}}
+    assert replay(reply(call()), text, DONE)[2]["calls"] == 3
+    assert replay(reply(call()), text, delivery=snapshot)[2]["calls"] == 2
+    (tmp_path / "example").write_text("newer")
+    assert replay(reply(call()), text, DONE, DONE, delivery=snapshot)[2]["calls"] == 4
+    git("commit", "-qam", "newer")
+    assert replay(reply(call()), text, DONE, DONE, delivery=snapshot)[2]["calls"] == 4
