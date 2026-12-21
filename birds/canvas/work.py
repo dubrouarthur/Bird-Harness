@@ -996,6 +996,16 @@ def intact_history_budget(window, max_output):
     return max(EARLY_COMPACT_TOKENS, capacity * 4 // 5)
 
 
+def open_failures(project, observations):
+    """Live tool results for unresolved, current checks. No transcript matching."""
+    head = project.get("head")
+    if not head:
+        return ()
+    open_rows = {id(r) for r in (project.get("check_evidence") or {}).values()
+                 if r.get("head") == head and r.get("status") == "failed"}
+    return tuple(msg for row, msg in reversed(observations) if id(row) in open_rows)[:2]
+
+
 def microcompact(
     messages: list[dict],
     turn_at: int,
@@ -1005,6 +1015,7 @@ def microcompact(
     early: bool = False,
     retain_reads: bool = False,
     read_context=None,
+    failed_results=(),
 ) -> bool:
     changed = False
     results = [i for i, m in enumerate(messages) if i > turn_at and m.get("role") == "tool"]
@@ -1013,7 +1024,20 @@ def microcompact(
         keep = max(keep, len(messages[acts[-1]].get("tool_calls") or []))
     protected = set()
     if early:
+        # Spend the same two diagnostic slots on confirmed open checks first.
+        # Tool text, including a pasted label, can never select a retained row.
+        for item in failed_results:
+            if len(protected) >= 2:
+                break
+            for i in reversed(results):
+                if messages[i] is item:
+                    c = str(item.get("content") or "")
+                    if MICRO_MIN < len(c) <= 1800 and not c.endswith(CLEARED):
+                        protected.add(i)
+                    break
         for age, i in enumerate(reversed(results)):
+            if len(protected) >= 2:
+                break
             c = str(messages[i].get("content") or "")
             if c.endswith(CLEARED):
                 continue
@@ -1027,8 +1051,6 @@ def microcompact(
                 messages[i]["content"] = brief
                 changed = True
             protected.add(i)
-            if len(protected) == 2:
-                break
     if early and (retain_reads or read_context):
         excerpts = {}
         anchors = set()
@@ -1441,6 +1463,9 @@ class Loop:
         # Native ranges for soft retention only. Do not feed standalone
         # inspection receipts into the repository's rendering shortcuts.
         retained_windows = []
+        # In-process links only. A new observation replaces the ledger row,
+        # so an older failure cannot pin a repaired or inconclusive scope.
+        failed_observations = []
         whole_reads = []
         uncached = resume is None
         reminders = {}
@@ -2000,6 +2025,7 @@ class Loop:
             reminders.clear()
             whole_reads.clear()
             retained_windows.clear()
+            failed_observations.clear()
             comp["n"], comp["at"] = (comp["n"] + 1, gen)
             return True
 
@@ -2054,8 +2080,15 @@ class Loop:
                 or self.extra.get("page") or self.project.get("external_revision_seen")
             ):
                 context = retained_windows, self.project.get("head")
+            keep_failed = ()
+            if retain and failed_observations and not (
+                resume is not None or mem.get("steer_seen") or mem.get("steer_pending")
+                or mem.get("partial") or self.project.get("external_revision_seen")
+            ):
+                keep_failed = open_failures(self.project, failed_observations)
             if soft and microcompact(
-                messages, turn_at, early=True, retain_reads=retain, read_context=context
+                messages, turn_at, early=True, retain_reads=retain, read_context=context,
+                failed_results=keep_failed,
             ):
                 mark()
                 mem["compact"]["micro"] += 1
@@ -2067,7 +2100,9 @@ class Loop:
             # Extra pages must never force an older repository anchor out
             # of a small context. Fall back to the original soft pass before
             # hard pruning, even when the first pass preserved every result.
-            if context and over(prompt) and microcompact(messages, turn_at, early=True, retain_reads=retain):
+            if (context or keep_failed) and over(prompt) and microcompact(
+                messages, turn_at, early=True, retain_reads=retain
+            ):
                 mark()
                 mem["compact"]["micro"] += 1
                 prompt = render_prompt(agent.tok, messages, offered, think)
@@ -4203,6 +4238,7 @@ class Loop:
                         mem["targets"].append(observation)
                         mem["idle"] = 0
                 failures = 0
+                failed_row = None
                 prior_check = mem.pop("checked_before_inspection", "")
                 if (
                     name == "project_run"
@@ -4216,7 +4252,7 @@ class Loop:
                         observed["unverified"] = True
                     take_go = self.live.get("take_go_summary")
                     prior_changes = (drift_stats or {}).get("changed_test_runs", 0)
-                    work_evidence.observe(
+                    failure = work_evidence.observe(
                         self.project, args, observed, measured_result,
                         host_go_summary=callable(take_go) and take_go(observed, measured_result),
                         drift_stats=drift_stats,
@@ -4237,6 +4273,15 @@ class Loop:
                             )
                         )
                     ):
+                        if (failure and validating() and not (step.flags or resume or c.get("gate"))
+                                and self.live.get("repo_milestones") is True and not mem.get("partial")
+                                and head and head == failure.get("head") == self.project.get("head")
+                                and not observed.get("changed_during_run")
+                                and result.startswith(guard.wrap_untrusted("", run.lang))
+                                and len(result) + 32 <= result_cap()
+                                and (label := work_evidence.check_label(failure, lang))):
+                            result += f"\n[{label}]"
+                            failed_row = failure
                         if (not c.get("gate") and not step.flags and not resume and validating()
                                 and self.live.get("repo_milestones") is True
                                 and callable(self.live.get("unsubmitted"))):
@@ -4524,6 +4569,9 @@ class Loop:
                 if read_ids and name == "project_read" and len(read_ids) == batch_size:
                     tool_row["tool_call_id"] = read_ids[batch_size - len(queue) - 1]
                 messages.append(tool_row)
+                if failed_row and len(result) <= 1800 and not guard.scan_injection(result):
+                    failed_observations.append((failed_row, tool_row))
+                    del failed_observations[:-2]
                 if (
                     not cache_seen
                     and name == "project_run"
@@ -5167,15 +5215,7 @@ class Loop:
         if pending := work_evidence.summary(self.project, head, lang):
             if mem.get("test_notice") != (notice := _digest(str(head) + pending)):
                 mem["test_notice"] = notice
-                return (
-                    "note",
-                    pending
-                    + (
-                        " Corrige la cause et relance les tests concernés, ou indique ce qui reste à vérifier."
-                        if lang == "fr"
-                        else " Fix the cause and run the affected tests, or state what remains unverified."
-                    ),
-                )
+                return ("note", pending + " " + work_evidence.next_check(self.project, head, lang))
         if (
             not pending
             and "project_run" in self.tools

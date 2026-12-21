@@ -812,10 +812,25 @@ def _display_recheck(project, checks, key, scope, cmd, row, receipt, output):
         del checks[old]
 
 
+def _failure_reference(project, previous, row, receipt):
+    # Allocate only on confirmed failures. Keep the same number until the
+    # observation is cleared. Ledger order can change during compaction.
+    serial = previous.get("check_number")
+    if previous.get("status") != "failed" or type(serial) is not int or not 0 < serial < 10**9:
+        counter = project.get("check_serial", 0)
+        if type(counter) is not int or not 0 <= counter < 10**9 - 1:
+            return None
+        serial = project["check_serial"] = counter + 1
+    row["check_number"] = serial
+    if any(receipt.get(k) for k in ("omitted", "truncated", "capture_incomplete", "clipped")):
+        row["partial_output"] = True
+    return row
+
+
 def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
             long_repository: bool = False, host_go_summary: bool = False,
-            drift_stats: dict | None = None) -> None:
-    """Record only a matching receipt. A lost result revokes an earlier pass."""
+            drift_stats: dict | None = None) -> dict | None:
+    """Return the live failed row for display only. A lost result revokes a pass."""
     # The host can parse a raw report before the secret filter masks Go's PASS line.
     # Consume this one-shot hint separately. Never let it retire a filtered check.
     go_observed = receipt.pop("focused_go_observed", None)
@@ -921,6 +936,7 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
         if (receipt["exit"] != 0 and receipt.get("ok") is False
                 and not receipt.get("changed_during_run") and not receipt.get("capture_incomplete")):
             row["status"] = "failed"
+            return _failure_reference(project, previous, row, receipt) if long_repository is True else None
         return
     if (wrapper or scoped != cmd) and not _ENV_PLAIN.fullmatch(suite):
         return  # shell syntax can replace or hide the suite's exit status
@@ -1028,6 +1044,8 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
                 row["required_passes"] = max(origin[1], row.get("required_passes", 0))
     if scoped == cmd and not wrapper and not row.get("no_replay") and replayable(receipt):
         row.update(command=cmd, directory=cwd)
+    if long_repository is True and row["status"] == "failed":
+        return _failure_reference(project, previous, row, receipt)
 
 
 def pending(project: dict, head) -> list[dict]:
@@ -1035,7 +1053,7 @@ def pending(project: dict, head) -> list[dict]:
     return [row for row in rows if row["status"] != "ok" or row["head"] != head]
 
 
-def _next_check(project, head, lang="en"):
+def next_check(project, head, lang="en"):
     """Prioritize the current revision. Never schedule work or infer success here."""
     fr = lang == "fr"
     rows = pending(project, head)
@@ -1215,11 +1233,21 @@ def retry(project: dict, head, *, subdirectories: bool) -> dict | None:
     """Prioritize failed observations. A current failure calls for diagnosis, never a blind retry."""
     if not head:
         return None
-    for row in sorted(pending(project, head), key=lambda r: r["status"] == "ok"):
+    rows = pending(project, head)
+    if any(r["status"] == "failed" and r["head"] == head for r in rows):
+        return None
+    for row in sorted(rows, key=lambda r: r["status"] == "ok"):
         if (row.get("command") and row.get("head") and row["head"] != head and row["status"] in ("failed", "ok")
                 and (subdirectories or not row["directory"]) and _literal(row["command"], row["directory"])):
             return row
     return None
+
+
+def check_label(row, lang):
+    number = row.get("check_number")
+    if type(number) is not int or not 0 < number < 10**9:
+        return ""
+    return f"Contrôle n°{number}" if lang == "fr" else f"Check #{number}"
 
 
 def summary(project: dict, head, lang: str) -> str:
@@ -1241,7 +1269,16 @@ def summary(project: dict, head, lang: str) -> str:
             status += ", régression possible" if fr else ", possible regression"
         if row["head"] != head and row["status"] != "changed":
             status = (status + ", " if status else "") + ("version antérieure" if fr else "earlier revision")
-        lines.append(f"{row['runner']} ({status})")
+        line = f"{row['runner']} ({status})"
+        if row["status"] == "failed" and (label := check_label(row, lang)):
+            line = f"{label} · {line}"
+            if row.get("assertion_failed") is True:
+                line += " · résumé d’échec observé" if fr else " · failure summary observed"
+            else:
+                line += " · cause à confirmer" if fr else " · cause unconfirmed"
+            if row.get("partial_output") is True:
+                line += " · sortie partielle" if fr else " · partial output"
+        lines.append(line)
     if len(outstanding) > 4:
         lines.append(f"+{len(outstanding) - 4}")
     if project.get("check_overflow"):
@@ -1928,7 +1965,7 @@ def repository_step(project, mem, generation):
            for row in pending(project, head)):
         return ("A check that passed initially is failing. Inspect the first failure and your diff. "
                 "Fix the cause and rerun that check before considering delivery.")
-    if guidance := _next_check(project, head):
+    if guidance := next_check(project, head):
         return guidance
     if not current_test(project, head):
         return ("A saved change needs verification. Inspect the diff and run a meaningful test on "
@@ -2945,7 +2982,7 @@ def exploration_note(project, mem, gen):
     if count >= 80:
         summary += ("Revisit the original request. Identify the smallest observable difference between "
                     "the required and current behavior. Avoid repeating a broad search. ")
-    if guidance := _next_check(project, head):
+    if guidance := next_check(project, head):
         return summary + guidance
     if not project.get("made"):
         return summary + ("Turn one requirement into a focused reproducer. Confirm its result before and "
@@ -3021,7 +3058,7 @@ def inspection_step(project, mem):
                 "Use the relevant lines now for a small working edit or a reproducing test. "
                 "If a blocking fact is missing, inspect that fact directly. Keep the requested scope.")
     head = project.get("head")
-    if guidance := _next_check(project, head):
+    if guidance := next_check(project, head):
         return guidance
     if not current_test(project, head):
         return ("The current changes need a check. Run a relevant test before further broad inspection. "
@@ -3271,7 +3308,7 @@ class ReadProgress:
         # Anchor both thresholds to actual new information, not window eviction.
         if stale not in (2, 4) or self.last_novel != generation - stale:
             return ""
-        if guidance := _next_check(project, self.revision, lang):
+        if guidance := next_check(project, self.revision, lang):
             return ("Des lectures se répètent. " if lang == "fr" else "Repeated inspection. ") + guidance
         if current_test(project, self.revision):
             return ("Les lectures se répètent. Compare le résultat vérifié aux exigences restantes, puis livre si elles sont satisfaites."
