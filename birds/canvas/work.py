@@ -2593,6 +2593,47 @@ class Loop:
                 )
             return ""
 
+        controller = self.live.get("git_turns") if resume is None and not box else None
+
+        def direct_ok():
+            return (controller is not None and lang == "en" and validating()
+                    and self.live.get("repo_milestones") is True
+                    and callable(self.live.get("git_check"))
+                    and not (self.project.get("save_error") or self.project.get("save_uncertain"))
+                    and not any(mem.get(k) for k in ("steer_seen", "steer_pending", "partial",
+                                "asset_recovery", "read_retry_only", "delivered_at_limit"))
+                    and not (hooks.cancel and hooks.cancel.is_set()))
+
+        def direct_state():
+            head = self.project.get("head")
+            assertion = any(r.get("head") == head and r.get("status") == "failed"
+                            and r.get("assertion_failed") is True and not r.get("partial_output")
+                            for r in (self.project.get("check_evidence") or {}).values())
+            gap = self.live.get("test_gap")
+            requested = callable(gap) and self.live.get("pre_edit_allowed") is True
+            verified = (work_evidence.current_test(self.project, head) and not assertion
+                        and not (callable(gap) and gap()))
+            return assertion, requested, verified
+
+        def direct_review():
+            # One opportunity to close a verified pending change before an idle stop.
+            # The normal end gate owns eligibility, including cancellation and budget.
+            nonlocal last_gate_serial
+            if (not direct_ok() or controller.reviewed or mem.get("finish_review")
+                    or self.live.get("pre_edit_allowed") is not True):
+                return False
+            review = submission_review(idle=True)
+            if not review:
+                return False
+            controller.reviewed = True
+            controller.counts["turn_reviews"] += 1
+            controller.barrier()
+            last_gate_serial = self.project.get("check_serial", 0)
+            mem["gates"] += 1
+            mem["idle"] = 0
+            messages.append({"role": "user", "content": harness_note(review)})
+            return True
+
         def graph_hint(*, interrupted):
             if (lang == "en" and validating() and not resume and not box
                     and self.live.get("repo_milestones") is True
@@ -2880,7 +2921,7 @@ class Loop:
                         messages.append({"role": "user", "content": harness_note(review)})
                 guidance = delivery_note(left_n)
                 if (
-                    not guidance
+                    controller is None and not guidance
                     and left_n >= 2
                     and (policy.ran < policy.execs)
                     and ("project_run" in self.tools)
@@ -2903,7 +2944,7 @@ class Loop:
                     ) or work_evidence.contrast_prompt(self.project, mem, lang)
                 reading = False
                 if (
-                    not mem.get("read_checkpoint")
+                    controller is None and not mem.get("read_checkpoint")
                     and len(run.steps) >= 6
                     and mem["files"]
                     and (
@@ -2939,7 +2980,22 @@ class Loop:
                     ).strip()
                 delivery_notice = ""
                 check = getattr(self, "live", {}).get("git_check")
-                if (
+                if controller is not None:
+                    # Only one source of optional Git guidance in the direct loop.
+                    # Keep hard gates, scope checks and tool permissions intact.
+                    if (direct_ok() and not guidance and left_n >= 2 and policy.ran < policy.execs
+                            and not mem.get("resuming_empty") and not mem.get("finish_review")
+                            and "project_run" in offered_names):
+                        revision = self.project.get("head")
+                        assertion, requested, verified = direct_state()
+                        guidance = controller.advice(
+                            head=revision, edited=bool(mem["files"] and revision
+                                and (self.project.get("made") or [None])[-1] == revision),
+                            failed=assertion, verified=verified, need_test=requested,
+                            fresh_run=bool(run.steps and run.steps[-1].tool == "project_run"),
+                            pending=self.live.get("unsubmitted") or self.live.get("review_pending"),
+                        )
+                elif (
                     callable(check)
                     and (not (policy.tainted or policy.ask_runs or run.flagged or mem["partial"]))
                     and (not mem.get("steer_pending"))
@@ -3573,6 +3629,22 @@ class Loop:
                         or reason in ("length", "think_budget")
                         or (incomplete and reason in (None, "stop"))
                     ):
+                        if (direct_ok() and reason == "length" and run.steps and not budget_left()
+                                and not (dangling or parse_error or broken_batch or out.get("cut_call"))
+                                and self.live.get("pre_edit_allowed") is True and gen < policy.max_steps
+                                and not mem.get("finish_review") and not mem.get("delivery_review")
+                                and not self.project.get("external_revision_seen")):
+                            assertion, requested, verified = direct_state()
+                            repair = controller.interrupted(
+                                edited=bool(mem["files"] or self.project.get("made")),
+                                assertion=assertion, verified=verified, requested=requested,
+                                second=resuming_empty,
+                            )
+                            if repair:
+                                remember_effects()
+                                mem["plain"] = mem["resuming_empty"] = mem["compact_empty_step"] = True
+                                messages.append({"role": "user", "content": harness_note(repair)})
+                                continue
                         if resuming_empty or budget_left():
                             written = [p for p, did in mem["files"].items() if did != "delete"]
                             shown = ", ".join(written[-4:]) + (" …" if len(written) > 4 else "")
@@ -3702,6 +3774,9 @@ class Loop:
                 mem["idle"] = 0 if progress else mem["idle"] + 1
             wrote_now = False
             batch_size, refused_checks = (len(queue), 0)
+            observe_turn = validated_batch and direct_ok()
+            turn_actions, turn_results = [], []
+            turn_changed = turn_failed = review_before_stop = False
             unit_streak = 0
             # One generation, not one decision per file. Never carry partial
             # counts across a pause, a mixed batch or a subsequent generation.
@@ -3922,6 +3997,18 @@ class Loop:
                             )
                         queue.pop(0)
                         pre.pop(id(c), None)
+                        if (observe_turn and batch_size == 1 and name == "project_run"
+                                and tool.origin == "project" and tool.sandboxed
+                                and not mem.get("finish_review") and not mem.get("delivery_review")
+                                and not mem.get("resuming_empty") and not budget_left() and direct_ok()):
+                            nudge = controller.refusal_note(
+                                gen, head=head,
+                                edited=bool(mem["files"] and (self.project.get("made") or [None])[-1] == head),
+                                pending=self.live.get("unsubmitted") or self.live.get("review_pending"),
+                                assertion=direct_state()[0],
+                            )
+                            if nudge:
+                                refused += " " + nudge
                         messages.append({"role": "tool", "content": refused})
                         # A refused command has no result. Do not copy the
                         # previous receipt or count it as another execution.
@@ -5070,6 +5157,25 @@ class Loop:
                     if prior_unit == (gen - 1, key, head, history_digest):
                         unit_refusals = (gen, key, head, self.project["last_run"], 0)
                     prior_unit = (gen, key, head, history_digest)
+                if observe_turn:
+                    # Pair receipts only after dispatch. No model text, guessed
+                    # outcomes, refused calls or stale command receipts enter the watch.
+                    receipt_now = self.project.get("last_run") if name == "project_run" else None
+                    if (step.decision != "allow" or step.flags or c.get("gate") or clipped
+                            or tool.origin != "project" or not tool.sandboxed
+                            or (name == "project_run" and (not receipt_now or receipt_now is previous_receipt
+                                or receipt_now.get("head") != head or receipt_now.get("complete") is not True
+                                or type(receipt_now.get("exit")) is not int
+                                or any(receipt_now.get(k) for k in ("unverified", "background", "omitted",
+                                            "timed_out", "capture_incomplete", "changed_during_run"))))):
+                        observe_turn = False
+                    else:
+                        status = (receipt_now or {}).get("exit")
+                        error = bool(step.error or (type(status) is int and status != 0))
+                        turn_actions.append(key)
+                        turn_results.append(("error:" if error else "ok:") + str(status) + "/" + history_digest)
+                        turn_changed |= head != self.project.get("head") or name == "project_commit"
+                        turn_failed |= error
                 mem["hist"] = [*mem["hist"][-60:], [key, head, history_digest, *outcome]]
                 path = str(args.get("path") or "")
                 if name == "project_read" and path and (not step.error):
@@ -5190,6 +5296,13 @@ class Loop:
                     mem["todo_at"] = gen
                     if hooks.on_plan:
                         hooks.on_plan(todo_plan(self.project.get("todos") or [], lang))
+                if (observe_turn and not queue and len(turn_results) == batch_size
+                        and (flip >= FLIP_AT[2] or same_fail >= SAME_FAIL_AT[1]
+                             or same_error >= SAME_ERROR_END
+                             or (failures and failures >= policy.same_error and not revised_recovery))
+                        and direct_review()):
+                    review_before_stop = True
+                    break
                 if (
                     failures
                     and failures >= policy.same_error
@@ -5222,6 +5335,16 @@ class Loop:
                     self.tools.pop("project_run", None)
                     offered = [t.schema for t in self.tools.values()]
                     offered_names = set(self.tools)
+            if review_before_stop:
+                pre = {}
+                continue
+            if controller is not None:
+                if observe_turn and direct_ok() and len(turn_results) == batch_size:
+                    controller.observe(gen, tuple(turn_actions), tuple(turn_results),
+                                       head=self.project.get("head"), changed=turn_changed,
+                                       edited=wrote_now, failed=turn_failed)
+                else:
+                    controller.rejected()
             if pending_read_stop:
                 return finish("stuck", wrap_up("stuck", n=pending_read_stop), "read_batch_failure")
             pre = {}
@@ -5234,6 +5357,8 @@ class Loop:
                 continue
             repeated_batches = repeated_batches + 1 if batch_size and refused_checks == batch_size else 0
             if repeated_batches >= 2 and (not mem["steer_pending"]) and (not (box and box.waiting())):
+                if direct_review():
+                    continue
                 return finish("no_progress", wrap_up("inconclusive"), "replays")
             if wrote_now:
                 mem.pop("inspection_due", None)

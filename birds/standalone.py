@@ -2759,7 +2759,8 @@ def _snapshot_base(initial, named, pinned, attested_ref=None):
 def session(task, *, model, effort, transport, prefix, trajectory=None, max_steps=40, max_output_tokens=8192,
             context_window=65536, seconds=1200, verbose=False, external_limits=False, review_checkpoints=False,
             delivery_checkpoints=False, git_contract=None, conversation=None, delivery_deadline=None, read_only=False,
-            snapshot_default_oid=None, snapshot_default_ref=None, _route=None, record_decisions=False, hybrid_router=None):
+            snapshot_default_oid=None, snapshot_default_ref=None, _route=None, record_decisions=False, hybrid_router=None,
+            direct_git=False):
     from birds.canvas import work, work_evidence
     from birds.harness.agent import Agent
     from birds.harness.config import Config
@@ -2767,6 +2768,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
     if type(record_decisions) is not bool:
         raise TypeError("record_decisions must be a boolean")
+    if type(direct_git) is not bool:
+        raise TypeError("direct_git must be boolean")
+    if direct_git and (hybrid_router is not None or external_limits is not True):
+        raise ValueError("direct_git requires external limits and no hybrid router")
     if hybrid_router is not None and not callable(hybrid_router):
         raise TypeError("hybrid_router must be callable")
     decisions = DecisionLog() if record_decisions or hybrid_router is not None else None
@@ -3306,6 +3311,9 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             # not a fixed number of shell commands since the last file write.
             # All action checks, task deadlines and accounting remain active.
             live["repo_milestones"] = True
+            if direct_git and not read_only:
+                from birds.canvas.git_turns import GitTurns
+                live["git_turns"] = GitTurns()
             # Suppress optional advice on any ambiguous execution restriction.
             # This flag never grants permission to run a command.
             if not re.search(
@@ -3441,6 +3449,14 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                       "with the exact paths and a plain title. A successful receipt verifies delivery only. "
                       "Never repeat a successful commit. Report any verification gaps.")
         if track_commit and external_limits:
+            if "git_turns" in live:
+                guide += (
+                    "\nKeep the investigation short. Read the relevant implementation and a nearby "
+                    "test. Choose one concrete behavior the fix must change. Once the cause is clear, "
+                    "make a small edit. Check the observed result before deciding what to do next. "
+                    "If a check fails, use the first mismatch. Do not retry an unchanged failure. "
+                    "Once the request is satisfied, deliver the reviewed local commit and stop."
+                )
             # Mirror decode_response's atomic groups. No raw branch, path or
             # tool output enters the system message. A rejected group is never replayed.
             guide += (
@@ -3518,6 +3534,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     and type(v) is int}
         if report.get("stop_detail") in DecisionLog.DETAILS:
             counters["stop_" + report["stop_detail"]] = 1
+        if "git_turns" in live:
+            counters.update(live["git_turns"].counts)
         counters.update(gaps)
         records.append({"answer": answer})
         return {"answer": answer, "stop": run.stop_reason, "calls": len(records) - 1,
