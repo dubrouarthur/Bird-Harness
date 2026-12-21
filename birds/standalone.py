@@ -2505,11 +2505,25 @@ def _controller_usage(usage):
             if type(totals.get(k)) is int and totals[k] >= 0}
 
 
+def _completion_payload(url, payload):
+    """OVH DeepSeek rejects even false on this optional decoding hint.
+
+    Never retry a rejected request. The controller still validates every batch
+    atomically, and the tool menu, schema and single-read checks are unchanged.
+    """
+    if (url in ("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+                "https://oai.endpoints.kepler.ai.cloud.ovh.net:443/v1/chat/completions")
+            and payload.get("model") == "DeepSeek-V4.1-Flash-1017"
+            and payload.get("parallel_tool_calls") is False):
+        return {k: v for k, v in payload.items() if k != "parallel_tool_calls"}
+    return payload
+
+
 def _post_completion(http, url, payload, timeout):
     """Distinguish a refused context from a lost reply. Never resend here."""
     from birds.harness.llm import EndpointError, context_numbers
 
-    response = http.post(url, json=payload, timeout=timeout)
+    response = http.post(url, json=_completion_payload(url, payload), timeout=timeout)
     if response.status_code in (400, 413, 422):
         # Only a positive context refusal can request a smaller prompt from Loop.
         # Avoid forwarding service error text, prompts or credential values.
@@ -3104,6 +3118,31 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
     announced = set()
 
     def closeout(messages):
+        # Local edits only. This advice never ends the turn or substitutes for
+        # a check. Require the last run itself to have a complete suite receipt.
+        if not track_commit and not external_limits:
+            state = project.state
+            key = state.get("head")
+            last = state.get("last_run") or {}
+            if (destination or not test_goal or test_goal == "manual" or not key or key != project.recovery_head
+                    or key in announced or len(announced) >= 8 or initial or commit_requested(task)
+                    or not messages or messages[-1].get("role") != "tool"
+                    or messages[-1].get("tool_call_id", "").startswith("note_")
+                    or project._pending_saves or project._refused_saves or state.get("save_error")
+                    or state.get("save_uncertain") or state.get("external_revision_seen")
+                    or last.get("omitted") or last.get("checked_tail")
+                    or not work_evidence.current_test(state, key) or test_gap()):
+                return ""
+            if not any(row.get("confirmed_summary") is True and row.get("command") == last.get("command")
+                       and row.get("directory") == last.get("directory")
+                       for row in state["check_evidence"].values()):
+                return ""
+            announced.add(key)
+            return work.harness_note(
+                "A matching test passed on this saved revision. Check remaining requirements, "
+                "including requested edge cases. If covered, answer now without repeating completed "
+                "checks. Retest affected behavior after any change."
+            )
         # Only the external repository path, after a requested test and a
         # real status check. No command, tool result or task string is promoted.
         if (not track_commit or not external_limits or not test_goal or test_goal == "manual"
@@ -3341,12 +3380,11 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         guide = READ_GUIDE if read_only else GUIDE
         if track_commit and external_limits:
             guide += (
-                "\nYour deliverable is a Git commit. Follow the user's branch and scope. Check the branch "
-                "and status. Create any requested branch before editing. Group up to three independent "
-                "project_read calls. Use find with a literal name to inspect its definition and callers "
-                "together. Prefer project-relative file paths. Use todo_write for complex tasks only. "
-                "One read may instead be a lone git status, git status --short, git diff --stat or git diff --check. "
-                "Send all other commands separately. "
+                "\nYour deliverable is a Git commit. The initial Git check found a clean tree. "
+                "Follow the user's branch and scope. Verify the branch before editing and create a new "
+                "one if requested. When relevant paths are known, inspect them together first. "
+                "Use project_read with a literal find term for definitions and callers. "
+                "Use todo_write for complex tasks only. "
                 "For a multi-part request, use the plan to track observable behaviors, including boundaries "
                 "and interactions. Tie each to an example and revisit untested requirements before delivery. "
                 "Prefer a small repeatable regression test to repeated manual demonstrations. "
@@ -3415,6 +3453,18 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                       "saved by the editing tools. Review the diff, run relevant tests and call project_commit "
                       "with the exact paths and a plain title. A successful receipt verifies delivery only. "
                       "Never repeat a successful commit. Report any verification gaps.")
+        if track_commit and external_limits:
+            # Mirror decode_response's atomic groups. No raw branch, path or
+            # tool output enters the system message. A rejected group is never replayed.
+            guide += (
+                "\nTool batches: send one action per turn, except up to three independent "
+                "project_read calls. One read may be replaced by project_run with the exact "
+                "command git status --short. Send branch checks, other shell commands, plans "
+                "and changes individually. A mixed batch outside these rules runs nothing. "
+                "Prefer a short targeted edit over regenerating a whole file. "
+                "Keep completed checks on unchanged files and spend the next action on a missing "
+                "behavior or the requested delivery."
+            )
         run = loop.run([{"role": "system", "content": guide}, *history, {"role": "user", "content": task}])
         outstanding = (project.final_checks() if run.stop_reason == "answer" else
                        work_evidence.summary(project.state, project.state["head"], "en"))
