@@ -4,12 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bird-harness"
-version = "0.1.9"
+version = "0.2.0"
 description = "A sandboxed coding workflow with revision-aware checks and local Office verification"
-requires-python = ">=3.11"
+requires-python = ">=3.12,<3.15"
 license = {text = "Apache-2.0"}
 readme = "README.md"
 dependencies = [
+  "openhands-sdk==1.62.0",
+  "authlib>=1.6.6,<2",
+  "litellm==1.105.7",
   "httpx>=0.27,<1",
   "jsonschema>=4,<5",
   "python-docx>=1.1,<2",
@@ -27,6 +30,9 @@ bird-check = "birds.office_check:main"
 
 [project.urls]
 Source = "https://github.com/dubrouarthur/Bird-Harness"
+
+[tool.setuptools.package-data]
+"birds.harness.h166" = ["LICENSE.OpenHands"]
 
 [tool.setuptools.packages.find]
 include = ["birds", "birds.*"]

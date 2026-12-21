@@ -13,7 +13,7 @@ import zlib
 from pathlib import Path
 from types import SimpleNamespace
 
-VERSION = "0.1.9"
+VERSION = "0.2.0"
 DEFAULT_MODEL = "Qwen/Qwen4-35B-A3B:pearl-research"
 HF_ROUTER = "https://router.huggingface.co/v1"
 _CSI = re.compile(r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
@@ -2148,6 +2148,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             live["terminal_inspection"] = True
     agent = Client(SimpleNamespace(generate=transport), Messages(project.pages), cfg, confirm=lambda *_: True, extras=tools)
     agent.audit = _TerminalAudit()
+    live["harness_version"] = 166
     loop = work.Loop(agent, {t.name: t for t in tools}, policy, "en", False, project.state,
                      head=lambda: project.state["head"], live=live,
                      extra={"review_checkpoints": review_checkpoints,

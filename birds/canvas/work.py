@@ -1469,6 +1469,10 @@ class Loop:
         else:
             gen, queue, pre_notes = (0, [], [])
             mem = {}
+        turn166 = None
+        if self.live.get("harness_version") == 166:
+            from birds.harness.h166.host import ProjectTurn
+            turn166 = ProjectTurn(mem.setdefault("h166", {}))
         mem.setdefault("hist", [])
         mem.setdefault("errors", {})
         mem.setdefault("targets", [])
@@ -1994,6 +1998,8 @@ class Loop:
                 )
             except Exception:
                 run.report = {}
+            if turn166 is not None:
+                run.report["harness"] = {"version": 166, "engine": "openhands-sdk", **turn166.counts}
             run.report["work"] = {
                 "steps": gen,
                 "calls": policy.calls,
@@ -3057,6 +3063,11 @@ class Loop:
                         mem["targets"].append(tgt)
                         progress = True
                 mem["idle"] = 0 if progress else mem["idle"] + 1
+            if turn166 is not None and queue:
+                selected = turn166.begin(queue, gen)
+                if turn166.invalid:
+                    return finish("invalid_tool_calls", MODEL_UNCERTAIN[lang], "unmatched_actions")
+                queue = selected
             wrote_now = False
             batch_size, refused_checks = (len(queue), 0)
             # One generation, not one decision per file. Never carry partial
@@ -3097,6 +3108,8 @@ class Loop:
                         or (tool.origin != "project")
                         or (args.get("path") not in self.project.get("web_missing", ()))
                     ):
+                        if turn166 is not None:
+                            turn166.skipped(c)
                         queue.pop(0)
                         messages.append(
                             {"role": "tool", "content": "Not run. Only create the missing local assets."}
@@ -3105,6 +3118,8 @@ class Loop:
                     if self.head() != self.project.get("head"):
                         return finish("timeout", MODEL_UNCERTAIN[lang])
                 if c.get("cut") is not None and tool is not None:
+                    if turn166 is not None:
+                        turn166.skipped(c)
                     queue.pop(0)
                     where = f" for {args['path']}" if args.get("path") else ""
                     told = (
@@ -3118,6 +3133,8 @@ class Loop:
                     messages.append({"role": "tool", "content": told})
                     continue
                 if tool is None:
+                    if turn166 is not None:
+                        turn166.skipped(c)
                     queue.pop(0)
                     near = ", ".join(nearest_tools(name, self.tools))
                     messages.append(
@@ -3128,6 +3145,8 @@ class Loop:
                     )
                     continue
                 if _abbreviated(name, args):
+                    if turn166 is not None:
+                        turn166.skipped(c)
                     queue.pop(0)
                     messages.append({"role": "tool", "content": STUB_REFUSED})
                     mem["plain"] = True
@@ -3138,6 +3157,8 @@ class Loop:
                     and (not c.get("gate"))
                     and (_effect_key(name, args) in mem["resume_effects"])
                 ):
+                    if turn166 is not None:
+                        turn166.skipped(c)
                     queue.pop(0)
                     if tool.kind == "write":
                         mem["artifact_reminder_head"] = self.project.get("head")
@@ -3156,6 +3177,8 @@ class Loop:
                     and tool.origin == "project"
                     and (stop := browser_retry_stop(self.project.get("last_page") or {}, head, args))
                 ):
+                    if turn166 is not None:
+                        turn166.skipped(c)
                     queue.pop(0)
                     mem["runs_refused"] += 1
                     refused_checks += 1
@@ -3164,6 +3187,8 @@ class Loop:
                 if name == "project_read" and tool.origin == "project" and self.live.get("misplaced_edit"):
                     checked, error = extras.validate(tool, args)
                     if not error and (hint := redundant_read(checked, head)):
+                        if turn166 is not None:
+                            turn166.skipped(c)
                         queue.pop(0)
                         pre.pop(id(c), None)
                         messages.append(
@@ -3180,6 +3205,8 @@ class Loop:
                     and (not c.get("gate"))
                     and (self.project.get("last_page") is unproven_page)
                 ):
+                    if turn166 is not None:
+                        turn166.skipped(c)
                     queue.pop(0)
                     mem["runs_refused"] += 1
                     refused_checks += 1
@@ -3193,6 +3220,8 @@ class Loop:
                 same = [h for h in mem["hist"] if h[0] == key and h[1] == head]
                 previous = same[-1][3:] if same and head and (not c.get("gate")) and (forced is None) else []
                 if previous == ["unchanged"]:
+                    if turn166 is not None:
+                        turn166.skipped(c)
                     queue.pop(0)
                     messages.append({"role": "tool", "content": _REWRITE})
                     continue
@@ -3201,6 +3230,8 @@ class Loop:
                     and same[-1] is mem["hist"][-1]
                     and _successful_probe(self.project.get("last_run") or {})
                 ):
+                    if turn166 is not None:
+                        turn166.skipped(c)
                     queue.pop(0)
                     mem["runs_refused"] += 1
                     messages.append(
@@ -3242,6 +3273,8 @@ class Loop:
                             )
                         refused = REPEAT_RUN.format(n=len(same), state=state)
                     if refused:
+                        if turn166 is not None:
+                            turn166.skipped(c)
                         queue.pop(0)
                         pre.pop(id(c), None)
                         messages.append({"role": "tool", "content": refused})
@@ -3317,6 +3350,8 @@ class Loop:
                     )
                     and work_evidence.current_failure(self.project, head, args)
                 ):
+                    if turn166 is not None:
+                        turn166.skipped(c)
                     queue.pop(0)
                     pre.pop(id(c), None)
                     mem["runs_refused"] += 1
@@ -3451,6 +3486,8 @@ class Loop:
                     if mem["runs_idle"] == 8:
                         looks = False
                 if looks and mem["runs_idle"] >= policy.runs_idle[1]:
+                    if turn166 is not None:
+                        turn166.skipped(c)
                     queue.pop(0)
                     pre.pop(id(c), None)
                     mem["runs_refused"] += 1
@@ -3500,6 +3537,8 @@ class Loop:
                 if tool.kind == "write" and name != "todo_write" and (not c.get("gate")):
                     redo = sum(1 for h in mem["hist"] if h[0] == key and h[3:] == ["ok"]) + 1
                     if redo >= REDO_AT[1]:
+                        if turn166 is not None:
+                            turn166.skipped(c)
                         queue.pop(0)
                         pre.pop(id(c), None)
                         where = str(args.get("path") or "the project")
@@ -3554,6 +3593,14 @@ class Loop:
                 if forced == "confirmed" or step.decision == "confirmed":
                     policy.allow(tool, args)
                 forced = None
+                if turn166 is not None:
+                    proof = self.project.get("last_run") if name == "project_run" else None
+                    if proof is previous_receipt:
+                        proof = None
+                    if name == "check_page":
+                        page = self.project.get("last_page") or {}
+                        proof = {"failed": not page.get("ok") or page.get("head") != head}
+                    turn166.observe(c, step, receipt=proof)
                 queue.pop(0)
                 same_error = 0
                 unchanged = (
@@ -4284,6 +4331,8 @@ class Loop:
                     self.tools.pop("project_run", None)
                     offered = [t.schema for t in self.tools.values()]
                     offered_names = set(self.tools)
+            if turn166 is not None and batch_size and not turn166.commit():
+                return finish("invalid_tool_calls", MODEL_UNCERTAIN[lang], "unmatched_results")
             pre = {}
             if (
                 wrote_now
