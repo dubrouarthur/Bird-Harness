@@ -312,6 +312,15 @@ def recent_grades(en, path):
         f"[H132 et H133 · Lanceur et tests omis]({path}/audit133.md). "
         "Deux correctifs expérimentaux. Les 396 traces sont des témoins publics. Aucun nouvel essai Bird noté.",
     )]
+    lines += ["", tr(
+        f"[H134–H135 · Where Bird spends its calls]({path}/audit135.md). "
+        "In 17 scripted scenarios, requests fell from 58 to 51. Four used more input tokens. "
+        "The editor changed the intended line in 22/22 local cases. No new leaderboard grades.",
+        f"[H134 et H135 · Où passent les appels de Bird]({path}/audit135.md). "
+        "Sur 17 parcours de lecture programmés, les requêtes passent de 58 à 51. "
+        "Quatre parcours consomment davantage de jetons d’entrée. L’éditeur modifie la ligne visée "
+        "dans 22 cas sur 22 en local. Aucun nouveau verdict du classement.",
+    )]
     lines += against_stable(data, en)
     lines += kgateway_repeats(data, en)
     return lines + ["", tr(f"[Read the action audit and compare first attempts]({path}/trace118.md) · [H107 vs H114]({path}/matched118.svg)",

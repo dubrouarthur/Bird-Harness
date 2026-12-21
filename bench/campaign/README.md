@@ -39,6 +39,8 @@ Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches
 
 [H132 et H133 · Lanceur et tests omis](./random20/audit133.md). Deux correctifs expérimentaux. Les 396 traces sont des témoins publics. Aucun nouvel essai Bird noté.
 
+[H134 et H135 · Où passent les appels de Bird](./random20/audit135.md). Sur 17 parcours de lecture programmés, les requêtes passent de 58 à 51. Quatre parcours consomment davantage de jetons d’entrée. L’éditeur modifie la ligne visée dans 22 cas sur 22 en local. Aucun nouveau verdict du classement.
+
 ### Chaque candidate face à H117 stable
 
 Chaque ligne compare les mêmes premiers essais. Les scores indiquent les tâches résolues puis, pour DeepSWE, les nouveaux contrôles réussis. Les écarts sur les contrôles existants réussis et les appels sont calculés par rapport à H117. Une réussite partielle ne valide aucune tâche.

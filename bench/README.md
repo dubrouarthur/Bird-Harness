@@ -39,6 +39,8 @@ Internet enabled. First attempts with verifier results on the fixed draw of 9/87
 
 [H132–H133 · Launcher parity and missed tests](campaign/random20/audit133.md). Two experimental fixes. The 396 public traces are controls. No new graded Bird run.
 
+[H134–H135 · Where Bird spends its calls](campaign/random20/audit135.md). In 17 scripted scenarios, requests fell from 58 to 51. Four used more input tokens. The editor changed the intended line in 22/22 local cases. No new leaderboard grades.
+
 ### Each candidate vs. stable H117
 
 Same first attempts within each row. Scores show tasks solved and, for DeepSWE, new checks passed. Changes in existing checks passed and calls are candidate minus H117. Partial checks never count as a solved task.
