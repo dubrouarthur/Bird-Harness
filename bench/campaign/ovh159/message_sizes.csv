@@ -1,0 +1,7 @@
+harness,attempt,calls,system_chars,system_sections,dynamic_chars,user_chars,common_user_chars,prefix_chars,suffix_chars,initial_input_tokens,initial_request_bytes,results_20,linked_results_20,observation_chars_20,peak_call,peak_reasoning_tokens,peak_input_tokens,next_input_tokens,request_growth_bytes,results_bytes,visible_text_bytes,args_json_bytes
+mini-swe-agent,1,49,62,0,0,5953,3071,25,2857,1722,6551,29,0,67210,11,7874,22695,31482,38181,2920,80,550
+mini-swe-agent,2,56,62,0,0,5953,3071,25,2857,1722,6551,24,0,59770,12,2770,22049,25325,14865,1557,82,312
+mini-swe-agent,3,64,62,0,0,5953,3071,25,2857,1722,6551,28,0,61693,6,9363,9910,20853,47187,6278,60,222
+openhands-sdk,1,70,15228,16,85,3071,3071,0,0,7317,31559,27,27,64846,8,11420,13090,25482,56417,3948,0,257
+openhands-sdk,2,94,15228,16,85,3071,3071,0,0,7317,31559,20,20,117802,13,7992,28385,36703,36306,912,0,196
+openhands-sdk,3,35,15228,16,85,3071,3071,0,0,7317,31559,24,24,89464,10,4184,24996,30937,26023,7729,55,333

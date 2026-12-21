@@ -1,0 +1,64 @@
+{
+  "6b297d25b24e6835cb5e1995": {
+    "arm": "bird",
+    "slots": [
+      15
+    ],
+    "command_sha256": "561398f9e4e62c8a17b8d3436c5c5b19ebd42fecae06747933101b3eba43d70c",
+    "stage": "COMPLETED",
+    "lines": [
+      "profile162 {\"slot\": 15, \"v\": 162, \"arm\": \"bird\", \"revision\": \"e4f93d6e048391adc6149f0927c5285f693bcf51\", \"model\": \"DeepSeek-V4.1-Flash-1017\", \"host\": 126, \"network\": \"loopback\"}",
+      "pinned 15 True",
+      "activated 15 bird e4f93d6e048391adc6149f0927c5285f693bcf51",
+      "port162 15 e4f93d6e048391adc6149f0927c5285f693bcf51 single-bash fixture-only",
+      "meter162 15 bird {\"calls\": 1, \"input\": 1794, \"output\": 68, \"history\": 0, \"reasoning_tokens\": 18, \"with_usage\": 1, \"groups\": 0, \"proposed\": 1, \"runs\": 0, \"nonzero\": 0, \"cuts\": 0, \"nano_est\": 641140}",
+      "meter162 15 bird {\"calls\": 20, \"input\": 459867, \"output\": 7381, \"history\": 19, \"reasoning_tokens\": 5907, \"with_usage\": 20, \"groups\": 0, \"proposed\": 20, \"runs\": 19, \"nonzero\": 0, \"cuts\": 0, \"nano_est\": 151785020}",
+      "meter162 15 bird {\"calls\": 40, \"input\": 1701124, \"output\": 18462, \"history\": 39, \"reasoning_tokens\": 11129, \"with_usage\": 40, \"groups\": 0, \"proposed\": 40, \"runs\": 39, \"nonzero\": 2, \"cuts\": 0, \"nano_est\": 550425940}",
+      "meter162 15 bird {\"calls\": 60, \"input\": 3343591, \"output\": 26899, \"history\": 59, \"reasoning_tokens\": 15034, \"with_usage\": 60, \"groups\": 0, \"proposed\": 60, \"runs\": 59, \"nonzero\": 5, \"cuts\": 0, \"nano_est\": 1070136960}",
+      "meter162 15 bird {\"calls\": 80, \"input\": 5263836, \"output\": 40286, \"history\": 79, \"reasoning_tokens\": 25004, \"with_usage\": 80, \"groups\": 0, \"proposed\": 80, \"runs\": 79, \"nonzero\": 5, \"cuts\": 0, \"nano_est\": 1682146660}",
+      "controls162 15 {\"oversized\": 0, \"removed_extensions\": 0, \"dropped_groups\": 0, \"reduced_groups\": 0, \"repeated\": 0, \"cuts\": 1, \"rejected\": 0, \"review\": 0}",
+      "finished162 15 bird {\"calls\": 96, \"nano_est\": 2325788720, \"input\": 7156137, \"output\": 85909, \"runs\": 95, \"nonzero\": 6, \"timeouts\": 2, \"history\": 95, \"groups\": 0, \"proposed\": 95, \"reasoning_tokens\": 67108, \"with_usage\": 96, \"cuts\": 1, \"window\": 1048576, \"output_cap\": 32768, \"effort\": \"default\", \"model\": \"DeepSeek-V4.1-Flash-1017\", \"revision\": \"e4f93d6e048391adc6149f0927c5285f693bcf51\", \"stop\": \"answer\", \"review\": 0, \"seconds\": 635.266}",
+      "patch 15 162 57216 False 2ee6e389e04b4ef34e14accac3255ff608e3cc2a44debcad573eaf2d121d0abb",
+      "verdict {\"calls\": 96, \"nano_est\": 2325788720, \"input\": 7156137, \"output\": 85909, \"runs\": 95, \"nonzero\": 6, \"timeouts\": 2, \"history\": 95, \"groups\": 0, \"proposed\": 95, \"reasoning_tokens\": 67108, \"with_usage\": 96, \"cuts\": 1, \"window\": 1048576, \"output_cap\": 32768, \"effort\": \"default\", \"model\": \"DeepSeek-V4.1-Flash-1017\", \"revision\": \"e4f93d6e048391adc6149f0927c5285f693bcf51\", \"stop\": \"answer\", \"review\": 0, \"seconds\": 635.266, \"arm\": \"bird\", \"slot\": 15, \"v\": 162, \"host_pin_expanded\": false, \"local_loopback\": true, \"patch\": 57216, \"digest\": \"2ee6e389e04b4ef34e14accac3255ff608e3cc2a44debcad573eaf2d121d0abb\", \"dirty\": false, \"tree_counts\": {\"untracked\": 0, \"staged\": 0, \"unstaged\": 0}, \"diff_files\": 6, \"diff_testlike\": 1, \"reward\": 1, \"f2p_passed\": 137, \"f2p_total\": 137, \"p2p_passed\": 3134, \"p2p_total\": 3134}"
+    ]
+  },
+  "6b297d561ba84414f2895648": {
+    "arm": "bird",
+    "slots": [
+      14,
+      7,
+      9,
+      10,
+      17,
+      19,
+      12,
+      4,
+      18,
+      3
+    ],
+    "command_sha256": "6842eaded2345315d011d1ea84aad156d04d81f4602530e28f8f67535d53978c",
+    "stage": "RUNNING",
+    "lines": [
+      "profile162 {\"slot\": 14, \"v\": 162, \"arm\": \"bird\", \"revision\": \"e4f93d6e048391adc6149f0927c5285f693bcf51\", \"model\": \"DeepSeek-V4.1-Flash-1017\", \"host\": 126, \"network\": \"loopback\"}",
+      "pinned 14 True",
+      "activated 14 bird e4f93d6e048391adc6149f0927c5285f693bcf51",
+      "port162 14 e4f93d6e048391adc6149f0927c5285f693bcf51 single-bash fixture-only",
+      "meter162 14 bird {\"calls\": 1, \"input\": 1560, \"output\": 61, \"history\": 0, \"reasoning_tokens\": 11, \"with_usage\": 1, \"groups\": 0, \"proposed\": 1, \"runs\": 0, \"nonzero\": 0, \"cuts\": 0, \"nano_est\": 559850}",
+      "meter162 14 bird {\"calls\": 20, \"input\": 726217, \"output\": 3929, \"history\": 19, \"reasoning_tokens\": 1600, \"with_usage\": 20, \"groups\": 6, \"proposed\": 32, \"runs\": 31, \"nonzero\": 0, \"cuts\": 0, \"nano_est\": 230038520}",
+      "meter162 14 bird {\"calls\": 40, \"input\": 2181224, \"output\": 11637, \"history\": 39, \"reasoning_tokens\": 7570, \"with_usage\": 40, \"groups\": 6, \"proposed\": 52, \"runs\": 51, \"nonzero\": 2, \"cuts\": 0, \"nano_est\": 690725690}",
+      "meter162 14 bird {\"calls\": 60, \"input\": 4253353, \"output\": 28948, \"history\": 59, \"reasoning_tokens\": 16924, \"with_usage\": 60, \"groups\": 6, \"proposed\": 72, \"runs\": 71, \"nonzero\": 6, \"cuts\": 0, \"nano_est\": 1354724430}",
+      "meter162 14 bird {\"calls\": 80, \"input\": 6705548, \"output\": 39205, \"history\": 79, \"reasoning_tokens\": 21747, \"with_usage\": 80, \"groups\": 6, \"proposed\": 92, \"runs\": 91, \"nonzero\": 9, \"cuts\": 0, \"nano_est\": 2127726130}",
+      "meter162 14 bird {\"calls\": 100, \"input\": 9619483, \"output\": 48783, \"history\": 99, \"reasoning_tokens\": 29021, \"with_usage\": 100, \"groups\": 6, \"proposed\": 112, \"runs\": 111, \"nonzero\": 10, \"cuts\": 0, \"nano_est\": 3043018480}",
+      "meter162 14 bird {\"calls\": 120, \"input\": 12909534, \"output\": 55533, \"history\": 119, \"reasoning_tokens\": 32810, \"with_usage\": 120, \"groups\": 6, \"proposed\": 132, \"runs\": 131, \"nonzero\": 11, \"cuts\": 0, \"nano_est\": 4071371790}",
+      "controls162 14 {\"oversized\": 0, \"removed_extensions\": 0, \"dropped_groups\": 0, \"reduced_groups\": 0, \"repeated\": 0, \"cuts\": 0, \"rejected\": 0, \"review\": 0}",
+      "finished162 14 bird {\"calls\": 139, \"nano_est\": 5166202410, \"input\": 16366911, \"output\": 73968, \"runs\": 151, \"nonzero\": 11, \"timeouts\": 9, \"history\": 138, \"groups\": 6, \"proposed\": 151, \"reasoning_tokens\": 48020, \"with_usage\": 139, \"cuts\": 0, \"window\": 1048576, \"output_cap\": 32768, \"effort\": \"default\", \"model\": \"DeepSeek-V4.1-Flash-1017\", \"revision\": \"e4f93d6e048391adc6149f0927c5285f693bcf51\", \"stop\": \"answer\", \"review\": 0, \"seconds\": 1181.148}",
+      "patch 14 162 50167 False 8f26d7e9f699db7da17394e6ea4db784479db615aca9165c6bf892a7a12def67",
+      "verdict {\"calls\": 139, \"nano_est\": 5166202410, \"input\": 16366911, \"output\": 73968, \"runs\": 151, \"nonzero\": 11, \"timeouts\": 9, \"history\": 138, \"groups\": 6, \"proposed\": 151, \"reasoning_tokens\": 48020, \"with_usage\": 139, \"cuts\": 0, \"window\": 1048576, \"output_cap\": 32768, \"effort\": \"default\", \"model\": \"DeepSeek-V4.1-Flash-1017\", \"revision\": \"e4f93d6e048391adc6149f0927c5285f693bcf51\", \"stop\": \"answer\", \"review\": 0, \"seconds\": 1181.148, \"arm\": \"bird\", \"slot\": 14, \"v\": 162, \"host_pin_expanded\": false, \"local_loopback\": true, \"patch\": 50167, \"digest\": \"8f26d7e9f699db7da17394e6ea4db784479db615aca9165c6bf892a7a12def67\", \"dirty\": false, \"tree_counts\": {\"untracked\": 0, \"staged\": 0, \"unstaged\": 0}, \"diff_files\": 9, \"diff_testlike\": 1, \"reward\": 1, \"f2p_passed\": 2, \"f2p_total\": 2, \"p2p_passed\": 214, \"p2p_total\": 214}",
+      "profile162 {\"slot\": 7, \"v\": 162, \"arm\": \"bird\", \"revision\": \"e4f93d6e048391adc6149f0927c5285f693bcf51\", \"model\": \"DeepSeek-V4.1-Flash-1017\", \"host\": 126, \"network\": \"loopback\"}",
+      "pinned 7 True",
+      "activated 7 bird e4f93d6e048391adc6149f0927c5285f693bcf51",
+      "port162 7 e4f93d6e048391adc6149f0927c5285f693bcf51 single-bash fixture-only",
+      "meter162 7 bird {\"calls\": 1, \"input\": 1593, \"output\": 84, \"history\": 0, \"reasoning_tokens\": 26, \"with_usage\": 1, \"groups\": 0, \"proposed\": 1, \"runs\": 0, \"nonzero\": 0, \"cuts\": 0, \"nano_est\": 598830}"
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "mini": {
+    "job": "6b29686a1934d40f2283c5bd",
+    "command_sha256": "ab18c11ddad14b1fff41c05fe56c9997df90fc0597c50922ada7b13a0cd362c0",
+    "events": [
+      "native_setup mini 15,14 Qwen/Qwen4-35B-A3B:pearl-research high cap 800000000",
+      "package_ready mini 209083251",
+      "workspace mini 15",
+      "pinned_peer mini 15 True",
+      "verified_native mini 15 mock_turn_complete",
+      "peer_meter mini 15 {\"harness\": \"mini\", \"slot\": 15, \"attempt\": 1, \"calls\": 1, \"input\": 1722, \"output\": 126, \"nano\": 106680, \"maxctx\": 1722, \"actions\": 2, \"groups\": 1, \"tool_turns\": 1, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 2}}",
+      "peer_meter mini 15 {\"harness\": \"mini\", \"slot\": 15, \"attempt\": 1, \"calls\": 20, \"input\": 367885, \"output\": 19404, \"nano\": 8379288, \"maxctx\": 38867, \"actions\": 29, \"groups\": 9, \"tool_turns\": 20, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 29}}",
+      "peer_meter mini 15 {\"harness\": \"mini\", \"slot\": 15, \"attempt\": 1, \"calls\": 40, \"input\": 1388650, \"output\": 35857, \"nano\": 17351804, \"maxctx\": 60105, \"actions\": 50, \"groups\": 10, \"tool_turns\": 40, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 50}}",
+      "peer_meter mini 15 {\"harness\": \"mini\", \"slot\": 15, \"attempt\": 1, \"calls\": 60, \"input\": 2677329, \"output\": 42195, \"nano\": 23942380, \"maxctx\": 69564, \"actions\": 70, \"groups\": 10, \"tool_turns\": 60, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 70}}",
+      "peer_finished {\"harness\": \"mini\", \"slot\": 15, \"attempt\": 1, \"calls\": 67, \"input\": 3184572, \"output\": 46546, \"nano\": 27100152, \"maxctx\": 73585, \"actions\": 77, \"groups\": 10, \"tool_turns\": 67, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 77}, \"stop\": \"answer\", \"elapsed\": 472.19}",
+      "peer_patch mini 15 64124 False c8b996303e94518b517447c95b2940e5accff2736aa5a6bc4612b7dc2ce22ae5",
+      "postgrade 15 {\"total\": 3271, \"nonpassing\": 0, \"classes\": {}, \"ids\": []}",
+      "peer_verdict {\"harness\": \"mini\", \"slot\": 15, \"attempt\": 1, \"calls\": 67, \"input\": 3184572, \"output\": 46546, \"nano\": 27100152, \"maxctx\": 73585, \"actions\": 77, \"groups\": 10, \"tool_turns\": 67, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 77}, \"stop\": \"answer\", \"elapsed\": 472.19, \"patch\": 64124, \"digest\": \"c8b996303e94518b517447c95b2940e5accff2736aa5a6bc4612b7dc2ce22ae5\", \"dirty\": false, \"reward\": 1, \"f2p_passed\": 137, \"f2p_total\": 137, \"p2p_passed\": 3134, \"p2p_total\": 3134}",
+      "workspace mini 14",
+      "pinned_peer mini 14 True",
+      "verified_native mini 14 mock_turn_complete",
+      "peer_meter mini 14 {\"harness\": \"mini\", \"slot\": 14, \"attempt\": 1, \"calls\": 1, \"input\": 1473, \"output\": 55, \"nano\": 75420, \"maxctx\": 1473, \"actions\": 1, \"groups\": 0, \"tool_turns\": 1, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 1}}",
+      "peer_meter mini 14 {\"harness\": \"mini\", \"slot\": 14, \"attempt\": 1, \"calls\": 20, \"input\": 330551, \"output\": 4039, \"nano\": 3967180, \"maxctx\": 29113, \"actions\": 20, \"groups\": 0, \"tool_turns\": 20, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 20}}",
+      "peer_meter mini 14 {\"harness\": \"mini\", \"slot\": 14, \"attempt\": 1, \"calls\": 40, \"input\": 1149679, \"output\": 13129, \"nano\": 10555492, \"maxctx\": 51539, \"actions\": 40, \"groups\": 0, \"tool_turns\": 40, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 40}}",
+      "peer_meter mini 14 {\"harness\": \"mini\", \"slot\": 14, \"attempt\": 1, \"calls\": 60, \"input\": 2422374, \"output\": 25303, \"nano\": 18901604, \"maxctx\": 67890, \"actions\": 60, \"groups\": 0, \"tool_turns\": 60, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 60}}",
+      "peer_meter mini 14 {\"harness\": \"mini\", \"slot\": 14, \"attempt\": 1, \"calls\": 80, \"input\": 3948799, \"output\": 32551, \"nano\": 26579724, \"maxctx\": 81130, \"actions\": 80, \"groups\": 0, \"tool_turns\": 80, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 80}}",
+      "peer_meter mini 14 {\"harness\": \"mini\", \"slot\": 14, \"attempt\": 1, \"calls\": 100, \"input\": 5695442, \"output\": 38306, \"nano\": 34728488, \"maxctx\": 93941, \"actions\": 100, \"groups\": 0, \"tool_turns\": 100, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 100}}",
+      "peer_meter mini 14 {\"harness\": \"mini\", \"slot\": 14, \"attempt\": 1, \"calls\": 120, \"input\": 7702279, \"output\": 44631, \"nano\": 43633548, \"maxctx\": 106310, \"actions\": 120, \"groups\": 0, \"tool_turns\": 120, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 120}}",
+      "peer_finished {\"harness\": \"mini\", \"slot\": 14, \"attempt\": 1, \"calls\": 136, \"input\": 9474121, \"output\": 48086, \"nano\": 50731568, \"maxctx\": 115330, \"actions\": 136, \"groups\": 0, \"tool_turns\": 136, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 136}, \"stop\": \"answer\", \"elapsed\": 1196.37}",
+      "peer_patch mini 14 79816 False bf0429d9ff10e5a697aeb1adbc8d355d6a6c00d2beac42d3e0ee9f4b97395b00",
+      "postgrade 14 {\"total\": 216, \"nonpassing\": 0, \"classes\": {}, \"ids\": []}",
+      "peer_verdict {\"harness\": \"mini\", \"slot\": 14, \"attempt\": 1, \"calls\": 136, \"input\": 9474121, \"output\": 48086, \"nano\": 50731568, \"maxctx\": 115330, \"actions\": 136, \"groups\": 0, \"tool_turns\": 136, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"bash\": 136}, \"stop\": \"answer\", \"elapsed\": 1196.37, \"patch\": 79816, \"digest\": \"bf0429d9ff10e5a697aeb1adbc8d355d6a6c00d2beac42d3e0ee9f4b97395b00\", \"dirty\": false, \"reward\": 1, \"f2p_passed\": 2, \"f2p_total\": 2, \"p2p_passed\": 214, \"p2p_total\": 214}",
+      "peer_done mini"
+    ]
+  },
+  "oh": {
+    "job": "6b29688b1934d40f2283c5cd",
+    "command_sha256": "8ae3e882db202a30562b569b7850bd41ccb24991238e12beb8733b7d7446c052",
+    "events": [
+      "native_setup oh 15,14 Qwen/Qwen4-35B-A3B:pearl-research high cap 800000000",
+      "package_ready oh 189322099",
+      "workspace oh 15",
+      "pinned_peer oh 15 True",
+      "verified_native oh 15 mock_turn_complete",
+      "peer_meter oh 15 {\"harness\": \"oh\", \"slot\": 15, \"attempt\": 1, \"calls\": 1, \"input\": 7318, \"output\": 75, \"nano\": 315220, \"maxctx\": 7318, \"actions\": 1, \"groups\": 0, \"tool_turns\": 1, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 1}}",
+      "peer_meter oh 15 {\"harness\": \"oh\", \"slot\": 15, \"attempt\": 1, \"calls\": 20, \"input\": 528411, \"output\": 28980, \"nano\": 12520360, \"maxctx\": 53968, \"actions\": 20, \"groups\": 0, \"tool_turns\": 20, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 18, \"task_tracker\": 2}}",
+      "peer_meter oh 15 {\"harness\": \"oh\", \"slot\": 15, \"attempt\": 1, \"calls\": 40, \"input\": 2146332, \"output\": 62381, \"nano\": 28483740, \"maxctx\": 97060, \"actions\": 40, \"groups\": 0, \"tool_turns\": 40, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 34, \"task_tracker\": 3, \"file_editor\": 3}}",
+      "peer_meter oh 15 {\"harness\": \"oh\", \"slot\": 15, \"attempt\": 1, \"calls\": 60, \"input\": 4289063, \"output\": 78133, \"nano\": 40660916, \"maxctx\": 118251, \"actions\": 62, \"groups\": 2, \"tool_turns\": 60, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 49, \"task_tracker\": 4, \"file_editor\": 9}}",
+      "peer_finished {\"harness\": \"oh\", \"slot\": 15, \"attempt\": 1, \"calls\": 75, \"input\": 6217672, \"output\": 91459, \"nano\": 51274564, \"maxctx\": 134454, \"actions\": 77, \"groups\": 2, \"tool_turns\": 75, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 62, \"task_tracker\": 5, \"file_editor\": 9, \"finish\": 1}, \"stop\": \"answer\", \"elapsed\": 760.46}",
+      "peer_patch oh 15 77771 False ddbc333d43021a18cf24545aa39bc6d06ac316102c904410b7387dc13bb063f1",
+      "postgrade 15 {\"total\": 3271, \"nonpassing\": 0, \"classes\": {}, \"ids\": []}",
+      "peer_verdict {\"harness\": \"oh\", \"slot\": 15, \"attempt\": 1, \"calls\": 75, \"input\": 6217672, \"output\": 91459, \"nano\": 51274564, \"maxctx\": 134454, \"actions\": 77, \"groups\": 2, \"tool_turns\": 75, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 62, \"task_tracker\": 5, \"file_editor\": 9, \"finish\": 1}, \"stop\": \"answer\", \"elapsed\": 760.46, \"patch\": 77771, \"digest\": \"ddbc333d43021a18cf24545aa39bc6d06ac316102c904410b7387dc13bb063f1\", \"dirty\": false, \"reward\": 1, \"f2p_passed\": 137, \"f2p_total\": 137, \"p2p_passed\": 3134, \"p2p_total\": 3134}",
+      "workspace oh 14",
+      "pinned_peer oh 14 True",
+      "verified_native oh 14 mock_turn_complete",
+      "peer_meter oh 14 {\"harness\": \"oh\", \"slot\": 14, \"attempt\": 1, \"calls\": 1, \"input\": 7068, \"output\": 80, \"nano\": 306720, \"maxctx\": 7068, \"actions\": 1, \"groups\": 0, \"tool_turns\": 1, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 1}}",
+      "peer_meter oh 14 {\"harness\": \"oh\", \"slot\": 14, \"attempt\": 1, \"calls\": 20, \"input\": 477966, \"output\": 2845, \"nano\": 4513836, \"maxctx\": 42817, \"actions\": 20, \"groups\": 0, \"tool_turns\": 20, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 14, \"file_editor\": 6}}",
+      "peer_meter oh 14 {\"harness\": \"oh\", \"slot\": 14, \"attempt\": 1, \"calls\": 40, \"input\": 1634624, \"output\": 12841, \"nano\": 12637324, \"maxctx\": 70383, \"actions\": 40, \"groups\": 0, \"tool_turns\": 40, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 31, \"file_editor\": 9}}",
+      "peer_meter oh 14 {\"harness\": \"oh\", \"slot\": 14, \"attempt\": 1, \"calls\": 60, \"input\": 3332642, \"output\": 34015, \"nano\": 25238052, \"maxctx\": 100895, \"actions\": 60, \"groups\": 0, \"tool_turns\": 60, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 42, \"file_editor\": 16, \"task_tracker\": 2}}",
+      "peer_meter oh 14 {\"harness\": \"oh\", \"slot\": 14, \"attempt\": 1, \"calls\": 80, \"input\": 5716595, \"output\": 60786, \"nano\": 41513488, \"maxctx\": 134583, \"actions\": 80, \"groups\": 0, \"tool_turns\": 80, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 50, \"file_editor\": 27, \"task_tracker\": 3}}",
+      "peer_meter oh 14 {\"harness\": \"oh\", \"slot\": 14, \"attempt\": 1, \"calls\": 100, \"input\": 8722772, \"output\": 76527, \"nano\": 56825524, \"maxctx\": 160883, \"actions\": 100, \"groups\": 0, \"tool_turns\": 100, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 66, \"file_editor\": 31, \"task_tracker\": 3}}",
+      "peer_meter oh 14 {\"harness\": \"oh\", \"slot\": 14, \"attempt\": 1, \"calls\": 120, \"input\": 12082117, \"output\": 88413, \"nano\": 71501252, \"maxctx\": 178740, \"actions\": 120, \"groups\": 0, \"tool_turns\": 120, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 80, \"file_editor\": 37, \"task_tracker\": 3}}",
+      "peer_meter oh 14 {\"harness\": \"oh\", \"slot\": 14, \"attempt\": 1, \"calls\": 140, \"input\": 13913940, \"output\": 107580, \"nano\": 87161328, \"maxctx\": 178740, \"actions\": 139, \"groups\": 0, \"tool_turns\": 139, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 97, \"file_editor\": 38, \"task_tracker\": 4}}",
+      "peer_finished {\"harness\": \"oh\", \"slot\": 14, \"attempt\": 1, \"calls\": 142, \"input\": 14135678, \"output\": 108818, \"nano\": 88270536, \"maxctx\": 178740, \"actions\": 141, \"groups\": 0, \"tool_turns\": 141, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 97, \"file_editor\": 38, \"task_tracker\": 5, \"finish\": 1}, \"stop\": \"answer\", \"elapsed\": 1209.61}",
+      "peer_patch oh 14 66356 False a75d6a6328b8f660fd436e65277dcbdb2b951d25c7ae3a5e02656b55ff47831a",
+      "postgrade 14 {\"total\": 216, \"nonpassing\": 0, \"classes\": {}, \"ids\": []}",
+      "peer_verdict {\"harness\": \"oh\", \"slot\": 14, \"attempt\": 1, \"calls\": 142, \"input\": 14135678, \"output\": 108818, \"nano\": 88270536, \"maxctx\": 178740, \"actions\": 141, \"groups\": 0, \"tool_turns\": 141, \"cut\": 0, \"network\": \"loopback\", \"effort\": \"high\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"tools\": {\"terminal\": 97, \"file_editor\": 38, \"task_tracker\": 5, \"finish\": 1}, \"stop\": \"answer\", \"elapsed\": 1209.61, \"patch\": 66356, \"digest\": \"a75d6a6328b8f660fd436e65277dcbdb2b951d25c7ae3a5e02656b55ff47831a\", \"dirty\": false, \"reward\": 1, \"f2p_passed\": 2, \"f2p_total\": 2, \"p2p_passed\": 214, \"p2p_total\": 214}",
+      "peer_done oh"
+    ]
+  },
+  "bird": [
+    {
+      "slot": 15,
+      "job": "6b2962041ba84414f2893615",
+      "phases": "phases 15 159 {'first_write_request': None, 'changed': None, 'first_test_like': None, 'last_write_ok': None, 'last_test_like': None, 'first_commit_observed': None, 'reasoning_tokens': 68, 'output': 1616, 'input': 308834}",
+      "meter": "meter 15 159 20 3901328 None 24742"
+    },
+    {
+      "slot": 14,
+      "job": "6b29621c1ba84414f2893639",
+      "phases": "phases 14 159 {'first_write_request': None, 'changed': None, 'first_test_like': None, 'last_write_ok': None, 'last_test_like': None, 'first_commit_observed': None, 'reasoning_tokens': 345, 'output': 1793, 'input': 319040}",
+      "meter": "meter 14 159 20 3396524 None 32028"
+    }
+  ]
+}

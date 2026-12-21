@@ -21,7 +21,50 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 [Watch the MP4](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4) · Real output from `bird demo` and `bird check sales.xlsx --sheet Sales --charts 1` on 0.1.7. Both run offline. Playback is retimed for reading. The workbook preview is an illustration of the sample file.
 
 <!-- bird-progress -->
-**[H159 · DeepSWE 1.1 · Qwen4-35B-A3B](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159)** · 11/108 tasks drawn (10.19%). 0/11 graded. Awaiting independent verdicts. Experimental build. No official rank. [Trend](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/progress.svg) · [Task results](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/results.md)
+**DeepSeek-V4.1-Flash-1017 · OVHcloud** · One attempt per task. Success rate above estimated inference USD per task, excluding hosting. Only tasks graded for all three enter each row.
+
+#### Public benchmark
+
+| Benchmark | Shared / planned | Bird H162 | Bird H161 | mini-swe-agent 2.4.6 |
+|---|:---:|:---:|:---:|:---:|
+| [DeepSWE 1.1](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/ds162.md) | 2/11 | **100.0% (2/2)**<br>*$3.746* | 50.0% (1/2)<br>*$4.678* | 50.0% (1/2)<br>*$3.181* |
+| ↳ FastAPI | 3/3 grades | **Pass** | Fail | **Pass** |
+| ↳ kgateway | 3/3 grades | **Pass** | **Pass** | Fail |
+| ↳ Bandit | 2/3 grades | — | Fail | Fail |
+| ↳ Clack | 1/3 grades | — | — | Fail |
+
+— No verdict. The sample covers 11 of 108 tasks (10.2%).
+
+#### Local experiments with Bird's own instructions
+
+| Benchmark | Shared / planned | Bird H162 | Bird H161 | mini-swe-agent 2.4.6 |
+|---|:---:|:---:|:---:|:---:|
+| [Git](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/local162.md) | 16/18 | **100.0% (16/16)**<br>*$0.029* | 93.8% (15/16)<br>*$0.031* | **100.0% (16/16)**<br>*$0.036* |
+| [Python](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/local162.md) | 31/32 | 51.6% (16/31)<br>*$0.046* | **58.1% (18/31)**<br>*$0.061* | 54.8% (17/31)<br>*$0.039* |
+
+Development results only. The Git and Python panels use Bird's own instructions. DeepSWE uses mini's instructions and Bash schema for H162 and mini. The production CLI remains on H117. No official rank.
+
+[H162](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/port162.md) · [OpenHands vs mini](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/contrast162.md) · [Qwen4-35B-A3B](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/results.md)
+
+<details><summary>Earlier measurements and other cohorts</summary>
+
+**DeepSeek-V4.1-Flash-1017** · Matched tasks only (bird-on and mini-on). Each cell shows the success rate and estimated mean inference cost per task in USD. Bold marks the higher score and the lower cost.
+
+| Benchmark | Graded pairs / planned | Bird H161 | mini-swe-agent v2.4.6 |
+|---|:---:|:---:|:---:|
+| [Git](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/ovh161.md) | 16/18 | 93.8% (15/16)<br>***$0.031*** | **100.0% (16/16)**<br>*$0.036* |
+| [Python](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/ovh161.md) | 31/32 | **58.1% (18/31)**<br>*$0.061* | 54.8% (17/31)<br>***$0.039*** |
+| [DeepSWE 1.1](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/ds161.md) | 3/11 | 33.3% (1/3)<br>*$4.462* | 33.3% (1/3)<br>***$3.162*** |
+
+Across all 18 synthetic Git tasks, Bird solved **17/18** in **182 model calls**. Small samples. No official rank.
+
+</details>
+
+![Bird revisions on the same 18 Git tasks · successes and model calls](bench/campaign/ovh159/git161-en.svg)
+
+**[H159 · DeepSWE 1.1 · Qwen4-35B-A3B](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159)** · 11/108 tasks drawn (10.19%). 7/11 graded. 0/7 solved among graded trials. Experimental build. No official rank. [Trend](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/progress.svg) · [Task results](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/results.md) · [Same-provider audit](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/provider.md) · [H160 terminal experiment](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/diagnostic.md)
+
+<details><summary>Previous panels and local rankings</summary>
 
 **DeepSeek V4.1 Flash · OVH.** Accepted deliveries on the same Git tasks, model calls in parentheses. H117 5/8 (164) · H156 5/8 (108) · H157 4/8 (81) · H158 5/8 (101) · mini* 7/8 (75). [* Adapted mini-swe-agent. Outside Harness Hub. Costs and exclusions](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh157).
 
@@ -324,6 +367,8 @@ Same ten first attempts, 5 per suite. Calls span each tie group. Bird used a dif
 </details>
 
 [Earlier results](bench/README.md)
+
+</details>
 <!-- /bird-progress -->
 
 ## Get started

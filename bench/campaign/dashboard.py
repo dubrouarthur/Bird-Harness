@@ -3,7 +3,7 @@ import csv
 import io
 from pathlib import Path
 
-from ovh159 import results as git159
+from ovh159 import ds161, ds162, local162, ovh161, results as git159, view161, view162
 from ovh154 import summary as ovh154_summary
 from ovh155 import summary as ovh155_summary
 from ovh157 import deepswe as ds157, diagnose as diag157, summary as ovh157_summary
@@ -35,6 +35,12 @@ def generate():
         writer.writerow([row["label"], row["wins"], 9, f"{row['usd']:.9f}",
                          "" if index is None else f"{index:.4f}", row["rank"]])
     files = {"trends/fixed_score.csv": data.getvalue()}
+    files["ovh159/ds162.md"] = ds162.report(ds162.parse(ds162.SOURCE.read_bytes())) + "\n"
+    files["ovh159/local162.md"] = local162.report(local162.load()) + "\n"
+    files["ovh159/contrast162.md"] = view162.contrast()
+    trials161 = view161.load()
+    files["ovh159/ovh161.md"] = ovh161.report(trials161)
+    files["ovh159/ds161.md"] = ds161.report(ds161.parse(ds161.SOURCE.read_bytes())) + "\n"
     files["ovh159/progress.svg"] = git159.chart()
     files["ovh159/results.md"] = git159.report()
     files["ovh157/comparison.svg"] = ovh157_summary.chart(ovh157_summary.frozen())
@@ -49,6 +55,7 @@ def generate():
     files["random20/go102.svg"] = graph102.render()
     files["random20/scores.md"] = results.report()
     for en, code in ((True, "en"), (False, "fr")):
+        files[f"ovh159/git161-{code}.svg"] = view161.chart(en, trials161)
         files[f"random20/draw138-{code}.svg"] = map138.render(en)
         files[f"random20/calls146-{code}.svg"] = chart146.render(en)
         files[f"random20/progress141-{code}.svg"] = progress141.render(en)
@@ -78,8 +85,11 @@ def readme(en, link):
     """Keep earlier campaigns in the benchmark reports linked from the two landing pages."""
     bench = Path(link).parent.as_posix()
     history = f"[Earlier results]({bench}/README.md)" if en else f"[Résultats précédents]({bench}/resultats.md)"
-    return [git159.brief(en), "", ovh157_summary.brief(en), "", *research_links(en), "", *paired88.brief(en, link), *feedback.overview(en, link), *feedback.history(en, link), *closing87.brief(en, link),
-            *live79.brief(en, link, compact=True), history]
+    label = "Previous panels and local rankings" if en else "Séries précédentes et classements locaux"
+    return [view162.brief(en), "", view161.image(en, link), "", git159.brief(en), "",
+            f"<details><summary>{label}</summary>", "", ovh157_summary.brief(en), "", *research_links(en),
+            "", *paired88.brief(en, link), *feedback.overview(en, link), *feedback.history(en, link),
+            *closing87.brief(en, link), *live79.brief(en, link, compact=True), history, "", "</details>"]
 
 
 def dashboard(en, link):
@@ -89,7 +99,7 @@ def dashboard(en, link):
         return text if en else text.replace(".", ",")
     arms, artifact = panels()
     count = len(arms[0]) // 3
-    lines = [git159.brief(en), "", ovh157_summary.brief(en), "", *research_links(en), ""] + paired88.brief(en, link) + results.table(en, link)
+    lines = [view162.brief(en), "", view161.image(en, link), "", git159.brief(en), "", ovh157_summary.brief(en), "", *research_links(en), ""] + paired88.brief(en, link) + results.table(en, link)
     lines += [tr("### Development pilot · same tasks for both versions",
                  "### Pilote de développement · mêmes tâches pour les deux versions"), "",
               tr("| Bird | Terminal coverage | Full coverage | Passed | Score | Calls | Inference USD |",

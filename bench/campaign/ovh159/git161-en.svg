@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="932" height="372" viewBox="0 0 932 372" role="img" aria-labelledby="heading details">
+<title id="heading">Bird · 18 shared Git tasks</title>
+<desc id="details">H117 · 15/18 · 407 model calls / H159 · 16/18 · 272 model calls / H160 · 16/18 · 316 model calls / H161 · 17/18 · 182 model calls. Both graded on 16/18 tasks · H161 (bird-on) 15/16 · mini-on 16/16</desc>
+<rect width="932" height="372" rx="14" fill="#f7fafc"/>
+<g font-family="system-ui, sans-serif" fill="#162e45" font-size="17">
+<text x="32" y="41" font-weight="700" font-size="25">Bird · 18 shared Git tasks</text>
+<text x="900" y="40" text-anchor="end" font-weight="600" font-size="16">DeepSeek-V4.1-Flash-1017</text>
+<text x="32" y="69" fill="#475e70">Local experiment · one trial per task</text>
+<path d="M32 86H900 M32 312H900" stroke="#cddbe3"/>
+<rect x="17" y="260" width="898" height="43" fill="#e1f1ef" rx="7"/>
+<text x="32" y="113" font-weight="600">Bird</text>
+<text x="148" y="113" fill="#09645b" font-weight="600">Tasks solved</text>
+<text x="529" y="113" fill="#245488" font-weight="600">Model calls</text>
+<text x="829" y="113" text-anchor="end" font-size="15" fill="#475e70">0 – 500</text>
+<path d="M499 99V294" stroke="#cddbe3"/>
+<g id="H117" font-weight="600">
+<text x="32" y="152">H117</text>
+<rect x="148" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="163" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="178" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="193" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="208" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="223" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="238" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="253" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="268" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="283" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="298" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="313" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="328" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="343" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="358" y="137" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="373" y="137" width="12" height="18" rx="2" fill="#ccdadd"/>
+<rect x="388" y="137" width="12" height="18" rx="2" fill="#ccdadd"/>
+<rect x="403" y="137" width="12" height="18" rx="2" fill="#ccdadd"/>
+<text x="472" y="152" text-anchor="end">15/18</text>
+<rect x="529" y="138" width="300" height="16" rx="4" fill="#dce6ef"/>
+<rect x="529" y="138" width="244.20" height="16" rx="4" fill="#346da6"/>
+<text x="898" y="152" text-anchor="end">407</text>
+</g>
+<g id="H159" font-weight="600">
+<text x="32" y="197">H159</text>
+<rect x="148" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="163" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="178" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="193" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="208" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="223" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="238" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="253" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="268" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="283" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="298" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="313" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="328" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="343" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="358" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="373" y="182" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="388" y="182" width="12" height="18" rx="2" fill="#ccdadd"/>
+<rect x="403" y="182" width="12" height="18" rx="2" fill="#ccdadd"/>
+<text x="472" y="197" text-anchor="end">16/18</text>
+<rect x="529" y="183" width="300" height="16" rx="4" fill="#dce6ef"/>
+<rect x="529" y="183" width="163.20" height="16" rx="4" fill="#346da6"/>
+<text x="898" y="197" text-anchor="end">272</text>
+</g>
+<g id="H160" font-weight="600">
+<text x="32" y="242">H160</text>
+<rect x="148" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="163" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="178" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="193" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="208" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="223" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="238" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="253" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="268" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="283" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="298" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="313" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="328" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="343" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="358" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="373" y="227" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="388" y="227" width="12" height="18" rx="2" fill="#ccdadd"/>
+<rect x="403" y="227" width="12" height="18" rx="2" fill="#ccdadd"/>
+<text x="472" y="242" text-anchor="end">16/18</text>
+<rect x="529" y="228" width="300" height="16" rx="4" fill="#dce6ef"/>
+<rect x="529" y="228" width="189.60" height="16" rx="4" fill="#346da6"/>
+<text x="898" y="242" text-anchor="end">316</text>
+</g>
+<g id="H161" font-weight="600">
+<text x="32" y="287">H161</text>
+<rect x="148" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="163" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="178" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="193" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="208" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="223" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="238" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="253" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="268" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="283" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="298" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="313" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="328" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="343" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="358" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="373" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="388" y="272" width="12" height="18" rx="2" fill="#0b796c"/>
+<rect x="403" y="272" width="12" height="18" rx="2" fill="#ccdadd"/>
+<text x="472" y="287" text-anchor="end">17/18</text>
+<rect x="529" y="273" width="300" height="16" rx="4" fill="#dce6ef"/>
+<rect x="529" y="273" width="109.20" height="16" rx="4" fill="#346da6"/>
+<text x="898" y="287" text-anchor="end">182</text>
+</g>
+<text x="32" y="347" font-weight="600">Both graded on 16/18 tasks · H161 (bird-on) 15/16 · mini-on 16/16</text>
+</g></svg>

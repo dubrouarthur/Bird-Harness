@@ -3,7 +3,48 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
-**[H159 · DeepSWE 1.1 · Qwen4-35B-A3B](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159)** · 11/108 tâches tirées (10,19 %). 0/11 notées. Verdicts indépendants en attente. Version expérimentale. Aucun rang officiel. [Courbe](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/progress.svg) · [Détail](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/results.md)
+**DeepSeek-V4.1-Flash-1017 · OVHcloud** · Un essai par tâche. Taux de réussite puis coût moyen estimé de l’inférence par tâche en USD, hors hébergement. Chaque ligne retient les tâches notées pour les trois harnais.
+
+#### Benchmark public
+
+| Banc d’essai | Communes / prévues | Bird H162 | Bird H161 | mini-swe-agent 2.4.6 |
+|---|:---:|:---:|:---:|:---:|
+| [DeepSWE 1.1](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/ds162.md) | 2/11 | **100,0 % (2/2)**<br>*3,746 $* | 50,0 % (1/2)<br>*4,678 $* | 50,0 % (1/2)<br>*3,181 $* |
+| ↳ FastAPI | 3/3 verdicts | **Réussi** | Échec | **Réussi** |
+| ↳ kgateway | 3/3 verdicts | **Réussi** | **Réussi** | Échec |
+| ↳ Bandit | 2/3 verdicts | — | Échec | Échec |
+| ↳ Clack | 1/3 verdicts | — | — | Échec |
+
+— Sans verdict. Tirage de 11 tâches sur 108 (10,2 %).
+
+#### Tests locaux avec les consignes de Bird
+
+| Banc d’essai | Communes / prévues | Bird H162 | Bird H161 | mini-swe-agent 2.4.6 |
+|---|:---:|:---:|:---:|:---:|
+| [Git](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/local162.md) | 16/18 | **100,0 % (16/16)**<br>*0,029 $* | 93,8 % (15/16)<br>*0,031 $* | **100,0 % (16/16)**<br>*0,036 $* |
+| [Python](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/local162.md) | 31/32 | 51,6 % (16/31)<br>*0,046 $* | **58,1 % (18/31)**<br>*0,061 $* | 54,8 % (17/31)<br>*0,039 $* |
+
+Résultats expérimentaux. Git et Python utilisent les consignes propres à Bird. Pour DeepSWE, H162 et mini reçoivent les consignes et le schéma Bash de mini. La CLI stable conserve H117. Aucun rang officiel.
+
+[H162](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/port162.md) · [OpenHands vs mini](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/contrast162.md) · [Qwen4-35B-A3B](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/results.md)
+
+<details><summary>Mesures précédentes et autres échantillons</summary>
+
+**DeepSeek-V4.1-Flash-1017** · Tâches communes uniquement (bird-on et mini-on). Chaque case indique le taux de réussite et le coût moyen estimé de l’inférence par tâche en USD. Le meilleur score et le coût le plus bas figurent en gras.
+
+| Banc d’essai | Paires notées / prévues | Bird H161 | mini-swe-agent v2.4.6 |
+|---|:---:|:---:|:---:|
+| [Git](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/ovh161.md) | 16/18 | 93,8 % (15/16)<br>***0,031 $*** | **100,0 % (16/16)**<br>*0,036 $* |
+| [Python](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/ovh161.md) | 31/32 | **58,1 % (18/31)**<br>*0,061 $* | 54,8 % (17/31)<br>***0,039 $*** |
+| [DeepSWE 1.1](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/ds161.md) | 3/11 | 33,3 % (1/3)<br>*4,462 $* | 33,3 % (1/3)<br>***3,162 $*** |
+
+Sur les 18 tâches Git synthétiques, Bird en a résolu **17/18** en **182 appels au modèle**. Petits échantillons. Aucun rang officiel.
+
+</details>
+
+![Révisions de Bird sur les 18 mêmes tâches Git · succès et appels au modèle](../campaign/ovh159/git161-fr.svg)
+
+**[H159 · DeepSWE 1.1 · Qwen4-35B-A3B](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159)** · 11/108 tâches tirées (10,19 %). 7/11 notées. 0/7 résolues parmi les essais notés. Version expérimentale. Aucun rang officiel. [Courbe](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/progress.svg) · [Détail](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/results.md) · [Même fournisseur](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/provider.md) · [Terminal H160](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh159/diagnostic.md)
 
 **DeepSeek V4.1 Flash · OVH.** Livraisons validées sur les mêmes tâches Git, appels entre parenthèses. H117 5/8 (164) · H156 5/8 (108) · H157 4/8 (81) · H158 5/8 (101) · mini* 7/8 (75). [* mini-swe-agent adapté. Hors Harness Hub. Coûts et exclusions](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh157).
 

@@ -1,21 +1,42 @@
 **DeepSWE 1.1 · Qwen4-35B-A3B · effort élevé**
 
-H159 a reçu 0/11 verdicts sur le tirage. Premiers essais communs sur 0/108 tâches.
-Comparaison en attente.
+H159 a reçu 7/11 verdicts sur le tirage. Premiers essais communs sur 7/108 tâches.
+
+| Harnais | Résolues | Appels modèle | Inférence USD |
+|---|---:|---:|---:|
+| H159 | 0/7 | 1606 | 0.612279 |
+| H147 | 1/7 | 1259 | 0.438704 |
+| H117 | 3/7 | 1499 | 0.738778 |
+| OpenHands SDK | 6/7 | 776 | 0.311916 |
+| mini-swe-agent | 3/7 | 635 | 0.198541 |
+
+Les totaux excluent l’hébergement et les essais sans paire. Bird utilise Pearl Research. La parité FP8 reste à confirmer. Hors classement officiel.
+
+Tous verdicts H159 confondus, y compris les tâches sans paire, 0/7 résolues, 1606 appels et 0.612279 USD hors hébergement.
 
 | N° | Verdict H159 | Appels | USD | Correctif en octets |
 |---:|---|---:|---:|---:|
 | 3 | Sans verdict | — | — | — |
 | 4 | Sans verdict | — | — | — |
-| 7 | Sans verdict | — | — | — |
-| 9 | Sans verdict | — | — | — |
+| 7 | Échec | 137 | 0.065462 | 39524 |
+| 9 | Échec | 257 | 0.106927 | 0 |
 | 10 | Sans verdict | — | — | — |
-| 12 | Sans verdict | — | — | — |
-| 14 | Sans verdict | — | — | — |
-| 15 | Sans verdict | — | — | — |
-| 17 | Sans verdict | — | — | — |
+| 12 | Échec | 303 | 0.114166 | 0 |
+| 14 | Échec | 118 | 0.038468 | 51572 |
+| 15 | Échec | 255 | 0.095127 | 53650 |
+| 17 | Échec | 386 | 0.150219 | 28366 |
 | 18 | Sans verdict | — | — | — |
-| 19 | Sans verdict | — | — | — |
+| 19 | Échec | 150 | 0.041910 | 20246 |
+
+## Inférence observée en dehors du score
+
+Dernier compteur cumulé par essai, hors hébergement. Un incident remplace le relevé précédent. Une exécution partielle donne un minimum. [Relevés](incomplete.json)
+
+| N° | Source | Appels | USD |
+|---:|---|---:|---:|
+| 4 | Incident | 332 | 0.210326164 |
+
+**H159** · 332 appels sans note (0.210326164 USD). Total observé avec les essais notés **0.822604840 USD**. Les [essais natifs des témoins](provider.md) sont comptabilisés séparément.
 
 ## Quand les autres harnais commencent-ils à modifier le code ?
 

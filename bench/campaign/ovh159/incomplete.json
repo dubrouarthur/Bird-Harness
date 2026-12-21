@@ -1,0 +1,29 @@
+{
+  "33f": {
+    "profile_job": "6b29621c1ba84414f2893639",
+    "command_sha256": "532ccc6c8276ee353dfbf13d5094bba3a061a46f60c0a83fa62a3287ffa6482b",
+    "lines": [
+      "profile159 {\"slot\": 4, \"v\": 159, \"revision\": \"ff18b053f7f710a65fbe0649e8a216ef13aef36f\", \"model\": \"Qwen/Qwen4-35B-A3B:pearl-research\", \"effort\": \"high\", \"host\": 126, \"network\": \"loopback\", \"cap_nano\": 1650000000}",
+      "pinned 4 True",
+      "controller159 4 True",
+      "meter 4 159 1 101180 None 1982",
+      "meter 4 159 20 3700132 None 35004",
+      "meter 4 159 40 8512796 None 52656",
+      "meter 4 159 60 20867436 None 59325",
+      "meter 4 159 80 44134436 None 75730",
+      "meter 4 159 100 57992784 None 85357",
+      "meter 4 159 120 72271652 None 85694",
+      "meter 4 159 140 82209084 None 93876",
+      "meter 4 159 160 90582016 None 110486",
+      "meter 4 159 180 104490672 None 117260",
+      "meter 4 159 200 116354824 None 125789",
+      "meter 4 159 220 130478956 None 134714",
+      "meter 4 159 240 140546972 None 146329",
+      "meter 4 159 260 168704776 None 154357",
+      "meter 4 159 280 183875868 None 167902",
+      "meter 4 159 300 200116664 297 173935",
+      "meter 4 159 320 206229088 297 173935",
+      "incident159 {\"slot\":4,\"v\":159,\"revision\":\"ff18b053f7f710a65fbe0649e8a216ef13aef36f\",\"profile_job\":\"6b29621c1ba84414f2893639\",\"calls\":332,\"input\":32343466,\"output\":145315,\"nano\":210326164,\"reason\":\"unexpected_stop\"}"
+    ]
+  }
+}

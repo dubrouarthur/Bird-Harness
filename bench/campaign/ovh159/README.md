@@ -1,4 +1,14 @@
-# H159 · Quand faut-il intervenir dans une tâche de code ?
+# Bird · Résultats expérimentaux
+
+**H162** · [DeepSWE 1.1](ds162.md) · [Git et Python](local162.md) · [Changements et contrôles](port162.md) · [OpenHands et mini sur 108 tâches](contrast162.md)
+
+**H161** · [DeepSWE 1.1](ds161.md) · [Git et Python](ovh161.md) · [Code](https://github.com/dubrouarthur/Bird-Harness/tree/a76a7bd071f6c48a937df62a80d4ce456d86dab2)
+
+**Sources** · [Sept harnais](sources161.md) · [216 trajectoires](peer_phases.md) · [Vingt premiers appels](first20.md) · [Difficulté du tirage](deepwide.md)
+
+## H159 · Quand faut-il intervenir dans une tâche de code ?
+
+[Diagnostic et terminal H160](diagnostic.md) · [Comparaison à fournisseur identique](provider.md) · [Phases des appels](calls.md) · [66 essais publics](publicmetrics.md)
 
 [Résultats et couverture](results.md) · [Code expérimental](https://github.com/dubrouarthur/Bird-Harness/commit/ff18b053f7f710a65fbe0649e8a216ef13aef36f) · [Tirage initial](../random20/schedule.csv) · [Identifiants et empreintes des jobs](../random20/run159.json)
 

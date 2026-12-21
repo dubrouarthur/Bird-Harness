@@ -33,7 +33,7 @@ def brief(en):
         )
         return (
             f"**{link}** · 11/108 tasks drawn (10.19%). {n}/11 graded. {state} "
-            f"Experimental build. No official rank. [Trend]({BASE}/progress.svg) · [Task results]({BASE}/results.md)"
+            f"Experimental build. No official rank. [Trend]({BASE}/progress.svg) · [Task results]({BASE}/results.md) · [Same-provider audit]({BASE}/provider.md) · [H160 terminal experiment]({BASE}/diagnostic.md)"
         )
     state = (
         f"{sum(r['reward'] for r in rows)}/{n} résolues parmi les essais notés."
@@ -42,8 +42,41 @@ def brief(en):
     )
     return (
         f"**{link}** · 11/108 tâches tirées (10,19 %). {n}/11 notées. {state} "
-        f"Version expérimentale. Aucun rang officiel. [Courbe]({BASE}/progress.svg) · [Détail]({BASE}/results.md)"
+        f"Version expérimentale. Aucun rang officiel. [Courbe]({BASE}/progress.svg) · [Détail]({BASE}/results.md) · [Même fournisseur]({BASE}/provider.md) · [Terminal H160]({BASE}/diagnostic.md)"
     )
+
+
+def incomplete(rows):
+    events = collector.base.parse((HERE / "incomplete.json").read_bytes())
+    delta, audit = collector.collect(events, rows, collector.base.parse(RUN.read_bytes()))
+    collector.need(not delta, "unexpected unregistered grade")
+    items = [r for r in audit["ungraded"] if "nano" in r]
+    if not items:
+        return []
+    lines = [
+        "",
+        "## Inférence observée en dehors du score",
+        "",
+        "Dernier compteur cumulé par essai, hors hébergement. Un incident remplace le relevé "
+        "précédent. Une exécution partielle donne un minimum. [Relevés](incomplete.json)",
+        "",
+        "| N° | Source | Appels | USD |",
+        "|---:|---|---:|---:|",
+    ]
+    for item in items:
+        status = "Incident" if item["source"] == "incident" else "Partiel"
+        lines.append(
+            f"| {item['slot']} | {status} | {item['calls']} | {Decimal(item['nano']) / 10**9:.9f} |"
+        )
+    lines += [
+        "",
+        f"**H159** · {sum(r['calls'] for r in items)} appels sans note "
+        f"({Decimal(audit['ungraded_observed_nano']) / 10**9:.9f} USD). "
+        f"Total observé avec les essais notés "
+        f"**{Decimal(audit['graded_nano'] + audit['ungraded_observed_nano']) / 10**9:.9f} USD**. "
+        "Les [essais natifs des témoins](provider.md) sont comptabilisés séparément.",
+    ]
+    return lines
 
 
 def report():
@@ -73,6 +106,7 @@ def report():
             detail.append(
                 f"| {i} | {result} | {r['calls']} | {Decimal(r['nano']) / 10**9:.6f} | {r['patch']} |"
             )
+    detail += incomplete(rows)
     detail += [
         "",
         "## Quand les autres harnais commencent-ils à modifier le code ?",

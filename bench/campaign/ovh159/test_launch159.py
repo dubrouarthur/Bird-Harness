@@ -22,6 +22,15 @@ class Launch(unittest.TestCase):
         )
         self.assertEqual(audit["ungraded_observed_nano"], 243200)
 
+    def test_no_double_counting_of_incident(self):
+        rows = results.frozen()
+        lines = results.incomplete(rows)
+        self.assertEqual(lines.count("| 4 | Incident | 332 | 0.210326164 |"), 1)
+        self.assertFalse(any("| 4 | Partiel |" in line for line in lines))
+        self.assertFalse(any(r["slot"] == 4 for r in rows))
+        for r in rows:
+            self.assertFalse(any(line.startswith(f"| {r['slot']} |") for line in lines))
+
     def test_no_artificial_point(self):
         with patch.object(results, "frozen", return_value=[]):
             svg = results.chart()

@@ -1,0 +1,167 @@
+{
+  "model": "DeepSeek-V4.1-Flash-1017",
+  "panels": {
+    "git": {
+      "controls": {
+        "cuts": {
+          "events": 4,
+          "trials": 2
+        },
+        "dropped_groups": {
+          "events": 0,
+          "trials": 0
+        },
+        "oversized": {
+          "events": 0,
+          "trials": 0
+        },
+        "reduced_groups": {
+          "events": 0,
+          "trials": 0
+        },
+        "rejected": {
+          "events": 0,
+          "trials": 0
+        },
+        "removed_extensions": {
+          "events": 0,
+          "trials": 0
+        },
+        "repeated": {
+          "events": 0,
+          "trials": 0
+        },
+        "review": {
+          "events": 0,
+          "trials": 0
+        }
+      },
+      "coverage": {
+        "161": {
+          "graded": 18,
+          "infra": 0
+        },
+        "162": {
+          "graded": 18,
+          "infra": 0
+        },
+        "mini": {
+          "graded": 16,
+          "infra": 2
+        }
+      },
+      "matched": 16,
+      "results": {
+        "161": {
+          "calls": 151,
+          "inputs": 832323,
+          "nano_est": 492902630,
+          "nonzero": 15,
+          "outputs": 187906,
+          "passed": 15,
+          "runs": 143
+        },
+        "162": {
+          "calls": 156,
+          "inputs": 856274,
+          "nano_est": 471932440,
+          "nonzero": 14,
+          "outputs": 165190,
+          "passed": 16,
+          "runs": 174
+        },
+        "mini": {
+          "calls": 137,
+          "inputs": 1090346,
+          "nano_est": 571718510,
+          "nonzero": 9,
+          "outputs": 186969,
+          "passed": 16,
+          "runs": 134
+        }
+      }
+    },
+    "python": {
+      "controls": {
+        "cuts": {
+          "events": 9,
+          "trials": 6
+        },
+        "dropped_groups": {
+          "events": 0,
+          "trials": 0
+        },
+        "oversized": {
+          "events": 0,
+          "trials": 0
+        },
+        "reduced_groups": {
+          "events": 0,
+          "trials": 0
+        },
+        "rejected": {
+          "events": 2,
+          "trials": 2
+        },
+        "removed_extensions": {
+          "events": 0,
+          "trials": 0
+        },
+        "repeated": {
+          "events": 0,
+          "trials": 0
+        },
+        "review": {
+          "events": 0,
+          "trials": 0
+        }
+      },
+      "coverage": {
+        "161": {
+          "graded": 32,
+          "infra": 0
+        },
+        "162": {
+          "graded": 32,
+          "infra": 0
+        },
+        "mini": {
+          "graded": 31,
+          "infra": 1
+        }
+      },
+      "matched": 31,
+      "results": {
+        "161": {
+          "calls": 258,
+          "inputs": 3070716,
+          "nano_est": 1905860710,
+          "nonzero": 32,
+          "outputs": 763151,
+          "passed": 18,
+          "runs": 210
+        },
+        "162": {
+          "calls": 278,
+          "inputs": 2569492,
+          "nano_est": 1415337520,
+          "nonzero": 37,
+          "outputs": 495036,
+          "passed": 16,
+          "runs": 281
+        },
+        "mini": {
+          "calls": 190,
+          "inputs": 1382640,
+          "nano_est": 1220274650,
+          "nonzero": 22,
+          "outputs": 633325,
+          "passed": 17,
+          "runs": 169
+        }
+      }
+    }
+  },
+  "plan_sha256": "82b624e5ecb3f918697e446e468b2b1a732600595691c2bc2bb6e45512b0d056",
+  "revision": "e4f93d6e048391adc6149f0927c5285f693bcf51"
+}
