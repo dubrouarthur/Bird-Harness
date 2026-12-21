@@ -1,0 +1,108 @@
+{
+  "local": {
+    "events": 384,
+    "projects": 10,
+    "by_model": {
+      "majority": {
+        "hits": 152,
+        "macro": 0.382994
+      },
+      "rule": {
+        "hits": 210,
+        "macro": 0.555751
+      },
+      "transition": {
+        "hits": 228,
+        "macro": 0.595571
+      },
+      "mlp": {
+        "hits": 264,
+        "macro": 0.697637
+      }
+    },
+    "mlp_confusion": [
+      [
+        44,
+        0,
+        20,
+        12
+      ],
+      [
+        3,
+        54,
+        11,
+        4
+      ],
+      [
+        11,
+        3,
+        111,
+        27
+      ],
+      [
+        13,
+        0,
+        16,
+        55
+      ]
+    ],
+    "paired_vs_transition": [
+      10,
+      0,
+      0
+    ]
+  },
+  "git": {
+    "events": 286,
+    "projects": 8,
+    "by_model": {
+      "majority": {
+        "hits": 160,
+        "macro": 0.531327
+      },
+      "rule": {
+        "hits": 97,
+        "macro": 0.328019
+      },
+      "transition": {
+        "hits": 182,
+        "macro": 0.610225
+      },
+      "mlp": {
+        "hits": 109,
+        "macro": 0.343168
+      }
+    },
+    "mlp_confusion": [
+      [
+        0,
+        21,
+        18,
+        2
+      ],
+      [
+        0,
+        13,
+        3,
+        1
+      ],
+      [
+        0,
+        3,
+        70,
+        87
+      ],
+      [
+        0,
+        29,
+        13,
+        26
+      ]
+    ],
+    "paired_vs_transition": [
+      0,
+      0,
+      8
+    ]
+  }
+}

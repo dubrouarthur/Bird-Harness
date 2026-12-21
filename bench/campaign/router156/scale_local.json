@@ -1,0 +1,476 @@
+{
+  "256": {
+    "156": {
+      "correct": 264,
+      "total": 384,
+      "macro": 0.697637,
+      "per_project": {
+        "cursor": [
+          21,
+          31
+        ],
+        "discovery": [
+          16,
+          35
+        ],
+        "graph": [
+          32,
+          42
+        ],
+        "ledger": [
+          20,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          31,
+          44
+        ],
+        "records": [
+          34,
+          62
+        ],
+        "rewrite": [
+          23,
+          32
+        ],
+        "ttl": [
+          31,
+          41
+        ],
+        "windows": [
+          25,
+          35
+        ]
+      }
+    },
+    "347": {
+      "correct": 256,
+      "total": 384,
+      "macro": 0.672946,
+      "per_project": {
+        "cursor": [
+          21,
+          31
+        ],
+        "discovery": [
+          13,
+          35
+        ],
+        "graph": [
+          34,
+          42
+        ],
+        "ledger": [
+          18,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          31,
+          44
+        ],
+        "records": [
+          34,
+          62
+        ],
+        "rewrite": [
+          22,
+          32
+        ],
+        "ttl": [
+          27,
+          41
+        ],
+        "windows": [
+          25,
+          35
+        ]
+      }
+    },
+    "598": {
+      "correct": 256,
+      "total": 384,
+      "macro": 0.673055,
+      "per_project": {
+        "cursor": [
+          21,
+          31
+        ],
+        "discovery": [
+          13,
+          35
+        ],
+        "graph": [
+          35,
+          42
+        ],
+        "ledger": [
+          18,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          30,
+          44
+        ],
+        "records": [
+          34,
+          62
+        ],
+        "rewrite": [
+          22,
+          32
+        ],
+        "ttl": [
+          27,
+          41
+        ],
+        "windows": [
+          25,
+          35
+        ]
+      }
+    },
+    "791": {
+      "correct": 267,
+      "total": 384,
+      "macro": 0.704279,
+      "per_project": {
+        "cursor": [
+          22,
+          31
+        ],
+        "discovery": [
+          13,
+          35
+        ],
+        "graph": [
+          34,
+          42
+        ],
+        "ledger": [
+          20,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          30,
+          44
+        ],
+        "records": [
+          35,
+          62
+        ],
+        "rewrite": [
+          22,
+          32
+        ],
+        "ttl": [
+          32,
+          41
+        ],
+        "windows": [
+          28,
+          35
+        ]
+      }
+    },
+    "911": {
+      "correct": 267,
+      "total": 384,
+      "macro": 0.705549,
+      "per_project": {
+        "cursor": [
+          21,
+          31
+        ],
+        "discovery": [
+          16,
+          35
+        ],
+        "graph": [
+          32,
+          42
+        ],
+        "ledger": [
+          20,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          30,
+          44
+        ],
+        "records": [
+          35,
+          62
+        ],
+        "rewrite": [
+          23,
+          32
+        ],
+        "ttl": [
+          31,
+          41
+        ],
+        "windows": [
+          28,
+          35
+        ]
+      }
+    }
+  },
+  "10692": {
+    "156": {
+      "correct": 269,
+      "total": 384,
+      "macro": 0.710841,
+      "per_project": {
+        "cursor": [
+          24,
+          31
+        ],
+        "discovery": [
+          15,
+          35
+        ],
+        "graph": [
+          33,
+          42
+        ],
+        "ledger": [
+          20,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          28,
+          44
+        ],
+        "records": [
+          37,
+          62
+        ],
+        "rewrite": [
+          24,
+          32
+        ],
+        "ttl": [
+          31,
+          41
+        ],
+        "windows": [
+          26,
+          35
+        ]
+      }
+    },
+    "347": {
+      "correct": 264,
+      "total": 384,
+      "macro": 0.69761,
+      "per_project": {
+        "cursor": [
+          21,
+          31
+        ],
+        "discovery": [
+          19,
+          35
+        ],
+        "graph": [
+          32,
+          42
+        ],
+        "ledger": [
+          20,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          28,
+          44
+        ],
+        "records": [
+          35,
+          62
+        ],
+        "rewrite": [
+          21,
+          32
+        ],
+        "ttl": [
+          31,
+          41
+        ],
+        "windows": [
+          26,
+          35
+        ]
+      }
+    },
+    "598": {
+      "correct": 270,
+      "total": 384,
+      "macro": 0.711423,
+      "per_project": {
+        "cursor": [
+          22,
+          31
+        ],
+        "discovery": [
+          18,
+          35
+        ],
+        "graph": [
+          33,
+          42
+        ],
+        "ledger": [
+          20,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          29,
+          44
+        ],
+        "records": [
+          37,
+          62
+        ],
+        "rewrite": [
+          22,
+          32
+        ],
+        "ttl": [
+          32,
+          41
+        ],
+        "windows": [
+          26,
+          35
+        ]
+      }
+    },
+    "791": {
+      "correct": 271,
+      "total": 384,
+      "macro": 0.719818,
+      "per_project": {
+        "cursor": [
+          22,
+          31
+        ],
+        "discovery": [
+          19,
+          35
+        ],
+        "graph": [
+          33,
+          42
+        ],
+        "ledger": [
+          20,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          28,
+          44
+        ],
+        "records": [
+          34,
+          62
+        ],
+        "rewrite": [
+          25,
+          32
+        ],
+        "ttl": [
+          31,
+          41
+        ],
+        "windows": [
+          28,
+          35
+        ]
+      }
+    },
+    "911": {
+      "correct": 271,
+      "total": 384,
+      "macro": 0.721408,
+      "per_project": {
+        "cursor": [
+          22,
+          31
+        ],
+        "discovery": [
+          20,
+          35
+        ],
+        "graph": [
+          32,
+          42
+        ],
+        "ledger": [
+          23,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          28,
+          44
+        ],
+        "records": [
+          35,
+          62
+        ],
+        "rewrite": [
+          21,
+          32
+        ],
+        "ttl": [
+          31,
+          41
+        ],
+        "windows": [
+          28,
+          35
+        ]
+      }
+    }
+  }
+}

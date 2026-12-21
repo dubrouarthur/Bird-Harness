@@ -1,0 +1,152 @@
+[
+ [
+  "savepoints",
+  "154",
+  4,
+  "f x f r x r w x e e x x x x x x - x x x -"
+ ],
+ [
+  "transfers",
+  "154",
+  4,
+  "f x f r x r - -"
+ ],
+ [
+  "transfers",
+  "155",
+  4,
+  "x rr - -"
+ ],
+ [
+  "wallclock",
+  "154",
+  4,
+  "f x f r x r - -"
+ ],
+ [
+  "wallclock",
+  "155",
+  4,
+  "x rr - - w x x x x x x x x -"
+ ],
+ [
+  "ruleset",
+  "155",
+  4,
+  "x rr - w x x x x x x -"
+ ],
+ [
+  "bridges",
+  "155",
+  4,
+  "x rr o w x x x o x x x o x e x x -"
+ ],
+ [
+  "fare",
+  "154",
+  4,
+  "f x f r x r - -"
+ ],
+ [
+  "fare",
+  "155",
+  4,
+  "x rr - -"
+ ],
+ [
+  "roster",
+  "154",
+  4,
+  "f x f r x r w x x x x x x x x x -"
+ ],
+ [
+  "roster",
+  "155",
+  4,
+  "x rr - -"
+ ],
+ [
+  "savepoints",
+  "154",
+  8,
+  "f x f r x r w x e x x x x x x r - x x -"
+ ],
+ [
+  "savepoints",
+  "155",
+  8,
+  "x rr o w x e x o x r x x x x o - x -"
+ ],
+ [
+  "transfers",
+  "154",
+  8,
+  "f x f r x r - -"
+ ],
+ [
+  "transfers",
+  "155",
+  8,
+  "x rr - -"
+ ],
+ [
+  "wallclock",
+  "155",
+  8,
+  "f x rr - -"
+ ],
+ [
+  "ruleset",
+  "154",
+  8,
+  "f x r x r - w w x x r - x x x x x -"
+ ],
+ [
+  "ruleset",
+  "155",
+  8,
+  "x rr w w x e x x x x x - x x -"
+ ],
+ [
+  "bridges",
+  "154",
+  8,
+  "f x f x rr x w x x x x x w x x x x x x x x - r - x f -"
+ ],
+ [
+  "bridges",
+  "155",
+  8,
+  "x rr w x x x x x x -"
+ ],
+ [
+  "fare",
+  "154",
+  8,
+  "f x f r x r - w x x x x x x x x - r x x x -"
+ ],
+ [
+  "fare",
+  "155",
+  8,
+  "x rr w x x x x x x x -"
+ ],
+ [
+  "roster",
+  "154",
+  8,
+  "f x f r x r - -"
+ ],
+ [
+  "roster",
+  "155",
+  8,
+  "x rr - -"
+ ],
+ [
+  "alarms",
+  "154",
+  8,
+  "f x f r x r w x x e x x x x x x x x x - x x x x -"
+ ]
+]

@@ -1,0 +1,362 @@
+[
+ [
+  "periods",
+  "154",
+  1,
+  "xr r w e xe x r - xx -"
+ ],
+ [
+  "periods",
+  "155",
+  1,
+  "xr r w xx r -"
+ ],
+ [
+  "ledger",
+  "154",
+  1,
+  "x x w xx -"
+ ],
+ [
+  "ledger",
+  "155",
+  1,
+  "xr r w xx -"
+ ],
+ [
+  "discovery",
+  "154",
+  1,
+  "x rr w r xx -"
+ ],
+ [
+  "discovery",
+  "155",
+  1,
+  "xr r e w r x x x -"
+ ],
+ [
+  "quota",
+  "154",
+  1,
+  "e r w x x x -"
+ ],
+ [
+  "quota",
+  "155",
+  1,
+  "xx r w xx x -"
+ ],
+ [
+  "windows",
+  "154",
+  1,
+  "xr r w xx x r -"
+ ],
+ [
+  "windows",
+  "155",
+  1,
+  "xr r w xx rx -"
+ ],
+ [
+  "records",
+  "154",
+  1,
+  "xr r w w xx x w xx r x x - x -"
+ ],
+ [
+  "records",
+  "155",
+  1,
+  "xr r w xx x w xx x e x x e x f - w xe w xx xr -"
+ ],
+ [
+  "rewrite",
+  "154",
+  1,
+  "x r w xx -"
+ ],
+ [
+  "rewrite",
+  "155",
+  1,
+  "x x w xx -"
+ ],
+ [
+  "ttl",
+  "154",
+  1,
+  "xr r w xx x er x -"
+ ],
+ [
+  "ttl",
+  "155",
+  1,
+  "xx r w xx -"
+ ],
+ [
+  "graph",
+  "154",
+  1,
+  "xr r w xx xr -"
+ ],
+ [
+  "graph",
+  "155",
+  1,
+  "xr r w xx r -"
+ ],
+ [
+  "cursor",
+  "154",
+  1,
+  "xx r w w w xx r -"
+ ],
+ [
+  "cursor",
+  "155",
+  1,
+  "xr r w xx -"
+ ],
+ [
+  "periods",
+  "154",
+  2,
+  "xr r w xx r -"
+ ],
+ [
+  "periods",
+  "155",
+  2,
+  "x x w xe e x - x -"
+ ],
+ [
+  "ledger",
+  "154",
+  2,
+  "x x w xx -"
+ ],
+ [
+  "ledger",
+  "155",
+  2,
+  "xx r w xx -"
+ ],
+ [
+  "discovery",
+  "154",
+  2,
+  "x rr w r xx -"
+ ],
+ [
+  "discovery",
+  "155",
+  2,
+  "x r w xx -"
+ ],
+ [
+  "quota",
+  "154",
+  2,
+  "xr r w xe x x er - x xe f - f f -"
+ ],
+ [
+  "quota",
+  "155",
+  2,
+  "xx r w xx x r -"
+ ],
+ [
+  "windows",
+  "154",
+  2,
+  "x x w x x x r -"
+ ],
+ [
+  "windows",
+  "155",
+  2,
+  "x x w x - xr xx x -"
+ ],
+ [
+  "records",
+  "154",
+  2,
+  "x x w e - x - x x - r - -"
+ ],
+ [
+  "records",
+  "155",
+  2,
+  "xr r w xx -"
+ ],
+ [
+  "rewrite",
+  "154",
+  2,
+  "xx r w xx x r -"
+ ],
+ [
+  "rewrite",
+  "155",
+  2,
+  "x x w xx -"
+ ],
+ [
+  "ttl",
+  "154",
+  2,
+  "x x w x x -"
+ ],
+ [
+  "ttl",
+  "155",
+  2,
+  "xr r w e e x xe e x r - x f -"
+ ],
+ [
+  "graph",
+  "154",
+  2,
+  "xr r w xe x xr - xf -"
+ ],
+ [
+  "graph",
+  "155",
+  2,
+  "xr r w xx r -"
+ ],
+ [
+  "cursor",
+  "154",
+  2,
+  "xr r w xx r -"
+ ],
+ [
+  "cursor",
+  "155",
+  2,
+  "xr r w xx -"
+ ],
+ [
+  "periods",
+  "154",
+  3,
+  "xr r w xx r -"
+ ],
+ [
+  "periods",
+  "155",
+  3,
+  "xr r w xx r -"
+ ],
+ [
+  "ledger",
+  "154",
+  3,
+  "xr r w xx r -"
+ ],
+ [
+  "ledger",
+  "155",
+  3,
+  "xx w xx r -"
+ ],
+ [
+  "discovery",
+  "154",
+  3,
+  "xr r e w e xx rr -"
+ ],
+ [
+  "discovery",
+  "155",
+  3,
+  "xr r e w rx x -"
+ ],
+ [
+  "quota",
+  "154",
+  3,
+  "x r w w x x x -"
+ ],
+ [
+  "quota",
+  "155",
+  3,
+  "x x w w xx r -"
+ ],
+ [
+  "windows",
+  "154",
+  3,
+  "x x w xx -"
+ ],
+ [
+  "windows",
+  "155",
+  3,
+  "xr r w xx r -"
+ ],
+ [
+  "records",
+  "154",
+  3,
+  "xx w - xx -"
+ ],
+ [
+  "records",
+  "155",
+  3,
+  "xr r w xx x w xx x rx -"
+ ],
+ [
+  "rewrite",
+  "154",
+  3,
+  "xx r w w xx r -"
+ ],
+ [
+  "rewrite",
+  "155",
+  3,
+  "xx w xx re - ee - x -"
+ ],
+ [
+  "ttl",
+  "154",
+  3,
+  "x x w xx -"
+ ],
+ [
+  "ttl",
+  "155",
+  3,
+  "x x w x - x r x -"
+ ],
+ [
+  "graph",
+  "154",
+  3,
+  "xr r w xe x - rx x -"
+ ],
+ [
+  "graph",
+  "155",
+  3,
+  "xr r w xe x xr x - xr x x -"
+ ],
+ [
+  "cursor",
+  "154",
+  3,
+  "xx r w w xx r x -"
+ ],
+ [
+  "cursor",
+  "155",
+  3,
+  "xr r w xx -"
+ ]
+]

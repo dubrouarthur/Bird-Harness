@@ -1,0 +1,442 @@
+{
+  "156": {
+    "local": {
+      "correct": 259,
+      "total": 384,
+      "macro": 0.681836,
+      "per_project": {
+        "cursor": [
+          22,
+          31
+        ],
+        "discovery": [
+          21,
+          35
+        ],
+        "graph": [
+          32,
+          42
+        ],
+        "ledger": [
+          18,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          28,
+          44
+        ],
+        "records": [
+          36,
+          62
+        ],
+        "rewrite": [
+          21,
+          32
+        ],
+        "ttl": [
+          27,
+          41
+        ],
+        "windows": [
+          23,
+          35
+        ]
+      }
+    },
+    "git": {
+      "correct": 129,
+      "total": 286,
+      "macro": 0.415851,
+      "per_project": {
+        "alarms": [
+          17,
+          24
+        ],
+        "bridges": [
+          28,
+          51
+        ],
+        "fare": [
+          13,
+          41
+        ],
+        "roster": [
+          7,
+          29
+        ],
+        "ruleset": [
+          21,
+          41
+        ],
+        "savepoints": [
+          34,
+          56
+        ],
+        "transfers": [
+          2,
+          20
+        ],
+        "wallclock": [
+          7,
+          24
+        ]
+      }
+    }
+  },
+  "347": {
+    "local": {
+      "correct": 261,
+      "total": 384,
+      "macro": 0.687507,
+      "per_project": {
+        "cursor": [
+          21,
+          31
+        ],
+        "discovery": [
+          21,
+          35
+        ],
+        "graph": [
+          31,
+          42
+        ],
+        "ledger": [
+          18,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          28,
+          44
+        ],
+        "records": [
+          36,
+          62
+        ],
+        "rewrite": [
+          22,
+          32
+        ],
+        "ttl": [
+          28,
+          41
+        ],
+        "windows": [
+          25,
+          35
+        ]
+      }
+    },
+    "git": {
+      "correct": 116,
+      "total": 286,
+      "macro": 0.363044,
+      "per_project": {
+        "alarms": [
+          16,
+          24
+        ],
+        "bridges": [
+          27,
+          51
+        ],
+        "fare": [
+          11,
+          41
+        ],
+        "roster": [
+          5,
+          29
+        ],
+        "ruleset": [
+          20,
+          41
+        ],
+        "savepoints": [
+          32,
+          56
+        ],
+        "transfers": [
+          0,
+          20
+        ],
+        "wallclock": [
+          5,
+          24
+        ]
+      }
+    }
+  },
+  "598": {
+    "local": {
+      "correct": 260,
+      "total": 384,
+      "macro": 0.686198,
+      "per_project": {
+        "cursor": [
+          24,
+          31
+        ],
+        "discovery": [
+          20,
+          35
+        ],
+        "graph": [
+          33,
+          42
+        ],
+        "ledger": [
+          18,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          28,
+          44
+        ],
+        "records": [
+          35,
+          62
+        ],
+        "rewrite": [
+          21,
+          32
+        ],
+        "ttl": [
+          27,
+          41
+        ],
+        "windows": [
+          23,
+          35
+        ]
+      }
+    },
+    "git": {
+      "correct": 116,
+      "total": 286,
+      "macro": 0.363044,
+      "per_project": {
+        "alarms": [
+          16,
+          24
+        ],
+        "bridges": [
+          27,
+          51
+        ],
+        "fare": [
+          11,
+          41
+        ],
+        "roster": [
+          5,
+          29
+        ],
+        "ruleset": [
+          20,
+          41
+        ],
+        "savepoints": [
+          32,
+          56
+        ],
+        "transfers": [
+          0,
+          20
+        ],
+        "wallclock": [
+          5,
+          24
+        ]
+      }
+    }
+  },
+  "791": {
+    "local": {
+      "correct": 260,
+      "total": 384,
+      "macro": 0.683698,
+      "per_project": {
+        "cursor": [
+          21,
+          31
+        ],
+        "discovery": [
+          20,
+          35
+        ],
+        "graph": [
+          33,
+          42
+        ],
+        "ledger": [
+          18,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          28,
+          44
+        ],
+        "records": [
+          36,
+          62
+        ],
+        "rewrite": [
+          22,
+          32
+        ],
+        "ttl": [
+          28,
+          41
+        ],
+        "windows": [
+          23,
+          35
+        ]
+      }
+    },
+    "git": {
+      "correct": 91,
+      "total": 286,
+      "macro": 0.271477,
+      "per_project": {
+        "alarms": [
+          7,
+          24
+        ],
+        "bridges": [
+          24,
+          51
+        ],
+        "fare": [
+          9,
+          41
+        ],
+        "roster": [
+          4,
+          29
+        ],
+        "ruleset": [
+          18,
+          41
+        ],
+        "savepoints": [
+          25,
+          56
+        ],
+        "transfers": [
+          0,
+          20
+        ],
+        "wallclock": [
+          4,
+          24
+        ]
+      }
+    }
+  },
+  "911": {
+    "local": {
+      "correct": 265,
+      "total": 384,
+      "macro": 0.699165,
+      "per_project": {
+        "cursor": [
+          24,
+          31
+        ],
+        "discovery": [
+          21,
+          35
+        ],
+        "graph": [
+          33,
+          42
+        ],
+        "ledger": [
+          18,
+          25
+        ],
+        "periods": [
+          31,
+          37
+        ],
+        "quota": [
+          30,
+          44
+        ],
+        "records": [
+          35,
+          62
+        ],
+        "rewrite": [
+          22,
+          32
+        ],
+        "ttl": [
+          28,
+          41
+        ],
+        "windows": [
+          23,
+          35
+        ]
+      }
+    },
+    "git": {
+      "correct": 91,
+      "total": 286,
+      "macro": 0.271477,
+      "per_project": {
+        "alarms": [
+          7,
+          24
+        ],
+        "bridges": [
+          24,
+          51
+        ],
+        "fare": [
+          9,
+          41
+        ],
+        "roster": [
+          4,
+          29
+        ],
+        "ruleset": [
+          18,
+          41
+        ],
+        "savepoints": [
+          25,
+          56
+        ],
+        "transfers": [
+          0,
+          20
+        ],
+        "wallclock": [
+          4,
+          24
+        ]
+      }
+    }
+  }
+}

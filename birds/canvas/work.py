@@ -2637,6 +2637,25 @@ class Loop:
                         note += "No confirmed command result on this revision."
                     elif receipt.get("ok") is False:
                         note += "The last command failed. Resolve the cause before continuing."
+                # Refine the existing one-shot retry only. No Git probe, tool
+                # dispatch, new gate, budget change or additional model turn.
+                if (lang == "en" and validating() and not resume and not box
+                        and self.live.get("repo_milestones") is True
+                        and self.live.get("pre_edit_allowed") is True
+                        and callable(self.live.get("git_check"))
+                        and not (hooks.cancel and hooks.cancel.is_set())
+                        and mem["runs_idle"] < policy.runs_idle[1]
+                        and "project_run" in offered_names and "project_write" in offered_names
+                        and (runner := self.tools.get("project_run")) and runner.origin == "project"
+                        and runner.kind == "exec" and runner.sandboxed and not policy.capped(runner)):
+                    from birds.canvas import recovery_graph
+
+                    hint = recovery_graph.advice(
+                        project, mem, run.steps, test_gap=self.live.get("test_gap"),
+                        git_observation=_git_observation,
+                    )
+                    if hint:
+                        note += " " + hint
             messages.append({"role": "user", "content": harness_note(note)})
 
         def inspect_unfinished_page(error):

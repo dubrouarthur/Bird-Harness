@@ -1,0 +1,712 @@
+{
+  "baseline": {
+    "all": {
+      "correct": 182,
+      "total": 286,
+      "macro": 0.610225,
+      "per_project": {
+        "alarms": [
+          19,
+          24
+        ],
+        "bridges": [
+          37,
+          51
+        ],
+        "fare": [
+          24,
+          41
+        ],
+        "roster": [
+          16,
+          29
+        ],
+        "ruleset": [
+          29,
+          41
+        ],
+        "savepoints": [
+          38,
+          56
+        ],
+        "transfers": [
+          6,
+          20
+        ],
+        "wallclock": [
+          13,
+          24
+        ]
+      }
+    },
+    "git": {
+      "correct": 187,
+      "total": 286,
+      "macro": 0.635293,
+      "per_project": {
+        "alarms": [
+          19,
+          24
+        ],
+        "bridges": [
+          37,
+          51
+        ],
+        "fare": [
+          25,
+          41
+        ],
+        "roster": [
+          17,
+          29
+        ],
+        "ruleset": [
+          29,
+          41
+        ],
+        "savepoints": [
+          38,
+          56
+        ],
+        "transfers": [
+          8,
+          20
+        ],
+        "wallclock": [
+          14,
+          24
+        ]
+      }
+    },
+    "git_history": {
+      "correct": 213,
+      "total": 286,
+      "macro": 0.737193,
+      "per_project": {
+        "alarms": [
+          22,
+          24
+        ],
+        "bridges": [
+          36,
+          51
+        ],
+        "fare": [
+          31,
+          41
+        ],
+        "roster": [
+          22,
+          29
+        ],
+        "ruleset": [
+          30,
+          41
+        ],
+        "savepoints": [
+          45,
+          56
+        ],
+        "transfers": [
+          12,
+          20
+        ],
+        "wallclock": [
+          15,
+          24
+        ]
+      }
+    }
+  },
+  "256": {
+    "156": {
+      "correct": 166,
+      "total": 286,
+      "macro": 0.547526,
+      "per_project": {
+        "alarms": [
+          17,
+          24
+        ],
+        "bridges": [
+          35,
+          51
+        ],
+        "fare": [
+          23,
+          41
+        ],
+        "roster": [
+          14,
+          29
+        ],
+        "ruleset": [
+          27,
+          41
+        ],
+        "savepoints": [
+          35,
+          56
+        ],
+        "transfers": [
+          4,
+          20
+        ],
+        "wallclock": [
+          11,
+          24
+        ]
+      }
+    },
+    "347": {
+      "correct": 178,
+      "total": 286,
+      "macro": 0.604504,
+      "per_project": {
+        "alarms": [
+          18,
+          24
+        ],
+        "bridges": [
+          36,
+          51
+        ],
+        "fare": [
+          23,
+          41
+        ],
+        "roster": [
+          16,
+          29
+        ],
+        "ruleset": [
+          28,
+          41
+        ],
+        "savepoints": [
+          36,
+          56
+        ],
+        "transfers": [
+          8,
+          20
+        ],
+        "wallclock": [
+          13,
+          24
+        ]
+      }
+    },
+    "598": {
+      "correct": 167,
+      "total": 286,
+      "macro": 0.549759,
+      "per_project": {
+        "alarms": [
+          17,
+          24
+        ],
+        "bridges": [
+          35,
+          51
+        ],
+        "fare": [
+          23,
+          41
+        ],
+        "roster": [
+          14,
+          29
+        ],
+        "ruleset": [
+          27,
+          41
+        ],
+        "savepoints": [
+          36,
+          56
+        ],
+        "transfers": [
+          4,
+          20
+        ],
+        "wallclock": [
+          11,
+          24
+        ]
+      }
+    },
+    "791": {
+      "correct": 180,
+      "total": 286,
+      "macro": 0.610602,
+      "per_project": {
+        "alarms": [
+          18,
+          24
+        ],
+        "bridges": [
+          36,
+          51
+        ],
+        "fare": [
+          25,
+          41
+        ],
+        "roster": [
+          16,
+          29
+        ],
+        "ruleset": [
+          28,
+          41
+        ],
+        "savepoints": [
+          36,
+          56
+        ],
+        "transfers": [
+          8,
+          20
+        ],
+        "wallclock": [
+          13,
+          24
+        ]
+      }
+    },
+    "911": {
+      "correct": 171,
+      "total": 286,
+      "macro": 0.569918,
+      "per_project": {
+        "alarms": [
+          17,
+          24
+        ],
+        "bridges": [
+          36,
+          51
+        ],
+        "fare": [
+          23,
+          41
+        ],
+        "roster": [
+          14,
+          29
+        ],
+        "ruleset": [
+          27,
+          41
+        ],
+        "savepoints": [
+          36,
+          56
+        ],
+        "transfers": [
+          6,
+          20
+        ],
+        "wallclock": [
+          12,
+          24
+        ]
+      }
+    }
+  },
+  "10692": {
+    "156": {
+      "correct": 178,
+      "total": 286,
+      "macro": 0.613885,
+      "per_project": {
+        "alarms": [
+          20,
+          24
+        ],
+        "bridges": [
+          34,
+          51
+        ],
+        "fare": [
+          21,
+          41
+        ],
+        "roster": [
+          18,
+          29
+        ],
+        "ruleset": [
+          26,
+          41
+        ],
+        "savepoints": [
+          37,
+          56
+        ],
+        "transfers": [
+          8,
+          20
+        ],
+        "wallclock": [
+          14,
+          24
+        ]
+      }
+    },
+    "347": {
+      "correct": 178,
+      "total": 286,
+      "macro": 0.602056,
+      "per_project": {
+        "alarms": [
+          20,
+          24
+        ],
+        "bridges": [
+          34,
+          51
+        ],
+        "fare": [
+          21,
+          41
+        ],
+        "roster": [
+          18,
+          29
+        ],
+        "ruleset": [
+          25,
+          41
+        ],
+        "savepoints": [
+          41,
+          56
+        ],
+        "transfers": [
+          6,
+          20
+        ],
+        "wallclock": [
+          13,
+          24
+        ]
+      }
+    },
+    "598": {
+      "correct": 179,
+      "total": 286,
+      "macro": 0.611945,
+      "per_project": {
+        "alarms": [
+          19,
+          24
+        ],
+        "bridges": [
+          36,
+          51
+        ],
+        "fare": [
+          21,
+          41
+        ],
+        "roster": [
+          18,
+          29
+        ],
+        "ruleset": [
+          24,
+          41
+        ],
+        "savepoints": [
+          39,
+          56
+        ],
+        "transfers": [
+          8,
+          20
+        ],
+        "wallclock": [
+          14,
+          24
+        ]
+      }
+    },
+    "791": {
+      "correct": 189,
+      "total": 286,
+      "macro": 0.636117,
+      "per_project": {
+        "alarms": [
+          18,
+          24
+        ],
+        "bridges": [
+          36,
+          51
+        ],
+        "fare": [
+          27,
+          41
+        ],
+        "roster": [
+          16,
+          29
+        ],
+        "ruleset": [
+          29,
+          41
+        ],
+        "savepoints": [
+          41,
+          56
+        ],
+        "transfers": [
+          8,
+          20
+        ],
+        "wallclock": [
+          14,
+          24
+        ]
+      }
+    },
+    "911": {
+      "correct": 187,
+      "total": 286,
+      "macro": 0.646093,
+      "per_project": {
+        "alarms": [
+          19,
+          24
+        ],
+        "bridges": [
+          34,
+          51
+        ],
+        "fare": [
+          24,
+          41
+        ],
+        "roster": [
+          18,
+          29
+        ],
+        "ruleset": [
+          28,
+          41
+        ],
+        "savepoints": [
+          39,
+          56
+        ],
+        "transfers": [
+          10,
+          20
+        ],
+        "wallclock": [
+          15,
+          24
+        ]
+      }
+    }
+  },
+  "99892": {
+    "156": {
+      "correct": 174,
+      "total": 286,
+      "macro": 0.58509,
+      "per_project": {
+        "alarms": [
+          18,
+          24
+        ],
+        "bridges": [
+          36,
+          51
+        ],
+        "fare": [
+          23,
+          41
+        ],
+        "roster": [
+          16,
+          29
+        ],
+        "ruleset": [
+          25,
+          41
+        ],
+        "savepoints": [
+          37,
+          56
+        ],
+        "transfers": [
+          6,
+          20
+        ],
+        "wallclock": [
+          13,
+          24
+        ]
+      }
+    },
+    "347": {
+      "correct": 173,
+      "total": 286,
+      "macro": 0.582639,
+      "per_project": {
+        "alarms": [
+          18,
+          24
+        ],
+        "bridges": [
+          35,
+          51
+        ],
+        "fare": [
+          23,
+          41
+        ],
+        "roster": [
+          16,
+          29
+        ],
+        "ruleset": [
+          25,
+          41
+        ],
+        "savepoints": [
+          37,
+          56
+        ],
+        "transfers": [
+          6,
+          20
+        ],
+        "wallclock": [
+          13,
+          24
+        ]
+      }
+    },
+    "598": {
+      "correct": 176,
+      "total": 286,
+      "macro": 0.589554,
+      "per_project": {
+        "alarms": [
+          18,
+          24
+        ],
+        "bridges": [
+          36,
+          51
+        ],
+        "fare": [
+          23,
+          41
+        ],
+        "roster": [
+          16,
+          29
+        ],
+        "ruleset": [
+          25,
+          41
+        ],
+        "savepoints": [
+          39,
+          56
+        ],
+        "transfers": [
+          6,
+          20
+        ],
+        "wallclock": [
+          13,
+          24
+        ]
+      }
+    },
+    "791": {
+      "correct": 175,
+      "total": 286,
+      "macro": 0.590298,
+      "per_project": {
+        "alarms": [
+          18,
+          24
+        ],
+        "bridges": [
+          36,
+          51
+        ],
+        "fare": [
+          23,
+          41
+        ],
+        "roster": [
+          16,
+          29
+        ],
+        "ruleset": [
+          25,
+          41
+        ],
+        "savepoints": [
+          37,
+          56
+        ],
+        "transfers": [
+          6,
+          20
+        ],
+        "wallclock": [
+          14,
+          24
+        ]
+      }
+    },
+    "911": {
+      "correct": 174,
+      "total": 286,
+      "macro": 0.58509,
+      "per_project": {
+        "alarms": [
+          18,
+          24
+        ],
+        "bridges": [
+          36,
+          51
+        ],
+        "fare": [
+          23,
+          41
+        ],
+        "roster": [
+          16,
+          29
+        ],
+        "ruleset": [
+          25,
+          41
+        ],
+        "savepoints": [
+          37,
+          56
+        ],
+        "transfers": [
+          6,
+          20
+        ],
+        "wallclock": [
+          13,
+          24
+        ]
+      }
+    }
+  }
+}
