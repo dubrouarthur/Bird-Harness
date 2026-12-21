@@ -272,7 +272,7 @@ def run(a):
     page=bytearray() if a.get('_page_capture') is True else None
     # Keep the optional wire field within 128 KiB. Only a host that can decode
     # and filter a bounded archive may request a larger transient byte buffer.
-    page_cap=524288 if a.get('_page_archive') is True else 131072
+    page_cap=1048576 if a.get('_page_archive') is True else 131072
     def stop():
         nonlocal timeout
         timeout=True
@@ -716,7 +716,8 @@ def _edit_refusal(error):
 
 _PAGE_SIZE = 4000
 _PAGE_WIRE = 131072
-_PAGE_LIMIT = 524288
+# Decoded bytes only. The compressed wire and two-entry cache stay bounded.
+_PAGE_LIMIT = 1048576
 _SAVED_OUTPUT = schema(
     "project_output", "Read a page of a saved command result without running it again. "
     "Use the advertised id and character offset. Only the two latest long outputs are retained.",
