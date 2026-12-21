@@ -2331,6 +2331,11 @@ def repeated_read(mem, args, result):
     return evidence is not None and evidence[1] == 0
 
 
+def _source_path(path):
+    # Keep '..' intact. A symlink can change where it points.
+    return ("/" if path.startswith("/") else "") + "/".join(p for p in path.split("/") if p not in ("", "."))
+
+
 def native_window(mem, args, result, *, batch=None):
     """Count (visible, new) nonblank rows using the same index as source_window."""
     path = args.get("path")
@@ -2347,7 +2352,7 @@ def native_window(mem, args, result, *, batch=None):
         return None
     # Keep '..' (symlinks), strip only innocuous './' aliases. Never persist
     # the source, paths or unsanitized bodies in this ledger.
-    path = ("/" if path.startswith("/") else "") + "/".join(p for p in path.split("/") if p not in ("", "."))
+    path = _source_path(path)
     if path in ("", "/"):
         return None
     lines = []
@@ -2355,7 +2360,7 @@ def native_window(mem, args, result, *, batch=None):
         if not row.startswith(f"{n}: ") or "[line clipped" in row or "[separator escaped]" in row:
             return None
         lines.append((n, row.partition(": ")[2]))
-    return _record_source(mem, path, lines, batch=batch)
+    return _record_source(mem, path, lines, batch=batch, native=True)
 
 
 def literal_source(command, directory):
@@ -2682,11 +2687,12 @@ def source_window(project, mem, head, args, result):
     return _record_source(mem, path, lines)
 
 
-def _record_source(mem, path, lines, *, batch=None):
+def _record_source(mem, path, lines, *, batch=None, native=False):
     """Compare native pages and literal shell reads in the same bounded index."""
     seen = mem.get("source_window_rows", {})
     pending = {}
-    total = fresh = 0
+    total = fresh = switched = 0
+    channel = "native" if native else "shell"
     for line, row in lines:
         if not row.strip():
             continue
@@ -2697,13 +2703,22 @@ def _record_source(mem, path, lines, *, batch=None):
             key.update(b"\0" + str(line).encode())
         stamp = key.hexdigest()[:24]
         fresh += stamp not in seen and stamp not in pending
+        # The value is descriptive only. Lookup and eviction still use
+        # exactly the same digest keys, including on restored older runs.
+        if stamp not in pending and seen.get(stamp) in ("native", "shell") and seen[stamp] != channel:
+            switched += 1
         if batch is not None:
             # Preserve the first sighting even if a sibling reads the same
             # line again through a different range or an equivalent path.
             batch.rows.setdefault(stamp, stamp not in seen)
-        pending[stamp] = pending[content_key] = True
+        pending[stamp] = pending[content_key] = channel
     if not total:
         return None
+    if native:
+        mem["native_rows"] = mem.get("native_rows", 0) + total
+        mem["native_new_rows"] = mem.get("native_new_rows", 0) + fresh
+    counter = "native_after_shell" if native else "shell_after_native"
+    mem[counter] = mem.get(counter, 0) + switched
     seen.update(pending)
     if len(seen) > 16384:
         seen = dict(list(seen.items())[-12288:])
@@ -3010,6 +3025,34 @@ class ReadBatch:
         self.rows = {}
 
 
+def _numbered_view(args, body):
+    """Match the worker's line coordinates, excluding only a validated footer."""
+    path, start = args.get("path"), args.get("start", 1)
+    title, _, data = body.partition("\n")
+    if (not isinstance(path, str) or not path or len(path) > 1024 or "\0" in path
+            or not re.fullmatch(r"Total lines: [1-9][0-9]{0,6}", title)
+            or type(start) is not int or start < 1 or "[line clipped" in data or "[separator escaped]" in data):
+        return None
+    total = int(title[13:])
+    limit = args.get("to_line", total)
+    if type(limit) is not int or limit < start:
+        return None
+    lines = data.split("\n")
+    footer = lines.pop() if lines[-1].startswith(("Next page:", "Range complete.")) else ""
+    end = start + len(lines) - 1
+    if not 1 <= len(lines) <= MAX_NATIVE_ROWS or end > min(total, limit):
+        return None
+    expected = ""
+    if end < min(total, limit):
+        expected = f"Next page: project_read start={end+1}" + (f" to_line={limit}" if limit < total else "")
+    elif end < total:
+        expected = f"Range complete. To read on: project_read start={end+1}"
+    if footer != expected or any(not row.startswith(f"{n}: ") for n, row in enumerate(lines, start)):
+        return None
+    path = _source_path(path)
+    return (path, lines) if path not in ("", "/") else None
+
+
 class ReadProgress:
     """A bounded decision aid. No tool authorizations, retries or proof of task completion.
 
@@ -3035,22 +3078,33 @@ class ReadProgress:
         # Count only complete, unambiguous project views. Never interpret shell
         # syntax as permission to run it. Do not retain arbitrary command output.
         self.latest_search = None
-        source = None
+        source = lines = None
         if eligible and head and 0 < len(body) <= 14000:
-            if name == "project_read" and body.startswith("Total lines: "):
-                source = args.get("path")
-                body = body.partition("\n")[2]
+            if name == "project_read" and (numbered := _numbered_view(args, body)):
+                source, lines = numbered
             elif name == "project_run":
                 command = args.get("command", "")
+                cwd = args.get("directory") or ""
                 last = project.get("last_run") or {}
                 if (isinstance(command, str) and last.get("head") == head
                         and last.get("ok") is True and last.get("complete") is True
+                        and last.get("command") == command and type(last.get("exit")) is int and last["exit"] == 0
+                        and isinstance(cwd, str) and (last.get("directory") or "") == cwd and not args.get("background")
                         and not any(last.get(k) for k in (
-                            "timed_out", "unverified", "background", "changed_during_run"))
+                            "timed_out", "unverified", "background", "changed_during_run", "truncated",
+                            "capture_incomplete", "clipped", "omitted", "error"))
                         and body.startswith("exit 0\n")
                         and re.fullmatch(r"(?:rg|grep|git grep|cat|sed|head|tail) [\w./ ,:'^*=\-]{1,512}", command)):
-                    source = "shell:" + str(args.get("directory") or ".")
                     body = body[7:]
+                    location = literal_source(command, cwd)
+                    if location and location[1] > 0:
+                        source, start = location
+                        lines = [f"{i}: {line}" for i, line in enumerate(body.removesuffix("\n").split("\n"), start)]
+                    else:
+                        # Searches without physical coordinates may only
+                        # match the very same query in the same directory.
+                        source = "query\0" + cwd + "\0" + command
+                        lines = body.splitlines()
                     # Prompt a decision once per segment. The visible tool result is
                     # still untrusted and may cover only part of the search.
                     if (self.first_search is None and command.startswith(("rg ", "grep ", "git grep "))
@@ -3074,7 +3128,7 @@ class ReadProgress:
             self.windows.append((generation, set()))
             del self.windows[:-6]
         keys = self.windows[-1][1]
-        for line in body.splitlines():
+        for line in lines:
             if len(keys) >= 384:
                 # A partially fingerprinted group must never justify a stall.
                 self.windows.clear()

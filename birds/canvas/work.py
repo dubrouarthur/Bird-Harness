@@ -991,6 +991,7 @@ def microcompact(
     *,
     early: bool = False,
     retain_reads: bool = False,
+    read_context=None,
 ) -> bool:
     changed = False
     results = [i for i, m in enumerate(messages) if i > turn_at and m.get("role") == "tool"]
@@ -1015,13 +1016,20 @@ def microcompact(
             protected.add(i)
             if len(protected) == 2:
                 break
-    if early and retain_reads:
+    if early and (retain_reads or read_context):
         excerpts = {}
-        anchors = work_evidence.source_anchors(messages, turn_at, keep, excerpts=excerpts)
-        for i, excerpt in excerpts.items():
-            if i not in protected:
-                messages[i]["content"] = excerpt
-                changed = True
+        anchors = set()
+        if retain_reads:
+            anchors = work_evidence.source_anchors(messages, turn_at, keep, excerpts=excerpts)
+            for i, excerpt in excerpts.items():
+                if i not in protected:
+                    messages[i]["content"] = excerpt
+                    changed = True
+        if read_context and not excerpts:
+            from birds.canvas import work_focus
+
+            windows, current = read_context
+            anchors.update(work_focus.disjoint_pages(messages, windows, current, turn_at, keep, anchors))
         protected.update(anchors)
     for i in results[: max(0, len(results) - keep)]:
         c = str(messages[i].get("content") or "")
@@ -1385,6 +1393,9 @@ class Loop:
         history_length = 0
         cache_seen = False
         windows = []
+        # Native ranges for soft retention only. Do not feed standalone
+        # inspection receipts into the repository's rendering shortcuts.
+        retained_windows = []
         whole_reads = []
         uncached = resume is None
         reminders = {}
@@ -1943,6 +1954,7 @@ class Loop:
             messages[:] = new
             reminders.clear()
             whole_reads.clear()
+            retained_windows.clear()
             comp["n"], comp["at"] = (comp["n"] + 1, gen)
             return True
 
@@ -1988,16 +2000,17 @@ class Loop:
                 threshold = intact_history_budget(window, max_out)
             previous = mem.get("pruned_at") if batch else None
             prune = not previous or gen - previous[0] >= 4 or size >= previous[1] + 12000
-            if (
-                prune
-                and len(messages) > turn_at + 6
-                and (size >= threshold * cpt())
-                and microcompact(
-                    messages,
-                    turn_at,
-                    early=True,
-                    retain_reads=not recover and validating() and (self.live.get("repo_milestones") is True),
-                )
+            soft = prune and len(messages) > turn_at + 6 and size >= threshold * cpt()
+            retain = soft and not recover and validating() and self.live.get("repo_milestones") is True
+            context = None
+            if soft and retained_windows and not (
+                recover or cache_seen or resume is not None or policy.tainted or policy.ask_runs or run.flagged
+                or mem.get("steer_seen") or mem.get("steer_pending") or mem.get("partial")
+                or self.extra.get("page") or self.project.get("external_revision_seen")
+            ):
+                context = retained_windows, self.project.get("head")
+            if soft and microcompact(
+                messages, turn_at, early=True, retain_reads=retain, read_context=context
             ):
                 mark()
                 mem["compact"]["micro"] += 1
@@ -2006,6 +2019,13 @@ class Loop:
             prompt = render_prompt(agent.tok, messages, offered, think)
             if not window:
                 return (prompt, max_out)
+            # Extra pages must never force an older repository anchor out
+            # of a small context. Fall back to the original soft pass before
+            # hard pruning, even when the first pass preserved every result.
+            if context and over(prompt) and microcompact(messages, turn_at, early=True, retain_reads=retain):
+                mark()
+                mem["compact"]["micro"] += 1
+                prompt = render_prompt(agent.tok, messages, offered, think)
             for keep in MICRO_KEEP:
                 if not over(prompt):
                     break
@@ -2157,6 +2177,7 @@ class Loop:
                 "read_overlaps",
                 "read_restorations",
                 "shell_overlaps",
+                "native_rows", "native_new_rows", "native_after_shell", "shell_after_native",
                 "source_rows",
                 "new_rows",
                 "inspection_reviews", "inspection_prompts",
@@ -4467,10 +4488,17 @@ class Loop:
                     standalone = (uncached and self.live.get("output_pages") is True
                                   and batch_size == 1 and tool.read_only and tool.sandboxed
                                   and not (clipped or c.get("gate") or self.extra.get("page")))
-                    if repository or standalone:
+                    retain = (self.live.get("output_pages") is True and batch_size == 1
+                              and tool.read_only and tool.sandboxed
+                              and not (clipped or c.get("gate") or self.extra.get("page")
+                                       or policy.tainted or policy.ask_runs or run.flagged))
+                    if repository or standalone or retain:
                         entry = work_focus.read_window(
                             len(messages) - 1, args, head, result, guard.wrap_untrusted("", run.lang)
                         )
+                        if entry and retain:
+                            retained_windows.append(entry)
+                            del retained_windows[:-24]
                         if entry and repository:
                             windows.append(entry)
                             del windows[:-24]

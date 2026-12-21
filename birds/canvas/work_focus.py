@@ -208,3 +208,76 @@ def project_windows(rows, windows):
         notice = f"[{count-gap} identical lines also shown in the following result(s).]"
         view[i] = {**rows[i], "content": left[:earlier[5]] + body[:-len(repeat)] + notice + left[end:]}
     return view
+
+
+def disjoint_pages(messages, windows, head, turn_at, keep, anchors, *, limit=12288):
+    """Use spare soft-retention space for disjoint ranges on one revision.
+
+    A path alone is not a page identity. Require a consecutive run of single
+    native reads, all observed on this revision and still verbatim. Keep the
+    whole set or none of it. Do not evict other files or move tool results.
+    """
+    from birds.canvas.work_evidence import _read_group_paths, _source_path
+
+    if not head or not windows or keep <= 0 or len(anchors) >= 4:
+        return set()
+    observed = {w[0]: w for w in windows if len(w) == 8}
+    spans, extra = [], set()
+    indices = set()
+    i = len(messages) - 1
+    recent_chars = 0
+    while i > max(turn_at + 1, len(messages) - 65):
+        # Like source_anchors, skip only controller notes and answers
+        # without an action. A user request or any other tool is a boundary.
+        row = messages[i]
+        if row.get("role") != "tool":
+            body = row.get("content")
+            note = (row.get("role") == "user" and isinstance(body, str)
+                    and body.startswith("<bird-harness>\n") and body.endswith("\n</bird-harness>"))
+            if (note or row.get("role") == "assistant") and not (
+                    row.get("tool_calls") or row.get("function_call") or row.get("images")):
+                i -= 1
+                continue
+            break
+        row, parent = messages[i], messages[i - 1]
+        calls = parent.get("tool_calls")
+        if parent.get("role") != "assistant" or not isinstance(calls, list) or len(calls) != 1:
+            break
+        if not isinstance(calls[0], dict) or not isinstance(calls[0].get("function"), dict):
+            return set()
+        fn = calls[0]["function"]
+        if fn.get("name") != "project_read":
+            break
+        args = fn.get("arguments")
+        if (parent.get("images") or parent.get("function_call") or row.get("flags")
+                or not _read_group_paths(calls, [row]) or i not in observed):
+            return set()
+        data = row["content"]
+        entry = read_window(i, args, head, data, data.partition("\n")[0] + "\n")
+        if not entry or entry != observed[i] or "\nNext page:" in data:
+            return set()
+        path = args["path"]
+        if ".." in path.split("/"):
+            return set()
+        path = _source_path(path)
+        first, last = entry[3], min(args.get("to_line", entry[7]), entry[7])
+        if not path or any(path == other and (entry[7] != total or first <= b and a <= last)
+                           for other, total, a, b in spans):
+            return set()
+        indices.add(i)
+        if len(spans) < keep:
+            recent_chars += len(data)
+        elif i not in anchors:
+            if len(data) > 6144 or len(extra) + len(anchors) >= 4:
+                return set()
+            extra.add(i)
+        spans.append((path, entry[7], first, last))
+        i -= 2
+    if len(spans) < 2 or not extra:
+        return set()
+    # Pool short pages in the soft view only. Use either the normal spare
+    # allowance or space inside the five recent results (never both).
+    older = sum(len(messages[k]["content"]) for k in anchors | extra)
+    if older > limit and (not anchors <= indices or recent_chars + older > keep * limit):
+        return set()
+    return extra

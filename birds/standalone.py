@@ -757,10 +757,16 @@ def _preview_bounds(value):
     return count(raw[:4000]), count(raw[:-7000])
 
 
-def _grep_pages(command, text):
+def _grep_pages(command, text, *, overlaps=None):
     """Navigation only. Rank omitted files by page without quoting workspace data."""
-    if (not re.match(r"[ \t]*(?:grep|rg|git[ \t]+grep)[ \t]", command)
-            or re.search(r"[\r\n|&;$\x60<>()]", command)):
+    if not re.match(r"[ \t]*(?:grep|rg|git[ \t]+grep)[ \t]", command):
+        return []
+    # Alternation and groups in a literal regex are not shell operators.
+    # Recognize only standalone single-quoted arguments and plain words in
+    # this fallback. Never parse an expansion, execute or rewrite a command.
+    if re.search(r"[\r\n|&;$\x60<>()]", command) and not re.fullmatch(
+            r"(?:grep|rg|git[ \t]+grep)(?:[ \t]+(?:[-\w./:=+%,]+|'[^'\r\n&;$\x60<>]*'))+",
+            command.strip(" \t")):
         return []
     # Mirror the worker's byte windows. Offsets for project_output are characters.
     left, right = _preview_bounds(text)
@@ -774,16 +780,27 @@ def _grep_pages(command, text):
         if start < left or start + len(row) > right:
             seen.add(path)
         else:
-            hidden.setdefault(path, start // _PAGE_SIZE * _PAGE_SIZE)
+            hidden.setdefault(path, start)
         start += len(row)
     counts, likely = {}, set()
-    for path, offset in hidden.items():
+    split = {}
+    for path, start in hidden.items():
         if path in seen:
             continue
+        offset = start // _PAGE_SIZE * _PAGE_SIZE
+        # A match can begin on one page and lose its path or line number
+        # on the next. Finish only its first hidden row, within the same
+        # overlap budget as a compiler diagnostic. Store no file names.
+        boundary = offset + _PAGE_SIZE
+        end = text.find("\n", start, boundary + 257)
+        if 0 < end - boundary <= 256:
+            split[offset] = end
         counts[offset] = counts.get(offset, 0) + 1
         if re.search(r"(?i)(?:^|/)(?:tests?/|__tests__/|specs?/|test_|spec_)|(?:[._]test|[._]spec)\.", path):
             likely.add(offset)
     order = sorted(counts, key=lambda offset: (offset not in likely, -counts[offset], offset))
+    if overlaps is not None:
+        overlaps.update((k, split[k]) for k in order[:4] if k in split)
     return [(offset, counts[offset], offset in likely) for offset in order[:4]]
 
 
@@ -926,13 +943,16 @@ class _OutputPages:
                     boundary = offset + _PAGE_SIZE
                     end = text.find("\n", start, boundary + 257)
                     if 0 < end - boundary <= 256:
-                        self.diagnostic_ends[rid] = (offset, end)
+                        self.diagnostic_ends[rid] = {offset: end}
                     break
         first = spots[0] if spots else (_PAGE_SIZE if len(text) > _PAGE_SIZE else 0)
         hint = " Diagnostic pages at " + ", ".join(map(str, spots)) + "." if spots else ""
         # Diagnostics take precedence. Skip ambiguous, redacted or transformed output.
         if not spots and text == value and type(receipt.get("exit")) is int and receipt["exit"] == 0:
-            pages = _grep_pages(command, text)
+            overlaps = {}
+            pages = _grep_pages(command, text, overlaps=overlaps)
+            if overlaps:
+                self.diagnostic_ends[rid] = overlaps
             if pages:
                 first = pages[0][0]
                 hint = " Omitted search paths by offset (sample): " + ", ".join(
@@ -957,10 +977,10 @@ class _OutputPages:
             raise guard.ToolError("Saved page unavailable. Check the id and offset. No command was run.")
         end = min(start + _PAGE_SIZE, len(text))
         more = "End of saved output." if end == len(text) else f"Next offset {end}."
-        extra = self.diagnostic_ends.get(rid)
-        if extra and extra[0] == start and end < extra[1] <= min(end + 256, len(text)):
-            more += f" Last {extra[1] - end} characters overlap the next page."
-            end = extra[1]
+        extra = self.diagnostic_ends.get(rid, {}).get(start)
+        if extra and end < extra <= min(end + 256, len(text)):
+            more += f" Last {extra - end} characters overlap the next page."
+            end = extra
         return f"Saved output {rid} [{start},{end}) of {len(text)}. {more}\n" + text[start:end]
 
 
@@ -2533,6 +2553,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     if (k in work.IDLE_REVIEW_COUNTERS or k in {"gates", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "changed_test_runs", "invalidated_summaries",
+                             "native_rows", "native_new_rows", "native_after_shell", "shell_after_native",
                              "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
                              "revision_events", "revision_probes", "revision_reviews", "checkpoint_read", "filter_review", "growth_review",
                              "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry", "pre_edit_hint",
