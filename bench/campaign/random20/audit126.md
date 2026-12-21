@@ -23,6 +23,53 @@ Sur Boa, le premier essai H120 effectue 744 appels. Le premier rappel de livrais
 
 Sur les 36 essais publics Boa, 19 réussissent en une médiane de 157 appels et un maximum de 216. Dix-huit des 19 ont une action de commit détectable. Ce marqueur ne prouve pas qu’un commit existe. [La boucle de Bird](https://github.com/dubrouarthur/Bird-Harness/blob/65e760b2d16ba9690f69ea2176034367af066861/birds/canvas/work.py#L1610-L1658) consomme son rappel de fin une fois, même si plusieurs écritures le rendent obsolète. [Le compteur d’inactivité](https://github.com/dubrouarthur/Bird-Harness/blob/65e760b2d16ba9690f69ea2176034367af066861/birds/canvas/work.py#L4489-L4500) peut en revanche repartir après une édition. C’est une piste à isoler sans jamais mettre des fichiers dans l’index ni créer un commit à la place du modèle.
 
+## Onze correctifs reçus, quatre tâches résolues
+
+H119 a maintenant un premier verdict sur les 11 tâches DeepSWE 1.1 du tirage. Les 11 correctifs sont non vides et une commande de test est reconnue après la dernière sauvegarde sur chacun des 11 essais. Les sept échecs manquent tous des exigences nouvelles. Quatre échouent aussi sur des tests qui passaient avant modification. **Récupérer les livraisons vides ne changerait aucun de ces sept résultats.**
+
+| Harnais sur ce tirage | Premier essai | Appels du premier essai, cumul sur 11 tâches | Ensemble des trois essais |
+|---|---:|---:|---:|
+| OpenHands SDK | 10/11 | 1 336 | 23/33 |
+| DeepSeek Harness | 9/11 | 1 412 | 24/33 |
+| Claude Code | 5/11 | 1 223 | 18/33 |
+| Bird H119 | 4/11 | 3 288 | Incomplet |
+
+Bird H119 se place **23ᵉ sur 26** sur ces onze premiers essais face aux 25 témoins du tirage. Il s’agit d’un classement local de résolution sur 10,2 % des tâches DeepSWE. Les 12 harnais de l’étude par actions sont un sous-ensemble des 25 témoins. Le changement de tête entre les deux colonnes de scores illustre pourquoi un premier essai reste insuffisant. Les appels Bird sont ceux du lanceur interne. Le Hub utilise son propre proxy de mesure.
+
+| Échecs H119 | Nouveaux contrôles manquants | Anciens contrôles perdus |
+|---|---:|---:|
+| Koota | 14 | 0 |
+| Bandit | 5 | 5 |
+| Clack | 36 | 26 |
+| eicrud | 4 | 4 |
+| FastAPI | 10 | 0 |
+| python-statemachine | 15 | 0 |
+| ofetch | 5 | 1 |
+
+### ofetch et les limites du nombre de tests
+
+Sur ofetch, les neuf tentatives publiques des trois témoins du tableau réussissent. Leur médiane est de 59 appels. L’analyse repère entre 8 et 16 actions de test sur chaque trajectoire et au moins une avant la première édition identifiable. Sur l’ensemble des 33 essais par témoin, cette chronologie apparaît 12 fois chez OpenHands, 18 chez DeepSeek et 15 chez Claude Code. Bird H119 présente un marqueur de test avant sa première demande d’écriture sur 1/11 tâches. Les deux détecteurs diffèrent et ne capturent pas toutes les écritures depuis un shell.
+
+| Bird sur ofetch | Appels | Commandes ressemblant à des tests | Nouveaux | Anciens | Octets du correctif |
+|---|---:|---:|---:|---:|---:|
+| H117 | 158 | 22 | 47/47 | 13/13 | 37 247 |
+| H118 | 223 | 48 | 47/47 | 13/13 | 30 613 |
+| H119 | 393 | 104 | 42/47 | 12/13 | 41 490 |
+| H120 | 287 | 37 | 43/47 | 13/13 | 32 863 |
+| H124 | 424 | 149 | 0/47 | 13/13 | 0 |
+
+H120 et H124 montrent déjà une commande de test avant écriture sur ofetch. H117 et H118 réussissent sans ce marqueur. L’ordre ne suffit donc pas à expliquer les écarts. H124 finit sur inactivité avec deux fichiers modifiés et deux non suivis, sans premier rappel de livraison enregistré. H127 n’aurait aucun rappel à renouveler sur cette trace. Les compteurs actuels ne permettent pas d’identifier la condition exacte qui a bloqué la première revue. Le prochain contrôle doit identifier cette condition et distinguer un test qui reproduit la demande d’un test voisin qui protège l’existant.
+
+## H127 · Une revue liée au contenu
+
+Sur Boa, H119 a livré 37 178 octets au terme de 709 appels. Les 17 nouveaux tests et les 7 anciens réussissent. H117 sur Koota présente en revanche le même signal que H120 sur Boa. Après un premier rappel au tour 363, une sauvegarde au tour 488 et 567 appels, le correctif est vide. Ces deux cas motivent une expérience. Les traces ne disent pas si une seconde revue aurait suffi.
+
+[OpenHands](https://github.com/OpenHands/software-agent-sdk/blob/504a88cab0fb48ee5226238ad7b8f1d865fa84a8/openhands-sdk/openhands/sdk/agent/agent.py#L398-L414) peut réexaminer une fin annoncée. Son [critique optionnel](https://github.com/OpenHands/software-agent-sdk/blob/504a88cab0fb48ee5226238ad7b8f1d865fa84a8/openhands-sdk/openhands/sdk/agent/critic_mixin.py#L92-L128) vérifie le plafond et le besoin de reprendre avant d’incrémenter le compteur. Rien n’atteste son activation dans le banc du Hub. [DeepSeek](https://github.com/deepseek-ai/deepseek-harness/blob/66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db/packages/core/agent-loop/src/agent.ts#L394-L400) revérifie l’annulation et les éléments en attente après la notification d’arrêt. Ces deux mécanismes ont inspiré une décision de fin fondée sur l’état courant.
+
+[Bird H127](https://github.com/dubrouarthur/Bird-Harness/blob/8eb8490130894fa6340cdb6d0dc59bb2ce545075/birds/canvas/work.py#L1610-L1665) peut renouveler une seule fois un rappel devenu obsolète, dans le budget de fin existant. Il faut une sauvegarde native confirmée depuis la première revue, un changement de contenu connu ou une création attestée et un contrôle Git récent sur la branche attendue. Le rappel ne lance aucune commande. Le modèle garde la décision de vérifier puis de soumettre les fichiers explicitement autorisés. Aucune mise en production.
+
+Dans les [16 cas de test](https://github.com/dubrouarthur/Bird-Harness/blob/8eb8490130894fa6340cdb6d0dc59bb2ce545075/tests/test_delivery_refresh127.py), Git et les fichiers sont réels. Le modèle est programmé. Deux parcours, réponse normale et arrêt pour inactivité, passent de zéro à deux livraisons sur deux quand le modèle suit le rappel. S’il l’ignore, Bird ne crée aucun commit. Une première version du correctif confondait renouvellement de l’inode et modification du contenu. Réécriture identique, restauration des octets précédents et ajout sans empreinte finale ne consomment plus le rappel. Suite complète H127, 3 658 réussites et 4 tests ignorés. Aucun score de modèle n’est attribué à H127.
+
 ## Comment les autres traitent le terminal
 
 - [OpenHands SDK](https://github.com/OpenHands/software-agent-sdk/blob/504a88cab0fb48ee5226238ad7b8f1d865fa84a8/openhands-tools/openhands/tools/terminal/terminal/terminal_session.py#L289-L327) dissocie le code de sortie de l’affichage du terminal. Son [détecteur de répétitions](https://github.com/OpenHands/software-agent-sdk/blob/504a88cab0fb48ee5226238ad7b8f1d865fa84a8/openhands-sdk/openhands/sdk/conversation/stuck_detector.py#L157-L190) compare les actions **et** les observations sur une série. Cette règle nous a conduits à tester les fausses détections d’inactivité de Bird.
@@ -65,6 +112,21 @@ Pour la dernière ligne on retient les quatre séquences du scénario synthétiq
 
 Suites locales sur les instantanés publiés, H125 avec 3 589 réussites et H126 avec 3 642 réussites, 4 tests ignorés sur chaque version. Les tests de la CLI et du lanceur sont distincts. Les deux contrats conservent leurs propres mécanismes d’attestation. En particulier, la CLI ne fabrique pas une branche de départ absente. La [recette installable](../../community/README.md) reste celle de la version stable H117.
 
+## Interruption du fournisseur
+
+Le 21 décembre 2026 à 00 h 06 UTC, les huit lots encore en cours ont été retrouvés annulés. Le fournisseur d’inférence et le service de création de sandboxes ont renvoyé HTTP 402. Le compte rendu des Jobs ne précise pas la cause de chaque annulation. Aucun verdict n’est reconstitué à partir d’un arrêt, d’une réponse du modèle ou d’un correctif isolé. Le coût affiché pour les essais notés exclut les essais interrompus.
+
+| Version | Premier essai avec verdict sur le tirage prévu | Positions manquantes dans [le tirage](schedule.csv) |
+|---|---:|---|
+| H117 | 19/20 | 3 |
+| H118, DeepSWE uniquement | 10/11 | 4 |
+| H119, DeepSWE uniquement | 11/11 | Aucune |
+| H120 | 20/20 | Aucune |
+| H124 | 14/20 | 3, 4, 10, 11, 16, 17 |
+| H126 | 2/20 | Toutes sauf 2 et 13 |
+
+Les seuls verdicts H126 sont deux succès Terminal-Bench, adaptive-rejection-sampler et code-from-image. H117 résout une des deux tâches. Le rapport H126 indique 117 appels au total, 77 de moins que H117 sur ces deux tâches. Le rang ex æquo sur deux exercices ne donne aucune place sur les 195 du Hub. Aucun verdict DeepSWE pour H126. Le suivi conserve ces tentatives dans leur ordre d’origine pour éviter de remplacer un échec par un meilleur résultat ultérieur.
+
 ## Contrôle en inférence
 
 Sur la première tâche Terminal-Bench notée pour H126, code-from-image, les deux tests du vérificateur ont réussi en 14 appels. H117 avait réussi 1/2 en 143 appels et H124 0/2 en 124 appels. La trace H126 n’enregistre aucune lecture via project_read, aucun compteur terminal_read_pairs, aucune erreur de lot et aucune reprise initiale. **Cette réussite ne permet pas d’attribuer un gain aux deux mécanismes testés.** Un autre tirage du modèle peut produire un autre résultat.
@@ -75,11 +137,12 @@ Le même tirage a servi au diagnostic puis à l’amélioration. Il faut confirm
 
 ### Reproduire les mesures publiques
 
-Depuis la racine de la branche principale, les deux premières commandes Python sont hors ligne. La dernière recharge les trajectoires publiques et vérifie leur empreinte.
+Depuis la racine de la branche principale, les trois premières commandes Python sont hors ligne. La dernière recharge les trajectoires publiques et vérifie leur empreinte.
 
 ```sh
 export PYTHONPATH=bench:bench/campaign
+python -B -m random20.delivery127
 python -B -m random20.analysis125
-python -B -m unittest random20.test_verification125 random20.test_chart119
+python -B -m unittest random20.test_delivery127 random20.test_verification125 random20.test_chart119
 python -B -m random20.verification125 | diff -u bench/campaign/random20/verification125.csv -
 ```
