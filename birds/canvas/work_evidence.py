@@ -1174,17 +1174,22 @@ def fresh_test_module(project, head, args, seen):
     return len(seen) > 1
 
 
+def final_suite_available(project: dict, head) -> bool:
+    """A previous attempt at this revision, even if inconclusive, already had its turn."""
+    if (not head or head != project.get("head") or not project.get("made")
+            or project["made"][-1] != head or project.get("check_overflow")):
+        return False
+    return not any(row.get("head") == head for row in (project.get("check_evidence") or {}).values())
+
+
 def final_suite(project: dict, args: dict, head) -> bool:
     """Reserve one slot for a requested literal suite, never a shell chain or a repeated check."""
     cmd = args.get("command")
     cwd = args.get("directory") or ""
-    if (not head or head != project.get("head") or not project.get("made")
-            or project["made"][-1] != head or args.get("background") or project.get("check_overflow")
-            or not isinstance(cwd, str) or not isinstance(cmd, str) or not _literal(cmd, cwd)
+    if (args.get("background") or not isinstance(cwd, str) or not isinstance(cmd, str) or not _literal(cmd, cwd)
             or not re.fullmatch(r"(?:(?:python3? -m )?(?:pytest|unittest)|node --test)(?: .*)?", cmd)):
         return False
-    # A previous attempt at this revision, even if inconclusive, already had its turn.
-    return not any(row.get("head") == head for row in (project.get("check_evidence") or {}).values())
+    return final_suite_available(project, head)
 
 
 def requested_recheck(project, args, head):

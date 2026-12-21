@@ -1060,29 +1060,32 @@ def microcompact(
         keep = max(keep, len(messages[acts[-1]].get("tool_calls") or []))
     protected = set()
     if early:
+        # Short messages and the fresh tail already survive without protection.
+        # Neither an idle notice nor a fresh error should cost an older failure its slot.
+        eligible = results[:max(0, len(results) - keep)]
         # Spend the same two diagnostic slots on confirmed open checks first.
         # Tool text, including a pasted label, can never select a retained row.
         for item in failed_results:
             if len(protected) >= 2:
                 break
-            for i in reversed(results):
+            for i in reversed(eligible):
                 if messages[i] is item:
                     c = str(item.get("content") or "")
                     if MICRO_MIN < len(c) <= 1800 and not c.endswith(CLEARED):
                         protected.add(i)
                     break
-        for age, i in enumerate(reversed(results)):
+        for i in reversed(eligible):
             if len(protected) >= 2:
                 break
             c = str(messages[i].get("content") or "")
-            if c.endswith(CLEARED):
+            if len(c) <= MICRO_MIN or c.endswith(CLEARED):
                 continue
             diagnostic = c[:500] + "\n" + c[-500:]
             if not re.search(
                 "(?i)\\b(?:error:|failed\\b|failure:|exception:|traceback\\b|erreur\\b|échec\\b|incomplete\\b)",
                 diagnostic,
             ):
-                if age < keep or not (brief := _older_diagnostic(messages, i, c)):
+                if not (brief := _older_diagnostic(messages, i, c)):
                     continue
                 messages[i]["content"] = brief
                 changed = True
@@ -1512,9 +1515,24 @@ class Loop:
         pre_edit_head = self.project.get("head") if self.live.get("pre_edit_allowed") is True else None
         pre_edit_rendered = False
         terminal_notice_at = -1
+        shell_pause = None  # Current loop only. A refusal never becomes a permission or a persisted restriction.
         checked_modules = set()
         terminal_reads = work_evidence.TerminalReadPairs()
         opening_errors = set()
+
+        def terminal_mode():
+            return (
+                self.live.get("terminal_inspection") is True and validating()
+                and not (self.live.get("git_check") or self.live.get("repo_milestones")
+                         or resume or mem.get("steer_seen") or mem.get("steer_pending")
+                         or mem.get("resuming_empty") or mem["partial"] or mem.get("asset_recovery"))
+            )
+
+        def shell_unavailable():
+            # A literal final check can still be admissible after a native edit.
+            return (policy.runs_idle == (5, 8) and mem["runs_idle"] == 8
+                    and not (mem.get("files") and not mem.get("reserved_suite") and policy.end_gates > 0
+                             and work_evidence.final_suite_available(self.project, self.project.get("head"))))
 
         def render_prompt(tok, rows, tools, think):
             nonlocal history_length, pre_edit_rendered
@@ -1566,12 +1584,14 @@ class Loop:
                     rows[i] = {**rows[i], "content": "[Identical file contents in the following read.]"}
             view = _history_view(rows)
             indexed = False
-            terminal = (
-                self.live.get("terminal_inspection") is True and validating()
-                and not (self.live.get("git_check") or self.live.get("repo_milestones")
-                         or resume or mem.get("steer_seen") or mem.get("steer_pending")
-                         or mem.get("resuming_empty") or mem["partial"] or mem.get("asset_recovery"))
-            )
+            terminal = terminal_mode()
+            # A fresh read can reset the general idle counter but cannot reopen a
+            # blocked shell. Do not keep advertising an unavailable command. File
+            # edits, Git handoffs, reserved test calls and recovery keep their menu.
+            if (terminal and shell_pause is not None and shell_pause == mem["wrote_at"]
+                    and shell_unavailable() and not mem.get("read_retry_only")
+                    and tools and any(t.get("function", {}).get("name") == "project_read" for t in tools)):
+                tools = [t for t in tools if t.get("function", {}).get("name") != "project_run"]
             if terminal and turn_at == 1 and len(view) >= 24 and view[:2] == rows[:2]:
                 compact = [*view[:2], *_index_cleared_reads(view[2:])]
                 indexed = len(compact) < len(view)
@@ -3874,6 +3894,12 @@ class Loop:
                     pre.pop(id(c), None)
                     _refuse_run(mem, "refused_idle")
                     note = RUNS_REFUSED.format(n=mem["runs_idle"])
+                    if (terminal_mode() and shell_unavailable()
+                            and name == "project_run" and tool.origin == "project" and tool.sandboxed):
+                        shell_pause = mem["wrote_at"]
+                        note = ("Command not run. The shell limit is unchanged by reading files. Use project_read for "
+                                "specific evidence, make only required edits, or report what remains unverified. "
+                                "Do not make cosmetic writes to reset a limit.")
                     if validating() and self.live.get("repo_milestones") is True:
                         note = "Command not run. Repeated shell inspection is paused. Use project_read for a specific file. Fix a real missing requirement with project_edit or project_write. Do not touch files just to reset the counter. If blocked, report the gap."
                         if work_evidence.current_test(self.project, head) and (mem["files"] or shell_digest):
