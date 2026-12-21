@@ -2,7 +2,7 @@
 
 from html import escape
 
-from random20 import ledger144
+from random20 import delivery145, ledger144
 from random20 import paired88 as p
 
 
@@ -59,11 +59,11 @@ def render(en):
         ("DeepSWE 1.1", list(common(arms, "deep-swe"))),
         ("Terminal-Bench 2.1", list(common(arms, "terminal-bench-2.1"))),
     ]
-    height = 227 + sum(61 + 42 * len(rows) for _, rows in blocks)
+    height = 395 + sum(61 + 42 * len(rows) for _, rows in blocks)
     title = tr("Bird vs H117 on shared tasks", "Bird et H117 sur les tâches communes")
     desc = tr(
-        "Local ranks against 25 public controls. Each row has its own sample.",
-        "Rangs locaux face à 25 témoins publics. Chaque ligne a son propre échantillon.",
+        "Local ranks against 25 public controls. The lower tables have row-specific samples.",
+        "Rangs locaux face à 25 témoins publics. Les deux tableaux du bas ont un échantillon par ligne.",
     )
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="920" height="{height}" viewBox="0 0 920 {height}" role="img">',
@@ -80,7 +80,29 @@ def render(en):
     label(30, 40, title, 26, 720)
     label(30, 69, desc, 15, 450, "#455474")
     blue, gray = "#1655b4", "#626e82"
-    y = 93
+    scores, best = delivery145.compare(arms)
+    label(30, 106, tr("Macro score · 19 common first attempts", "Score macro · 19 premiers essais communs"), 18, 710)
+    label(690, 106, tr("Local ranks / 26", "Rangs locaux / 26"), 15, 600, gray)
+    def score_y(value):
+        return 211 - round(104 * value)
+
+    y_best = score_y(best)
+    out.append(f'<path d="M30 {y_best}H673" stroke="#237959" stroke-width="2" stroke-dasharray="6 5"/>')
+    label(690, y_best + 5, "OpenHands SDK " + delivery145.percent(best, en), 15, 700, "#237959")
+    points = []
+    for x, (v, record) in zip((110, 355, 595), scores.items(), strict=True):
+        pos = score_y(record["macro"])
+        points.append(f"{x},{pos}")
+        label(x-40, pos-11, delivery145.percent(record["macro"], en), 16, 700, blue)
+        label(x-58, 225, f"H{v}   ·   {record['rank']}/26", 16, 650)
+    out.append(f'<polyline fill="none" stroke="{blue}" stroke-width="3" points="{" ".join(points)}"/>')
+    for point in points:
+        x, y = point.split(",")
+        out.append(f'<circle cx="{x}" cy="{y}" r="6" fill="{blue}"/>')
+    label(690, 194, "½ DeepSWE", 14, 550, gray)
+    label(690, 216, "½ Terminal-Bench", 14, 550, gray)
+    out.append('<path d="M30 248H890" stroke="#dce2ee"/>')
+    y = 261
     for name, rows in blocks:
         label(30, y + 22, name, 19, 710)
         for x, t, c in [

@@ -21,6 +21,18 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 [Watch the MP4](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4) · Real output from `bird demo` and `bird check sales.xlsx --sheet Sales --charts 1` on 0.1.7. Both run offline. Playback is retimed for reading. The workbook preview is an illustration of the sample file.
 
 <!-- bird-progress -->
+### Qwen4-35B-A3B · High effort · 19 shared tasks
+
+Local comparison with 25 public harnesses. The draw covers 20/195 tasks (10.26%). 19/195 (9.74%) have a first verdict for all three revisions. Slot 3 is excluded for everyone. DeepSWE (10 tasks) and Terminal-Bench (9) each weigh 50%.
+
+| Bird | Solved | Macro | Local rank | Gains / losses vs H117 | Calls | Inference USD |
+|---|---:|---:|---:|---:|---:|---:|
+| H117 | 8/19 | 42.2% | =16/26 | — | 3306 | 1.6348 |
+| H120 | 4/19 | 21.7% | 26/26 | 0 / 4 | 3261 | 1.2590 |
+| H139 | 6/19 | 31.7% | 24/26 | 2 / 4 | 3061 | 1.3553 |
+
+**OpenHands SDK leads this sample at 72.8%.** Costs cover graded attempts only, excluding hosting. Bird has no official rank. [H145 offline checks and public action study](bench/campaign/random20/audit145.md).
+
 ### DeepSWE 1.1 · Experimental results
 
 [H126 vs. H124](bench/campaign/random20/audit126.md) · [720 public trajectories](bench/campaign/random20/study121.md) · [Test scope](bench/campaign/random20/audit124.md) · [Paired data](bench/campaign/random20/pairs121.md)
@@ -57,7 +69,7 @@ Internet enabled. First attempts with verifier results on the fixed draw of 9/87
 
 **[Full 11-task comparison](bench/campaign/random20/draw138-en.svg)** · H119 solved 4/11 in 3,288 calls against 10/11 in 1,336 calls for OpenHands SDK. Earlier interruptions across 14 jobs through H126 add at least $0.4702 of unranked inference.
 
-**[H139 · 19/20 graded tasks](bench/campaign/random20/audit144.md)** · USD 1.3553 graded and USD 0.1273 for 330 calls before a 401 error. Observed inference totals USD 1.4826 excluding hosting. The interruption has no score. H140–H144 have local tests only. H117 remains stable.
+**[H139 · 19/20 graded tasks](bench/campaign/random20/audit144.md)** · USD 1.3553 graded and USD 0.1273 for 330 calls before a 401 error. Observed inference totals USD 1.4826 excluding hosting. The interruption has no score. H140–H145 have local tests only. H117 remains stable.
 
 ![Bird against H117 on the same first attempts](bench/campaign/random20/progress141-en.svg)
 

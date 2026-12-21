@@ -249,9 +249,9 @@ def kgateway_repeats(data, en):
 def recent_grades(en, path):
     """Provisional scope by revision. Repeats never count as additional tasks."""
     if __package__:
-        from . import chart119, ledger144
+        from . import chart119, ledger144, delivery145
     else:
-        import chart119, ledger144
+        import chart119, ledger144, delivery145
 
     tr = lambda a, b: a if en else b
     data = experiments()
@@ -310,6 +310,7 @@ def recent_grades(en, path):
         "représentent au moins 0,4702 USD d’inférence hors classement.",
     )]
     if data.get(139):
+        lines = delivery145.panel(data, en, path) + lines
         totals = ledger144.audit(data)
         def amount(key):
             return f"{totals[key] / 1e9:.4f}".replace(".", "." if en else ",")
@@ -317,11 +318,11 @@ def recent_grades(en, path):
             f"**[H139 · {totals['graded']}/20 graded tasks]({path}/audit144.md)** · "
             f"USD {amount('graded_nano')} graded and USD {amount('extra_nano')} for {totals['extra_calls']} calls before a 401 error. "
             f"Observed inference totals USD {amount('observed_nano')} excluding hosting. The interruption has no score. "
-            "H140–H144 have local tests only. H117 remains stable.",
+            "H140–H145 have local tests only. H117 remains stable.",
             f"**[H139 · {totals['graded']}/20 tâches notées]({path}/audit144.md)** · "
             f"{amount('graded_nano')} USD sur les essais notés et {amount('extra_nano')} USD pour {totals['extra_calls']} appels avant une erreur 401. "
             f"Total d’inférence observé de {amount('observed_nano')} USD hors hébergement. L’interruption reste sans note. "
-            "H140 à H144 ont des tests locaux uniquement. H117 reste stable.",
+            "H140 à H145 ont des tests locaux uniquement. H117 reste stable.",
         )]
     lines += ["", tr(
         f"![Bird against H117 on the same first attempts]({path}/progress141-en.svg)",

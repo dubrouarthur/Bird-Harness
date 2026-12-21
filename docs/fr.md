@@ -21,6 +21,18 @@ Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer
 [Voir la vidéo MP4](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4) · Sorties réelles de `bird demo` et `bird check sales.xlsx --sheet Sales --charts 1` avec la 0.1.7, hors ligne. Le montage adapte le rythme de lecture et ajoute un aperçu du classeur d’exemple.
 
 <!-- bird-progress -->
+### Qwen4-35B-A3B · Effort élevé · 19 tâches communes
+
+Comparaison locale avec 25 harnais publics. Sur les 20/195 tâches tirées (10,26 %), 19/195 (9,74 %) ont un premier verdict pour les trois versions. La tâche 3 est exclue pour tous. DeepSWE (10 tâches) et Terminal-Bench (9) pèsent chacun 50 %.
+
+| Bird | Résolues | Macro | Rang local | Gains / pertes face à H117 | Appels | Inférence USD |
+|---|---:|---:|---:|---:|---:|---:|
+| H117 | 8/19 | 42,2 % | =16/26 | — | 3306 | 1,6348 |
+| H120 | 4/19 | 21,7 % | 26/26 | 0 / 4 | 3261 | 1,2590 |
+| H139 | 6/19 | 31,7 % | 24/26 | 2 / 4 | 3061 | 1,3553 |
+
+**OpenHands SDK arrive en tête de cet échantillon avec 72,8 %.** Coûts des essais notés, hors hébergement. Bird n’a pas de rang officiel. [Contrôles locaux H145 et analyse des actions publiques](../bench/campaign/random20/audit145.md).
+
 ### DeepSWE 1.1 · Résultats expérimentaux
 
 [H126 et H124](../bench/campaign/random20/audit126.md) · [720 trajectoires publiques](../bench/campaign/random20/study121.md) · [Portée des tests](../bench/campaign/random20/audit124.md) · [Mesures appariées](../bench/campaign/random20/pairs121.md)
@@ -57,7 +69,7 @@ Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches
 
 **[Comparatif sur les 11 tâches](../bench/campaign/random20/draw138-fr.svg)** · H119 en résout 4 en 3 288 appels, OpenHands SDK 10 en 1 336 appels. Jusqu’à H126, sur 14 lots, les essais interrompus représentent au moins 0,4702 USD d’inférence hors classement.
 
-**[H139 · 19/20 tâches notées](../bench/campaign/random20/audit144.md)** · 1,3553 USD sur les essais notés et 0,1273 USD pour 330 appels avant une erreur 401. Total d’inférence observé de 1,4826 USD hors hébergement. L’interruption reste sans note. H140 à H144 ont des tests locaux uniquement. H117 reste stable.
+**[H139 · 19/20 tâches notées](../bench/campaign/random20/audit144.md)** · 1,3553 USD sur les essais notés et 0,1273 USD pour 330 appels avant une erreur 401. Total d’inférence observé de 1,4826 USD hors hébergement. L’interruption reste sans note. H140 à H145 ont des tests locaux uniquement. H117 reste stable.
 
 ![Bird et H117 sur les mêmes premiers essais](../bench/campaign/random20/progress141-fr.svg)
 
