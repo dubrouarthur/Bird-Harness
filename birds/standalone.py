@@ -1022,6 +1022,9 @@ class Project:
         self.recovery_head = None
         self.only_git = True
         # A local, turn-only absence check. Never a test pass or replay right.
+        from birds.canvas.check_binding import BindingReview
+
+        self.binding_review = BindingReview()
         self.possible_check_head = None
         self.named_delivery = None
         self.submit_ref = None
@@ -1332,6 +1335,13 @@ class Project:
                 saved = content if name == "project_edit" else args["content"]
                 self.saved_blobs[args["path"]] = hashlib.sha256(saved.encode()).hexdigest()
         text, head = (preview if name == "project_edit" else result["output"]), result["head"]
+        saved_source = None
+        if name in ("project_edit", "project_write"):
+            source = content if name == "project_edit" else args.get("content")
+            saved_source = (self._save_key(args["path"]), args["path"], None if args.get("append") else source)
+        self.binding_review.observe(previous, head, saved=saved_source)
+        if saved_source and (coverage_note := self.binding_review.save_hint()):
+            text += "\n" + coverage_note
         if head != previous:
             self.possible_check_head = None
             self.recovery_head = head if name in ("project_write", "project_edit") else None
@@ -2169,7 +2179,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
     tools = project.tools(plan=True) if track_commit else project.tools()
     if read_only:
         tools = [t for t in tools if t.name == "project_read"]
+    from birds.canvas.check_binding import full_requested, selection_gap
+
     test_goal = "" if read_only else _test_goal(task)
+    full_suite = test_goal and full_requested(task)
     # observe() replaces a row on every check. A previous turn's pass, even on
     # unchanged files, is not a fresh run in response to this request.
     prior_checks = dict(project.state.get("check_evidence") or {})
@@ -2186,12 +2199,18 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                         "observed on this revision. Do not repeat a successful commit.")
             return ""
         head = project.state.get("head")
+        bindings = []
         for key, row in (project.state.get("check_evidence") or {}).items():
             if (head and row is not prior_checks.get(key) and row.get("head") == head
                     and row.get("status") == "ok" and row.get("confirmed_summary") is True
                     and (test_goal in ("test", "tests") or row["runner"] == test_goal
                          or row["runner"].endswith(" " + test_goal))):
-                return ""
+                bindings.append(row)
+        if bindings:
+            for evidence in bindings:
+                if issue := project.binding_review.issue(head, evidence):
+                    return issue
+            return selection_gap(bindings) if full_suite else ""
         return ("The requested tests remain unverified. No matching passing summary "
                 "was confirmed on this revision during this turn.")
 
