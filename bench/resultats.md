@@ -37,13 +37,13 @@ Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches
 
 **H126 reste incomplète.** Seuls 2/20 premiers essais ont un verdict. [Interruption du fournisseur et tests H127–H128](campaign/random20/audit126.md). Bird n’a pas de rang officiel.
 
-**[Comparatif sur les 11 tâches](campaign/random20/draw138-fr.svg)** · H119 en résout 4 en 3 288 appels, OpenHands SDK 10 en 1 336 appels. Sur 14 lots, les essais interrompus représentent au moins 0,4702 USD d’inférence hors classement.
+**[Comparatif sur les 11 tâches](campaign/random20/draw138-fr.svg)** · H119 en résout 4 en 3 288 appels, OpenHands SDK 10 en 1 336 appels. Jusqu’à H126, sur 14 lots, les essais interrompus représentent au moins 0,4702 USD d’inférence hors classement.
 
-**[H139 · 19/20 tâches notées](campaign/random20/audit143.md)** · Seuls les premiers essais avec verdict comptent. H140 à H143 ont des tests locaux uniquement. H117 reste stable.
+**[H139 · 19/20 tâches notées](campaign/random20/audit144.md)** · 1,3553 USD sur les essais notés et 0,1273 USD pour 330 appels avant une erreur 401. Total d’inférence observé de 1,4826 USD hors hébergement. L’interruption reste sans note. H140 à H144 ont des tests locaux uniquement. H117 reste stable.
 
 ![Bird et H117 sur les mêmes premiers essais](campaign/random20/progress141-fr.svg)
 
-[Simulation des lectures H139](campaign/random20/audit139.md) · [Audit du code et des actions](campaign/random20/audit141.md)
+[Analyse H143](campaign/random20/audit143.md) · [Simulation des lectures H139](campaign/random20/audit139.md) · [Audit du code et des actions](campaign/random20/audit141.md)
 
 Études locales précédentes · [Régressions et journaux](campaign/random20/audit131.md) · [Comparaison des lanceurs](campaign/random20/audit133.md) · [Lecture et édition](campaign/random20/audit135.md) · [Édition par ligne et mesure des tests](campaign/random20/audit137.md) · [Exécution des tests](campaign/random20/audit138.md)
 

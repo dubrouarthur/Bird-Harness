@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="701" viewBox="0 0 920 701" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="727" viewBox="0 0 920 727" role="img">
 <title>Bird vs H117 on shared tasks</title><desc>Local ranks against 25 public controls. Each row has its own sample.</desc>
-<rect width="920" height="701" rx="16" fill="#fafbff"/>
+<rect width="920" height="727" rx="16" fill="#fafbff"/>
 <g font-family="system-ui, sans-serif" fill="#192946">
 <text x="30" y="40" font-size="26" font-weight="720" fill="#192946">Bird vs H117 on shared tasks</text>
 <text x="30" y="69" font-size="15" font-weight="450" fill="#455474">Local ranks against 25 public controls. Each row has its own sample.</text>
@@ -108,4 +108,5 @@
 <text x="300" y="627" font-size="14" font-weight="550" fill="#192946">= tied on solves</text>
 <text x="583" y="627" font-size="14" font-weight="550" fill="#192946">First graded attempts only</text>
 <text x="30" y="654" font-size="14" font-weight="450" fill="#626e82">Qwen4-35B-A3B · high effort · local comparison only · missing grades excluded</text>
+<text x="30" y="679" font-size="14" font-weight="600" fill="#83470c">H139 · 19/20 graded · 1 interruption excluded · 330 ungraded calls (USD 0.1273)</text>
 </g></svg>

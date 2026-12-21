@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="701" viewBox="0 0 920 701" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="727" viewBox="0 0 920 727" role="img">
 <title>Bird et H117 sur les tâches communes</title><desc>Rangs locaux face à 25 témoins publics. Chaque ligne a son propre échantillon.</desc>
-<rect width="920" height="701" rx="16" fill="#fafbff"/>
+<rect width="920" height="727" rx="16" fill="#fafbff"/>
 <g font-family="system-ui, sans-serif" fill="#192946">
 <text x="30" y="40" font-size="26" font-weight="720" fill="#192946">Bird et H117 sur les tâches communes</text>
 <text x="30" y="69" font-size="15" font-weight="450" fill="#455474">Rangs locaux face à 25 témoins publics. Chaque ligne a son propre échantillon.</text>
@@ -108,4 +108,5 @@
 <text x="300" y="627" font-size="14" font-weight="550" fill="#192946">= ex æquo sur les réussites</text>
 <text x="583" y="627" font-size="14" font-weight="550" fill="#192946">Premiers essais notés uniquement</text>
 <text x="30" y="654" font-size="14" font-weight="450" fill="#626e82">Qwen4-35B-A3B · effort élevé · comparaison locale · essais sans verdict exclus</text>
+<text x="30" y="679" font-size="14" font-weight="600" fill="#83470c">H139 · 19/20 notés · 1 interruption exclue · 330 appels hors score (0,1273 USD)</text>
 </g></svg>

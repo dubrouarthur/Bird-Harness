@@ -2,6 +2,7 @@
 
 from html import escape
 
+from random20 import ledger144
 from random20 import paired88 as p
 
 
@@ -58,7 +59,7 @@ def render(en):
         ("DeepSWE 1.1", list(common(arms, "deep-swe"))),
         ("Terminal-Bench 2.1", list(common(arms, "terminal-bench-2.1"))),
     ]
-    height = 201 + sum(61 + 42 * len(rows) for _, rows in blocks)
+    height = 227 + sum(61 + 42 * len(rows) for _, rows in blocks)
     title = tr("Bird vs H117 on shared tasks", "Bird et H117 sur les tâches communes")
     desc = tr(
         "Local ranks against 25 public controls. Each row has its own sample.",
@@ -131,4 +132,11 @@ def render(en):
         450,
         gray,
     )
+    totals = ledger144.audit(arms)
+    n, calls = totals["graded"], totals["extra_calls"]
+    price = f"{totals['extra_nano'] / 1e9:.4f}"
+    label(30, y + 68, tr(
+        f"H139 · {n}/20 graded · 1 interruption excluded · {calls} ungraded calls (USD {price})",
+        f"H139 · {n}/20 notés · 1 interruption exclue · {calls} appels hors score ({price.replace('.', ',')} USD)",
+    ), 14, 600, "#83470c")
     return "\n".join(out + ["</g></svg>", ""])

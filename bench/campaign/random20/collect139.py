@@ -4,6 +4,8 @@ Run from the campaign directory with PYTHONPATH pointing at bench/campaign.
 The input directory contains preselected JSON arrays, one ordered array of
 host log lines per job. It is the caller's responsibility to fetch the
 declared public jobs. This script never fetches logs or edits the ledger.
+The optional incident139 line is a sanitized JSON projection of the final
+provider error counters. Never ingest the raw exception or treat it as a score.
 Only new, validated receipts go to stdout. Audit totals go to stderr on success.
 Example: python -m random20.collect139 <logs> >candidate.json 2>audit.json
 """
@@ -383,13 +385,53 @@ def receipt(job, slot, verdict, post):
     return out
 
 
+def incident_cost(job, slot, record, meter=None):
+    """A terminal cumulative counter replaces, never adds to, the last meter."""
+    need(
+        isinstance(record, dict)
+        and set(record)
+        == {
+            "slot",
+            "v",
+            "revision",
+            "profile_job",
+            "calls",
+            "nano",
+            "input",
+            "output",
+            "reason",
+        }
+        and number(record["slot"]) == slot
+        and number(record["v"]) == 139
+        and record["revision"] == REVISION
+        and record["profile_job"] == job
+        and any(job == j and slot in slots for j, slots in JOBS.values())
+        and record["reason"] == "provider_401",
+        "incident profile",
+    )
+    calls, nano = number(record["calls"]), number(record["nano"])
+    need(
+        calls > 0
+        and number(record["input"]) > 0
+        and 0 < nano <= profile(slot)["cap_nano"],
+        "incident usage",
+    )
+    number(record["output"])
+    need(meter is None or (calls >= meter[0] and nano >= meter[1]), "incident meter")
+    return {**record, "source": "incident", "benchmark": ledger.PLAN[slot]["benchmark"]}
+
+
 def trial(job, slot, events):
     ds = ledger.PLAN[slot]["benchmark"] == "deep-swe"
     pinned = None if ds else True
-    finished = verdict = post = patch = meter = None
+    finished = verdict = post = patch = meter = incident = None
     for kind, body in events:
         need(verdict is None, "event after verdict")
-        if kind == "pinned":
+        need(incident is None, "event after incident")
+        if kind == "incident139":
+            need(pinned and finished is None, "unpinned or finished incident")
+            incident = incident_cost(job, slot, parse(body), meter)
+        elif kind == "pinned":
             need(
                 ds and pinned is None and body in (f"{slot} True", f"{slot} False"),
                 "invalid pin",
@@ -459,6 +501,8 @@ def trial(job, slot, events):
                 ),
                 "verdict disagrees with finished",
             )
+    if incident is not None:
+        return None, incident
     if verdict is not None:
         row = receipt(job, slot, verdict, post)
         if patch:
@@ -525,6 +569,7 @@ def collect(inputs, prior):
                 batches[slot] = []
             elif kind in (
                 "pinned",
+                "incident139",
                 "meter",
                 "finished",
                 "patch",
@@ -538,10 +583,22 @@ def collect(inputs, prior):
             if row:
                 graded.append(row)
             else:
+                if partial["source"] == "incident":
+                    need((139, slot) not in known, "incident already graded")
                 pending.append(partial)
+        # A truncated log can omit previously graded slots in this same job.
+        # Retain their cost once even when only an incident remains in the tail.
+        costs = {
+            i: r["nano"]
+            for (v, i), r in known.items()
+            if v == 139 and r.get("profile_job") == job
+        }
+        for r in graded + pending:
+            if r["profile_job"] == job:
+                i = r["slot"]
+                costs[i] = max(costs.get(i, 0), r.get("nano", 0))
         need(
-            sum(r.get("nano", 0) for r in graded + pending if r["profile_job"] == job)
-            <= profile(allowed[0])["cap_nano"],
+            sum(costs.values()) <= profile(allowed[0])["cap_nano"],
             "job cap",
         )
     graded.sort(key=lambda r: r["slot"])

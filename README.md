@@ -55,13 +55,13 @@ Internet enabled. First attempts with verifier results on the fixed draw of 9/87
 
 **H126 is incomplete.** Only 2/20 first attempts have a verdict. [Provider interruption and H127–H128 tests](bench/campaign/random20/audit126.md). No official Bird rank.
 
-**[Full 11-task comparison](bench/campaign/random20/draw138-en.svg)** · H119 solved 4/11 in 3,288 calls against 10/11 in 1,336 calls for OpenHands SDK. Interrupted trials across 14 jobs add at least $0.4702 of unranked inference.
+**[Full 11-task comparison](bench/campaign/random20/draw138-en.svg)** · H119 solved 4/11 in 3,288 calls against 10/11 in 1,336 calls for OpenHands SDK. Earlier interruptions across 14 jobs through H126 add at least $0.4702 of unranked inference.
 
-**[H139 · 19/20 graded tasks](bench/campaign/random20/audit143.md)** · Only first attempts with a verdict count. H140–H143 have local tests only. H117 remains stable.
+**[H139 · 19/20 graded tasks](bench/campaign/random20/audit144.md)** · USD 1.3553 graded and USD 0.1273 for 330 calls before a 401 error. Observed inference totals USD 1.4826 excluding hosting. The interruption has no score. H140–H144 have local tests only. H117 remains stable.
 
 ![Bird against H117 on the same first attempts](bench/campaign/random20/progress141-en.svg)
 
-[H139 reader replay](bench/campaign/random20/audit139.md) · [Code and action audit](bench/campaign/random20/audit141.md)
+[H143 review](bench/campaign/random20/audit143.md) · [H139 reader replay](bench/campaign/random20/audit139.md) · [Code and action audit](bench/campaign/random20/audit141.md)
 
 Earlier local studies · [Regression checks and logs](bench/campaign/random20/audit131.md) · [Launcher parity](bench/campaign/random20/audit133.md) · [Reading and editing](bench/campaign/random20/audit135.md) · [Line edits and test detection](bench/campaign/random20/audit137.md) · [Test execution](bench/campaign/random20/audit138.md)
 

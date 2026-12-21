@@ -249,9 +249,9 @@ def kgateway_repeats(data, en):
 def recent_grades(en, path):
     """Provisional scope by revision. Repeats never count as additional tasks."""
     if __package__:
-        from . import chart119
+        from . import chart119, ledger144
     else:
-        import chart119
+        import chart119, ledger144
 
     tr = lambda a, b: a if en else b
     data = experiments()
@@ -304,21 +304,31 @@ def recent_grades(en, path):
     lines += ["", tr(
         f"**[Full 11-task comparison]({path}/draw138-en.svg)** · H119 solved 4/11 in 3,288 calls "
         "against 10/11 in 1,336 calls for OpenHands SDK. "
-        "Interrupted trials across 14 jobs add at least $0.4702 of unranked inference.",
+        "Earlier interruptions across 14 jobs through H126 add at least $0.4702 of unranked inference.",
         f"**[Comparatif sur les 11 tâches]({path}/draw138-fr.svg)** · H119 en résout 4 en 3 288 appels, "
-        "OpenHands SDK 10 en 1 336 appels. Sur 14 lots, les essais interrompus "
+        "OpenHands SDK 10 en 1 336 appels. Jusqu’à H126, sur 14 lots, les essais interrompus "
         "représentent au moins 0,4702 USD d’inférence hors classement.",
-    ), "", tr(
-        f"**[H139 · {sum(PLAN[i]['attempt']=='1' for i in data.get(139, {}))}/20 graded tasks]({path}/audit143.md)** · "
-        "Only first attempts with a verdict count. H140–H143 have local tests only. H117 remains stable.",
-        f"**[H139 · {sum(PLAN[i]['attempt']=='1' for i in data.get(139, {}))}/20 tâches notées]({path}/audit143.md)** · "
-        "Seuls les premiers essais avec verdict comptent. H140 à H143 ont des tests locaux uniquement. H117 reste stable.",
-    ), "", tr(
+    )]
+    if data.get(139):
+        totals = ledger144.audit(data)
+        def amount(key):
+            return f"{totals[key] / 1e9:.4f}".replace(".", "." if en else ",")
+        lines += ["", tr(
+            f"**[H139 · {totals['graded']}/20 graded tasks]({path}/audit144.md)** · "
+            f"USD {amount('graded_nano')} graded and USD {amount('extra_nano')} for {totals['extra_calls']} calls before a 401 error. "
+            f"Observed inference totals USD {amount('observed_nano')} excluding hosting. The interruption has no score. "
+            "H140–H144 have local tests only. H117 remains stable.",
+            f"**[H139 · {totals['graded']}/20 tâches notées]({path}/audit144.md)** · "
+            f"{amount('graded_nano')} USD sur les essais notés et {amount('extra_nano')} USD pour {totals['extra_calls']} appels avant une erreur 401. "
+            f"Total d’inférence observé de {amount('observed_nano')} USD hors hébergement. L’interruption reste sans note. "
+            "H140 à H144 ont des tests locaux uniquement. H117 reste stable.",
+        )]
+    lines += ["", tr(
         f"![Bird against H117 on the same first attempts]({path}/progress141-en.svg)",
         f"![Bird et H117 sur les mêmes premiers essais]({path}/progress141-fr.svg)",
     ), "", tr(
-        f"[H139 reader replay]({path}/audit139.md) · [Code and action audit]({path}/audit141.md)",
-        f"[Simulation des lectures H139]({path}/audit139.md) · [Audit du code et des actions]({path}/audit141.md)",
+        f"[H143 review]({path}/audit143.md) · [H139 reader replay]({path}/audit139.md) · [Code and action audit]({path}/audit141.md)",
+        f"[Analyse H143]({path}/audit143.md) · [Simulation des lectures H139]({path}/audit139.md) · [Audit du code et des actions]({path}/audit141.md)",
     ), "", tr(
         f"Earlier local studies · [Regression checks and logs]({path}/audit131.md) · "
         f"[Launcher parity]({path}/audit133.md) · [Reading and editing]({path}/audit135.md) · "
