@@ -491,6 +491,49 @@ def submit(a):
     except (OSError,subprocess.SubprocessError):
         raise ValueError('Git operation incomplete. Check status and HEAD before retrying. Files may be staged.')
 
+def _source_windows(lines,start,stop,needle,separator):
+    # Literal search in one authorized snapshot. Nothing enters a shell.
+    if (not isinstance(needle,str) or not needle.strip() or len(needle)>128
+            or not needle.isprintable() or type(start) is not int or start<1):
+        raise ValueError('find needs a nonblank printable literal of at most 128 characters')
+    # One forward pass, no unbounded list of matches or regex supplied by the caller.
+    size=0
+    rows=[]
+    previous=0
+    cursor=None
+    for hit in range(start,stop+1):
+        if needle not in lines[hit-1]:continue
+        lo=max(start,hit-5,previous+1)
+        hi=min(stop,hit+5)
+        if hit<=previous:
+            # Merge the trailing context of nearby hits, including overlapping ones.
+            if hi<=previous:continue
+        block=[]
+        for n in range(lo,hi+1):
+            body=lines[n-1]
+            if len(body)>1800:
+                body='[line clipped, use a numbered read]'
+            elif separator.search(body):
+                body=separator.sub(lambda m:ascii(m[0])[1:-1],body)+' [separator escaped]'
+            block.append('%d: %s'%(n,body))
+        cost=sum(len(b)+1 for b in block)
+        if rows and (size+cost>10500 or len(rows)+len(block)>150):
+            # Preserve the five preceding lines, including across page boundaries.
+            cursor=max(start+1,min(hit,lo))
+            break
+        if not rows and cost>10500:
+            # Even a file with many very wide lines returns its first match.
+            block=[block[hit-lo]]
+            hi=hit
+            cost=len(block[0])+1
+        rows.extend(block)
+        size+=cost
+        previous=hi
+    title='Total lines: %d'%len(lines)
+    if not rows:return title+'\nNo literal match in requested range.'
+    suffix='More matches possible: repeat find with start=%d'%cursor if cursor else 'End of literal matches in requested range.'
+    return '\n'.join([title,'Literal excerpts (numbered, gaps omitted):',*rows,suffix])
+
 def main(name,a):
     if name=='project_commit':return submit(a)
     if name=='head':return dict(root=os.getcwd()) if a.get('_bind') else {}
@@ -664,6 +707,9 @@ def main(name,a):
         if not lines[-1]:lines.pop()
         separator=re.compile(r'[\v\f\r\x1c-\x1e\x85\u2028\u2029]')
         stop=min(len(lines),a.get('to_line',len(lines)))
+        if 'find' in a:
+            return dict(output=_source_windows(lines,start,stop,a['find'],separator),
+                        view_key=ref,view_sha=hashlib.sha256(raw).hexdigest())
         rows=['Total lines: %d'%len(lines)]
         size=len(rows[0])+1
         # Coalesce the last two short pages only if the entire requested
@@ -732,6 +778,15 @@ SCHEMAS = [
                "properties": {"old": {"type": "string"}, "new": {"type": "string"},
                               "line": {"type": "integer", "minimum": 1}}}}),
 ]
+
+
+_LOCATE = schema(
+    "project_read", "Read numbered lines of one file. Optional start and to_line are inclusive, from 1. "
+    "Set find to a literal symbol to see matching lines with five lines of context on each side, "
+    "within the requested range. Case sensitive, no regex. Omit find for a normal page.",
+    ["path"], **SCHEMAS[1]["function"]["parameters"]["properties"],
+    find={"type": "string", "minLength": 1, "maxLength": 128},
+)
 
 
 # Advertise the worker's literal subset, including its limit on the first
@@ -915,16 +970,61 @@ _COMPILER_ERROR = re.compile(
 )
 
 
+# Display only. Select complete diagnostic lines, never arbitrary surrounding
+# source. These strings are untrusted data and cannot modify a test receipt.
+_TEST_DETAIL = re.compile(
+    r"(?m)^[ \t]{0,40}(?:E[ \t]{2,}(?:assert |[a-zA-Z_.]+(?:Error|Exception):)|"
+    r"(?:FAILED |FAIL: |--- FAIL: |not ok |AssertionError:|panic: |Error: |Caused by: |"
+    r"Expected: |Received: |Error Trace: |Error:[ \t]+|error\[E[0-9]{4}\]:)|"
+    r'[\w./-]{1,220}(?:_test\.go|\.py|\.js|\.ts|\.rs):[1-9][0-9]{0,7}:|'
+    r'File "[^"\n]{1,200}", line [1-9]|--> [\w./-]{1,220}:[1-9])'
+)
+
+
+def _failure_sample(command, text, left, right):
+    from birds.canvas import work_evidence as rules
+
+    if (len(command) > 1024 or not rules._ENV_PLAIN.fullmatch(command)
+            or not rules._SUITE.match(rules._runner_command(command))
+            or rules._DISCOVERY.search(command)):
+        return ""
+    # Show several different anchors so a wall of repetition in one test
+    # cannot starve the next failure. Keep the final summary and the raw page ids.
+    end = text.rfind("\n", 0, min(left, 480))
+    start = text.find("\n", max(right, len(text)-1600))
+    if end <= 0 or start < 0 or start >= len(text)-1:
+        return ""
+    rows = {}
+    # Reserve the first slots for previously omitted lines, but also keep
+    # diagnostic anchors displaced when shortening the old preview windows.
+    for lo, hi, cap in ((left, right, 4), (end+1, left, 5), (right, start+1, 6)):
+        for match in _TEST_DETAIL.finditer(text, lo, hi):
+            at = match.start()
+            stop = text.find("\n", at, min(start+1, at + 401))
+            if stop < 0:
+                continue
+            rows.setdefault(text[at:stop].strip(), at)
+            if len(rows) >= cap:
+                break
+        if not rows:
+            return ""
+    rows = sorted(rows, key=rows.get)
+    return ("[Partial failed test output. Opening lines, selected diagnostics, then tail. "
+            "Use project_output for the saved log.]\n" + text[:end]
+            + "\n[Selected lines]\n" + "\n".join(rows) + "\n[Tail]" + text[start:])
+
+
 class _OutputPages:
     """Session-local snapshots. Never write into a project, transcript, or shared cache."""
 
     def __init__(self):
         self.items = {}
         self.search_views = {}
+        self.failure_views = {}
         self.diagnostic_ends = {}
         self.go_failure = ""
 
-    def keep(self, receipt, *, command=""):
+    def keep(self, receipt, *, command="", request=None):
         from birds.canvas import work
         from birds.harness import guard
 
@@ -989,8 +1089,10 @@ class _OutputPages:
             expired = next(iter(self.items))
             del self.items[expired]
             self.search_views.pop(expired, None)
+            self.failure_views.pop(expired, None)
             self.diagnostic_ends.pop(expired, None)
         self.search_views.pop(rid, None)
+        self.failure_views.pop(rid, None)
         self.diagnostic_ends.pop(rid, None)
         # Point straight at hidden diagnostics. Never interpolate workspace strings.
         spots = []
@@ -1050,7 +1152,41 @@ class _OutputPages:
         if (hint.startswith(" Omitted search paths") and isinstance(receipt.get("output"), str)
                 and (sample := _search_index(text))):
             self.search_views[rid] = (header + receipt["output"], header + sample)
+        if (failed and request and request.get("command") == command and not request.get("background")
+                and receipt.get("omitted") is True and text == clean
+                and not (receipt.get("checked_tail") or receipt.get("background"))
+                and isinstance(receipt.get("output"), str)
+                and (focus := _failure_sample(command, text, left, right))):
+            tag = f"exit {receipt['exit']}\n" + header
+            preview = tag + receipt["output"]
+            focused = tag + focus
+            if (len(focused) < len(preview) and not guard.scan_injection(focused)
+                    and guard.redact(focused) == focused):
+                self.failure_views[rid] = (dict(request), preview, focused)
         return header
+
+    def focused_failure(self, msg, request):
+        """Replace only the exact reply of the corresponding foreground test, on the wire."""
+        from birds.harness import guard
+
+        content = msg.get("content")
+        envelope = guard.wrap_untrusted("", "en")
+        if (not self.failure_views or not isinstance(content, str)
+                or not content.startswith(envelope + "exit ") or request.get("name") != "project_run"):
+            return content
+        try:
+            args = json.loads(request["arguments"])
+        except (ValueError, KeyError, TypeError, RecursionError):
+            return content
+        if not isinstance(args, dict) or args.get("background"):
+            return content
+        for original, preview, focused in self.failure_views.values():
+            if args != original or not content.startswith(envelope + preview):
+                continue
+            suffix = content[len(envelope) + len(preview):]
+            if not suffix or re.fullmatch(r"\n\[Check #[1-9][0-9]{0,8}\]", suffix):
+                return envelope + focused + suffix
+        return content
 
     def read(self, args):
         from birds.harness import guard
@@ -1373,6 +1509,15 @@ class Project:
             if prior and prior != digest and any("line" in e for e in args["edits"]):
                 raise guard.ToolError("No edits applied. File changed since project_read. "
                                       "Read the target again with project_read and select the current line.")
+            edits = args["edits"]
+            if len(edits) > 1 and all("line" in e and not any(
+                    ch in e["old"] or ch in e["new"] for ch in "\r\n") for e in edits):
+                # Line hints can otherwise fall back to a unique match elsewhere.
+                # A batch cannot rely on that fallback, even if the texts are unique.
+                lines = old.replace("\r\n", "\n").split("\n")
+                if any(type(e["line"]) is not int or not 1 <= e["line"] <= len(lines)
+                       or e["old"] not in lines[e["line"] - 1] for e in edits):
+                    raise guard.ToolError("No edits applied. Check the original line numbers with project_read.")
             try:
                 updated = exactedit.apply(old, args["edits"], preserve_endings=True)
             except exactedit.EditError as exc:
@@ -1412,7 +1557,14 @@ class Project:
                 if pending and pending[1]:
                     request = {**args, "_tail_bytes": pending[1]}
             result = self.rpc(name, request)
-            if name == "project_read" and all(
+            if name == "project_read" and "find" in args:
+                # A partial snippet cannot clear an uncertain save or rebind a
+                # stale line edit to a file changed outside the editor.
+                key, stamp = result.get("view_key"), result.get("view_sha")
+                if (all(isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v) for v in (key, stamp))
+                        and "Literal excerpts" in result["output"]):
+                    self._numbered_views.setdefault(key, stamp)
+            elif name == "project_read" and all(
                     isinstance(result.get(k), str) and re.fullmatch("[0-9a-f]{64}", result[k])
                     for k in ("view_key", "view_sha")):
                 key = result["view_key"]
@@ -1489,7 +1641,7 @@ class Project:
                           and not any(result.get(k) for k in ("background", "unverified", "changed_during_run",
                                                              "empty_suite", "suite_issue", "error"))
                           and work_evidence._other_pass(cmd, "exit 0\n" + result["output"], {"ok": True}))
-            saved = self.pages.keep(result, command=args["command"] if head == previous else "")
+            saved = self.pages.keep(result, command=args["command"] if head == previous else "", request=args)
             # Sanitize before recording a run, not only on delivery to the model.
             text = work.unforge(guard.defang(guard.redact(result["output"])))
             ok = result["exit"] == 0 and not result["timed_out"]
@@ -1552,6 +1704,8 @@ class Project:
         items = []
         for spec, risk in zip([*SCHEMAS, _SAVED_OUTPUT], ("exec", "read", "write", "write", "read"), strict=True):
             name = spec["function"]["name"]
+            if name == "project_read" and plan:
+                spec = _LOCATE
             items.append(ExtraTool(name, spec, lambda args, n=name: self.execute(n, args), risk=risk,
                                    label=name, origin="project", read_only=risk == "read", sandboxed=True,
                                    info={"atelier": True, **({"run_default_s": 60} if name == "project_run" else {})}))
@@ -1645,10 +1799,14 @@ class Messages:
             tools = [s for s in tools if s["function"]["name"] != "project_output"]
         wire = openai_messages(messages)
         paged = any(t.get("function", {}).get("name") == "project_output" for t in (tools or ()))
+        requests = {}
         for msg in wire:
             msg.pop("reasoning_content", None)
+            if paged and msg["role"] == "assistant":
+                requests = {c["id"]: c["function"] for c in msg.get("tool_calls", [])}
             if paged and msg["role"] == "tool" and not msg.get("tool_call_id", "").startswith("note_"):
                 msg["content"] = _search_sample(msg.get("content"), self.pages)
+                msg["content"] = self.pages.focused_failure(msg, requests.get(msg.get("tool_call_id"), {}))
             if msg["role"] == "tool" and msg.get("tool_call_id", "").startswith("note_"):
                 msg.pop("tool_call_id")
                 msg["role"] = "user"
@@ -1689,6 +1847,7 @@ def _same_file_edits(calls):
     if not re.fullmatch(_COMMIT_PATH, path):
         return None
     combined = []
+    anchored = any("line" in e for c in calls for e in c["arguments"]["edits"])
     for c in calls:
         args = c["arguments"]
         if args["path"] != path or set(args) != {"path", "edits"}:
@@ -1697,10 +1856,16 @@ def _same_file_edits(calls):
         if len(combined) + len(edits) > MAX_EDITS:
             return None
         for change in edits:
-            if set(change) != {"old", "new"}:
-                return None
-            if any(change["old"] == e["old"] or change["old"] in e["new"]
-                   or e["old"] in change["new"] for e in combined):
+            if anchored:
+                # Single-line replacements at distinct original coordinates
+                # commute. Never merge an insertion that shifts later anchors.
+                if (set(change) != {"old", "new", "line"}
+                        or any(ch in change["old"] or ch in change["new"] for ch in "\r\n")
+                        or any(e["line"] == change["line"] for e in combined)):
+                    return None
+            elif (set(change) != {"old", "new"} or
+                  any(change["old"] == e["old"] or change["old"] in e["new"]
+                      or e["old"] in change["new"] for e in combined)):
                 return None
             combined.append(change)
     return {"name": "project_edit", "arguments": {"path": path, "edits": combined}}
@@ -1765,6 +1930,8 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
         calls = []
     schemas = {s["function"]["name"]: s["function"]["parameters"] for s in SCHEMAS}
     if repo_tools:
+        if not read_only:
+            schemas["project_read"] = _LOCATE["function"]["parameters"]
         schemas["todo_write"] = _plan_schema()["function"]["parameters"]
     if commit_tool and repo_tools and not read_only:
         schemas["project_commit"] = _commit_schema()["function"]["parameters"]
@@ -1881,6 +2048,10 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
             if name == "project_read":
                 try:
                     args = read_arguments(args, "start")
+                    if "find" in args:
+                        term = args["find"]
+                        if not isinstance(term, str) or not term.strip() or not term.isprintable():
+                            return rejected("read_cli", index + 1, proposal=args)
                 except ValueError:
                     return rejected("read_cli", index + 1, proposal=args)
             if name == "project_edit":
@@ -2616,7 +2787,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             recover_reads = self.recover_reads and eligible_reads
             self.recover_reads = False
             if recover_reads:
-                payload["tools"] = [t for t in payload["tools"] if t["function"]["name"] == "project_read"]
+                payload["tools"] = [SCHEMAS[1]]
                 payload["messages"].append({"role": "user", "content": work.harness_note(
                     "The mixed batch did not run. For this recovery turn, request one independent "
                     "project_read with a project-relative path. All authorized tools return next turn."
@@ -2797,14 +2968,18 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             guide += (
                 "\nYour deliverable is a Git commit. Follow the user's branch and scope. Check the branch "
                 "and status. Create any requested branch before editing. Group up to three independent "
-                "project_read calls. Prefer project-relative file paths. Use todo_write for complex tasks only. "
+                "project_read calls. Use find with a literal name to inspect its definition and callers "
+                "together. Prefer project-relative file paths. Use todo_write for complex tasks only. "
                 "One read may instead be a lone git status, git status --short, git diff --stat or git diff --check. "
                 "Send all other commands separately. "
                 "For a multi-part request, use the plan to track observable behaviors, including boundaries "
                 "and interactions. Tie each to an example and revisit untested requirements before delivery. "
                 "Prefer a small repeatable regression test to repeated manual demonstrations. "
                 "Work in short implementation cycles. After locating the implementation and one relevant "
-                "test, add a failing example or fix the first missing behavior. Avoid long reading loops. "
+                "test, reproduce a bug on the real path before fixing it when feasible. For a feature, "
+                "check the first missing behavior. Change related sites together using one project_edit "
+                "with distinct replacements against the original file. For repeated text specify its original "
+                "line in each edit. Avoid long reading loops. "
                 "For a new behavior, exercise a boundary and a counterexample. Compare actual values to "
                 "expected ones with assertions. Check deterministic output and unchanged behavior when relevant. "
                 "Run test commands directly without pipes, redirects or chains. Use project_output for long "

@@ -2478,6 +2478,34 @@ def native_window(mem, args, result, *, batch=None):
     rows = result.split("\n")
     if not re.fullmatch(r"Total lines: [0-9]+", rows[0]):
         return None
+    if "find" in args:
+        # Sparse excerpts participate only in overlap measurement. Never
+        # treat a gap as a full page, a successful test or an edit receipt.
+        if (len(rows) < 4 or len(rows) > 153 or len(result) > 12000
+                or rows[1] != "Literal excerpts (numbered, gaps omitted):"
+                or not re.fullmatch(r"End of literal matches in requested range\.|"
+                                    r"More matches possible: repeat find with start=[1-9][0-9]{0,6}", rows[-1])
+                or "[line clipped" in result or "[separator escaped]" in result):
+            return None
+        if not re.fullmatch(r"Total lines: [1-9][0-9]{0,6}", rows[0]):
+            return None
+        total = int(rows[0].partition(": ")[2])
+        stop = args.get("to_line", total)
+        key = _source_path(path)
+        if type(stop) is not int or key in ("", "/"):
+            return None
+        found = []
+        prev = start - 1
+        for line in rows[2:-1]:
+            label, sep, body = line.partition(": ")
+            if not sep or not re.fullmatch(r"[1-9][0-9]{0,6}", label):
+                return None
+            n = int(label)
+            if not prev < n <= min(stop, total):
+                return None
+            found.append((n, body))
+            prev = n
+        return _record_source(mem, key, found, batch=batch, native=True)
     if re.fullmatch(r"(?:Next page: project_read start=[0-9]+(?: to_line=[0-9]+)?|"
                     r"Range complete\. To read on: project_read start=[0-9]+)", rows[-1]):
         rows.pop()

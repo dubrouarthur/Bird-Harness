@@ -1466,6 +1466,8 @@ class Loop:
         # In-process links only. A new observation replaces the ledger row,
         # so an older failure cannot pin a repaired or inconclusive scope.
         failed_observations = []
+        # Process-local only. A resumed session cannot reopen a prior turn.
+        last_gate_serial = 0
         whole_reads = []
         uncached = resume is None
         reminders = {}
@@ -2142,6 +2144,9 @@ class Loop:
                 a, b = (r[2], r[3]) if len(r) >= 4 else (1, None)
                 if span is None:
                     again = True
+                elif len(r) > 4 and r[4] == "sparse":
+                    # The next ordinary page may be clipped before the matching rows.
+                    again = False
                 elif span[1] is None:
                     again = a == span[0] and b is None
                 else:
@@ -2165,7 +2170,7 @@ class Loop:
 
         def redundant_read(args: dict, head) -> str:
             miss = self.live.get("misplaced_edit")
-            if not head or not miss or miss[:2] != (head, args.get("path")):
+            if "find" in args or not head or not miss or miss[:2] != (head, args.get("path")):
                 return ""
             from . import exactedit
 
@@ -3315,6 +3320,13 @@ class Loop:
                     if mem["steer_pending"] or (box is not None and box.waiting()):
                         continue
                     gate = self._gate(mem, budget_left(), unproven_page)
+                    # A new failure can veto closing just once, after the ordinary
+                    # reminders. Never queue a command or extend the run's limits.
+                    if (
+                        gate is None and validating() and not (resume or limit_hit or budget_left())
+                        and (late := self._late_failure_note(mem, failed_observations, last_gate_serial, hooks.cancel))
+                    ):
+                        gate = ("note", late)
                     if (
                         gate is None
                         and validating()
@@ -3347,6 +3359,7 @@ class Loop:
                             # but never report a completed answer or replay a tool.
                             return finish("budget", content, "partial_text")
                         return finish("answer", content)
+                    last_gate_serial = self.project.get("check_serial", 0)
                     mem["gates"] += 1
                     if gate[0] in ("rerun", "check"):
                         call = (
@@ -4670,7 +4683,8 @@ class Loop:
                 path = str(args.get("path") or "")
                 if name == "project_read" and path and (not step.error):
                     first, last = (_read_first(args), _int(args.get("to_line")))
-                    if removed_pages:
+                    sparse = "find" in args
+                    if removed_pages and not sparse:
                         path_key = _digest(path)
                         for page_key, (a, b) in list(removed_pages.items()):
                             if (
@@ -4679,14 +4693,18 @@ class Loop:
                                 and (last is None or a <= last)
                             ):
                                 del removed_pages[page_key]
-                    if not last or not (
-                        clipped
-                        or "Next page: project_read" in result
-                        or "[line clipped" in result
-                        or ("[…line cut:" in result)
-                    ):
-                        supersede(path, (first, last))
-                    mem["reads"].append([len(messages) - 1, path, first, last])
+                    if sparse:
+                        # Searches never cover the requested span. Retain until a write.
+                        mem["reads"].append([len(messages) - 1, path, first, last, "sparse"])
+                    else:
+                        if not last or not (
+                            clipped
+                            or "Next page: project_read" in result
+                            or "[line clipped" in result
+                            or ("[…line cut:" in result)
+                        ):
+                            supersede(path, (first, last))
+                        mem["reads"].append([len(messages) - 1, path, first, last])
                 elif tool.kind == "write" and (not step.error) and (name != "todo_write") and (not unchanged):
                     if name in ("project_edit", "project_write") and path:
                         saved_revision = (
@@ -4828,6 +4846,7 @@ class Loop:
                 if mem["nudged"]:
                     if not queue and (review := submission_review(idle=True)):
                         mem["idle_finish_review"] = 1
+                        last_gate_serial = self.project.get("check_serial", 0)
                         mem["gates"] += 1
                         mem["idle"] = 0
                         messages.append({"role": "user", "content": harness_note(review)})
@@ -5049,6 +5068,34 @@ class Loop:
         if isinstance(want, int | float) and (not isinstance(want, bool)):
             wall = max(5.0, min(float(want), wall))
         return wall + 10.0
+
+    def _late_failure_note(self, mem, observations, since, cancel):
+        """One new live failure can challenge closing. Never interpret tool text."""
+        policy = self.policy
+        tool = self.tools.get("project_run")
+        if (
+            type(since) is not int or since <= 0 or not mem.get("test_notice")
+            or policy.end_gates <= 0 or mem["gates"] != policy.end_gates
+            or self.live.get("repo_milestones") is not True or self.live.get("pre_edit_allowed") is not True
+            or mem.get("steer_seen") or (cancel is not None and cancel.is_set())
+            or not tool or tool.origin != "project" or policy.capped(tool)
+            or policy.ran >= policy.execs or mem["runs_idle"] >= policy.runs_idle[1]
+            or self.project.get("check_overflow") or self.project.get("save_uncertain")
+            or self.project.get("save_error")
+        ):
+            return ""
+        head = self.project.get("head")
+        # Only the host's recent displayed failures retained by this run qualify.
+        # Another selection, revision, or later attempt can retire the exact row.
+        current = (self.project.get("check_evidence") or {}).values()
+        for row, _ in reversed(observations):
+            if (not head or row.get("head") != head or row.get("status") != "failed"
+                    or row.get("partial_output") or not any(r is row for r in current)
+                    or not (label := work_evidence.check_label(row, self.lang))
+                    or row["check_number"] <= since):
+                continue
+            return label + " · " + work_evidence.next_check(self.project, head, self.lang)
+        return ""
 
     def _gate(self, mem: dict, spent: str, unproven_page=None) -> tuple[str, str] | None:
         if spent or self.policy.end_gates <= 0:
