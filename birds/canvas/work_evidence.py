@@ -460,6 +460,10 @@ def command_issue(command: str, output: str) -> str:
 
 def suite_notice(receipt: dict, lang: str) -> str:
     issue = receipt.get("suite_issue")
+    if issue == "coverage":
+        return ("couverture non rétablie après un échec. Vérifier la sélection et les tests ignorés"
+                if lang == "fr" else
+                "test coverage not restored after a failure. Check test selection and skipped cases")
     if issue == "skipped":
         return "tous les tests ont été ignorés" if lang == "fr" else "all tests were skipped"
     if issue == "conflict":
@@ -803,6 +807,11 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
     # becomes evidence of a regression, nor does it authorize a command.
     if previous.get("baseline"):
         row["baseline"] = previous["baseline"]
+    # A missing receipt cannot erase a known regression. Retain only the
+    # minimum count for this command and directory, never test identities.
+    minimum = previous.get("required_passes")
+    if type(minimum) is int and 0 < minimum < 10**9:
+        row["required_passes"] = minimum
     checks[key] = row
     # Any later matching attempt, even an inconclusive one, ends this
     # reminder. The ordinary ledger alone decides what remains outstanding.
@@ -895,6 +904,17 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
                 and not any(receipt.get(k) for k in ("suite_issue", "error", "regression"))
                 and (go_observed is True or (go_observed is None and _focused_go_observed(cmd, output)))):
             receipt["go_probe"] = key
+    if row.get("required_passes") and row["status"] == "ok":
+        # Exit zero can also mean the failing case was deselected, skipped
+        # or no longer discovered. A count is necessary here, never a new
+        # source of positive evidence or authority to replay a command.
+        restored = (_contrast_count(row["runner"], output, receipt)
+                    if row.get("confirmed_summary") and row["head"] == project.get("head") else 0)
+        if restored < row["required_passes"]:
+            row.pop("confirmed_summary", None)
+            row["status"] = receipt["suite_issue"] = "coverage"
+            return
+        del row["required_passes"]
     if scoped == cmd and not wrapper and row.get("confirmed_summary") is True:
         _display_recheck(project, checks, key, scope, cmd, row, receipt, output)
     if (scoped == cmd and not wrapper and not row.get("no_replay") and receipt.get("head") == project.get("head")
@@ -922,6 +942,9 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
               and row["status"] == "failed" and receipt["exit"] > 0 and receipt.get("ok") is False
               and not receipt.get("empty_suite") and not _EMPTY.search(output)):
             row["regression"] = receipt["regression"] = True
+            origin = (project.get("contrast_origin") or {}).get(key)
+            if origin and origin[0] == row["baseline"] and type(origin[1]) is int and 0 < origin[1] < 10**9:
+                row["required_passes"] = max(origin[1], row.get("required_passes", 0))
     if scoped == cmd and not wrapper and not row.get("no_replay") and replayable(receipt):
         row.update(command=cmd, directory=cwd)
 
@@ -1057,11 +1080,11 @@ def summary(project: dict, head, lang: str) -> str:
     labels = {"failed": "échec" if fr else "failed", "unknown": "sans résultat" if fr else "unconfirmed",
               "changed": "fichiers modifiés pendant le test" if fr else "files changed during the test",
               "empty": "aucun test exécuté" if fr else "no tests run",
-              **{i: suite_notice({"suite_issue": i}, lang) for i in ("skipped", "conflict")}}
+              **{i: suite_notice({"suite_issue": i}, lang) for i in ("skipped", "conflict", "coverage")}}
     lines = []
     outstanding = pending(project, head)
     # Show possible regressions first. Keep the replay order untouched.
-    outstanding.sort(key=lambda r: (not r.get("regression"), r["status"] != "failed", r["head"] != head))
+    outstanding.sort(key=lambda r: (not (r.get("regression") or r.get("required_passes")), r["status"] != "failed", r["head"] != head))
     for row in outstanding[:4]:
         status = labels.get(row["status"], "")
         if row.get("regression") and row["status"] == "failed":
