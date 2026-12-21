@@ -1142,29 +1142,49 @@ _DIRECT_MODULE = re.compile(
 )
 
 
+def _completed_module(project, head, args):
+    cmd = args.get("command")
+    last = project.get("last_run") or {}
+    if (set(args) != {"command"} or not isinstance(cmd, str)
+            or len(cmd) > 512 or last.get("command") != cmd or last.get("directory")
+            or any(last.get(k) for k in ("capture_incomplete", "truncated", "clipped", "omitted", "error"))
+            or not head or (project.get("made") or [None])[-1] != head
+            or any(project.get(k) for k in ("save_uncertain", "save_error"))
+            or not current_test(project, head)):
+        return None
+    match = _DIRECT_MODULE.fullmatch(cmd)
+    if not match:
+        return None
+    key = hashlib.sha256(json.dumps(["", cmd]).encode()).hexdigest()[:32]
+    row = (project.get("check_evidence") or {}).get(key) or {}
+    if (row.get("command") != cmd or row.get("directory") != "" or row.get("no_replay")
+            or row.get("confirmed_summary") is not True or row.get("status") != "ok"
+            or row.get("head") != head):
+        return None
+    return match
+
+
+_QUIET_UNIT = re.compile(
+    r"exit 0\n-{70}\nRan [1-9][0-9]{0,8} tests? in (?P<clock>[0-9]{1,6}\.[0-9]{3})s\n\nOK\n?"
+)
+
+
+def unit_repeat_key(project, head, args, output):
+    """Only for the repeat guard. Preserve raw receipts, histories and diagnostics."""
+    if len(output) > 160 or not (footer := _QUIET_UNIT.fullmatch(output)):
+        return None
+    if not _completed_module(project, head, args) or "unittest" not in args["command"].split():
+        return None
+    return output[:footer.start("clock")] + "<duration>" + output[footer.end("clock"):]
+
+
 def fresh_test_module(project, head, args, seen):
     """Recognize a *completed* new test selection even when two summaries match.
 
     No action is created, retried or authorized here. Do not retain command
     arguments, reset a prior refusal or treat one selection as a wider pass.
     """
-    cmd = args.get("command")
-    last = project.get("last_run") or {}
-    if (len(seen) >= MAX_CHECKS or set(args) != {"command"} or not isinstance(cmd, str)
-            or len(cmd) > 512 or last.get("command") != cmd or last.get("directory")
-            or any(last.get(k) for k in ("capture_incomplete", "truncated", "clipped", "omitted", "error"))
-            or not head or (project.get("made") or [None])[-1] != head
-            or any(project.get(k) for k in ("save_uncertain", "save_error"))
-            or not current_test(project, head)):
-        return False
-    match = _DIRECT_MODULE.fullmatch(cmd)
-    if not match:
-        return False
-    key = hashlib.sha256(json.dumps(["", cmd]).encode()).hexdigest()[:32]
-    row = (project.get("check_evidence") or {}).get(key) or {}
-    if (row.get("command") != cmd or row.get("directory") != "" or row.get("no_replay")
-            or row.get("confirmed_summary") is not True or row.get("status") != "ok"
-            or row.get("head") != head):
+    if len(seen) >= MAX_CHECKS or not (match := _completed_module(project, head, args)):
         return False
     identity = hashlib.sha256((match["py"] or match["js"]).encode()).digest()
     if identity in seen:

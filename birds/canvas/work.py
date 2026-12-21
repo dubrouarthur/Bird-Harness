@@ -489,6 +489,46 @@ def _stale_review_note(project, mem, inspect, lang):
     return intro + work_evidence.next_check(project, head, lang)
 
 
+def _repeat_risk_note(project, mem, failure, inspect, lang):
+    """Prioritize a twice-failed selection over a different, later green check."""
+    head = project.get("head")
+    last = project.get("last_run") or {}
+    checks = project.get("check_evidence") or {}
+    label = work_evidence.check_label(failure, lang)
+    cmd = last.get("command")
+    if (not head or not label or not callable(inspect) or not mem.get("files")
+            or (project.get("made") or [None])[-1] != head or head == failure.get("head")
+            or not failure.get("head") or failure.get("status") != "failed"
+            or failure.get("assertion_failed") is not True or failure.get("partial_output")
+            or not any(r is failure for r in checks.values())
+            or any(r.get("head") == head and r.get("status") != "ok" for r in checks.values())
+            or any(project.get(k) for k in ("check_overflow", "script_diagnostic", "external_revision_seen",
+                                             "save_error", "save_uncertain"))
+            or any(mem.get(k) for k in ("steer_seen", "steer_pending", "partial", "resuming_empty", "cuts",
+                                        "delivery_review", "finish_review", "delivered_at_limit",
+                                        "asset_recovery", "read_retry_only", "reserved_suite", "gates"))
+            or not isinstance(cmd, str) or not 1 <= len(cmd) <= 1024 or last.get("directory")
+            or last.get("head") != head or last.get("ok") is not True or last.get("complete") is not True
+            or type(last.get("exit")) is not int or last["exit"] != 0
+            or any(last.get(k) for k in ("timed_out", "unverified", "background", "error", "capture_incomplete",
+                                         "changed_during_run", "truncated", "clipped", "omitted", "checked_tail",
+                                         "empty_suite", "suite_issue", "failed_checks"))):
+        return ""
+    row = checks.get(hashlib.sha256(json.dumps(["", cmd]).encode()).hexdigest()[:32]) or {}
+    if (row.get("head") != head or row.get("status") != "ok" or row.get("confirmed_summary") is not True
+            or inspect(head, tuple(mem["files"])) is not True or project.get("head") != head):
+        return ""
+    if lang == "fr":
+        return (f"{label} a échoué deux fois avant cette sauvegarde. Un autre contrôle a réussi. "
+                "Un nouvel échec identique arrêtera ce tour. Compare le cas en échec aux modifications "
+                "non commitées. Isole la cause et conserve le test initial. Vérifie la correction avant "
+                "le commit demandé. Signale tout blocage.")
+    return (f"{label} failed twice before this save. A different check passed. "
+            "Another identical failure will stop this turn. Compare the failing case with the "
+            "uncommitted diff. Isolate the cause and preserve the original test. Verify the fix "
+            "before the requested commit. Report any blocker.")
+
+
 def _effect_key(name: str, args: dict) -> str:
     if name == "project_run":
         args = {"command": str(args.get("command") or "").strip(), "directory": args.get("directory") or ""}
@@ -1554,6 +1594,8 @@ class Loop:
         terminal_notice_at = -1
         # Run-local observations only. Never renew a test or a shell permission.
         git_read = git_read_pair = advised_read = None
+        # A run-local pair of actual checks, never reconstructed from a transcript.
+        prior_unit = unit_refusals = None
         shell_pause = None  # Current loop only. A refusal never becomes a permission or a persisted restriction.
         checked_modules = set()
         probe_scopes = {}
@@ -1809,6 +1851,9 @@ class Loop:
         snapshot_delivery = self.live.get("refresh_delivery")
 
         idle_review_block = None
+        repeat_failure = repeat_revision = None
+        repeat_blobs = {}
+        repeat_notice_at = -1
 
         def submission_review(*, idle=False):
             nonlocal first_review_head, reviewed_blobs
@@ -2375,6 +2420,7 @@ class Loop:
                 "inspection_reviews", "inspection_prompts",
                 "drifting_views",
                 "retry_after_edit",
+                "repeat_risk_notice",
                 "post_commit_status",
                 "terminal_views",
                 "terminal_read_pairs",
@@ -2903,6 +2949,17 @@ class Loop:
                                     guidance = work_evidence.review_test_progress(
                                         self.project, mem, self.live.get("unsubmitted"), revised=revised
                                     )
+                                    if (not guidance and repeat_failure and repeat_notice_at == gen
+                                            and repeat_revision == self.project.get("head")
+                                            and mem["gates"] < policy.end_gates
+                                            and mem["runs_idle"] < policy.runs_idle[1] and not budget_left()
+                                            and not (box and box.waiting())
+                                            and not (hooks.cancel and hooks.cancel.is_set())):
+                                        guidance = _repeat_risk_note(
+                                            self.project, mem, repeat_failure, self.live.get("idle_review"), lang
+                                        )
+                                        if guidance:
+                                            mem["repeat_risk_notice"] = 1
                                     if (not guidance and git_read_pair and git_read_pair[0] == gen
                                             and git_read_pair[2] == self.project.get("head")
                                             and mem["gates"] < policy.end_gates
@@ -3570,6 +3627,7 @@ class Loop:
                 mem["idle"] = 0 if progress else mem["idle"] + 1
             wrote_now = False
             batch_size, refused_checks = (len(queue), 0)
+            unit_streak = 0
             # One generation, not one decision per file. Never carry partial
             # counts across a pause, a mixed batch or a subsequent generation.
             read_batch = (
@@ -3767,6 +3825,26 @@ class Loop:
                                        if lang == "fr" else
                                        "Not run again. This Git inspection already returned the same result.")
                     if refused:
+                        if (
+                            unit_refusals and unit_refusals[:3] == (gen - 1, key, head)
+                            and name == "project_run" and tool.origin == "project" and tool.sandboxed
+                            and validated_batch and batch_size == 1 and validating() and not resume
+                            and policy.same_result == 2 and policy.no_progress == 4
+                            and policy.runs_idle == (5, 8) and forced is None
+                            and not (box or mem["steer_pending"] or mem["steer_seen"] or mem["partial"]
+                                     or mem.get("resuming_empty") or mem.get("asset_recovery"))
+                            and self.project.get("last_run") is unit_refusals[3]
+                            and work_evidence._completed_module(self.project, head, args)
+                        ):
+                            unit_streak = unit_refusals[4] + 1
+                            unit_refusals = (gen, key, head, self.project["last_run"], unit_streak)
+                            refused = (
+                                "Non relancé. Deux résultats identiques ont confirmé ce module uniquement. "
+                                "Vérifie une autre exigence, revois la livraison demandée ou indique les limites."
+                                if lang == "fr" else
+                                "Not rerun. Two matching results confirmed this module only. Check a different "
+                                "requirement, review the requested delivery or report what remains unverified."
+                            )
                         queue.pop(0)
                         pre.pop(id(c), None)
                         messages.append({"role": "tool", "content": refused})
@@ -4528,6 +4606,20 @@ class Loop:
                 if name == "project_run" and (not step.error):
                     last = self.project.get("last_run") or {}
                     failures = command_failure_count(mem["errors"], last, args)
+                    # The error count intentionally survives full saves. Track the exact
+                    # failed row in memory only. An edit, a retry or a changed ledger
+                    # invalidates this association without modifying any stop condition.
+                    if (validated_batch and batch_size == 1 and not resume and validating()
+                            and self.live.get("retain_repository_context") is True
+                            and callable(snapshot_delivery) and not mem.get("repeat_risk_notice")
+                            and policy.same_error == 3 and tool.origin == "project" and tool.sandboxed
+                            and step.decision == "allow" and not (step.flags or c.get("gate"))
+                            and last is not previous_receipt and head == last.get("head") == self.project.get("head")
+                            and not (last.get("changed_during_run") or last.get("timed_out"))):
+                        if failures == 2 and failed_row and failed_row.get("assertion_failed") is True:
+                            repeat_failure, repeat_blobs, repeat_revision = failed_row, snapshot_delivery(), None
+                        elif repeat_revision and repeat_revision == head and last.get("ok") is True:
+                            repeat_notice_at = gen
                     if failures and failures == policy.same_error - 1:
                         result += (
                             "\n[This command timed out again. Narrow the check or inspect the stalled operation before retrying.]"
@@ -4869,7 +4961,19 @@ class Loop:
                             and git_read == (gen - 1, key, head, digest)):
                         git_read_pair = (gen, key, head)
                     git_read = (gen, key, head, digest)
-                mem["hist"] = [*mem["hist"][-60:], [key, head, digest, *outcome]]
+                # A unittest stopwatch is not a new test observation. Only collapse
+                # bare successful module footers, leaving all downstream evidence intact.
+                history_digest = digest
+                if (name == "project_run" and tool.origin == "project" and tool.sandboxed
+                        and validated_batch and batch_size == 1 and not resume and validating()
+                        and step.decision == "allow" and not (step.error or step.flags or c.get("gate") or clipped)
+                        and self.project.get("last_run") is not previous_receipt
+                        and (normalized := work_evidence.unit_repeat_key(self.project, head, args, measured_result))):
+                    history_digest = _digest("module-summary/" + normalized)
+                    if prior_unit == (gen - 1, key, head, history_digest):
+                        unit_refusals = (gen, key, head, self.project["last_run"], 0)
+                    prior_unit = (gen, key, head, history_digest)
+                mem["hist"] = [*mem["hist"][-60:], [key, head, history_digest, *outcome]]
                 path = str(args.get("path") or "")
                 if name == "project_read" and path and (not step.error):
                     first, last = (_read_first(args), _int(args.get("to_line")))
@@ -4932,7 +5036,12 @@ class Loop:
                             if digest and comparable and digest != reviewed_blobs.get(path):
                                 revised_delivery_head = self.project["head"]
                         edited = name == "project_edit" and saved_revision
+                        if (repeat_failure and saved_revision and tool.sandboxed and not step.flags
+                                and name == "project_write" and not args.get("append") and repeat_blobs.get(path)
+                                and (new_digest := snapshot_delivery().get(path)) and new_digest != repeat_blobs[path]):
+                            repeat_revision = self.project["head"]
                         if edited and mem["errors"]:
+                            repeat_failure = repeat_revision = None
                             # A new confirmed edit can legitimately need the same
                             # failing test. Preserve diagnostic history, unresolved
                             # checks, flip detection and the overall task deadline.
@@ -4988,7 +5097,7 @@ class Loop:
                     and (not mem["steer_pending"])
                     and (not (box and box.waiting()))
                 ):
-                    return finish("stuck", wrap_up("stuck", n=failures))
+                    return finish("stuck", wrap_up("stuck", n=failures), "command_failure")
                 if flip >= FLIP_AT[2]:
                     return finish("no_progress", wrap_up("no_progress"), "flip")
                 if same_fail >= SAME_FAIL_AT[1]:
@@ -5005,7 +5114,7 @@ class Loop:
                         and not (policy.tainted or run.flagged or policy.ask_runs or mem.get("steer_pending"))
                         and policy.calls + len(queue) <= policy.tool_calls
                     ):
-                        return finish("stuck", wrap_up("stuck", n=same_error))
+                        return finish("stuck", wrap_up("stuck", n=same_error), "tool_failure")
                     pending_read_stop = same_error
                 elif pending_read_stop and step.decision == "allow" and not (step.error or step.flags):
                     pending_read_stop = 0
@@ -5014,7 +5123,7 @@ class Loop:
                     offered = [t.schema for t in self.tools.values()]
                     offered_names = set(self.tools)
             if pending_read_stop:
-                return finish("stuck", wrap_up("stuck", n=pending_read_stop))
+                return finish("stuck", wrap_up("stuck", n=pending_read_stop), "read_batch_failure")
             pre = {}
             if (
                 wrote_now
@@ -5032,7 +5141,13 @@ class Loop:
             remind = self._todo_reminder(mem, gen)
             if remind:
                 messages.append({"role": "user", "content": harness_note(remind)})
-            if mem["idle"] >= policy.no_progress:
+            # Only accelerate the ordinary idle path after an ignored nudge.
+            # Keep the existing delivery review and its chance to request Git.
+            # Any other generation breaks adjacency without consuming its turn.
+            if mem["idle"] >= policy.no_progress or (
+                unit_streak >= policy.no_progress and mem["nudged"] and not budget_left()
+                and not (hooks.cancel and hooks.cancel.is_set())
+            ):
                 if mem["nudged"]:
                     if not queue and (review := submission_review(idle=True)):
                         mem["idle_finish_review"] = 1

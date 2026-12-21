@@ -766,7 +766,9 @@ SCHEMAS = [
     schema("project_run", "Run a shell command at the workspace root. Send alone in one tool call. Wait for its result before any other action. "
            "For a test use the direct command, no pipe or tail. Read saved diagnostics via project_output when offered. "
            "Optional project subdirectory and timeout in seconds (default 60, max 300).",
-           ["command"], command="string", directory="string", timeout_s="integer"),
+           ["command"], command="string", directory="string", timeout_s="integer",
+           view={"type": "string", "enum": ["summary"], "description":
+                 "Short view of long logs without a shell filter. Read more via project_output."}),
     schema("project_read", "Read a project file by path. Optional line numbers start at 1. "
            "For lines 1 through 80 use start=1 and to_line=80, inclusive. Omit both for the first page.",
            ["path"], path={"type": "string", "minLength": 1}, start={"type": "integer", "minimum": 1},
@@ -1016,6 +1018,33 @@ def _failure_sample(command, text, left, right):
             + "\n[Selected lines]\n" + "\n".join(rows) + "\n[Tail]" + text[start:])
 
 
+_SUMMARY_DETAIL = re.compile(_TEST_DETAIL.pattern + r"|^[ \t]{0,40}(?:error: |Traceback \(|FAIL |FAIL\t)")
+
+
+def _log_summary(text):
+    """Extract whole rows from the sanitized page, never from a preview boundary."""
+    from birds.harness import guard
+
+    # Bounded by the saved-page limit. Do not select fragments of long lines.
+    start = text.find("\n", max(0, len(text) - 1150))
+    if start < 0 or start >= len(text) - 1:
+        return ""
+    rows = {}
+    for hit in _SUMMARY_DETAIL.finditer(text, 0, start + 1):
+        end = text.find("\n", hit.start(), min(start + 1, hit.start() + 401))
+        if end >= 0:
+            rows.setdefault(text[hit.start():end].strip(), None)
+            if len(rows) == 3:
+                break
+    sample = "[Partial summary. Inspect project_output for the saved log. This view cannot verify a suite.]\n"
+    if rows:
+        sample += "[Selected diagnostics]\n" + "\n".join(rows) + "\n"
+    sample += "[Tail]\n" + text[start + 1:]
+    if guard.scan_injection(sample) or guard.redact(sample) != sample:
+        return ""
+    return sample
+
+
 class _OutputPages:
     """Session-local snapshots. Never write into a project, transcript, or shared cache."""
 
@@ -1023,6 +1052,7 @@ class _OutputPages:
         self.items = {}
         self.search_views = {}
         self.failure_views = {}
+        self.pending_summary = None
         self.diagnostic_ends = {}
         self.go_failure = ""
 
@@ -1031,6 +1061,7 @@ class _OutputPages:
         from birds.harness import guard
 
         self.go_failure = ""
+        pending, self.pending_summary = self.pending_summary, None
         value = receipt.pop("page_capture", None)
         archive = receipt.pop("page_archive", None)
         if receipt.get("timed_out") or receipt.get("capture_incomplete"):
@@ -1154,6 +1185,19 @@ class _OutputPages:
         if (hint.startswith(" Omitted search paths") and isinstance(receipt.get("output"), str)
                 and (sample := _search_index(text))):
             self.search_views[rid] = (header + receipt["output"], header + sample)
+        # Pure wire presentation. Keep the original result, observer, receipt and
+        # replay identities intact. A partial or filtered run cannot gain evidence.
+        if (pending and request == pending and command and request.get("command") == command
+                and text == clean and receipt.get("omitted") is True
+                and type(receipt.get("exit")) is int and isinstance(receipt.get("output"), str)
+                and not request.get("background") and not any(receipt.get(k) for k in (
+                    "background", "checked_tail", "changed_during_run", "unverified", "clipped", "truncated"))
+                and (sample := _log_summary(text))):
+            tag = f"exit {receipt['exit']}\n" + header
+            if len(sample) < len(receipt["output"]):
+                # Share the existing, bounded exact-reply matcher and page expiry.
+                self.failure_views[rid] = (dict(request), tag + receipt["output"], tag + sample)
+                return header
         if (failed and request and request.get("command") == command and not request.get("background")
                 and receipt.get("omitted") is True and text == clean
                 and not (receipt.get("checked_tail") or receipt.get("background"))
@@ -1221,6 +1265,8 @@ class _MissingSaveReceipt(Exception):
 
 
 _SAVE_PENDING = "Save unconfirmed. Inspect the target with project_read. Do not replay the change."
+_SAVE_REFUSED = ("Save warning: the editor rejected a change and could not confirm its recovery. "
+                 "Check the final contents before relying on that change.")
 
 
 def _fresh_selection(old, edits, ranges):
@@ -1457,6 +1503,8 @@ class Project:
         self._root = first.get("root")
         self._pending_saves = {}
         self._lost_saves = set()
+        # Turn-local evidence. Never persist paths, rejected text or sandbox diagnostics.
+        self._refused_saves = {}
         self.state = {"made": [], "head": first["head"]}
 
     def _save_key(self, path):
@@ -1470,6 +1518,20 @@ class Project:
         # Same request through ./ or an absolute path, or reordered JSON.
         operation = args["edits"] if "edits" in args else [bool(args.get("append")), args["content"]]
         return hashlib.sha256(json.dumps(operation, sort_keys=True).encode()).digest()
+
+    def _refused_save(self, args, reason):
+        """A definite rejection is distinct from a missing worker receipt."""
+        from birds.harness import guard
+
+        key = self._save_key(args["path"])
+        if key not in self._refused_saves:
+            self._refused_saves[key] = self._operation(args) if args.get("append") else None
+        elif not args.get("append") or self._refused_saves[key] != self._operation(args):
+            # A different append cannot confirm the earlier content.
+            self._refused_saves[key] = None
+        # Keep identical failures byte-stable for the loop detector.
+        return guard.ToolError(reason + " Check the cause before continuing. Do not bypass restrictions "
+                               "or repeat the same request. If blocked, report the gap without claiming success.")
 
     def _save(self, args, request):
         from birds.harness import guard
@@ -1503,7 +1565,12 @@ class Project:
             except guard.ToolError:
                 self.state["head"] = ""
             raise guard.ToolError(_SAVE_PENDING) from None
+        except guard.ToolError as exc:
+            raise self._refused_save(args, str(exc)) from None
         self._resolve_save(key)
+        if (key in self._refused_saves and not result.get("unchanged")
+                and (not args.get("append") or self._refused_saves[key] == self._operation(args))):
+            del self._refused_saves[key]
         return result
 
     def _resolve_save(self, key):
@@ -1662,6 +1729,11 @@ class Project:
 
         self._go_summary = None
         self._edit_view = None
+        if name == "project_run" and "view" in args:
+            if args["view"] != "summary":
+                raise guard.ToolError("Unknown output view.")
+            args = {k: v for k, v in args.items() if k != "view"}
+            self.pages.pending_summary = dict(args)
 
         try:
             text = self._perform(name, args)
@@ -1670,6 +1742,8 @@ class Project:
             detail = str(exc) if isinstance(exc, guard.ToolError) else type(exc).__name__
             self.records.append({"tool": name, "arguments": args, "result": "Error: " + detail})
             raise
+        finally:
+            self.pages.pending_summary = None
         self.records.append({"tool": name, "arguments": args, "result": text})
         return text
 
@@ -1734,8 +1808,8 @@ class Project:
                          and not _fresh_selection(old, args["edits"], visible)))
                     and not (same_target and continuity.matches(
                         args["path"], previous, observed.get("view_key"), digest, old, args["edits"]))):
-                raise guard.ToolError("No edits applied. File changed since project_read. "
-                                      "Read the target again with project_read and select the current line.")
+                raise self._refused_save(args, "No edits applied. File changed since project_read. "
+                                         "Read the target again with project_read and select the current line.")
             edits = args["edits"]
             if len(edits) > 1 and all("line" in e and not any(
                     ch in e["old"] or ch in e["new"] for ch in "\r\n") for e in edits):
@@ -1744,11 +1818,11 @@ class Project:
                 lines = old.replace("\r\n", "\n").split("\n")
                 if any(type(e["line"]) is not int or not 1 <= e["line"] <= len(lines)
                        or e["old"] not in lines[e["line"] - 1] for e in edits):
-                    raise guard.ToolError("No edits applied. Check the original line numbers with project_read.")
+                    raise self._refused_save(args, "No edits applied. Check the original line numbers with project_read.")
             try:
                 updated = exactedit.apply(old, args["edits"], preserve_endings=True)
             except exactedit.EditError as exc:
-                raise guard.ToolError(_edit_refusal(exc)) from None
+                raise self._refused_save(args, _edit_refusal(exc)) from None
             content = updated.text
             if content == old:
                 raise guard.ToolError("No edits applied. The batch would leave this file unchanged.")
@@ -2179,7 +2253,8 @@ def _rejected_shape(kind, args):
 
 
 def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=False, read_only=False,
-                    commit_tool=False, native=False, worker_root_digest=None, single_read=False):
+                    commit_tool=False, native=False, worker_root_digest=None, single_read=False,
+                    summary_requests=None):
     """Preserve native truncation for Loop and reject malformed batches atomically."""
     from jsonschema import Draft202012Validator
 
@@ -2278,6 +2353,7 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
         admitted = []
         one_review = False
         groupable = True
+        summary_request = None
         for index, call in enumerate(calls):
             if not isinstance(call, dict) or call.get("type", "function") != "function":
                 return malformed
@@ -2352,6 +2428,13 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
                 if name == "project_edit" and missing != "path":
                     return rejected("edit", index + 1, proposal=args)
                 return rejected("schema", index + 1, missing)
+            if name == "project_run" and "view" in args:
+                # Presentation never reaches Loop, approvals, repeat keys or the
+                # worker. Do not allow this to turn a mixed group into a review.
+                if len(calls) != 1:
+                    return rejected("mixed_actions")
+                args = {k: v for k, v in args.items() if k != "view"}
+                summary_request = dict(args)
             # This classifies a proposal, never a permission. No parallel shell
             # execution. Each tool still goes through Loop in order. Admit at
             # most one literal repository view alongside independent file reads.
@@ -2388,6 +2471,8 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
                     result[2]["batch_issue"]["problem"] = "shell_group"
                 return result
             admitted = [merged]
+        if summary_request is not None and summary_requests is not None:
+            summary_requests.append(summary_request)
         if native:
             from birds.canvas.work import NativeCalls
             return "", reason, {"validated_calls": NativeCalls(tuple(admitted))}
@@ -3082,12 +3167,15 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             if trajectory:
                 records.begin_request(self.provider_requests)
             data = transport(payload, None if external_limits else max(1, deadline - start))
+            summary_requests = []
             answer, reason, recovery = decode_response(
                 data, diagnostics=True, saved_output=bool(project.pages.items), repo_tools=planning,
+                summary_requests=summary_requests,
                 worker_root_digest=initial.get("root_digest"),
                 read_only=read_only or recover_reads, single_read=recover_reads,
                 native=bool(project.submit_ref and planning), commit_tool=planning and any(
                     t.get("function", {}).get("name") == "project_commit" for t in payload["tools"]))
+            project.pages.pending_summary = summary_requests[0] if summary_requests else None
             admitted = recovery.pop("validated_calls", None)
             # No Git delivery contract: after a saved edit the provider may keep
             # returning the same invalid operation. Only transmit a category to
@@ -3358,6 +3446,13 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                        "as the starting point. The requested base is unverified.")
             outstanding = " ".join(filter(None, [warning, outstanding]))
             answer = warning + "\n\n" + answer
+        if project._refused_saves:
+            # Keep the agent's explanation (including an honest decision to stop).
+            # Another tool may have made the change. Never assert a missing file,
+            # grant a retry or treat a successful shell command as a save receipt.
+            gaps["gap_save_refused"] = 1
+            answer = _SAVE_REFUSED + ("\n\n" if outstanding else "\n\nAgent report (unverified)\n") + answer
+            outstanding = " ".join(filter(None, [_SAVE_REFUSED, outstanding]))
         if conversation is not None:
             for field in ("check_evidence", "check_overflow", "script_diagnostic"):
                 if field in project.state:
@@ -3372,13 +3467,14 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "changed_test_runs", "invalidated_summaries",
                              "native_rows", "native_new_rows", "native_after_shell", "shell_after_native",
-                             "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
+                             "source_rows", "new_rows", "drifting_views", "retry_after_edit", "repeat_risk_notice", "delivery_review", "finish_review", "idle_finish_review",
                              "revision_events", "revision_probes", "revision_reviews", "checkpoint_read", "filter_review", "growth_review",
                              "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry", "pre_edit_hint",
                              "microcompactions", "compactions", "piped_check_prompt", "writes", "runs",
                              "test_scope_progress", "terminal_read_pairs", "opening_read", "refreshed_review", "test_change_notice"})
                     and type(v) is int}
-        if report.get("stop_detail") in ("idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch", "partial_text"):
+        if report.get("stop_detail") in ("command_failure", "tool_failure", "read_batch_failure",
+                                        "idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch", "partial_text"):
             counters["stop_" + report["stop_detail"]] = 1
         counters.update(gaps)
         records.append({"answer": answer})
