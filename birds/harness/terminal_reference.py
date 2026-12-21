@@ -150,4 +150,33 @@ def linux_request(task, platform):
         raise ValueError("Missing or invalid sandbox identity")
     # Substitute only in the fixed suffix. Task text is opaque, not a template.
     suffix = _SUFFIX.replace("{{system}} {{release}} {{version}} {{machine}}", " ".join(fields))
-    return "Please solve this issue: " + task + suffix, ShellFormat(_SYSTEM, deepcopy(_TOOL), _SUBMIT)
+    return "Please solve this issue: " + task + suffix, ShellFormat(_SYSTEM, deepcopy(_TOOL), _SUBMIT, mini_reference=True)
+
+# Derived from the same MIT-licensed mini.yaml as the task template above.
+_NO_CALL = """Tool call error:
+
+<error>
+No tool calls found in the response. Every response MUST include at least one tool call.
+</error>
+
+Here is general guidance on how to submit correct toolcalls:
+
+Every response needs to use the 'bash' tool at least once to execute commands.
+
+Call the bash tool with your command as the argument:
+- Tool: bash
+- Arguments: {"command": "your_command_here"}
+
+If you want to end the task, please issue the following command: `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`
+without any other command."""
+
+
+def missing_action(reason):
+    # mini's recovery wording is a prompt, not proof of a length stop.
+    # Only an explicit provider signal counts as a cut in the counters.
+    if reason in ("length", "tool_calls"):
+        return ("Your previous response reached the output token limit "
+                f"(finish_reason={reason}) before you produced a tool call, so it was cut off. "
+                "Respond more concisely and finish with exactly one bash tool call. "
+                "If you need to think more, do so briefly.")
+    return _NO_CALL

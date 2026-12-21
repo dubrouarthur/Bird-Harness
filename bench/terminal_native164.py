@@ -18,14 +18,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from birds.harness.terminal_agent import solve
+from birds.harness.terminal_chat import ChatRoute, solve_matched
 
 MODEL = "Qwen/Qwen4-35B-A3B-FP8"
 TASK = "Check two local strings, exercise an error and finish. No file edits."
 STEPS = [
     ["printf apple", "printf orange"],
+    [],
     ["printf 'second line\\n'"],
     ["printf 'failed\\n'; exit 2"],
+    [],
+    [],
     ["echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"],
 ]
 OUTPUTS = [("apple", 0), ("orange", 0), ("second line\n", 0),
@@ -38,8 +41,17 @@ def choice(i):
             name="bash", arguments=json.dumps(dict(command=cmd))))
         for j, cmd in enumerate(STEPS[i])
     ]
-    return dict(index=0, finish_reason="tool_calls",
-                message=dict(role="assistant", content="Checking.", tool_calls=calls))
+    if not calls:
+        end = {1: "stop", 4: "length", 5: "tool_calls"}[i]
+        return dict(index=0, finish_reason=end, message=dict(role="assistant", content="fixture"))
+    msg = dict(role="assistant", tool_calls=calls)
+    if i == 0:
+        msg["content"] = None
+    if i == 2:
+        msg.update(content="", reasoning_content="synthetic")
+    if i == 3:
+        msg["content"] = "Checking."
+    return dict(index=0, finish_reason="tool_calls", message=msg)
 
 
 def reference(folder):
@@ -94,14 +106,15 @@ def reference(folder):
     return requests
 
 
-def candidate(enabled):
+def candidate(enabled, route):
     requests = []
     executed = []
 
-    def query(messages, tools):
+    def send(body, seconds_left):
+        assert 0 < seconds_left <= 60
         i = len(requests)
-        requests.append(dict(messages=messages, tools=tools, reasoning_effort="high"))
-        return choice(i)
+        requests.append(body)
+        return dict(model=MODEL, choices=[choice(i)], usage=dict(prompt_tokens=20, completion_tokens=8))
 
     def perform(cmd, timeout):
         text, code = OUTPUTS[len(executed)]
@@ -109,8 +122,12 @@ def candidate(enabled):
         return dict(output=text, returncode=code)
 
     identity = {k: getattr(platform, k)() for k in ("system", "release", "version", "machine")}
-    result = solve(TASK, query=query, execute=perform, profile="mini-2.4.6",
-                   sandbox_platform=identity, timeout_guidance=enabled)
+    result = solve_matched(TASK, route=route, send=send, execute=perform,
+                           sandbox_platform=identity, timeout_guidance=enabled,
+                           seconds=60, window_chars=140000, max_steps=len(STEPS))
+    assert result["cuts"] == 1 and result["rejected"] == 2
+    assert result["missing_tool_batch"] == 1 and result["text_only"] == 3
+    assert result["usage_blocks"][0]["output"] == 8 * len(STEPS)
     assert executed == [cmd for step in STEPS for cmd in step]
     assert result["stop"] == "answer" and result["calls"] == len(STEPS)
     return requests
@@ -120,27 +137,16 @@ def main():
     assert version("mini-swe-agent") == "2.4.6" and version("litellm") == "1.103.5"
     with tempfile.TemporaryDirectory() as work:
         upstream = reference(Path(work))
-    # LiteLLM 1.103.5 adds an empty refusal field to previous assistant
-    # messages. Check that placeholder before comparing semantic payloads.
-    # A nonempty refusal, different metadata or any other difference fails.
-    for row in upstream:
-        assert set(row) == {"model", "tools", "messages", "reasoning_effort"}
-        assert row["model"] == MODEL
-        for message in row["messages"]:
-            if message["role"] == "assistant":
-                assert message.pop("provider_specific_fields") == {"refusal": None}
-    print("CLI metadata checked, only empty refusal placeholders removed")
+    route = ChatRoute(MODEL)
     for enabled in (False, True):
-        for i, (left, right) in enumerate(zip(upstream, candidate(enabled), strict=True)):
-            for key in ("messages", "tools", "reasoning_effort"):
-                if left.get(key) != right.get(key):
-                    if key == "messages":
-                        for j, (a, b) in enumerate(zip(left[key], right[key])):
-                            if a != b:
-                                print("different message", j, sorted(set(a) ^ set(b)),
-                                      [k for k in a.keys() & b.keys() if a[k] != b[k]])
-                    raise AssertionError(f"request {i+1}: {key} mismatch")
-        print(f"mini native CLI: {len(upstream)} matched message/tool/effort sets, timeout_guidance={enabled}")
+        for i, (left, right) in enumerate(zip(upstream, candidate(enabled, route), strict=True)):
+            # Compare at both the CLI and provider boundaries. No metadata is removed.
+            assert not {"max_tokens", "max_completion_tokens"}.intersection(left)
+            assert not {"max_tokens", "max_completion_tokens"}.intersection(right)
+            if left != right or route.project(left, alias=MODEL) != right:
+                raise AssertionError(f"request {i+1}: native and Bird request objects differ")
+        print(f"mini native CLI: {len(upstream)} full request objects matched, "
+              f"no output cap, timeout_guidance={enabled}")
 
 
 if __name__ == "__main__":

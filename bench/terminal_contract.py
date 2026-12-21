@@ -106,8 +106,7 @@ class Script:
             raise AssertionError(f"unexpected continuation at request {i + 1}")
         payload = {
             "model": "fixture",
-            "temperature": 0,
-            "max_tokens": 16384,
+            "reasoning_effort": "high",
             "messages": wire,
             "tools": tools,
         }

@@ -15,9 +15,10 @@ class ShellFormat:
     system: str
     schema: dict
     submit: str
+    mini_reference: bool = False
 
     def __post_init__(self):
-        if not (isinstance(self.system, str) and self.system.strip()
+        if not (type(self.mini_reference) is bool and isinstance(self.system, str) and self.system.strip()
                 and isinstance(self.schema, dict) and self.schema.get("type") == "function"
                 and isinstance(self.schema.get("function"), dict)
                 and self.schema["function"].get("name") == "bash"

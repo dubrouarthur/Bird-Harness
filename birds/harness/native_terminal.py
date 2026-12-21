@@ -108,6 +108,9 @@ def _decode(choice, continuation, shell=None):
                       if k in ("type", "id", "function")})
     text = msg.get("content")
     envelope = {"role": "assistant", "content": text if isinstance(text, str) else "", "tool_calls": calls}
+    if shell and shell.mini_reference and text is None:
+        # The reference chat adapter omits null content, but sends empty strings.
+        del envelope["content"]
     # Transient provider extension. Never put it in a tool, a log, a result or another session.
     if continuation and isinstance(msg.get(continuation), str) and msg[continuation]:
         envelope[continuation] = msg[continuation]
@@ -321,7 +324,17 @@ def run(task, *, query, execute, max_steps=40, seconds=850, continuation=None,
             stats["oversized"] += 1
         if decoded is None or oversized:
             strikes += 1
-            cut = isinstance(choice, dict) and choice.get("finish_reason") == "length"
+            end = choice.get("finish_reason") if isinstance(choice, dict) else None
+            cut = end in ("length", "max_tokens", "max_output_tokens")
+            msg = choice.get("message") if isinstance(choice, dict) else None
+            missing = (isinstance(msg, dict) and msg.get("role") == "assistant"
+                       and msg.get("tool_calls") in (None, []) and msg.get("function_call") is None)
+            if missing:
+                stats["text_only" if msg.get("content") else "empty_reply"] += 1
+                if end == "tool_calls":
+                    stats["missing_tool_batch"] += 1
+            elif not oversized and not cut:
+                stats["invalid_batch"] += 1
             stats["cuts" if cut else "rejected"] += 1
             if strikes >= 3:
                 return stop("stuck")
@@ -345,6 +358,10 @@ def run(task, *, query, execute, max_steps=40, seconds=850, continuation=None,
                 else:
                     text = (f"No command ran. Use bash with one command string. To finish send "
                             f"{shell.submit} alone.")
+            if shell and shell.mini_reference and missing:
+                from birds.harness.terminal_reference import missing_action
+
+                text = missing_action("length" if cut else end)
             if oversized:
                 text = "No command ran. The group is too large to report. Send one smaller command."
             context.append([{"role": "user", "content": text}])

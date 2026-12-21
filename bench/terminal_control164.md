@@ -18,7 +18,26 @@ Run in a clean disposable Linux environment with the repository's test dependenc
 ```sh
 python -IB bench/terminal_contract.py
 python -IB bench/terminal_native164.py
-python -m pytest -q tests/test_terminal_control164.py
+python -m pytest -q tests/test_terminal_control164.py tests/test_terminal_chat164.py
 ```
 
-The first check compares serialized requests on scripted turns at a shared adapter. The second runs mini's actual CLI and LiteLLM against a local fixture. It checks the CLI's extra empty refusal field before removing that placeholder, then compares messages, tools and effort to Bird's public entry point. This does not establish equivalence of a remote provider or of autonomous trajectories. The third check injects timeouts, revision changes, skipped commands and small context windows. None is a DeepSWE score.
+The first check compares serialized requests on scripted turns at a shared adapter. The second runs mini's actual CLI and LiteLLM against a local fixture. It checks full JSON requests including absent, null and empty content, continuation, missing actions, one output cut and a nonzero shell exit. It compares field values, not the order of JSON keys. The third injects timeouts, revision changes, skipped commands and small context windows. None is a DeepSWE score.
+
+## Provider-facing loop
+
+Use `birds.harness.terminal_chat.solve_matched` for Bird. The same host can project the native CLI's request with `route.project(request, alias=cli_model)` before sending it. The two requests use the same configured route. The example below deliberately leaves network access, billing and sandbox execution to the existing host.
+
+```python
+from birds.harness.terminal_chat import ChatRoute, solve_matched
+
+route = ChatRoute(model_id)
+run = solve_matched(task, route=route, send=metered_send, execute=sandbox_execute,
+                    sandbox_platform=worker_identity, seconds=task_seconds, max_steps=step_budget,
+                    window_chars=history_window, timeout_guidance=False)
+```
+
+The previous H163 host set a 32,768-token per-response limit and the comparator relay used a fallback of 393,216. Neither value is a default in this adapter. The default request omits both output-limit fields. The provider still governs its context and generation limits. An explicit host override has to agree across arms. A different limit from a client fails before dispatch. Check this at the final network boundary. A historical relay that rewrites the request invalidates the comparison. A run without an output limit override must be reported separately from a leaderboard with fixed generation settings.
+
+The callable `metered_send(body, seconds_left)` must enforce remaining time and spend, submit the supplied request unchanged, settle its cost and return the full chat response including usage. The host must also enforce the allowed model, the sandbox network policy and tool permissions. The same usage collector can run in the native comparator before any usage details are dropped. The harness stores numerical counts in non-overlapping groups of 20 calls. A block with missing detail is not evidence that the corresponding tokens were zero.
+
+An early model stop is different from a command timeout. The matched recovery prompt follows mini for an empty batch with finish reason `tool_calls`. Only explicit length signals increment the cut counter. Bird preserves strict validation, refuses to run partial batches, keeps its host deadlines, stops sibling commands after an interruption, sanitizes output and requires an exact completion marker. The replay does not test remote model sampling, OS differences, very large outputs or long histories.
