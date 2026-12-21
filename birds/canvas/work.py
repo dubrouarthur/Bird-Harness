@@ -452,6 +452,43 @@ def _git_observation(command):
     return "git_tip_epoch" if "HEAD" in flags else "git_review_epoch"
 
 
+def _clean_git_read(receipt, args, head):
+    return bool(
+        head and receipt and receipt.get("head") == head and not args.get("background")
+        and args.get("directory") in (None, "", ".") and receipt.get("directory") in (None, "", ".")
+        and receipt.get("command") == args.get("command")
+        and _git_observation(args.get("command")) == "git_review_epoch"
+        and receipt.get("ok") is True and receipt.get("complete") is True
+        and type(receipt.get("exit")) is int and receipt["exit"] == 0
+        and not any(receipt.get(k) for k in ("timed_out", "background", "error", "capture_incomplete",
+                                             "suite_issue", "changed_during_run", "truncated", "clipped",
+                                             "omitted", "unverified", "failed_checks"))
+    )
+
+
+def _stale_review_note(project, mem, inspect, lang):
+    """Two identical Git inspections. Give advice only on verified, unstaged local work."""
+    head = project.get("head")
+    files = mem.get("files")
+    checks = (project.get("check_evidence") or {}).values()
+    if (not head or not files or (project.get("made") or [None])[-1] != head or not callable(inspect)
+            or any(project.get(k) for k in ("save_error", "save_uncertain", "external_revision_seen",
+                                             "check_overflow", "script_diagnostic"))
+            or any(mem.get(k) for k in ("steer_seen", "steer_pending", "partial", "resuming_empty",
+                                        "delivered_at_limit", "asset_recovery", "read_retry_only",
+                                        "finish_review", "delivery_review", "gates", "reserved_suite"))
+            or not checks or any(not r.get("head") or r["head"] == head or r.get("status") != "ok"
+                                 or r.get("confirmed_summary") is not True
+                                 or any(r.get(k) for k in ("regression", "assertion_failed", "no_replay",
+                                                           "partial_output", "needs_summary", "baseline",
+                                                           "required_passes", "pytest_coverage")) for r in checks)
+            or inspect(head, tuple(files)) is not True or project.get("head") != head):
+        return ""
+    intro = ("Deux inspections Git identiques. Les modifications restent à valider. "
+             if lang == "fr" else "Two identical Git inspections. The changes remain uncommitted. ")
+    return intro + work_evidence.next_check(project, head, lang)
+
+
 def _effect_key(name: str, args: dict) -> str:
     if name == "project_run":
         args = {"command": str(args.get("command") or "").strip(), "directory": args.get("directory") or ""}
@@ -1515,9 +1552,12 @@ class Loop:
         pre_edit_head = self.project.get("head") if self.live.get("pre_edit_allowed") is True else None
         pre_edit_rendered = False
         terminal_notice_at = -1
+        # Run-local observations only. Never renew a test or a shell permission.
+        git_read = git_read_pair = advised_read = None
         shell_pause = None  # Current loop only. A refusal never becomes a permission or a persisted restriction.
         checked_modules = set()
         probe_scopes = {}
+        demonstrations = work_evidence.DemonstrationWatch()
         terminal_reads = work_evidence.TerminalReadPairs()
         opening_errors = set()
 
@@ -2847,9 +2887,33 @@ class Loop:
                                         and self.live.get("pre_edit_allowed") is True
                                         and self.live.get("retain_repository_context") is True
                                         and "project_output" in self.tools and not policy.capped(self.tools["project_run"])):
-                                    guidance = work_evidence.review_test_progress(
-                                        self.project, mem, self.live.get("unsubmitted")
+                                    # Reuse the native-save proof from submission_review.
+                                    # A reminder on an ordinary model turn costs no new gate.
+                                    revised = bool(
+                                        first_review_head and revised_delivery_head
+                                        and revised_delivery_head != first_review_head
+                                        and revised_delivery_head == self.project.get("head")
+                                        and not (mem.get("refreshed_review") or mem.get("after_commit_review")
+                                                 or mem.get("git_after_repair") or mem.get("cuts"))
+                                        and mem["gates"] < policy.end_gates
+                                        and mem["runs_idle"] < policy.runs_idle[1] and not budget_left()
+                                        and not (box and box.waiting())
+                                        and not (hooks.cancel and hooks.cancel.is_set())
                                     )
+                                    guidance = work_evidence.review_test_progress(
+                                        self.project, mem, self.live.get("unsubmitted"), revised=revised
+                                    )
+                                    if (not guidance and git_read_pair and git_read_pair[0] == gen
+                                            and git_read_pair[2] == self.project.get("head")
+                                            and mem["gates"] < policy.end_gates
+                                            and mem["runs_idle"] < policy.runs_idle[1] and not budget_left()
+                                            and not (box and box.waiting())
+                                            and not (hooks.cancel and hooks.cancel.is_set())):
+                                        guidance = _stale_review_note(
+                                            self.project, mem, self.live.get("idle_review"), lang
+                                        )
+                                        if guidance:
+                                            advised_read = git_read_pair[1:3]
                             if not guidance:
                                 note = work_evidence.repo_transition(self.project, mem)
                             if (
@@ -2858,9 +2922,16 @@ class Loop:
                                 and (run.steps[-1].decision == "allow")
                                 and (not (run.steps[-1].flags or run.steps[-1].error))
                             ):
-                                guidance = work_evidence.first_check_hint(
-                                    self.project, mem, gen, run.steps[-1].tool
-                                )
+                                if (run.steps[-1].tool == "project_run" and not resume and not delivery_notice
+                                        and not policy.capped(self.tools["project_run"])
+                                        and mem["runs_idle"] < policy.runs_idle[1]
+                                        and not (box and box.waiting())
+                                        and not (hooks.cancel is not None and hooks.cancel.is_set())):
+                                    guidance = demonstrations.hint(self.project, mem, gen, lang)
+                                if not guidance:
+                                    guidance = work_evidence.first_check_hint(
+                                        self.project, mem, gen, run.steps[-1].tool
+                                    )
                         if guidance:
                             mem.pop("inspection_due", None)
                         elif note:
@@ -3691,6 +3762,10 @@ class Loop:
                                 else f" (exit {last_run['exit']})" if type(last_run.get("exit")) is int else ""
                             )
                         refused = REPEAT_RUN.format(n=len(same), state=state)
+                        if advised_read == (key, head):
+                            refused = ("Commande non relancée. Cette inspection Git a déjà donné le même résultat."
+                                       if lang == "fr" else
+                                       "Not run again. This Git inspection already returned the same result.")
                     if refused:
                         queue.pop(0)
                         pre.pop(id(c), None)
@@ -4397,6 +4472,8 @@ class Loop:
                                     and observed is self.project.get("last_run")
                                     and args.get("command") == observed.get("command")):
                                 work_evidence.remember_probe_scope(self.project, probe_scopes)
+                                if validated_batch and batch_size == 1:
+                                    demonstrations.observe(self.project, args, gen)
                             drift.observe(self.project, head, args, gen)
                             # Notify on the actual test receipt. A generated report
                             # is enough to invalidate the revision. Do not mark the
@@ -4779,6 +4856,19 @@ class Loop:
                     and _successful_probe(self.project.get("last_run") or {})
                 ):
                     outcome = ["probe"]
+                # Intervene on the second read, before a third one is refused. Both
+                # receipts must be fresh, adjacent, and from the same Git index epoch.
+                if (not advised_read and name == "project_run" and tool.origin == "project" and tool.sandboxed
+                        and validated_batch and batch_size == 1 and not resume and validating()
+                        and policy.same_result == 2 and policy.runs_idle == (5, 8)
+                        and ":review:" in key and step.decision == "allow"
+                        and not (step.error or step.flags or c.get("gate") or clipped)
+                        and head == self.project.get("head") and self.project.get("last_run") is not previous_receipt
+                        and _clean_git_read(self.project.get("last_run"), args, head)):
+                    if (len(same) == 1 and same[-1] is mem["hist"][-1]
+                            and git_read == (gen - 1, key, head, digest)):
+                        git_read_pair = (gen, key, head)
+                    git_read = (gen, key, head, digest)
                 mem["hist"] = [*mem["hist"][-60:], [key, head, digest, *outcome]]
                 path = str(args.get("path") or "")
                 if name == "project_read" and path and (not step.error):

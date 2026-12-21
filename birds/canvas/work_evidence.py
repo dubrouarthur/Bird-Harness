@@ -1643,7 +1643,7 @@ _BUILD_PROBE = re.compile(
 
 def _build_hint(project, mem, generation, cmd, last):
     """Fixed advice only. A successful build grants neither credit nor execution."""
-    if (mem.get("build_test_hint") or project.get("check_evidence")
+    if (mem.get("build_test_hint") or mem.get("demonstration_hint") or project.get("check_evidence")
             or not project.get("made") or project["made"][-1] != project["head"]):
         return ""
     directory = last.get("directory", "")
@@ -1677,10 +1677,107 @@ def _build_hint(project, mem, generation, cmd, last):
             "then check the affected suite. Respect the user's scope and test restrictions.")
 
 
+# Classify demonstrations for advice only. A filter may hide a failure, and even
+# an unfiltered example has no verification weight. Never retain or replay it.
+_DEMONSTRATION = re.compile(
+    r"(?:go|cargo|dotnet)[ \t]+run(?:[ \t]+[A-Za-z0-9_./:=,+@%-]+)*"
+    r"(?:[ \t]+2>&1)?(?:[ \t]*\|[ \t]*(?:head|tail)(?:[ \t]+-(?:n[ \t]*)?[1-9][0-9]{0,4})?)?"
+)
+
+
+class DemonstrationWatch:
+    """One bounded count across edits. A new suite supersedes earlier demos."""
+
+    __slots__ = ("count", "failed_head", "turn")
+
+    def __init__(self):
+        self.count = self.turn = 0
+        self.failed_head = None
+
+    @staticmethod
+    def _eligible(project):
+        head = project.get("head")
+        last = project.get("last_run") or {}
+        directory = last.get("directory") or ""
+        cmd = last.get("command")
+        return (head and (project.get("made") or [None])[-1] == head
+                and not any(project.get(k) for k in ("check_overflow", "script_diagnostic", "save_error",
+                                                     "save_uncertain", "external_revision_seen"))
+                and last.get("head") == head and last.get("complete") is True
+                and last.get("ok") is True and type(last.get("exit")) is int and last["exit"] == 0
+                and not any(last.get(k) for k in ("background", "timed_out", "changed_during_run", "truncated",
+                                                   "capture_incomplete", "omitted", "clipped", "error", "unverified",
+                                                   "suite_issue", "empty_suite", "checked_tail"))
+                and isinstance(directory, str) and re.fullmatch(r"[a-zA-Z0-9_./-]{0,160}", directory)
+                and not directory.startswith("/") and ".." not in directory.split("/")
+                and isinstance(cmd, str) and cmd.isascii() and len(cmd) <= 1024
+                and _DEMONSTRATION.fullmatch(_scoped_suite(cmd)))
+
+    def observe(self, project, args, generation):
+        # Called only after dispatch of a single approved foreground action.
+        head = project.get("head")
+        last = project.get("last_run") or {}
+        checks = project.get("check_evidence") or {}
+        if any(row.get("head") == head for row in checks.values()):
+            self.count = self.turn = 0
+            # A build reminder predates the first suite. If a subsequent check
+            # fails, the next edit creates a different question. Bind this to
+            # the dispatched check, never to an unrelated shell exit or text.
+            cmd, cwd = args.get("command"), args.get("directory") or ""
+            if (head and last.get("head") == head and not args.get("background")
+                    and isinstance(cmd, str) and cmd and cmd == last.get("command")
+                    and isinstance(cwd, str) and cwd == (last.get("directory") or "")
+                    and last.get("complete") is True and last.get("ok") is False
+                    and type(last.get("exit")) is int and last["exit"] > 0
+                    and not any(last.get(k) for k in ("timed_out", "changed_during_run", "background",
+                                                      "capture_incomplete", "unverified"))):
+                key = hashlib.sha256(json.dumps([_scope(cwd), cmd]).encode()).hexdigest()[:32]
+                row = checks.get(key, {})
+                if row.get("head") == head and row.get("status") == "failed" and not row.get("no_replay"):
+                    self.failed_head = head
+            return
+        if (generation <= self.turn or args.get("background")
+                or args.get("command") != last.get("command")
+                or (args.get("directory") or "") != (last.get("directory") or "")
+                or not self._eligible(project)):
+            return
+        self.turn = generation
+        self.count = min(4, self.count + 1)
+
+    def hint(self, project, mem, generation, lang):
+        after_failure = bool(self.failed_head and self.failed_head != project.get("head")
+                             and any(r.get("head") == self.failed_head and r.get("status") == "failed"
+                                     for r in (project.get("check_evidence") or {}).values()))
+        if (self.count < 4 or self.turn != generation or not self._eligible(project)
+                or (mem.get("build_test_hint") and not after_failure)
+                or any(mem.get(k) for k in ("example_test_hint", "demonstration_hint",
+                                            "steer_pending", "steer_seen", "partial", "resuming_empty",
+                                            "delivered_at_limit", "read_retry_only", "asset_recovery",
+                                            "finish_review", "delivery_review", "reserved_suite", "cuts"))
+                or any(row.get("head") == project["head"]
+                       for row in (project.get("check_evidence") or {}).values())):
+            return ""
+        mem["demonstration_hint"] = 1
+        if after_failure:
+            return ("Plusieurs démonstrations après un échec sur une version antérieure. Si autorisé, "
+                    "relance le contrôle concerné sans filtre. Distingue une erreur d’exécution d’une "
+                    "assertion en échec. Signale tout échec non résolu." if lang == "fr" else
+                    "Several demonstrations after a failed check on an earlier revision. If permitted, "
+                    "rerun that check without output filters. Distinguish an execution error from a "
+                    "failed assertion. Report unresolved failures.")
+        return ("Plusieurs démonstrations, aucun test confirmé sur les fichiers actuels. "
+                "Si autorisé, vérifie un résultat attendu et un cas limite par des assertions. "
+                "Relance les tests concernés directement, sans filtre de sortie. Signale les échecs non résolus."
+                if lang == "fr" else
+                "Several demonstrations, no confirmed test on the current files. If permitted, check "
+                "one expected result and a boundary case with assertions. Run the affected tests directly "
+                "without output filters. Report unresolved failures.")
+
+
 def _example_hint(project, mem, generation, cmd, last):
     """Repeated demonstrations are useful hypotheses, never verification."""
     head = project.get("head")
-    if (mem.get("example_test_hint") or not project.get("check_evidence")
+    if (mem.get("example_test_hint") or mem.get("demonstration_hint") or not project.get("check_evidence")
             or not project.get("made") or project["made"][-1] != head
             or any(last.get(k) for k in ("capture_incomplete", "truncated", "clipped", "omitted"))
             or any(r.get("head") == head and r.get("status") == "failed"
@@ -1832,8 +1929,12 @@ def first_check_hint(project, mem, generation, action):
 _CHECK_PROMPTS = ("first_check_prompt", "piped_check_prompt", "scope_check_prompt")
 
 
-def review_test_progress(project, mem, unsubmitted):
+def review_test_progress(project, mem, unsubmitted, *, revised=False):
     """Offer one next step on live observations. Never replay, retire or certify a check."""
+    renewed = bool(mem.get("finish_review"))
+    if renewed and (revised is not True or project.get("external_revision_seen")
+                    or mem.get("reserved_suite") or mem.get("cuts")):
+        return ""
     head = project.get("head")
     last = project.get("last_run") or {}
     cmd = last.get("command")
@@ -1845,7 +1946,7 @@ def review_test_progress(project, mem, unsubmitted):
                                          "suite_issue", "changed_during_run", "truncated", "clipped", "omitted", "unverified"))
             or any(project.get(k) for k in ("script_diagnostic", "save_error", "save_uncertain", "check_overflow"))
             or any(mem.get(k) for k in ("steer_pending", "steer_seen", "partial", "resuming_empty", "delivered_at_limit",
-                                       "read_retry_only", "asset_recovery", "finish_review", "delivery_review"))):
+                                       "read_retry_only", "asset_recovery", "delivery_review"))):
         return ""
     scope = _scope(last.get("directory") or "")
     key = hashlib.sha256(json.dumps([scope, cmd]).encode()).hexdigest()[:32]
@@ -1856,23 +1957,37 @@ def review_test_progress(project, mem, unsubmitted):
     if row.get("status") == "unknown":
         # Separate unresolved displays from failing checks. Match only a final
         # display command, never quote it or turn it into executable input.
-        if (mem.get("filter_review_attempt") or mem.get("go_filter_hint")
+        # A previous reminder applied to the earlier files. Only a host-confirmed
+        # save can admit one further advisory, never a new command or replay.
+        attempt = "revised_filter_attempt" if renewed else "filter_review_attempt"
+        if renewed and (last.get("failed_checks") or any(
+                r.get("status") not in ("unknown", "ok") or r.get("assertion_failed") or r.get("regression")
+                for r in checks.values())):
+            return ""
+        if (mem.get(attempt) or (not renewed and mem.get("go_filter_hint"))
                 or not re.search(r"\|\s*(?:head|tail|grep|rg|sed|awk)\b[^;&|\n]*\Z", cmd)):
             return ""
         here = [r for r in checks.values() if r.get("head") == head]
         if (any(r.get("status") not in ("unknown", "ok") or r.get("regression") for r in here)
                 or sum(r.get("status") == "unknown" and r["runner"] == row["runner"] for r in here) < 4):
             return ""
-        mem["filter_review_attempt"] = 1
+        mem[attempt] = 1
         if unsubmitted(head) is not True or head != project.get("head"):
             return ""
-        mem["filter_review"] = 1
+        mem["filter_review"] = mem.get("filter_review", 0) + 1
+        if renewed:
+            return ("The saved change since the first delivery review remains uncommitted. "
+                    "The filtered checks are inconclusive. Inspect the intended diff and any failures. "
+                    "If permitted, keep the same selection and directory, run the required check directly "
+                    "and page the output with project_output. Only if ready, review the intended paths "
+                    "for the requested local commit. "
+                    "Report unresolved checks and any uncommitted work.")
         return ("Several checks on these files still have no verified outcome. Git shows uncommitted changes. "
                 "Before trying more display filters, inspect the saved diff against the request. "
                 "For a required check, if permitted, keep the same selection and directory, run it directly "
                 "and page the result with project_output. Fix failures and report any unresolved checks. "
                 "Review only the intended changes for the requested local commit.")
-    if (not current_test(project, head) or not row.get("confirmed_summary")
+    if (renewed or not current_test(project, head) or not row.get("confirmed_summary")
             or any(mem.get(k) for k in ("pre_edit_hint", "behavior_probe", "growth_review",
                                         "contrast_same", "contrast_drop", "filter_review"))):
         return ""
@@ -1891,7 +2006,7 @@ def review_test_progress(project, mem, unsubmitted):
 # Only positive candidates are classified. No untrusted text enters diagnostics.
 BEHAVIOR_COUNTERS = (
     "behavior_sent", "behavior_stale_sent", "behavior_block_failure",
-    "behavior_block_baseline", "behavior_block_current", "behavior_block_stale",
+    "behavior_block_baseline", "behavior_block_current", "behavior_block_stale", "demonstration_hint",
 )
 
 
