@@ -3477,11 +3477,9 @@ class Loop:
                             and (not last_run.get("suite_issue"))
                         ):
                             state = (
-                                " (passes)"
-                                if last_run.get("ok")
-                                else " (timed out)"
+                                " (timed out)"
                                 if last_run.get("timed_out")
-                                else f" (exit {last_run.get('exit')})"
+                                else f" (exit {last_run['exit']})" if type(last_run.get("exit")) is int else ""
                             )
                         refused = REPEAT_RUN.format(n=len(same), state=state)
                     if refused:
@@ -4755,11 +4753,10 @@ class Loop:
         last = project.get("last_run") or {}
         if last:
             state = (
-                ("passe" if fr else "passes")
-                if last.get("ok")
-                else ("délai dépassé" if fr else "timed out")
+                ("délai dépassé" if fr else "timed out")
                 if last.get("timed_out")
-                else f"exit {last.get('exit')}"
+                else f"exit {last['exit']}" if type(last.get("exit")) is int
+                else ("statut indisponible" if fr else "status unavailable")
             )
             stale = (
                 ""
@@ -4772,6 +4769,12 @@ class Loop:
                 state = reason
             elif last.get("unverified"):
                 state = "résultat indisponible" if fr else "result unavailable"
+            elif last.get("ok") and last.get("empty_suite"):
+                state = "aucun test exécuté" if fr else "no tests run"
+            elif last.get("ok") and any(last.get(k) for k in (
+                "truncated", "clipped", "omitted", "capture_incomplete", "checked_tail"
+            )):
+                state = "sortie partielle" if fr else "partial output"
             rows.append(
                 ("- Dernière commande : " if fr else "- Last command: ")
                 + f"`{str(last.get('command') or '')[:160]}` → {state}{stale}"

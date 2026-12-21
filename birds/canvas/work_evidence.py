@@ -140,6 +140,10 @@ def diagnostic(project, lang):
 # or when every test was skipped. Treat structured negative evidence as a
 # reason to keep the check open. Output can never grant a permission or a pass.
 _COLOR = re.compile(r"\x1b\[[0-9;]{0,40}m")
+_PY_COUNTS = re.compile(r"[^\n]{1,512}\.py: [0-9]{1,9}")
+_PY_COLLECT = re.compile(
+    r"(?:[0-9]{1,9}/)?[0-9]{1,9} tests? collected(?: \([0-9]{1,9} deselected\))?"
+    r"(?:, [0-9]{1,9} warnings?)? in [0-9.]+s(?: \([\d:]+\))?")
 _PY_SKIP = re.compile(r"^[1-9]\d* skipped(?:, \d+ (?:deselected|warnings?))*(?: in [\d.]+s(?: \([\d:]+\))?)?$")
 _PY_ERROR = re.compile(r"^(?:\d+ (?:passed|failed|skipped|errors?|xfailed|xpassed|deselected|warnings?), )*"
                        r"[1-9]\d* (?:failed|errors?)(?:, \d+ [a-z]+)*(?: in [\d.]+s(?: \([\d:]+\))?)?$")
@@ -148,6 +152,9 @@ _PY_RESULT = re.compile(r"^[1-9]\d* (?:passed|xpassed|xfailed)(?:, \d+ (?:passed
 _UNIT_RUN = re.compile(r"(?m)^Ran \d+ tests? in [\d.]+s$")
 _UNIT_SKIP = re.compile(r"(?m)^Ran ([1-9]\d{0,8}) tests? in [\d.]+s\n\s*OK \(skipped=\1\)$")
 _UNIT_FAIL = re.compile(r"(?m)^FAILED \((?:[a-zA-Z ]+=\d+, )*(?:failures|errors|unexpected successes)=[1-9]\d*(?:, [a-zA-Z ]+=\d+)*\)$")
+_NODE_SELECT = re.compile(r"(?:^|\s)--test-(?:only|(?:name|skip)-pattern)(?=[=\s]|$)")
+_NODE_CASE = re.compile(
+    r"(?m)^[ \t]*(?:✔ ([^\n]+?) \([0-9.]+ms\)|ok [0-9]+ - ([^\n]+?))[ \t]*$")
 _NODE_TOTAL = re.compile(r"(?m)^(?:#|ℹ) (tests|pass|fail|skipped|todo|cancelled) (\d{1,9})[ \t]*$")
 
 
@@ -398,16 +405,27 @@ def _other_issue(runner: str, text: str) -> str:
     return "skipped" if skipped and not passed else ""
 
 
-def _suite_issue(runner: str, output: str) -> str:
+def _suite_issue(runner: str, output: str, suite: str = "") -> str:
     """Inspect footer lines only. Never retain test names, paths, or exception text."""
     text = _COLOR.sub("", output[-8192:]).replace("\r\n", "\n")
     if runner.endswith("pytest"):
+        # With -qq, collection can print only per-file counts. This is
+        # ambiguous. Never call a count alone an executed test or a failure.
+        if len(output) <= 8192:
+            body = text.strip().removeprefix("exit 0\n").removesuffix("\n[exit code 0]").strip()
+            if body and all(_PY_COUNTS.fullmatch(line) for line in body.splitlines()):
+                return "unproven"
         for line in reversed(text.splitlines()[-12:]):
             footer = line.strip(" =\t")
             if len(footer) > 256:
                 continue
             if _PY_ERROR.fullmatch(footer):
                 return "conflict"
+            # A project's pytest.ini can turn an ordinary invocation into
+            # collection only. Do not confuse the "collected N items" preamble
+            # with the final discovery report.
+            if _PY_COLLECT.fullmatch(footer):
+                return "collection"
             if _PY_SKIP.fullmatch(footer):
                 return "skipped"
             if _PY_RESULT.fullmatch(footer):
@@ -432,12 +450,31 @@ def _suite_issue(runner: str, output: str) -> str:
         if (counts.get("pass") == 0 and counts.get("fail") == 0 and counts.get("tests")
                 and counts.get("skipped", 0) + counts.get("todo", 0) == counts["tests"]):
             return "skipped"
+        # Node 22+ may count each loaded file as a success when no named test
+        # matched. A file can also contain top-level assertions, so keep this
+        # inconclusive and only apply the guard to a filtered invocation.
+        if _NODE_SELECT.search(suite) and counts.get("pass"):
+            # Do not borrow a test case from an earlier completed report.
+            block = list(re.finditer(r"(?m)^(?:#|ℹ) tests [0-9]{1,9}[ \t]*$", text))
+            latest = text[block[-2].end():] if len(block) >= 2 else text
+            files = 0
+            for spec, tap in _NODE_CASE.findall(latest):
+                label = spec or tap
+                if tap and re.search(r" # (?:SKIP|TODO)\b", tap, re.IGNORECASE):
+                    continue
+                if not re.search(r"\.[cm]?[jt]s$", label):
+                    break
+                files += 1
+            else:
+                # The bounded tail may contain totals only. Never turn a
+                # missing case name into a claim that the filter matched.
+                return "selection" if files == counts["pass"] else "unproven"
     else:
         # npm can report a zero exit even when its script masks a failing
         # node --test process. Only carry over negative evidence here.
-        if runner == "npm test" and re.search(r"(?m)^> node --test(?:[ \t]|$)", text):
-            if issue := _suite_issue("node --test", text):
-                return issue
+        if (runner == "npm test" and (script := re.search(r"(?m)^> node --test(?:[ \t][^\n]*)?$", text))
+                and (issue := _suite_issue("node --test", text, script[0]))):
+            return issue
         return _other_issue(runner, text)
     return ""
 
@@ -457,11 +494,21 @@ def command_issue(command: str, output: str) -> str:
     match = _SUITE.match(_runner_command(suite))
     if not match or _DISCOVERY.search(suite) or re.search(r"[;|\n&<>`]", suite):
         return ""
-    return _suite_issue(" ".join(match["runner"].split()), output)
+    return _suite_issue(" ".join(match["runner"].split()), output, suite)
 
 
 def suite_notice(receipt: dict, lang: str) -> str:
     issue = receipt.get("suite_issue")
+    if issue == "unproven":
+        return ("exécution à confirmer. Vérifier le bilan des tests sélectionnés" if lang == "fr" else
+                "execution unconfirmed. Check the selected test results")
+    if issue == "collection":
+        return ("tests recensés uniquement. Vérifier les options de collecte de pytest" if lang == "fr" else
+                "tests collected only. Check pytest discovery options")
+    if issue == "selection":
+        return ("seuls des fichiers sont signalés comme réussis. Vérifier les cas sélectionnés par le filtre Node"
+                if lang == "fr" else
+                "only file-level passes reported. Check which cases the Node filter selected")
     if issue == "coverage":
         return ("couverture non rétablie après un échec. Vérifier la sélection et les tests ignorés"
                 if lang == "fr" else
@@ -814,6 +861,13 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
     minimum = previous.get("required_passes")
     if type(minimum) is int and 0 < minimum < 10**9:
         row["required_passes"] = minimum
+    # Discovery and an observed assertion cannot be resolved by a silent
+    # retry. Keep just one bit for the same test scope, including across
+    # incomplete receipts. Do not require a summary on opaque script wrappers.
+    if (not wrapper and (row["runner"].endswith("pytest") or row["runner"] == "node --test")
+            and (previous.get("needs_summary") or previous.get("assertion_failed")
+                 or previous.get("status") in ("collection", "selection", "unproven"))):
+        row["needs_summary"] = True
     checks[key] = row
     # Any later matching attempt, even an inconclusive one, ends this
     # reminder. The ordinary ledger alone decides what remains outstanding.
@@ -869,7 +923,7 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
         return  # the variable may expand to multiple words, zero exit alone is insufficient
     elif re.search(r"[;|\n&<>$`]", suite):
         return  # the exit could be another process's
-    elif issue := _suite_issue(row["runner"], output):
+    elif issue := _suite_issue(row["runner"], output, suite):
         # Keep the real process exit and the suite outcome distinct. No automatic replay.
         row["status"] = receipt["suite_issue"] = issue
         return
@@ -917,6 +971,11 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
             row["status"] = receipt["suite_issue"] = "coverage"
             return
         del row["required_passes"]
+    if row.get("needs_summary") and row["status"] == "ok":
+        if not row.get("confirmed_summary"):
+            row["status"] = receipt["suite_issue"] = "unproven"
+            return
+        del row["needs_summary"]
     if scoped == cmd and not wrapper and row.get("confirmed_summary") is True:
         _display_recheck(project, checks, key, scope, cmd, row, receipt, output)
     if (scoped == cmd and not wrapper and not row.get("no_replay") and receipt.get("head") == project.get("head")
@@ -1122,7 +1181,8 @@ def summary(project: dict, head, lang: str) -> str:
     labels = {"failed": "échec" if fr else "failed", "unknown": "sans résultat" if fr else "unconfirmed",
               "changed": "fichiers modifiés pendant le test" if fr else "files changed during the test",
               "empty": "aucun test exécuté" if fr else "no tests run",
-              **{i: suite_notice({"suite_issue": i}, lang) for i in ("skipped", "conflict", "coverage")}}
+              **{i: suite_notice({"suite_issue": i}, lang) for i in (
+                  "skipped", "conflict", "coverage", "collection", "selection", "unproven")}}
     lines = []
     outstanding = pending(project, head)
     # Show possible regressions first. Keep the replay order untouched.
