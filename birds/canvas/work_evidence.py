@@ -152,7 +152,7 @@ _PY_RESULT = re.compile(r"^[1-9]\d* (?:passed|xpassed|xfailed)(?:, \d+ (?:passed
 _UNIT_RUN = re.compile(r"(?m)^Ran \d+ tests? in [\d.]+s$")
 _UNIT_SKIP = re.compile(r"(?m)^Ran ([1-9]\d{0,8}) tests? in [\d.]+s\n\s*OK \(skipped=\1\)$")
 _UNIT_FAIL = re.compile(r"(?m)^FAILED \((?:[a-zA-Z ]+=\d+, )*(?:failures|errors|unexpected successes)=[1-9]\d*(?:, [a-zA-Z ]+=\d+)*\)$")
-_NODE_SELECT = re.compile(r"(?:^|\s)--test-(?:only|(?:name|skip)-pattern)(?=[=\s]|$)")
+_NODE_SELECT = re.compile(r"(?:^|\s)--test[-_](?:only|(?:name|skip)[-_]pattern)(?=[=\s]|$)")
 _NODE_CASE = re.compile(
     r"(?m)^[ \t]*(?:✔ ([^\n]+?) \([0-9.]+ms\)|ok [0-9]+ - ([^\n]+?))[ \t]*$")
 _NODE_TOTAL = re.compile(r"(?m)^(?:#|ℹ) (tests|pass|fail|skipped|todo|cancelled) (\d{1,9})[ \t]*$")
@@ -546,6 +546,27 @@ def _root_suite(command):
     return m[2]
 
 
+def _pytest_coverage(output, code):
+    """Count executed and excluded cases in one final pytest summary, never a verdict."""
+    text = _COLOR.sub("", output[-8192:]).replace("\r\n", "\n").strip()
+    text = text.removesuffix(f"\n[exit code {code}]").strip()
+    if not text:
+        return None
+    footer = text.splitlines()[-1].strip(" =\t")
+    if len(footer) > 256 or not (_PY_ERROR if code else _PY_RESULT).fullmatch(footer):
+        return None
+    counts = {}
+    for entry in footer.partition(" in ")[0].split(", "):
+        value, _, label = entry.partition(" ")
+        if not label or len(value) > 9 or label in counts:
+            return None
+        counts[label] = int(value)
+    if not counts.get("failed" if code else "passed"):
+        return None
+    return (counts.get("failed", 0) + counts.get("passed", 0),
+            sum(counts.get(k, 0) for k in ("deselected", "skipped", "xfailed")))
+
+
 def _contrast_count(runner, output, receipt):
     """Conservative counts for guidance only. No authorization or test verdict."""
     if (len(output) > 8192 or receipt.get("ok") is not True or receipt.get("capture_incomplete")
@@ -894,6 +915,12 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
     minimum = previous.get("required_passes")
     if type(minimum) is int and 0 < minimum < 10**9:
         row["required_passes"] = minimum
+    # A failing first run has no green baseline. Carry only the selected
+    # count and existing exclusions across incomplete retries and handoffs.
+    bounds = previous.get("pytest_coverage")
+    if (isinstance(bounds, (list, tuple)) and len(bounds) == 2
+            and all(type(n) is int and 0 <= n < 10**10 for n in bounds) and bounds[0]):
+        row["pytest_coverage"] = bounds
     # Discovery and an observed assertion cannot be resolved by a silent
     # retry. Keep just one bit for the same test scope, including across
     # incomplete receipts. Do not require a summary on opaque script wrappers.
@@ -951,6 +978,11 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
                               r"|[= ]*[1-9]\d* failed(?:, [^\n]+)? in [0-9.]+s[= ]*)\s*$",
                               _COLOR.sub("", output[-8192:]).replace("\r\n", "\n"))):
             row["assertion_failed"] = True
+            if (row["runner"].endswith("pytest") and receipt.get("ok") is False
+                    and not any(receipt.get(k) for k in ("truncated", "clipped", "omitted", "capture_incomplete"))
+                    and (counts := _pytest_coverage(output, 1))):
+                required, excluded = row.get("pytest_coverage", counts)
+                row["pytest_coverage"] = (max(required, counts[0]), min(excluded, counts[1]))
     elif any(receipt.get(k) for k in ("truncated", "clipped", "omitted", "capture_incomplete")):
         return  # Do not let a visible success footer hide a missing failure.
     elif wrapper and "$" in wrapper[0] and not _positive_summary(row["runner"], output):
@@ -1004,12 +1036,20 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
             row.pop("confirmed_summary", None)
             row["status"] = receipt["suite_issue"] = "coverage"
             return
-        del row["required_passes"]
-    if row.get("needs_summary") and row["status"] == "ok":
-        if not row.get("confirmed_summary"):
-            row["status"] = receipt["suite_issue"] = "unproven"
+    if row.get("needs_summary") and row["status"] == "ok" and not row.get("confirmed_summary"):
+        row["status"] = receipt["suite_issue"] = "unproven"
+        return
+    if row.get("pytest_coverage") and row["status"] == "ok":
+        required, excluded = row["pytest_coverage"]
+        counts = _pytest_coverage(output, 0) if row.get("confirmed_summary") else None
+        if not counts or counts[0] < required or counts[1] > excluded:
+            row.pop("confirmed_summary", None)
+            row["status"] = receipt["suite_issue"] = "coverage"
             return
-        del row["needs_summary"]
+    if row["status"] == "ok":
+        row.pop("required_passes", None)
+        row.pop("needs_summary", None)
+        row.pop("pytest_coverage", None)
     if scoped == cmd and not wrapper and row.get("confirmed_summary") is True:
         if host_go_summary:
             _go_recheck(project, checks, key, scope, cmd, row, receipt, output, True)

@@ -173,14 +173,28 @@ def _save(a):
             # Check write access without truncation. Renaming alone only
             # requires directory access and could silently bypass this check.
             read=append or expected is not None
-            mode=os.O_RDWR if read else os.O_WRONLY
-            fd=os.open(name,mode|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=directory)
+            compare=not read and before.st_size==len(content) and len(content)<=1000000
+            mode=os.O_RDWR if read or compare else os.O_WRONLY
+            try:fd=os.open(name,mode|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=directory)
+            except PermissionError:
+                if not compare:raise
+                # A write-only target can still be replaced, but never compared.
+                compare=False
+                fd=os.open(name,os.O_WRONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=directory)
+            read=read or compare
             source=stack.enter_context(os.fdopen(fd,'r+b' if read else 'wb'))
             if _version(os.fstat(fd))!=_version(before):raise ValueError(changed)
             if expected is not None:
                 if before.st_size>1000000 or hashlib.sha256(source.read(1000001)).hexdigest()!=expected:
                     raise ValueError(changed)
                 source.seek(0)
+            # Do not replace an identical regular file. Metadata is part of
+            # the worker's revision, so a rename would invalidate valid tests.
+            if (append and not content) or (compare and source.read(1000001)==content):
+                now=current()
+                if not now or _version(now)!=_version(before) or _version(os.fstat(fd))!=_version(before):
+                    raise ValueError(changed)
+                return dict(output='File unchanged.',created=False,unchanged=True)
         temp='.bird-'+os.urandom(16).hex()
         fd=os.open(temp,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600 if before else 0o666,dir_fd=directory)
         try:
@@ -557,6 +571,28 @@ def main(name,a):
             branches={hashlib.sha256(k).hexdigest():v.decode('ascii') for k,v in (row.rsplit(b' ',1) for row in rows)}
             scope_status=scope(base,oid,a['contract']) if base and a.get('contract') else None
             proof={}
+            if base and changed and not dirty and a.get('created_sources'):
+                # Review only exact paths created by the editor. Ordinary Git
+                # status hides ignored files even when local tests use them.
+                names=a['created_sources']
+                if (not isinstance(names,list) or len(names)>64
+                        or any(not isinstance(n,str) or len(n)>256
+                               or not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_./-]*',n)
+                               or any(not part or part.startswith('.') for part in n.split('/')) for n in names)):
+                    return dict(status='unknown')
+                present=[]
+                for n in names:
+                    try:
+                        folder,leaf=_destination(n,False)
+                        try:info=os.stat(leaf,dir_fd=folder,follow_symlinks=False)
+                        finally:os.close(folder)
+                    except FileNotFoundError:continue
+                    if stat.S_ISREG(info.st_mode):present.append(n)
+                extra=git('--literal-pathspecs','ls-files','--others','--ignored','--exclude-standard',
+                          '-z','--',*present) if present else b''
+                if not set(extra.split(b'\0')[:-1])<={os.fsencode(n) for n in present} or (extra and not extra.endswith(b'\0')):
+                    return dict(status='unknown')
+                proof['ignored_source']=bool(extra)
             if a.get('root_identity') is True:
                 proof['root_digest']=hashlib.sha256(os.fsencode(P.cwd())).hexdigest()
             if a.get('snapshot') is True:
@@ -594,7 +630,8 @@ def main(name,a):
         root=mark and not a.get('directory') and not a.get('background') and mark[1]==os.getcwd()
         prior=None
         if (not a.get('background') and a.get('directory') in (None,'','.')
-                and re.match(r'git +(?:add|commit|switch|checkout) ',a['command'])):
+                and re.match(r'git[ \t]+(?:add|commit|switch|checkout|restore[ \t]+(?:--staged|-S)|'
+                             r'reset[ \t]+--|rm[ \t]+--cached)[ \t]+',a['command'])):
             prior=_review_position()
         result=run(a)
         if (prior is not None and type(result.get('exit')) is int and result['exit']==0
@@ -1069,6 +1106,7 @@ class Project:
         self.review_after_save = None
         self._go_summary = None
         self.saved_blobs = {}
+        self.created_sources = set()
         self._numbered_views = {}
         self.records = records
         first = self.rpc("head", {})
@@ -1176,7 +1214,11 @@ class Project:
                 saved = (set(reply) == {"head", "output", "created"} and type(reply["created"]) is bool
                          and isinstance(reply["output"], str)
                          and re.fullmatch("Wrote " + re.escape(args["path"]) + r" \([0-9]{1,20} bytes\)", reply["output"]))
-                if not (rejected or saved):
+                same = (set(reply) == {"head", "output", "created", "unchanged"}
+                        and reply["unchanged"] is True and reply["created"] is False
+                        and reply["output"] == "File unchanged." and not args.get("expected")
+                        and (not args.get("append") or not args["content"]))
+                if not (rejected or saved or same):
                     raise ValueError("invalid save receipt")
         except (FileNotFoundError, PermissionError) as e:
             raise guard.ToolError("Sandbox worker did not start. No action ran.") from e
@@ -1343,6 +1385,26 @@ class Project:
             result = self._save(args, {"path": args["path"], "content": content, "expected": digest})
         elif name == "project_write":
             result = self._save(args, args)
+            if result.get("unchanged") is True:
+                # No edit credit, no new commit eligibility, no new test revision.
+                # An outside change still revokes prior evidence.
+                if previous != result["head"]:
+                    self.state.update(head=result["head"], external_revision_seen=True)
+                    self.possible_check_head = self.recovery_head = self.committed_snapshot = None
+                    self.binding_review.observe(previous, result["head"])
+                return result["output"]
+            if result.get("created") is True and len(self.created_sources) < 65:
+                path = PurePosixPath(args["path"])
+                if self._root and path.is_relative_to(self._root):
+                    path = path.relative_to(self._root)
+                if (len(str(path)) <= 256 and re.fullmatch(_COMMIT_PATH, str(path))
+                        and not set(path.parts) & {"node_modules", "__pycache__", "vendor", "build", "dist", "target"}
+                        and path.suffix.lower() in {
+                            ".py", ".pyi", ".rs", ".go", ".rb", ".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs",
+                            ".css", ".html", ".vue", ".svelte", ".java", ".kt", ".c", ".h", ".cc", ".cpp",
+                            ".hpp", ".cs", ".php", ".swift", ".sh", ".sql", ".scala", ".lua", ".dart",
+                        }):
+                    self.created_sources.add(str(path))
         else:
             request = args
             if name == "project_read" and self._pending_saves:
@@ -2198,7 +2260,13 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
     destination = "" if read_only else office_target(task)
 
-    def git_state(base=None, *, pending=False):
+    all_sources = not contract and bool(re.search(
+        r"\b(?:commit (?:everything|all(?: (?:my |your |the )?(?:changes|files))?|your changes)|"
+        r"committ?e (?:tout|toutes les modifications|tes modifications))(?=$|[.,;!]|\s+(?:on|to|and|locally|et|sur)\b)",
+        " ".join(task.lower().split()),
+    ))
+
+    def git_state(base=None, *, pending=False, closeout=False):
         from birds.harness import guard
 
         try:
@@ -2211,6 +2279,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 args["pending"] = pending
             if base and contract:
                 args["contract"] = contract
+            if closeout and all_sources and project.created_sources:
+                args["created_sources"] = sorted(project.created_sources)
             return project.rpc("git_receipt", args)
         except guard.ToolError:
             return {"status": "unknown"}
@@ -2448,7 +2518,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
     def git_check(expected_head=None):
         if not origin:
             return base_issue(initial)
-        current = git_state(origin)
+        current = git_state(origin, closeout=True)
         if expected_head is not None and (
             current.get("head") != expected_head or not isinstance(current.get("oid"), str)
             or not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", current["oid"])
@@ -2473,6 +2543,13 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 return "The starting branch changed. Report this and do not reset or rewrite history."
         if current["status"] == "dirty":
             return "Working tree changes remain outside the commit. Review their scope."
+        if all_sources and project.created_sources:
+            if current.get("ignored_source") is True:
+                return ("A new source file saved by the editor is ignored by Git and absent from the commit. "
+                        "Check whether the delivered code needs it. Review ignore rules and scope. "
+                        "Do not force-add ignored files. Report any missing dependency.")
+            if current.get("ignored_source") is not False:
+                return "Cannot verify whether new editor-created sources are included in the commit."
         if contract and current.get("scope") != "ok":
             return {
                 "absent": "The requested regular file has no committed content change.",
