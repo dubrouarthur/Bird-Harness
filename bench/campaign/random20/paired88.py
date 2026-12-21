@@ -127,6 +127,7 @@ PILOTS = {
     120: "0d9c53b8ca40648e802adb2fe405e78b411ef922",
     124: "e44525e166771130e62de7dfcccda4d399b77aaf",
     126: "65e760b2d16ba9690f69ea2176034367af066861",
+    139: "66055fb660dad1cf83d36e94d4e1349ce421bc76",
 }
 RECENT = tuple(v for v in PILOTS if v >= 114)
 
@@ -308,12 +309,16 @@ def recent_grades(en, path):
         "OpenHands SDK 10 en 1 336 appels. Sur 14 lots, les essais interrompus "
         "représentent au moins 0,4702 USD d’inférence hors classement.",
     ), "", tr(
-        f"**[H139 · Local reading tests]({path}/audit139.md)** · With a simulated model, Bird finished "
-        "12/12 sessions in 102 requests, up from 5/12 in 155 requests on H138. "
-        "No Qwen score for either experiment. H117 remains stable.",
-        f"**[H139 · Tests de lecture locaux]({path}/audit139.md)** · Avec un modèle simulé, Bird termine "
-        "12/12 sessions en 102 requêtes, contre 5/12 en 155 requêtes pour H138. "
-        "Aucun score Qwen pour ces deux expériences. H117 reste la version stable.",
+        f"**[H139 · {sum(PLAN[i]['attempt']=='1' for i in data.get(139, {}))}/20 graded tasks]({path}/audit141.md)** · "
+        "Only first attempts with a verdict count. H140 and H141 have local tests only. H117 remains stable.",
+        f"**[H139 · {sum(PLAN[i]['attempt']=='1' for i in data.get(139, {}))}/20 tâches notées]({path}/audit141.md)** · "
+        "Seuls les premiers essais avec verdict comptent. H140 et H141 ont des tests locaux uniquement. H117 reste stable.",
+    ), "", tr(
+        f"![Bird against H117 on the same first attempts]({path}/progress141-en.svg)",
+        f"![Bird et H117 sur les mêmes premiers essais]({path}/progress141-fr.svg)",
+    ), "", tr(
+        f"[H139 reader replay]({path}/audit139.md) · [Code and action audit]({path}/audit141.md)",
+        f"[Simulation des lectures H139]({path}/audit139.md) · [Audit du code et des actions]({path}/audit141.md)",
     ), "", tr(
         f"Earlier local studies · [Regression checks and logs]({path}/audit131.md) · "
         f"[Launcher parity]({path}/audit133.md) · [Reading and editing]({path}/audit135.md) · "

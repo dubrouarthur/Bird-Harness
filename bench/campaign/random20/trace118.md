@@ -42,6 +42,7 @@ Chaque comparaison reste dans le même couple tâche et harnais avec des verdict
 | Bird H119 | 162 | 22 | 16 | 17 | pass |
 | Bird H120 | 249 | 28 | 24 | 5 | fail |
 | Bird H124 | 192 | 20 | 10 | 44 | fail |
+| Bird H139 | 102 | 16 | 11 | 7 | pass |
 
 Les cinq témoins passent le premier essai. H107 le passe avec davantage d’appels. H114 et H116 passent 19 des 20 nouveaux contrôles, avec des empreintes de noms d’échec différentes. Le nombre de compilations ne mesure pas la couverture. Les compteurs de Bird proviennent du contrôleur local et ceux des témoins des signatures d’outils. Une commande composée peut être comptée différemment. Le fournisseur de Bird diffère du serveur FP8 de référence.
 

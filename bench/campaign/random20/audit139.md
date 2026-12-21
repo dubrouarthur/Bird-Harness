@@ -2,7 +2,7 @@
 
 21 décembre 2026 · [Code expérimental](https://github.com/dubrouarthur/Bird-Harness/tree/66055fb660dad1cf83d36e94d4e1349ce421bc76) · [Comparaison des premiers essais](../../../docs/fr.md) · [Étude précédente](audit138.md)
 
-**Une boucle de relecture a été reproduite et corrigée.** À partir de sept extraits d’un même fichier, le compactage pouvait supprimer des lignes encore nécessaires. Bird les redemandait et perdait entre-temps d’autres extraits. Dans douze sessions synthétiques, H139 termine les douze en 102 requêtes, contre cinq en 155 requêtes pour H138. Le modèle est simulé. H139 attend encore une évaluation indépendante sur Qwen4-35B-A3B en effort élevé.
+**Une boucle de relecture a été reproduite et corrigée.** À partir de sept extraits d’un même fichier, le compactage pouvait supprimer des lignes encore nécessaires. Bird les redemandait et perdait entre-temps d’autres extraits. Dans douze sessions synthétiques, H139 termine les douze en 102 requêtes, contre cinq en 155 requêtes pour H138. Le modèle est simulé. Les [verdicts Qwen4-35B-A3B en effort élevé](audit141.md) sont suivis séparément.
 
 ## Le signal observé dans les essais réels
 

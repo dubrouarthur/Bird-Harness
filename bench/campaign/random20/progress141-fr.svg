@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="701" viewBox="0 0 920 701" role="img">
+<title>Bird et H117 sur les tâches communes</title><desc>Rangs locaux face à 25 témoins publics. Chaque ligne a son propre échantillon.</desc>
+<rect width="920" height="701" rx="16" fill="#fafbff"/>
+<g font-family="system-ui, sans-serif" fill="#192946">
+<text x="30" y="40" font-size="26" font-weight="720" fill="#192946">Bird et H117 sur les tâches communes</text>
+<text x="30" y="69" font-size="15" font-weight="450" fill="#455474">Rangs locaux face à 25 témoins publics. Chaque ligne a son propre échantillon.</text>
+<text x="30" y="115" font-size="19" font-weight="710" fill="#192946">DeepSWE 1.1</text>
+<text x="30" y="140" font-size="14" font-weight="650" fill="#1655b4">Bird</text>
+<text x="122" y="140" font-size="14" font-weight="650" fill="#1655b4">Résolues</text>
+<text x="473" y="140" font-size="14" font-weight="650" fill="#626e82">H117</text>
+<text x="585" y="140" font-size="14" font-weight="650" fill="#626e82">Meilleur public</text>
+<text x="762" y="140" font-size="14" font-weight="650" fill="#1655b4">Rang Bird</text>
+<text x="30" y="177" font-size="16" font-weight="700" fill="#192946">H118</text>
+<text x="122" y="177" font-size="16" font-weight="700" fill="#1655b4">4/9</text>
+<rect x="184" y="160" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="160" width="113.78" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="173" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="173" width="113.78" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="177" font-size="16" font-weight="550" fill="#626e82">4/9</text>
+<text x="585" y="177" font-size="16" font-weight="550" fill="#192946">8/9</text>
+<text x="762" y="177" font-size="16" font-weight="700" fill="#1655b4">=14/26</text>
+<text x="30" y="219" font-size="16" font-weight="700" fill="#192946">H119</text>
+<text x="122" y="219" font-size="16" font-weight="700" fill="#1655b4">3/10</text>
+<rect x="184" y="202" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="202" width="76.8" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="215" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="215" width="102.4" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="219" font-size="16" font-weight="550" fill="#626e82">4/10</text>
+<text x="585" y="219" font-size="16" font-weight="550" fill="#192946">9/10</text>
+<text x="762" y="219" font-size="16" font-weight="700" fill="#1655b4">=23/26</text>
+<text x="30" y="261" font-size="16" font-weight="700" fill="#192946">H120</text>
+<text x="122" y="261" font-size="16" font-weight="700" fill="#1655b4">1/10</text>
+<rect x="184" y="244" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="244" width="25.6" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="257" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="257" width="102.4" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="261" font-size="16" font-weight="550" fill="#626e82">4/10</text>
+<text x="585" y="261" font-size="16" font-weight="550" fill="#192946">9/10</text>
+<text x="762" y="261" font-size="16" font-weight="700" fill="#1655b4">=25/26</text>
+<text x="30" y="303" font-size="16" font-weight="700" fill="#192946">H124</text>
+<text x="122" y="303" font-size="16" font-weight="700" fill="#1655b4">1/7</text>
+<rect x="184" y="286" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="286" width="36.57" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="299" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="299" width="146.29" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="303" font-size="16" font-weight="550" fill="#626e82">4/7</text>
+<text x="585" y="303" font-size="16" font-weight="550" fill="#192946">6/7</text>
+<text x="762" y="303" font-size="16" font-weight="700" fill="#1655b4">=25/26</text>
+<rect x="16" y="320" width="888" height="40" rx="8" fill="#e9f1ff"/>
+<text x="30" y="345" font-size="16" font-weight="700" fill="#192946">H139</text>
+<text x="122" y="345" font-size="16" font-weight="700" fill="#1655b4">2/5</text>
+<rect x="184" y="328" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="328" width="102.4" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="341" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="341" width="102.4" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="345" font-size="16" font-weight="550" fill="#626e82">2/5</text>
+<text x="585" y="345" font-size="16" font-weight="550" fill="#192946">4/5</text>
+<text x="762" y="345" font-size="16" font-weight="700" fill="#1655b4">=10/26</text>
+<text x="30" y="395" font-size="19" font-weight="710" fill="#192946">Terminal-Bench 2.1</text>
+<text x="30" y="420" font-size="14" font-weight="650" fill="#1655b4">Bird</text>
+<text x="122" y="420" font-size="14" font-weight="650" fill="#1655b4">Résolues</text>
+<text x="473" y="420" font-size="14" font-weight="650" fill="#626e82">H117</text>
+<text x="585" y="420" font-size="14" font-weight="650" fill="#626e82">Meilleur public</text>
+<text x="762" y="420" font-size="14" font-weight="650" fill="#1655b4">Rang Bird</text>
+<text x="30" y="457" font-size="16" font-weight="700" fill="#192946">H120</text>
+<text x="122" y="457" font-size="16" font-weight="700" fill="#1655b4">3/9</text>
+<rect x="184" y="440" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="440" width="85.33" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="453" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="453" width="113.78" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="457" font-size="16" font-weight="550" fill="#626e82">4/9</text>
+<text x="585" y="457" font-size="16" font-weight="550" fill="#192946">7/9</text>
+<text x="762" y="457" font-size="16" font-weight="700" fill="#1655b4">=21/26</text>
+<text x="30" y="499" font-size="16" font-weight="700" fill="#192946">H124</text>
+<text x="122" y="499" font-size="16" font-weight="700" fill="#1655b4">3/7</text>
+<rect x="184" y="482" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="482" width="109.71" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="495" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="495" width="109.71" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="499" font-size="16" font-weight="550" fill="#626e82">3/7</text>
+<text x="585" y="499" font-size="16" font-weight="550" fill="#192946">6/7</text>
+<text x="762" y="499" font-size="16" font-weight="700" fill="#1655b4">=15/26</text>
+<text x="30" y="541" font-size="16" font-weight="700" fill="#192946">H126</text>
+<text x="122" y="541" font-size="16" font-weight="700" fill="#1655b4">2/2</text>
+<rect x="184" y="524" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="524" width="256.0" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="537" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="537" width="128.0" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="541" font-size="16" font-weight="550" fill="#626e82">1/2</text>
+<text x="585" y="541" font-size="16" font-weight="550" fill="#192946">2/2</text>
+<text x="762" y="541" font-size="16" font-weight="700" fill="#1655b4">=1/26</text>
+<rect x="16" y="558" width="888" height="40" rx="8" fill="#e9f1ff"/>
+<text x="30" y="583" font-size="16" font-weight="700" fill="#192946">H139</text>
+<text x="122" y="583" font-size="16" font-weight="700" fill="#1655b4">2/6</text>
+<rect x="184" y="566" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="566" width="85.33" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="579" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="579" width="128.0" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="583" font-size="16" font-weight="550" fill="#626e82">3/6</text>
+<text x="585" y="583" font-size="16" font-weight="550" fill="#192946">5/6</text>
+<text x="762" y="583" font-size="16" font-weight="700" fill="#1655b4">=22/26</text>
+<text x="30" y="628" font-size="14" font-weight="600" fill="#192946">Bleu · candidat     Gris · H117     = ex æquo sur les réussites     Premiers essais notés</text>
+<text x="30" y="654" font-size="14" font-weight="450" fill="#626e82">Qwen4-35B-A3B · effort élevé · comparaison locale · essais sans verdict exclus</text>
+</g></svg>

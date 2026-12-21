@@ -1,0 +1,136 @@
+"""One row per revision and benchmark. Keep the denominator visible in each row."""
+
+from html import escape
+
+from random20 import paired88 as p
+
+
+def common(arms, suite):
+    first = {
+        s for s, t in p.PLAN.items() if t["benchmark"] == suite and t["attempt"] == "1"
+    }
+    for v in sorted(arms):
+        if v <= 117:
+            continue
+        ids = sorted(first & arms[v].keys() & arms[117].keys())
+        if not ids:
+            continue
+        for s in ids:
+            for n in (117, v):
+                r = arms[n][s]
+                p.require(
+                    r["slot"] == s
+                    and r["v"] == n
+                    and r["revision"] == p.PILOTS[n]
+                    and all(
+                        r[k] == p.PLAN[s][k] for k in ("attempt", "task", "benchmark")
+                    )
+                    and type(r["reward"]) is int
+                    and r["reward"] in (0, 1),
+                    "ungraded or mismatched pair",
+                )
+            if suite == "deep-swe":
+                p.require(
+                    all(
+                        arms[117][s][k] == arms[v][s][k]
+                        for k in ("f2p_total", "p2p_total")
+                    ),
+                    "different suite",
+                )
+        base, cand = [sum(arms[n][s]["reward"] for s in ids) for n in (117, v)]
+        scores = [sum(t[s] for s in ids) for t in p.REFERENCE.values()]
+        p.require(len(scores) == 25, "missing reference")
+        rank = 1 + sum(value > cand for value in scores)
+        yield (
+            v,
+            len(ids),
+            base,
+            cand,
+            max(scores),
+            ("=" if cand in scores else "") + str(rank),
+        )
+
+
+def render(en):
+    tr = lambda a, b: a if en else b
+    arms = p.experiments()
+    blocks = [
+        ("DeepSWE 1.1", list(common(arms, "deep-swe"))),
+        ("Terminal-Bench 2.1", list(common(arms, "terminal-bench-2.1"))),
+    ]
+    height = 201 + sum(61 + 42 * len(rows) for _, rows in blocks)
+    title = tr("Bird vs H117 on shared tasks", "Bird et H117 sur les tâches communes")
+    desc = tr(
+        "Local ranks against 25 public controls. Each row has its own sample.",
+        "Rangs locaux face à 25 témoins publics. Chaque ligne a son propre échantillon.",
+    )
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="920" height="{height}" viewBox="0 0 920 {height}" role="img">',
+        f"<title>{title}</title><desc>{desc}</desc>",
+        f'<rect width="920" height="{height}" rx="16" fill="#fafbff"/>',
+        '<g font-family="system-ui, sans-serif" fill="#192946">',
+    ]
+
+    def label(x, y, t, size=15, weight=500, color="#192946"):
+        out.append(
+            f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{color}">{escape(str(t))}</text>'
+        )
+
+    label(30, 40, title, 26, 720)
+    label(30, 69, desc, 15, 450, "#455474")
+    blue, gray = "#1655b4", "#626e82"
+    y = 93
+    for name, rows in blocks:
+        label(30, y + 22, name, 19, 710)
+        for x, t, c in [
+            (30, "Bird", blue),
+            (122, tr("Solved", "Résolues"), blue),
+            (473, "H117", gray),
+            (585, tr("Best public", "Meilleur public"), gray),
+            (762, tr("Bird rank", "Rang Bird"), blue),
+        ]:
+            label(x, y + 47, t, 14, 650, c)
+        y += 61
+        for v, n, b, a, best, rank in rows:
+            if v == max(p.PILOTS):
+                out.append(
+                    f'<rect x="16" y="{y - 2}" width="888" height="40" rx="8" fill="#e9f1ff"/>'
+                )
+            label(30, y + 23, f"H{v}", 16, 700)
+            label(122, y + 23, f"{a}/{n}", 16, 700, blue)
+            for k, value, col in [(6, a, blue), (19, b, gray)]:
+                for width, color in [
+                    (256, "#dce2ee"),
+                    (round(256 * value / n, 2), col),
+                ]:
+                    if width:
+                        out.append(
+                            f'<rect x="184" y="{y + k}" width="{width}" height="8" rx="3" fill="{color}"/>'
+                        )
+            label(473, y + 23, f"{b}/{n}", 16, 550, gray)
+            label(585, y + 23, f"{best}/{n}", 16, 550)
+            label(762, y + 23, f"{rank}/26", 16, 700, blue)
+            y += 42
+        y += 9
+    label(
+        30,
+        y + 17,
+        tr(
+            "Blue · candidate     Grey · H117     = tied on solves     First graded attempts only",
+            "Bleu · candidat     Gris · H117     = ex æquo sur les réussites     Premiers essais notés",
+        ),
+        14,
+        600,
+    )
+    label(
+        30,
+        y + 43,
+        tr(
+            "Qwen4-35B-A3B · high effort · local comparison only · missing grades excluded",
+            "Qwen4-35B-A3B · effort élevé · comparaison locale · essais sans verdict exclus",
+        ),
+        14,
+        450,
+        gray,
+    )
+    return "\n".join(out + ["</g></svg>", ""])

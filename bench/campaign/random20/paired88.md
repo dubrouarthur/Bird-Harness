@@ -119,6 +119,8 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 124](https://github.com/dubrouarthur/Bird-Harness/tree/e44525e166771130e62de7dfcccda4d399b77aaf) | Terminal-Bench 2.1 | 7/87 · 8.0% | 3/7 · 42.9% | 522 | 4/7 | 507 | =15/26 | 85.7% |
 | [Bird 124](https://github.com/dubrouarthur/Bird-Harness/tree/e44525e166771130e62de7dfcccda4d399b77aaf) | DeepSWE 1.1 | 7/108 · 6.5% | 1/7 · 14.3% | 1302 | 0/7 | 2146 | =25/26 | 85.7% |
 | [Bird 126](https://github.com/dubrouarthur/Bird-Harness/tree/65e760b2d16ba9690f69ea2176034367af066861) | Terminal-Bench 2.1 | 2/87 · 2.3% | 2/2 · 100.0% | 117 | 1/2 | 180 | =1/26 | 100.0% |
+| [Bird 139](https://github.com/dubrouarthur/Bird-Harness/tree/66055fb660dad1cf83d36e94d4e1349ce421bc76) | Terminal-Bench 2.1 | 6/87 · 6.9% | 2/6 · 33.3% | 352 | 4/6 | 379 | =22/26 | 83.3% |
+| [Bird 139](https://github.com/dubrouarthur/Bird-Harness/tree/66055fb660dad1cf83d36e94d4e1349ce421bc76) | DeepSWE 1.1 | 5/108 · 4.6% | 2/5 · 40.0% | 779 | 0/5 | 1364 | =10/26 | 80.0% |
 
 | Version | Slot | Task | Verdict | Calls | Model USD | Patch bytes | New tests |
 |---|---:|---|---|---:|---:|---:|---:|
@@ -295,6 +297,17 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | 124 | 18 | ofetch-per-origin-circuit-breaker | fail | 424 | 0.364980 | 0 | 0/47 |
 | 126 | 13 | code-from-image | pass | 14 | 0.001762 | — | — |
 | 126 | 2 | adaptive-rejection-sampler | pass | 103 | 0.037708 | — | — |
+| 139 | 1 | bn-fit-modify | fail | 15 | 0.004745 | — | — |
+| 139 | 2 | adaptive-rejection-sampler | fail | 136 | 0.041871 | — | — |
+| 139 | 6 | sqlite-with-gcov | pass | 15 | 0.001570 | — | — |
+| 139 | 8 | configure-git-webserver | fail | 8 | 0.001405 | — | — |
+| 139 | 13 | code-from-image | pass | 27 | 0.003881 | — | — |
+| 139 | 5 | fix-ocaml-gc | fail | 151 | 0.061535 | — | — |
+| 139 | 15 | fastapi-deprecation-response-headers | pass | 295 | 0.100846 | 69024 | 137/137 |
+| 139 | 7 | bandit-structured-nosec-directives | fail | 65 | 0.023700 | 27970 | 63/69 |
+| 139 | 9 | clack-async-autocomplete-options | fail | 99 | 0.046912 | 51276 | 80/82 |
+| 139 | 14 | kgateway-consistent-hash-policy | fail | 218 | 0.070417 | 53139 | 0/2 |
+| 139 | 19 | task-task-graph-export | pass | 102 | 0.037463 | 33375 | 20/20 |
 
 [Experimental receipts](receipts89.json). Dashes indicate no complete baseline or a non-applicable metric. Running jobs and trials without a grading receipt are excluded from all scores. Equal percentages on a handful of trials do not establish parity. No pilot enters the paired score above.
 
