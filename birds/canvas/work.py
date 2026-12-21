@@ -5198,7 +5198,11 @@ class Loop:
             and (not mem.get("artifact_notice"))
             and (not left)
             and (mem.get("artifact_reminder_head") != head)
-            and (not last or last.get("head") != head or work_evidence.probe(last))
+            and (not last or last.get("head") != head or work_evidence.probe(last)
+                 or (callable(unchecked := getattr(self, "live", {}).get("unchecked_save"))
+                     and not any(mem.get(k) for k in ("steer_seen", "steer_pending", "partial", "resuming_empty"))
+                     and self.policy.ran < self.policy.execs and mem.get("runs_idle", 0) < self.policy.runs_idle[1]
+                     and unchecked(last, head)))
             and (
                 not (
                     mem.get("checked_before_inspection") == head

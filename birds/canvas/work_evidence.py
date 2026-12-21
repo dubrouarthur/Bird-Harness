@@ -1035,6 +1035,32 @@ def pending(project: dict, head) -> list[dict]:
     return [row for row in rows if row["status"] != "ok" or row["head"] != head]
 
 
+def _next_check(project, head, lang="en"):
+    """Prioritize the current revision. Never schedule work or infer success here."""
+    fr = lang == "fr"
+    rows = pending(project, head)
+    current = [r for r in rows if head and r["head"] == head]
+    if any(r["status"] == "failed" for r in current):
+        return ("Un contrôle a échoué sur cette version. Distingue une erreur d’exécution d’une "
+                "assertion en échec avant de modifier le code. Revérifie le même comportement."
+                if fr else
+                "An outstanding check failed on this revision. Distinguish an execution failure from "
+                "a failed assertion before editing. Verify the same behavior again.")
+    if (current or not head or project.get("check_overflow") or project.get("script_diagnostic")
+            or any(not r["head"] for r in rows)):
+        return ("Le contrôle reste incertain. Vérifie la sélection et la sortie complète avant de "
+                "conclure. Signale les limites restantes." if fr else
+                "An outstanding check is inconclusive. Verify the selection and complete output "
+                "before drawing conclusions. Report remaining gaps.")
+    if rows:
+        return ("Les résultats en attente concernent une version antérieure. Revérifie le comportement "
+                "concerné sur les fichiers actuels avant de décider s’il faut les modifier. Signale les limites restantes."
+                if fr else
+                "The outstanding checks are from earlier revisions. Recheck the affected behavior "
+                "on the current files before deciding whether to edit. Report remaining gaps.")
+    return ""
+
+
 def current_test(project: dict, head) -> bool:
     """A positive summary on this revision and no conflicting or unresolved evidence."""
     last = project.get("last_run") or {}
@@ -1205,8 +1231,10 @@ def summary(project: dict, head, lang: str) -> str:
                   "skipped", "conflict", "coverage", "collection", "selection", "unproven")}}
     lines = []
     outstanding = pending(project, head)
-    # Show possible regressions first. Keep the replay order untouched.
-    outstanding.sort(key=lambda r: (not (r.get("regression") or r.get("required_passes")), r["status"] != "failed", r["head"] != head))
+    # Never let stale failures displace a present failure from the four visible rows.
+    # Preserve regression priority within each revision class and keep replay order.
+    outstanding.sort(key=lambda r: (r["head"] != head, r["status"] != "failed",
+                                    not (r.get("regression") or r.get("required_passes"))))
     for row in outstanding[:4]:
         status = labels.get(row["status"], "")
         if row.get("regression") and row["status"] == "failed":
@@ -1896,12 +1924,12 @@ def repository_step(project, mem, generation):
         return ("No file change detected yet. Use the evidence gathered to implement one small, "
                 "testable part now. If blocked, identify one missing fact using a focused query.")
     head = project.get("head")
-    if any(row.get("regression") and row["head"] == head for row in pending(project, head)):
+    if any(head and row.get("regression") and row["head"] == head and row["status"] == "failed"
+           for row in pending(project, head)):
         return ("A check that passed initially is failing. Inspect the first failure and your diff. "
                 "Fix the cause and rerun that check before considering delivery.")
-    if pending(project, head) or project.get("check_overflow"):
-        return ("Some checks are failing, stale or incomplete. Address the first unresolved failure "
-                "and run the same check on this revision. Do not mask failures with unrelated checks.")
+    if guidance := _next_check(project, head):
+        return guidance
     if not current_test(project, head):
         return ("A saved change needs verification. Inspect the diff and run a meaningful test on "
                 "the current files. Record any missing dependency or remaining uncertainty.")
@@ -2909,9 +2937,8 @@ def exploration_note(project, mem, gen):
     if count >= 80:
         summary += ("Revisit the original request. Identify the smallest observable difference between "
                     "the required and current behavior. Avoid repeating a broad search. ")
-    if unresolved or project.get("check_overflow") or project.get("script_diagnostic"):
-        return summary + ("Resolve the outstanding check first. Reproduce the failure, fix its cause and "
-                          "rerun that same check. If blocked, identify the specific obstacle.")
+    if guidance := _next_check(project, head):
+        return summary + guidance
     if not project.get("made"):
         return summary + ("Turn one requirement into a focused reproducer. Confirm its result before and "
                           "after the smallest relevant change. Do not edit just to record activity.")
@@ -2986,9 +3013,8 @@ def inspection_step(project, mem):
                 "Use the relevant lines now for a small working edit or a reproducing test. "
                 "If a blocking fact is missing, inspect that fact directly. Keep the requested scope.")
     head = project.get("head")
-    if pending(project, head) or project.get("check_overflow"):
-        return ("An earlier check is still unresolved. Address its first failure, then verify the "
-                "same behavior on the changed code. Do not substitute a weaker check.")
+    if guidance := _next_check(project, head):
+        return guidance
     if not current_test(project, head):
         return ("The current changes need a check. Run a relevant test before further broad inspection. "
                 "If the test is unavailable, identify the dependency and check what you can.")
@@ -3237,10 +3263,8 @@ class ReadProgress:
         # Anchor both thresholds to actual new information, not window eviction.
         if stale not in (2, 4) or self.last_novel != generation - stale:
             return ""
-        if pending(project, self.revision) or project.get("check_overflow"):
-            return ("Des lectures se répètent. Isole la cause du contrôle en échec et vérifie la correction."
-                    if lang == "fr" else
-                    "Repeated inspection. Resolve the outstanding check on this revision before reporting success.")
+        if guidance := _next_check(project, self.revision, lang):
+            return ("Des lectures se répètent. " if lang == "fr" else "Repeated inspection. ") + guidance
         if current_test(project, self.revision):
             return ("Les lectures se répètent. Compare le résultat vérifié aux exigences restantes, puis livre si elles sont satisfaites."
                     if lang == "fr" else

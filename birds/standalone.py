@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 import re
@@ -10,7 +11,7 @@ import subprocess
 import sys
 import time
 import zlib
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
 
 VERSION = "0.1.9"
@@ -450,7 +451,7 @@ def submit(a):
 
 def main(name,a):
     if name=='project_commit':return submit(a)
-    if name=='head':return {}
+    if name=='head':return dict(root=os.getcwd()) if a.get('_bind') else {}
     if name=='git_receipt':
         # Read-only receipt. Only the host may specify a literal, project-relative path.
         # Repo data, branch names and file contents never go into diagnostics.
@@ -617,10 +618,18 @@ def main(name,a):
             rows.append('Range complete. To read on: project_read start=%d'%nxt)
         elif start>len(lines) and 'to_line' in a:
             rows.append('Start is past the end of the file.')
-        return dict(output='\n'.join(rows),view_key=ref,view_sha=hashlib.sha256(raw).hexdigest())
+        extra={}
+        if a.get('_tail_bytes'):
+            extra['tail_sha']=hashlib.sha256(raw[-a['_tail_bytes']:]).hexdigest()
+        return dict(output='\n'.join(rows),view_key=ref,view_sha=hashlib.sha256(raw).hexdigest(),**extra)
     raise ValueError('unsupported operation')
-try:r=main(*json.load(sys.stdin))
+ticket=None
+try:
+    operation,args=json.load(sys.stdin)
+    if operation in ('project_write','project_read'):ticket=args.pop('_receipt',None)
+    r=main(operation,args)
 except Exception as e:r=dict(error=str(e)[:600])
+if ticket:r['_receipt']=ticket
 print(json.dumps(dict(r,head=revision())))
 """
 
@@ -996,6 +1005,13 @@ def _git_override_present():
                for k in os.environ)
 
 
+class _MissingSaveReceipt(Exception):
+    """The worker may have committed the change before transport failed."""
+
+
+_SAVE_PENDING = "Save unconfirmed. Inspect the target with project_read. Do not replay the change."
+
+
 class Project:
     def __init__(self, prefix, records):
         self.prefix = prefix
@@ -1005,6 +1021,8 @@ class Project:
         self.pages = _OutputPages()
         self.recovery_head = None
         self.only_git = True
+        # A local, turn-only absence check. Never a test pass or replay right.
+        self.possible_check_head = None
         self.named_delivery = None
         self.submit_ref = None
         self.committed_snapshot = None
@@ -1013,7 +1031,64 @@ class Project:
         self.saved_blobs = {}
         self._numbered_views = {}
         self.records = records
-        self.state = {"made": [], "head": self.rpc("head", {})["head"]}
+        first = self.rpc("head", {})
+        # Worker paths, never host resolution. Only opaque keys are retained
+        # for attempted saves. A missing receipt is not evidence of failure.
+        self._root = first.get("root")
+        self._pending_saves = {}
+        self._lost_saves = set()
+        self.state = {"made": [], "head": first["head"]}
+
+    def _save_key(self, path):
+        target = PurePosixPath(path)
+        if self._root and target.is_relative_to(self._root):
+            target = target.relative_to(self._root)
+        return hashlib.sha256(str(target).encode("utf-8", "replace")).hexdigest()
+
+    @staticmethod
+    def _operation(args):
+        # Same request through ./ or an absolute path, or reordered JSON.
+        operation = args["edits"] if "edits" in args else [bool(args.get("append")), args["content"]]
+        return hashlib.sha256(json.dumps(operation, sort_keys=True).encode()).digest()
+
+    def _save(self, args, request):
+        from birds.harness import guard
+
+        key = self._save_key(args["path"])
+        if self._lost_saves and (key, self._operation(args)) in self._lost_saves:
+            raise guard.ToolError("Not repeated. The earlier save had no valid receipt. Inspect the current file.")
+        if key in self._pending_saves:
+            prior = self._numbered_views.get(key)
+            if not prior or request.get("expected", prior) != prior:
+                raise guard.ToolError(_SAVE_PENDING)
+            request = {**request, "expected": prior}
+        try:
+            result = self.rpc("project_write", request)
+        except _MissingSaveReceipt:
+            self._lost_saves.add((key, self._operation(args)))
+            data = request["content"].encode()
+            self._pending_saves[key] = (hashlib.sha256(data).hexdigest(), len(data) if request.get("append") else 0)
+            self._numbered_views.pop(key, None)
+            for path in list(self.saved_blobs):
+                if self._save_key(path) == key:
+                    del self.saved_blobs[path]
+            self.state.pop("created_in_save", None)
+            self.state.update(save_uncertain=True, external_revision_seen=True)
+            self.recovery_head = None
+            self.committed_snapshot = None
+            # Re-observe the revision only. Never replay a mutation or claim
+            # authorship of a difference inferred from file metadata.
+            try:
+                self.state["head"] = self.rpc("head", {})["head"]
+            except guard.ToolError:
+                self.state["head"] = ""
+            raise guard.ToolError(_SAVE_PENDING) from None
+        self._resolve_save(key)
+        return result
+
+    def _resolve_save(self, key):
+        if self._pending_saves.pop(key, None) and not self._pending_saves:
+            self.state.pop("save_uncertain", None)
 
     def _local_commit_enabled(self):
         return bool(self.prefix) or (self._inline_commit is _METERED_CLI and not _git_override_present())
@@ -1036,16 +1111,38 @@ class Project:
                 base = ""
             args = {**args, "_isolated_git": bool(base), "_isolated_base": base, "_page_capture": True,
                     "_page_archive": True}
+        if name == "head" and not hasattr(self, "state"):
+            args = {"_bind": True}
+        # Bind the mutation (or subsequent recovery read) to this invocation.
+        # The nonce never reaches the model, transcript, or project files.
+        ticket = None
+        if name == "project_write" or (name == "project_read" and self._pending_saves):
+            ticket = os.urandom(16).hex()
+            args = {**args, "_receipt": ticket}
         if self.prefix:
             clean = None  # docker exec does not forward the client process environment
         try:
             r = subprocess.run([*self.prefix, "python3" if self.prefix else sys.executable, "-IB", "-c", WORKER],
                                input=json.dumps([name, args]), text=True, capture_output=True, timeout=6 if name == "head" and hasattr(self, "state") else 320,
-                               env=clean)
+                               env=clean, check=False)
             reply = json.loads(r.stdout)
-            if not isinstance(reply.get("head"), str):
+            if not isinstance(reply, dict) or not isinstance(reply.get("head"), str) or not reply["head"]:
                 raise ValueError("no revision")
-        except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+            if ticket and (getattr(r, "returncode", None) != 0 or reply.pop("_receipt", None) != ticket
+                           or not re.fullmatch(r"[a-f0-9]{20}(?:[a-f0-9]{12})?", reply["head"])):
+                raise ValueError("unmatched receipt")
+            if name == "project_write":
+                rejected = set(reply) == {"head", "error"} and isinstance(reply["error"], str)
+                saved = (set(reply) == {"head", "output", "created"} and type(reply["created"]) is bool
+                         and isinstance(reply["output"], str)
+                         and re.fullmatch("Wrote " + re.escape(args["path"]) + r" \([0-9]{1,20} bytes\)", reply["output"]))
+                if not (rejected or saved):
+                    raise ValueError("invalid save receipt")
+        except (FileNotFoundError, PermissionError) as e:
+            raise guard.ToolError("Sandbox worker did not start. No action ran.") from e
+        except (OSError, TypeError, ValueError, RecursionError, subprocess.TimeoutExpired) as e:
+            if name == "project_write":
+                raise _MissingSaveReceipt from e
             raise guard.ToolError("Sandbox unavailable or no valid receipt") from e
         if "error" in reply:
             # A rejected stale edit can reveal an external change. Invalidate
@@ -1061,6 +1158,8 @@ class Project:
         from birds.harness import guard
 
         local = work_evidence.summary(self.state, self.state["head"], "en")
+        if self.state.get("save_uncertain"):
+            return " ".join(filter(None, [_SAVE_PENDING, local]))
         if local or not self.state.get("check_evidence"):
             return local
         try:
@@ -1200,14 +1299,29 @@ class Project:
                 raise guard.ToolError("No edits applied. The batch would leave this file unchanged.")
             # Prepare before the write, emit only on a successful atomic save.
             preview = exactedit.feedback(updated, guard.redact)
-            result = self.rpc("project_write", {"path": args["path"], "content": content,
-                                               "expected": digest})
+            result = self._save(args, {"path": args["path"], "content": content, "expected": digest})
+        elif name == "project_write":
+            result = self._save(args, args)
         else:
-            result = self.rpc(name, args)
+            request = args
+            if name == "project_read" and self._pending_saves:
+                pending = self._pending_saves.get(self._save_key(args["path"]))
+                if pending and pending[1]:
+                    request = {**args, "_tail_bytes": pending[1]}
+            result = self.rpc(name, request)
             if name == "project_read" and all(
                     isinstance(result.get(k), str) and re.fullmatch("[0-9a-f]{64}", result[k])
                     for k in ("view_key", "view_sha")):
-                self._numbered_views[result["view_key"]] = result["view_sha"]
+                key = result["view_key"]
+                pending = self._pending_saves.get(key)
+                if not pending or (result["output"] == "Total lines: 0" or
+                                   re.match(r"Total lines: [1-9]\d*\n[1-9]\d*: ", result["output"])):
+                    self._numbered_views[key] = result["view_sha"]
+                    if pending:
+                        expected, tail = pending
+                        if result.get("tail_sha" if tail else "view_sha") == expected:
+                            self._resolve_save(key)
+                            result["output"] += "\n[Requested content present. Do not replay the earlier save.]"
         if self.submit_ref and name in ("project_edit", "project_write"):
             # A directory entry can be replaced without changing file content.
             # Only the trusted save result can attest creation of a new file.
@@ -1219,6 +1333,7 @@ class Project:
                 self.saved_blobs[args["path"]] = hashlib.sha256(saved.encode()).hexdigest()
         text, head = (preview if name == "project_edit" else result["output"]), result["head"]
         if head != previous:
+            self.possible_check_head = None
             self.recovery_head = head if name in ("project_write", "project_edit") else None
             # An external change discovered by reading invalidates the prior
             # revision, but the read itself did not modify the workspace.
@@ -1300,6 +1415,15 @@ class Project:
             # command implicitly, including through the legacy fallback.
             if head != previous:
                 self.state["last_run"]["changed_during_run"] = True
+            # A successful opaque command may itself be a manual check. Do
+            # not request a duplicate, even if a later commit obscures it.
+            # Display-only commands and Git saves are not behavioral checks.
+            last = self.state["last_run"]
+            if (ok and head and previous == head and type(result["exit"]) is int
+                    and last.get("complete") and not last.get("omitted") and not last.get("checked_tail")
+                    and not _only_git(last["command"]) and not _git_save_pair(last["command"])
+                    and not work_evidence.probe(last)):
+                self.possible_check_head = head
             if self.submit_ref and (help_text := _identity_help(args, result)):
                 # Put the fixed explanation first so truncated stderr cannot hide it.
                 text = help_text + "\n" + text
@@ -1832,6 +1956,16 @@ def _only_git(command):
                                  r"""(?: [\w./=+\-@ '":,]+)?""", command.strip()))
 
 
+def _git_save_pair(command):
+    """Recognize only a literal stage followed by a local commit. Advice only."""
+    if not isinstance(command, str) or not 1 <= len(command) <= 1024:
+        return False
+    return bool(re.fullmatch(
+        r"git +add +(?:-A|--all|(?:-- +)?[\w./][\w./-]*(?: +[\w./][\w./-]*)*)"
+        r""" *&& *git +commit +-m +(?:[\w./-]+|'[\w ./,:+-]+'|"[\w ./,:+-]+")"""
+        r"(?: +--(?: +[\w./][\w./-]*)+)?", command.strip()))
+
+
 def _required_commit(text):
     """Match only a direct, complete instruction. Ambiguity leaves tracking off."""
     # Do not infer this request from a quotation or part of a longer obligation.
@@ -2044,7 +2178,12 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         if track_commit and project.only_git and project.state.get("last_run"):
             return "Only Git commands have been observed. The requested tests remain unverified."
         if test_goal == "manual":
-            # A request like "test the UI" need not involve a recognized suite.
+            # Manual testing need not involve a recognized suite. Report
+            # only an absence of observations, never infer a pass.
+            if (track_commit and project.state.get("head")
+                    and project.possible_check_head != project.state["head"]):
+                return ("The requested tests remain unverified. No independent execution check was "
+                        "observed on this revision. Do not repeat a successful commit.")
             return ""
         head = project.state.get("head")
         for key, row in (project.state.get("check_evidence") or {}).items():
@@ -2480,6 +2619,18 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 r"jamais|sauf|au plus|arrêt\w*|annul\w*)\b", task, re.IGNORECASE,
             ):
                 live["terminal_read_progress"] = True
+        if (not read_only and (live.get("terminal_read_progress") or live.get("pre_edit_allowed"))
+                and not re.search(r"\b(?:if|unless|approval|permission|optional(?:ly)?|si|sauf|accord|facultati\w*)\b",
+                                  task, re.IGNORECASE)):
+            def unchecked_save(last, head):
+                return bool(head and head == project.state.get("head") == last.get("head")
+                            and last is project.state.get("last_run") and last.get("ok") is True
+                            and last.get("complete") is True and not last.get("unverified")
+                            and not last.get("changed_during_run") and not last.get("timed_out")
+                            and project.possible_check_head != head
+                            and not work_evidence.current_test(project.state, head)
+                            and _git_save_pair(last.get("command")))
+            live["unchecked_save"] = unchecked_save
     agent = Client(SimpleNamespace(generate=transport), Messages(project.pages), cfg, confirm=lambda *_: True, extras=tools)
     agent.audit = _TerminalAudit()
     loop = work.Loop(agent, {t.name: t for t in tools}, policy, "en", False, project.state,
@@ -2560,6 +2711,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         run = loop.run([{"role": "system", "content": guide}, *history, {"role": "user", "content": task}])
         outstanding = (project.final_checks() if run.stop_reason == "answer" else
                        work_evidence.summary(project.state, project.state["head"], "en"))
+        if run.stop_reason != "answer" and project.state.get("save_uncertain"):
+            outstanding = " ".join(filter(None, [_SAVE_PENDING, outstanding]))
         if destination and (status := receipt()) != "present":
             message = ("Office file missing or invalid." if status == "missing"
                        else "Office file could not be verified.")
