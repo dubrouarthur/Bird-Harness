@@ -571,8 +571,12 @@ def main(name,a):
     if name=='project_read':
         if not p.is_file() or p.stat().st_size>1000000:raise ValueError('not a text file under 1 MB')
         # Keep the original UTF-8 bytes round-trippable for the optimistic edit check.
-        text=p.read_bytes().decode('utf-8')
-        if a.get('full'):return dict(output=text)
+        raw=p.read_bytes()
+        text=raw.decode('utf-8')
+        # Bind relative and absolute aliases of the same sandbox target.
+        # Only the host sees the two fingerprints, never the model.
+        ref=hashlib.sha256(os.fsencode(p.relative_to(P.cwd()))).hexdigest()
+        if a.get('full'):return dict(output=text,view_key=ref)
         start=a.get('start',1)
         if 'to_line' in a:
             end=a['to_line']
@@ -613,7 +617,7 @@ def main(name,a):
             rows.append('Range complete. To read on: project_read start=%d'%nxt)
         elif start>len(lines) and 'to_line' in a:
             rows.append('Start is past the end of the file.')
-        return dict(output='\n'.join(rows))
+        return dict(output='\n'.join(rows),view_key=ref,view_sha=hashlib.sha256(raw).hexdigest())
     raise ValueError('unsupported operation')
 try:r=main(*json.load(sys.stdin))
 except Exception as e:r=dict(error=str(e)[:600])
@@ -985,6 +989,7 @@ class Project:
         self.review_after_save = None
         self._go_summary = None
         self.saved_blobs = {}
+        self._numbered_views = {}
         self.records = records
         self.state = {"made": [], "head": self.rpc("head", {})["head"]}
 
@@ -1156,6 +1161,14 @@ class Project:
             # Do not attribute an external change to this editor.
             self.state["head"] = observed["head"]
             old = observed["output"]
+            digest = hashlib.sha256(old.encode()).hexdigest()
+            # The save guard below catches a concurrent write during the
+            # edit. A line selector can also be stale *before* matching.
+            # Internal full reads and rejected edits never refresh a view.
+            prior = self._numbered_views.get(observed.get("view_key"))
+            if prior and prior != digest and any("line" in e for e in args["edits"]):
+                raise guard.ToolError("No edits applied. File changed since project_read. "
+                                      "Read the target again with project_read and select the current line.")
             try:
                 updated = exactedit.apply(old, args["edits"], preserve_endings=True)
             except exactedit.EditError as exc:
@@ -1166,9 +1179,13 @@ class Project:
             # Prepare before the write, emit only on a successful atomic save.
             preview = exactedit.feedback(updated, guard.redact)
             result = self.rpc("project_write", {"path": args["path"], "content": content,
-                                               "expected": hashlib.sha256(old.encode()).hexdigest()})
+                                               "expected": digest})
         else:
             result = self.rpc(name, args)
+            if name == "project_read" and all(
+                    isinstance(result.get(k), str) and re.fullmatch("[0-9a-f]{64}", result[k])
+                    for k in ("view_key", "view_sha")):
+                self._numbered_views[result["view_key"]] = result["view_sha"]
         if self.submit_ref and name in ("project_edit", "project_write"):
             # A directory entry can be replaced without changing file content.
             # Only the trusted save result can attest creation of a new file.
@@ -1181,7 +1198,12 @@ class Project:
         text, head = (preview if name == "project_edit" else result["output"]), result["head"]
         if head != previous:
             self.recovery_head = head if name in ("project_write", "project_edit") else None
-            self.state["made"].append(head)
+            # An external change discovered by reading invalidates the prior
+            # revision, but the read itself did not modify the workspace.
+            if name == "project_read":
+                self.state["external_revision_seen"] = True
+            else:
+                self.state["made"].append(head)
             self.state["head"] = head
             # One read-only reminder on the first new edit after a verified tool commit.
             # It must never turn a completed edit into an error or authorize staging.

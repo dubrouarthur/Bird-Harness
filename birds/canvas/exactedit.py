@@ -219,7 +219,11 @@ def _find(
         if line is not None:
             raise _many(lines, [(s.start, s.end) for s in spans], idx, count, "times", line)
         whole, how = _line_matches(lines, want)
-        if len(whole) == 1 and how in ("rstrip", "strip") and (len(_whole_lines(lines, want)) == 1):
+        # A line matching only after trimming must not win over two
+        # overlapping literals elsewhere in the file.
+        if (len(whole) == 1 and how in ("rstrip", "strip")
+                and any(s.start == whole[0] for s in spans)
+                and len(_whole_lines(lines, want)) == 1):
             return [
                 Span(
                     whole[0],
@@ -326,7 +330,8 @@ def apply(text: str, edits: list[dict], *, preserve_endings: bool = False) -> Re
         raise EditError(f"at most {MAX_EDITS} edits in one call: split the change.")
     # Match on the same view as project_read. A raw LF-only search in a
     # mixed file can appear unique even when two displayed blocks coincide.
-    original = text if preserve_endings and "\r\n" in text else None
+    normalize = preserve_endings and "\n" in text
+    original = text if normalize and "\r\n" in text else None
     if original is not None:
         text = text.replace("\r\n", "\n")
     lines = text.split("\n")
@@ -337,7 +342,7 @@ def apply(text: str, edits: list[dict], *, preserve_endings: bool = False) -> Re
     total = 0
     for n, e in enumerate(edits, 1):
         old, new = (str(e.get("old") or ""), str(e.get("new") if e.get("new") is not None else ""))
-        if original is not None:
+        if normalize:
             old, new = old.replace("\r\n", "\n"), new.replace("\r\n", "\n")
         if not old.strip():
             raise EditError(f"edit {n}: `old` is empty. To create or replace a whole file use project_write.")

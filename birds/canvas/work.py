@@ -3035,6 +3035,7 @@ class Loop:
                         and out.get("native_transport") is True and not limit_hit and not resume
                         and not budget_left() and not policy.wrote and policy.ran > 0
                         and not (mem["runs_refused"] or mem["gates"] or mem["cuts"] or self.project.get("made")
+                                 or self.project.get("external_revision_seen")
                                  or self.project.get("save_error") or self.project.get("save_uncertain")
                                  or self.project.get("check_evidence") or self.project.get("script_diagnostic")
                                  or mem.get("read_retry_used") or mem.get("steer_pending") or mem.get("steer_seen")
@@ -4332,6 +4333,7 @@ class Loop:
                         and not (self.live.get("git_check") or self.live.get("repo_milestones")
                                  or step.flags or step.error or c.get("gate") or mem["runs_refused"]
                                  or mem["gates"] or mem["files"] or self.project.get("made")
+                                 or self.project.get("external_revision_seen")
                                  or self.project.get("save_error") or self.project.get("save_uncertain")
                                  or self.project.get("check_overflow") or self.project.get("script_diagnostic")
                                  or mem["steer_seen"] or mem["steer_pending"] or mem["partial"]
