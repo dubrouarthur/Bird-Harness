@@ -2,13 +2,13 @@
 
 **Bird Harness** modifie et teste une copie de votre code dans Docker. Examinez les changements avant de les appliquer. [English](../README.md) · [Terminal et VS Code](terminal.md) · [Résultats](../bench/campaign/random20/scores.md)
 
-[Installer Bird 0.2.0](../install.sh) sur Linux, macOS ou WSL
+[Installer Bird 0.2.1](../install.sh) sur Linux, macOS ou WSL
 
 ```sh
 curl -qfsSL --proto '=https' https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/install.sh | sh
 ```
 
-[Nouveautés de la 0.2.0](release-0.2.0.md) · Le contrôleur H166 relie chaque action de projet à son résultat. Bird conserve la gestion des autorisations et de l’exécution.
+[Nouveautés de la 0.2.1](release-0.2.1.md) · Le contrôleur H166 relie chaque action de projet à son résultat. Bird conserve la gestion des autorisations et de l’exécution.
 
 Essayez `bird demo` hors ligne, sans Docker ni clé. Si nécessaire, lancez `export PATH="$HOME/.local/bin:$PATH"`. Pour discuter, démarrez Docker puis tapez `bird`. L’inférence peut être facturée. [Premiers pas](#installer-la-commande)
 

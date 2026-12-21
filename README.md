@@ -2,13 +2,13 @@
 
 **Bird Harness** edits and tests a copy of your code in Docker. Review each change before applying it. [Français](docs/fr.md) · [Terminal & VS Code](docs/terminal.md) · [Results](bench/campaign/random20/scores.md)
 
-[Install Bird 0.2.0](install.sh) on Linux, macOS or WSL
+[Install Bird 0.2.1](install.sh) on Linux, macOS or WSL
 
 ```sh
 curl -qfsSL --proto '=https' https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/install.sh | sh
 ```
 
-[What changed in 0.2.0](docs/release-0.2.0.md) · The H166 controller matches every project action to its result and keeps approval and execution in the host.
+[What changed in 0.2.1](docs/release-0.2.1.md) · The H166 controller matches every project action to its result and keeps approval and execution in the host.
 
 Try `bird demo` offline without Docker or a key. If needed, run `export PATH="$HOME/.local/bin:$PATH"`. For live tasks, start Docker and run `bird`. Inference may incur charges. [Quick start](#get-started)
 
