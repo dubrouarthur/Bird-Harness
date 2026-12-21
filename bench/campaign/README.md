@@ -15,6 +15,8 @@ Comparaison locale avec 25 harnais publics. Sur les 20/195 tâches tirées (10,2
 
 **OpenHands SDK arrive en tête de cet échantillon avec 72,8 %.** Coûts des essais notés, hors hébergement. Bird n’a pas de rang officiel. [Contrôles locaux H145 et analyse des actions publiques](./random20/audit145.md).
 
+[H147 · éditions successives](./random20/audit147.md) · 24 → 18 actions sur trois cas simulés en local. Témoin groupé inchangé à 12. Aucun score Qwen déduit.
+
 [Six échecs DeepSWE](./random20/calls146-fr.svg) · 1 733 appels pour H139 et 814 pour OpenHands SDK. [Analyse des trajectoires et contrôles H146](./random20/audit146.md). H146 reste sans verdict Qwen.
 
 ### DeepSWE 1.1 · Résultats expérimentaux

@@ -33,6 +33,8 @@ Local comparison with 25 public harnesses. The draw covers 20/195 tasks (10.26%)
 
 **OpenHands SDK leads this sample at 72.8%.** Costs cover graded attempts only, excluding hosting. Bird has no official rank. [H145 offline checks and public action study](bench/campaign/random20/audit145.md).
 
+[H147 · editing in sequence](bench/campaign/random20/audit147.md) · 24 → 18 tool actions on three scripted local cases. Batched control unchanged at 12. No Qwen score inferred.
+
 [Six DeepSWE losses](bench/campaign/random20/calls146-en.svg) · H139 used 1,733 calls and OpenHands SDK 814. [Trace audit and H146 offline checks](bench/campaign/random20/audit146.md). No H146 benchmark verdict yet.
 
 ### DeepSWE 1.1 · Experimental results

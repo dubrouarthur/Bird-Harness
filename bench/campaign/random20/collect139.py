@@ -17,6 +17,7 @@ import math
 import re
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 from random20 import paired88 as ledger
 
@@ -252,13 +253,25 @@ def counts(values, allowed, *, exact=False):
     return {k: number(v) for k, v in values.items() if k in allowed}
 
 
-def profile(slot):
+class Campaign(NamedTuple):
+    """Trusted local run definition. Values never come from the trial log."""
+
+    version: int
+    revision: str
+    jobs: dict
+    counters: frozenset = frozenset()
+
+
+ORIGINAL = Campaign(139, REVISION, JOBS)
+
+
+def profile(slot, *, campaign=ORIGINAL):
     plan = ledger.PLAN[slot]
     ds = plan["benchmark"] == "deep-swe"
     return {
         "slot": slot,
-        "v": 139,
-        "revision": REVISION,
+        "v": campaign.version,
+        "revision": campaign.revision,
         "model": MODEL,
         "effort": "high",
         "host": 126,
@@ -267,11 +280,11 @@ def profile(slot):
     }
 
 
-def match_result(slot, record):
+def match_result(slot, record, *, campaign=ORIGINAL):
     need(
         isinstance(record, dict)
         and number(record.get("slot")) == slot
-        and number(record.get("v")) == 139,
+        and number(record.get("v")) == campaign.version,
         "identity",
     )
     need(
@@ -279,7 +292,10 @@ def match_result(slot, record):
         "missing usage",
     )
     number(record.get("output"))
-    need(number(record.get("nano")) <= profile(slot)["cap_nano"], "invalid cost")
+    need(
+        number(record.get("nano")) <= profile(slot, campaign=campaign)["cap_nano"],
+        "invalid cost",
+    )
     elapsed = record.get("elapsed")
     need(
         type(elapsed) in (float, int) and math.isfinite(elapsed) and elapsed > 0,
@@ -287,16 +303,16 @@ def match_result(slot, record):
     )
 
 
-def receipt(job, slot, verdict, post):
-    match_result(slot, verdict)
+def receipt(job, slot, verdict, post, *, campaign=ORIGINAL):
+    match_result(slot, verdict, campaign=campaign)
     plan = ledger.PLAN[slot]
     out = {
-        "revision": REVISION,
+        "revision": campaign.revision,
         "slot": slot,
         "benchmark": plan["benchmark"],
         "task": plan["task"],
         "attempt": plan["attempt"],
-        "v": 139,
+        "v": campaign.version,
         "profile_job": job,
     }
     need(type(verdict.get("reward")) is int and verdict["reward"] in (0, 1), "reward")
@@ -307,7 +323,7 @@ def receipt(job, slot, verdict, post):
         }
     )
     out.update(counts(verdict, METRICS))
-    for k, allowed in (("tools", TOOLS), ("counters", COUNTERS)):
+    for k, allowed in (("tools", TOOLS), ("counters", COUNTERS | campaign.counters)):
         if k in verdict:
             out[k] = counts(verdict[k], allowed)
     for k in ("open_issue", "fallback"):
@@ -381,11 +397,11 @@ def receipt(job, slot, verdict, post):
             "CTRF inconsistent",
         )
         out["ctrf"] = ctrf
-    ledger.group([out], versions={139: REVISION}, matched=False)
+    ledger.group([out], versions={campaign.version: campaign.revision}, matched=False)
     return out
 
 
-def incident_cost(job, slot, record, meter=None):
+def incident_cost(job, slot, record, meter=None, *, campaign=ORIGINAL):
     """A terminal cumulative counter replaces, never adds to, the last meter."""
     need(
         isinstance(record, dict)
@@ -402,10 +418,10 @@ def incident_cost(job, slot, record, meter=None):
             "reason",
         }
         and number(record["slot"]) == slot
-        and number(record["v"]) == 139
-        and record["revision"] == REVISION
+        and number(record["v"]) == campaign.version
+        and record["revision"] == campaign.revision
         and record["profile_job"] == job
-        and any(job == j and slot in slots for j, slots in JOBS.values())
+        and any(job == j and slot in slots for j, slots in campaign.jobs.values())
         and record["reason"] == "provider_401",
         "incident profile",
     )
@@ -413,7 +429,7 @@ def incident_cost(job, slot, record, meter=None):
     need(
         calls > 0
         and number(record["input"]) > 0
-        and 0 < nano <= profile(slot)["cap_nano"],
+        and 0 < nano <= profile(slot, campaign=campaign)["cap_nano"],
         "incident usage",
     )
     number(record["output"])
@@ -421,16 +437,16 @@ def incident_cost(job, slot, record, meter=None):
     return {**record, "source": "incident", "benchmark": ledger.PLAN[slot]["benchmark"]}
 
 
-def trial(job, slot, events):
+def trial(job, slot, events, *, campaign=ORIGINAL):
     ds = ledger.PLAN[slot]["benchmark"] == "deep-swe"
     pinned = None if ds else True
     finished = verdict = post = patch = meter = incident = None
     for kind, body in events:
         need(verdict is None, "event after verdict")
         need(incident is None, "event after incident")
-        if kind == "incident139":
+        if kind == f"incident{campaign.version}":
             need(pinned and finished is None, "unpinned or finished incident")
-            incident = incident_cost(job, slot, parse(body), meter)
+            incident = incident_cost(job, slot, parse(body), meter, campaign=campaign)
         elif kind == "pinned":
             need(
                 ds and pinned is None and body in (f"{slot} True", f"{slot} False"),
@@ -442,7 +458,7 @@ def trial(job, slot, events):
             need(
                 pinned
                 and len(fields) >= 4
-                and fields[:2] == [str(slot), "139"]
+                and fields[:2] == [str(slot), str(campaign.version)]
                 and all(re.fullmatch(r"[0-9]{1,18}", x) for x in fields[2:4]),
                 "meter identity",
             )
@@ -450,7 +466,7 @@ def trial(job, slot, events):
             need(
                 not finished
                 and calls > 0
-                and nano <= profile(slot)["cap_nano"]
+                and nano <= profile(slot, campaign=campaign)["cap_nano"]
                 and (meter is None or (meter[0] < calls and meter[1] <= nano)),
                 "meter order",
             )
@@ -461,7 +477,7 @@ def trial(job, slot, events):
                 "duplicate or unpinned finish",
             )
             finished = parse(body)
-            match_result(slot, finished)
+            match_result(slot, finished, campaign=campaign)
             need(
                 meter is None
                 or (finished["calls"] >= meter[0] and finished["nano"] >= meter[1]),
@@ -475,7 +491,7 @@ def trial(job, slot, events):
                 and post is None
                 and patch is None
                 and len(fields) == 5
-                and fields[:2] == [str(slot), "139"],
+                and fields[:2] == [str(slot), str(campaign.version)],
                 "patch identity",
             )
             patch = fields[2:]
@@ -504,7 +520,7 @@ def trial(job, slot, events):
     if incident is not None:
         return None, incident
     if verdict is not None:
-        row = receipt(job, slot, verdict, post)
+        row = receipt(job, slot, verdict, post, campaign=campaign)
         if patch:
             need(
                 patch == [str(row["patch"]), str(row.get("dirty")), row["digest"]],
@@ -514,8 +530,8 @@ def trial(job, slot, events):
     partial = {
         "profile_job": job,
         "slot": slot,
-        "v": 139,
-        "revision": REVISION,
+        "v": campaign.version,
+        "revision": campaign.revision,
         "benchmark": ledger.PLAN[slot]["benchmark"],
     }
     if finished:
@@ -529,19 +545,34 @@ def trial(job, slot, events):
     return None, partial
 
 
-def collect(inputs, prior):
+def collect(inputs, prior, *, campaign=ORIGINAL):
     need(
-        sorted(i for _, slots in JOBS.values() for i in slots) == list(range(1, 21)),
+        len({job for job, _ in campaign.jobs.values()}) == len(campaign.jobs)
+        and all(
+            re.fullmatch(r"[a-f0-9]{24}", job) for job, _ in campaign.jobs.values()
+        ),
+        "job identity",
+    )
+    need(
+        sorted(i for _, slots in campaign.jobs.values() for i in slots)
+        == list(range(1, 21)),
         "schedule",
     )
-    versions = {**ledger.PILOTS, 139: REVISION}
-    need(versions[139] == ledger.PILOTS.get(139, REVISION), "pilot conflict")
+    versions = {**ledger.PILOTS, campaign.version: campaign.revision}
+    need(
+        versions[campaign.version]
+        == ledger.PILOTS.get(campaign.version, campaign.revision),
+        "pilot conflict",
+    )
     ledger.group(prior, versions=versions, matched=False)
     known = {(r["v"], r["slot"]): r for r in prior}
     graded, pending, seen = [], [], set()
     for alias, lines in inputs.items():
-        need(alias in JOBS and isinstance(lines, list), "unknown job or log format")
-        job, allowed = JOBS[alias]
+        need(
+            alias in campaign.jobs and isinstance(lines, list),
+            "unknown job or log format",
+        )
+        job, allowed = campaign.jobs[alias]
         batches = {}
         slot = None
         for line in lines:
@@ -549,14 +580,19 @@ def collect(inputs, prior):
                 isinstance(line, str) and "\n" not in line and "\r" not in line, "line"
             )
             kind, _, body = line.partition(" ")
-            if kind == "profile139":
+            if kind.startswith(("profile", "incident")) and kind not in (
+                f"profile{campaign.version}",
+                f"incident{campaign.version}",
+            ):
+                raise ValueError("foreign profile or incident")
+            if kind == f"profile{campaign.version}":
                 obj = parse(body)
                 need(isinstance(obj, dict), "profile shape")
                 slot = number(obj.get("slot"))
                 need(
                     slot in allowed
                     and slot not in seen
-                    and canonical(obj) == canonical(profile(slot)),
+                    and canonical(obj) == canonical(profile(slot, campaign=campaign)),
                     "profile",
                 )
                 need(
@@ -569,7 +605,7 @@ def collect(inputs, prior):
                 batches[slot] = []
             elif kind in (
                 "pinned",
-                "incident139",
+                f"incident{campaign.version}",
                 "meter",
                 "finished",
                 "patch",
@@ -579,33 +615,35 @@ def collect(inputs, prior):
                 need(slot is not None, "missing profile")
                 batches[slot].append((kind, body))
         for slot, events in batches.items():
-            row, partial = trial(job, slot, events)
+            row, partial = trial(job, slot, events, campaign=campaign)
             if row:
                 graded.append(row)
             else:
                 if partial["source"] == "incident":
-                    need((139, slot) not in known, "incident already graded")
+                    need(
+                        (campaign.version, slot) not in known, "incident already graded"
+                    )
                 pending.append(partial)
         # A truncated log can omit previously graded slots in this same job.
         # Retain their cost once even when only an incident remains in the tail.
         costs = {
             i: r["nano"]
             for (v, i), r in known.items()
-            if v == 139 and r.get("profile_job") == job
+            if v == campaign.version and r.get("profile_job") == job
         }
         for r in graded + pending:
             if r["profile_job"] == job:
                 i = r["slot"]
                 costs[i] = max(costs.get(i, 0), r.get("nano", 0))
         need(
-            sum(costs.values()) <= profile(allowed[0])["cap_nano"],
+            sum(costs.values()) <= profile(allowed[0], campaign=campaign)["cap_nano"],
             "job cap",
         )
     graded.sort(key=lambda r: r["slot"])
     for row in graded:
-        saved = known.get((139, row["slot"]))
+        saved = known.get((campaign.version, row["slot"]))
         need(not saved or canonical(saved) == canonical(row), "stored grade conflict")
-    delta = [r for r in graded if (139, r["slot"]) not in known]
+    delta = [r for r in graded if (campaign.version, r["slot"]) not in known]
     ledger.group(prior + delta, versions=versions, matched=False)
     audit = {
         "graded_slots": [r["slot"] for r in graded],

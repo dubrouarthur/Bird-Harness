@@ -1,0 +1,7 @@
+lines,strategy,tool_actions,rereads,tool_chars_before_actions
+2,sequential,5,1,1280
+2,batched,3,0,512
+3,sequential,8,2,3438
+3,batched,4,0,1036
+4,sequential,11,3,6402
+4,batched,5,0,1771

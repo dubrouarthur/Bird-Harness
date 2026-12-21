@@ -311,6 +311,11 @@ def recent_grades(en, path):
     )]
     if data.get(139):
         lines = delivery145.panel(data, en, path) + [tr(
+            f"[H147 · editing in sequence]({path}/audit147.md) · 24 → 18 tool actions on three scripted local cases. "
+            "Batched control unchanged at 12. No Qwen score inferred.",
+            f"[H147 · éditions successives]({path}/audit147.md) · 24 → 18 actions sur trois cas simulés en local. "
+            "Témoin groupé inchangé à 12. Aucun score Qwen déduit.",
+        ), "", tr(
             f"[Six DeepSWE losses]({path}/calls146-en.svg) · H139 used 1,733 calls and OpenHands SDK 814. "
             f"[Trace audit and H146 offline checks]({path}/audit146.md). No H146 benchmark verdict yet.",
             f"[Six échecs DeepSWE]({path}/calls146-fr.svg) · 1 733 appels pour H139 et 814 pour OpenHands SDK. "
