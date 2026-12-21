@@ -1,0 +1,17 @@
+panel,task,arm,attempt,verdict,stop,calls_metered,input_tokens,output_tokens,length_finishes,repair_second,repair_total,workspace_ok,expected_diff,delivery_ok,committed_ok,clean,outstanding,fixture_sha,route
+git8,savepoints,157,1,pass,answer,13,61354,6095,0,0,0,1,1,1,1,1,0,df744deb6fab6582abb542e17a9fc7b9cccbfaebed71f900db73f166b643f501,slice
+git8,transfers,157,1,fail,empty_output,6,15515,24886,3,0,0,0,0,0,0,1,1,141b25a0193f6a5c1e8fbec25d675435f21981a1eabaa211bc4187cbb92507f8,slice reproduce
+git8,wallclock,157,1,fail,answer,9,35403,7198,0,0,0,0,1,1,0,1,0,86e0ecc66f1f9915f9ff33e49d1c8365db94a596cd07f34f4044d39f1e8c85dd,slice
+git8,ruleset,157,1,pass,answer,15,76196,9086,0,0,0,1,1,1,1,1,0,86eb41890cbfb853964faeead29273e142fe66db64cd17a7219b30fdaae7768a,slice
+git8,bridges,157,1,pass,answer,11,41941,4663,0,0,0,1,1,1,1,1,0,8b1a035b046b517e75f29ae2c68072e70933cb769c3c2fd8a65239583cbdd97b,slice
+git8,fare,157,1,fail,empty_output,4,9171,16519,2,0,0,0,0,0,0,1,1,7dd31bb1cf0812ecbeb0fa6f9bf140544703b712f4b6808a7f627f3b99dc539c,slice reproduce
+git8,roster,157,1,fail,empty_output,6,14824,25042,3,0,0,0,0,0,0,1,1,b5d84209e243e12614c04b14788105bce40029a9be8d78ce8c6a044a0783d790,slice reproduce
+git8,alarms,157,1,pass,answer,17,68693,6636,0,1,1,1,1,1,1,1,0,92e625ab53a14105ad43be03205934e8da93aba707c99b8c0418abae7ab850e1,slice
+git8,savepoints,158,1,pass,answer,27,176895,12473,0,1,1,1,1,1,1,1,1,df744deb6fab6582abb542e17a9fc7b9cccbfaebed71f900db73f166b643f501,slice
+git8,transfers,158,1,fail,empty_output,6,13678,24912,3,0,0,0,0,0,0,1,1,141b25a0193f6a5c1e8fbec25d675435f21981a1eabaa211bc4187cbb92507f8,slice reproduce
+git8,wallclock,158,1,fail,answer,10,40911,8820,0,0,0,0,1,1,0,1,0,86e0ecc66f1f9915f9ff33e49d1c8365db94a596cd07f34f4044d39f1e8c85dd,slice
+git8,ruleset,158,1,pass,answer,20,98975,6602,0,0,0,1,1,1,1,1,0,86eb41890cbfb853964faeead29273e142fe66db64cd17a7219b30fdaae7768a,slice
+git8,bridges,158,1,pass,answer,12,40233,3967,0,0,0,1,1,1,1,1,0,8b1a035b046b517e75f29ae2c68072e70933cb769c3c2fd8a65239583cbdd97b,slice
+git8,fare,158,1,pass,answer,12,40403,21118,1,0,0,1,1,1,1,1,0,7dd31bb1cf0812ecbeb0fa6f9bf140544703b712f4b6808a7f627f3b99dc539c,slice reproduce
+git8,roster,158,1,fail,empty_output,4,7732,16512,2,0,0,0,0,0,0,1,1,b5d84209e243e12614c04b14788105bce40029a9be8d78ce8c6a044a0783d790,slice reproduce
+git8,alarms,158,1,pass,answer,10,28185,5512,0,1,1,1,1,1,1,1,0,92e625ab53a14105ad43be03205934e8da93aba707c99b8c0418abae7ab850e1,slice

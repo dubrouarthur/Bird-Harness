@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="fr" viewBox="0 0 960 456" role="img" aria-labelledby="title desc">
+<title id="title">Livraisons Git acceptées, appels et coût d’inférence estimé</title>
+<desc id="desc">8 tâches sur 8 avec verdict indépendant pour les cinq agents. Les appels et coûts sont cumulés sur les mêmes tâches.</desc>
+<rect width="960" height="456" rx="14" fill="#f6f8fb"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#16273e" font-size="16">
+<text x="28" y="38" font-size="23" font-weight="bold">Pilote Git · DeepSeek V4.1 Flash sur OVH</text>
+<text x="28" y="66" fill="#455b70">8/8 tâches avec verdict commun aux cinq agents · 8 192 jetons de sortie</text>
+<g font-size="14" font-weight="bold" fill="#405570">
+<text x="28" y="108">Agent</text><text x="162" y="108">Livraisons validées</text>
+<text x="500" y="108">Appels au modèle</text>
+<text x="930" y="108" text-anchor="end">Coût estimé (USD)</text></g>
+<path d="M28 120H930" stroke="#dce3eb"/>
+<text x="28" y="149" font-weight="bold">H117</text>
+<rect x="162" y="136" width="220" height="14" rx="4" fill="#dfe7ed"/>
+<rect x="162" y="136" width="137.50" height="14" rx="4" fill="#007963"/>
+<text x="400" y="149" font-weight="bold">5/8</text>
+<rect x="500" y="138" width="168.00" height="10" rx="3" fill="#4169ac"/>
+<text x="720" y="149" text-anchor="end">164</text>
+<text x="930" y="149" text-anchor="end">0,39994</text>
+<path d="M28 172H930" stroke="#dce3eb"/>
+<text x="28" y="201" font-weight="bold">H156</text>
+<rect x="162" y="188" width="220" height="14" rx="4" fill="#dfe7ed"/>
+<rect x="162" y="188" width="137.50" height="14" rx="4" fill="#007963"/>
+<text x="400" y="201" font-weight="bold">5/8</text>
+<rect x="500" y="190" width="110.63" height="10" rx="3" fill="#4169ac"/>
+<text x="720" y="201" text-anchor="end">108</text>
+<text x="930" y="201" text-anchor="end">0,33681</text>
+<path d="M28 224H930" stroke="#dce3eb"/>
+<text x="28" y="253" font-weight="bold">H157</text>
+<rect x="162" y="240" width="220" height="14" rx="4" fill="#dfe7ed"/>
+<rect x="162" y="240" width="110.00" height="14" rx="4" fill="#007963"/>
+<text x="400" y="253" font-weight="bold">4/8</text>
+<rect x="500" y="242" width="82.98" height="10" rx="3" fill="#4169ac"/>
+<text x="720" y="253" text-anchor="end">81</text>
+<text x="930" y="253" text-anchor="end">0,22532</text>
+<path d="M28 276H930" stroke="#dce3eb"/>
+<text x="28" y="305" font-weight="bold">H158</text>
+<rect x="162" y="292" width="220" height="14" rx="4" fill="#dfe7ed"/>
+<rect x="162" y="292" width="137.50" height="14" rx="4" fill="#007963"/>
+<text x="400" y="305" font-weight="bold">5/8</text>
+<rect x="500" y="294" width="103.46" height="10" rx="3" fill="#4169ac"/>
+<text x="720" y="305" text-anchor="end">101</text>
+<text x="930" y="305" text-anchor="end">0,26347</text>
+<path d="M28 328H930" stroke="#dce3eb"/>
+<text x="28" y="357" font-weight="bold">mini*</text>
+<rect x="162" y="344" width="220" height="14" rx="4" fill="#dfe7ed"/>
+<rect x="162" y="344" width="192.50" height="14" rx="4" fill="#007963"/>
+<text x="400" y="357" font-weight="bold">7/8</text>
+<rect x="500" y="346" width="76.83" height="10" rx="3" fill="#4169ac"/>
+<text x="720" y="357" text-anchor="end">75</text>
+<text x="930" y="357" text-anchor="end">0,32302</text>
+<path d="M28 382H930" stroke="#cad6e3"/>
+<g font-size="14" fill="#405570">
+<text x="28" y="409">Appels et coûts cumulés sur les tâches communes, hors hébergement.</text>
+<text x="28" y="433">* mini-swe-agent adapté. Étude interne, hors classement Harness Hub.</text>
+</g></g></svg>

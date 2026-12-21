@@ -3,9 +3,9 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
-**DeepSeek sur OVH · pilote Git interne.** Verdicts communs, appels entre parenthèses. 8K · H117 4/6 (120) · H154 4/6 (103) · H155 4/6 (62) · H156 4/6 (74) · mini* 5/6 (55). [* mini-swe-agent adapté. Hors Harness Hub. Détail, essais sans note et coûts](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh155).
+**DeepSeek V4.1 Flash · OVH.** Livraisons validées sur les mêmes tâches Git, appels entre parenthèses. H117 5/8 (164) · H156 5/8 (108) · H157 4/8 (81) · H158 5/8 (101) · mini* 7/8 (75). [* mini-swe-agent adapté. Hors Harness Hub. Coûts et exclusions](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh157).
 
-**Pilote interne DeepSeek · 10 exercices Python, trois essais chacun.** H117 29/30 (250 appels), [H154](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh154) 30/30 (224 appels), mini-swe-agent adapté 29/30 (168 appels). Hors classement Harness Hub. [Appels, coûts et limites](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh154).
+[DeepSWE · appels et échecs de livraison](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh157/deepswe.md) · [Essais Git précédents](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh155) · [Python](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh154)
 
 ### H147 · Qwen4-35B-A3B · Effort élevé
 
