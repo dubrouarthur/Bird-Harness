@@ -4,6 +4,9 @@ Run python -m random20.collect147 LOGS. Each file 33d.json, 33f.json or
 343.json is a JSON list of filtered host records for the exact linked job.
 Missing files are pending. Keep log fragments outside the repository. No
 inference request, network operation or automatic ledger write is performed.
+The optional incident147 line contains only the sanitized cumulative counters,
+identity and stop classification described in protocol150.md. The exception
+itself and candidate response are never part of these filtered inputs.
 """
 
 import argparse
@@ -51,6 +54,7 @@ def campaign(record):
         record["revision"],
         {k: (j, base.JOBS[k][1]) for k, j in jobs.items()},
         TELEMETRY,
+        ("provider_401", "unexpected_stop"),
     )
 
 

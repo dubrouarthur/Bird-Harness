@@ -1,0 +1,24 @@
+[
+  {
+    "slot": 2,
+    "v": 147,
+    "input": 3001,
+    "output": 46300,
+    "calls": 2,
+    "nano": 9837140,
+    "reason": "unexpected_stop",
+    "revision": "2b09ee94d5cd4220e6b00b65e1c66ade2f92f4ab",
+    "profile_job": "6b2924f5b24e6835cb5d9a31"
+  },
+  {
+    "slot": 3,
+    "v": 147,
+    "input": 328297,
+    "output": 6232,
+    "calls": 18,
+    "nano": 4640816,
+    "reason": "unexpected_stop",
+    "revision": "2b09ee94d5cd4220e6b00b65e1c66ade2f92f4ab",
+    "profile_job": "6b2924f41ba84414f288e2e8"
+  }
+]

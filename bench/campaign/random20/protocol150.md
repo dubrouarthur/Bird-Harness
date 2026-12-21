@@ -32,3 +32,18 @@ python audit150.py --json
 ```
 
 [H150](https://github.com/dubrouarthur/Bird-Harness/blob/f20b4303762a328050f0947e8804df825c7d1d80/bench/campaign/random20/audit150.md) est une branche expérimentale. Son contrôle sur scénarios scriptés ne constitue pas un score Qwen4.
+
+## Clôture de H147, le 21 décembre 2026
+
+Les trois lots sont terminés. Les 18 premiers essais notés représentent 9,23 % des 195 tâches. Le coût d’inférence observé sur les verdicts s’élève à 1,122162108 USD. Les deux autres créneaux ont des compteurs mais aucun verdict indépendant.
+
+| Créneau sans note | Banc | Appels comptabilisés | Inférence observée, USD |
+|---|---|---:|---:|
+| 2 | Terminal-Bench | 2 | 0,009837140 |
+| 3 | DeepSWE | 18 | 0,004640816 |
+
+Coût observé des trois lots, hors hébergement, 1,136640064 USD. Ces compteurs ne garantissent pas la facture du fournisseur. Les deux lots marqués en erreur contiennent aussi des verdicts contrôlés un par un. Les deux incidents restent exclus des scores, des rangs et des coûts par réussite.
+
+Les deux traces d’incident finissent dans [le décodeur de H147, ligne 2200](https://github.com/dubrouarthur/Bird-Harness/blob/2b09ee94d5cd4220e6b00b65e1c66ade2f92f4ab/birds/standalone.py#L2197-L2200). Le fournisseur a renvoyé un motif de fin que le décodeur ne reconnaît pas. Sa valeur précise est absente des traces. Impossible d’en déduire une erreur de quota, une réponse utilisable ou un échec au test.
+
+Les entrées filtrées `incident147` contiennent les [compteurs finaux](incidents147.json) et le motif normalisé `unexpected_stop`, après vérification de la dernière frame du décodeur et rattachement au profil du lot. Aucun message du modèle ni texte d’exception n’est conservé. Le compteur terminal remplace le dernier relevé intermédiaire. Une seconde lecture des trois lots n’ajoute aucune note.

@@ -44,3 +44,32 @@ def test_paired_audit_first_attempts_and_missing_arms():
     assert focus["bird"]["calls"] == 763
     assert focus["qwen-code"]["filtered"] == focus["qwen-code"]["suites"] == 71
     assert focus["openhands-sdk"]["first_calls"] == 259
+
+
+def test_terminal_incidents_are_disjoint_and_metered_once():
+    import csv
+
+    from random20 import collect147
+
+    def read(filename):
+        return json.loads((HERE / filename).read_text(encoding="utf-8"))
+
+    campaign = collect147.campaign(read("run147.json"))
+    scores = [row for row in read("receipts89.json") if row["v"] == 147]
+    incidents = read("incidents147.json")
+    graded = {r["slot"] for r in scores}
+    assert len(graded) == len(scores) == 18
+    assert {r["slot"] for r in incidents} == {2, 3} == set(range(1, 21)) - graded
+    for row in incidents:
+        collect147.base.incident_cost(
+            row["profile_job"], row["slot"], row, campaign=campaign
+        )
+    assert sum(r["nano"] for r in scores) == 1122162108
+    assert sum(r["nano"] for r in incidents) == 14477956
+    assert sum(r["nano"] for r in scores + incidents) == 1136640064
+    with (HERE / "schedule.csv").open(encoding="utf-8") as file:
+        plan = {int(r["slot"]): r for r in csv.DictReader(file)}
+    assert (
+        plan[2]["benchmark"] == "terminal-bench-2.1"
+        and plan[3]["benchmark"] == "deep-swe"
+    )

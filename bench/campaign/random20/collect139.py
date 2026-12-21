@@ -260,6 +260,7 @@ class Campaign(NamedTuple):
     revision: str
     jobs: dict
     counters: frozenset = frozenset()
+    incident_reasons: tuple[str, ...] = ("provider_401",)
 
 
 ORIGINAL = Campaign(139, REVISION, JOBS)
@@ -422,7 +423,7 @@ def incident_cost(job, slot, record, meter=None, *, campaign=ORIGINAL):
         and record["revision"] == campaign.revision
         and record["profile_job"] == job
         and any(job == j and slot in slots for j, slots in campaign.jobs.values())
-        and record["reason"] == "provider_401",
+        and record["reason"] in campaign.incident_reasons,
         "incident profile",
     )
     calls, nano = number(record["calls"]), number(record["nano"])

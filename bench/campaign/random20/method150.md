@@ -15,7 +15,7 @@ Les comparaisons portent sur les premiers essais avec verdict, à poids égal en
 | H124 | 1/7 | 3/7 | 28.57 | 1824 | 0.86207 |
 | H126 | — | 2/2 | — | 117 | 0.03947 |
 | H139 | 3/10 | 3/9 | 31.67 | 3061 | 1.35527 |
-| H147 | 1/9 | 2/8 | 18.06 | 2797 | 0.99663 |
+| H147 | 1/10 | 2/8 | 17.5 | 3008 | 1.12216 |
 
 ## Comparaisons sur les mêmes tâches
 
@@ -29,23 +29,23 @@ Pour A → B, un gain est un échec de A résolu par B. Les différences sont ca
 | H117→H124 | 7 + 7 | 1/4/9 | 50.0 | 28.57 | -21.43 | +58 | +0.20726 |
 | H117→H126 | 0 + 2 | 1/0/1 | — | — | — | -77 | -0.02206 |
 | H117→H139 | 10 + 9 | 2/4/13 | 42.22 | 31.67 | -10.56 | -245 | -0.27957 |
-| H117→H147 | 9 + 8 | 1/4/12 | 35.42 | 18.06 | -17.36 | -300 | -0.55259 |
-| H118→H147 | 8 + 0 | 0/2/6 | — | — | — | -407 | -0.26929 |
-| H119→H147 | 9 + 0 | 1/3/5 | — | — | — | -74 | -0.18778 |
-| H120→H147 | 9 + 8 | 2/2/13 | 18.06 | 18.06 | 0.0 | -114 | -0.06471 |
-| H124→H147 | 6 + 6 | 1/2/9 | 33.33 | 25.0 | -8.33 | +264 | +0.07578 |
+| H117→H147 | 10 + 8 | 1/5/12 | 38.75 | 17.5 | -21.25 | -247 | -0.48900 |
+| H118→H147 | 9 + 0 | 0/3/6 | — | — | — | -419 | -0.24906 |
+| H119→H147 | 10 + 0 | 1/3/6 | — | — | — | -256 | -0.28017 |
+| H120→H147 | 10 + 8 | 2/2/14 | 17.5 | 17.5 | 0.0 | -190 | -0.06259 |
+| H124→H147 | 7 + 6 | 1/2/10 | 32.14 | 23.81 | -8.33 | +51 | -0.16366 |
 | H126→H147 | 0 + 1 | 0/1/0 | — | — | — | +114 | +0.03455 |
-| H139→H147 | 9 + 8 | 1/4/12 | 35.42 | 18.06 | -17.36 | +194 | -0.12484 |
+| H139→H147 | 10 + 8 | 1/4/13 | 33.75 | 17.5 | -16.25 | +83 | -0.19124 |
 
 ## Comparaisons descriptives
 
-Intersection H117, H139, H147 · H117 6/17 (35.42 %) · H139 6/17 (35.42 %) · H147 3/17 (18.06 %)
+Intersection H117, H139, H147 · H117 7/18 (38.75 %) · H139 6/18 (33.75 %) · H147 3/18 (17.5 %)
 
-Intersection des versions des deux bancs · H117 5/12 (41.67 %) · H120 3/12 (25.0 %) · H124 4/12 (33.33 %) · H139 5/12 (41.67 %) · H147 3/12 (25.0 %)
+Intersection des versions des deux bancs · H117 6/13 (45.24 %) · H120 3/13 (23.81 %) · H124 4/13 (32.14 %) · H139 5/13 (38.1 %) · H147 3/13 (23.81 %)
 
-Créneaux communs à H117, H139 et H147 · 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 20.
+Créneaux communs à H117, H139 et H147 · 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20.
 
-Depuis H117, 8 versions, 118 verdicts dont 112 premiers essais et 6 répétitions. Les essais sans verdict et l’hébergement ne figurent pas dans les 9.491483 USD de ce relevé.
+Depuis H117, 8 versions, 119 verdicts dont 113 premiers essais et 6 répétitions. Les essais sans verdict et l’hébergement ne figurent pas dans les 9.617019 USD de ce relevé.
 
 ## Variabilité des mesures
 
@@ -57,7 +57,7 @@ Depuis H117, 8 versions, 118 verdicts dont 112 premiers essais et 6 répétition
 Nombre de tâches distinctes répétées trois fois chez Bird · 1. Un triplet est hétérogène si le même harnais réussit et échoue sur une même tâche au cours des trois essais. La dispersion des références publiques ne prédit pas celle de Bird.
 
 * Tirage initial · amplitude médiane sur trois macros 15.66 points. OpenHands 73.23 % / 65.15 % / 55.05 %. Qwen Code 66.16 % / 50.51 % / 54.04 %.
-* Intersection à trois · amplitude médiane sur trois macros 17.36 points. OpenHands 69.44 % / 64.58 % / 47.22 %. Qwen Code 71.53 % / 47.22 % / 52.78 %.
+* Intersection à trois · amplitude médiane sur trois macros 16.25 points. OpenHands 70.0 % / 66.25 % / 50.0 %. Qwen Code 73.75 % / 50.0 % / 55.0 %.
 
 Les 6 succès initiaux d’OpenHands sur échec de H139 en DeepSWE sont sélectionnés après observation. Sur ces exercices, OpenHands réussit successivement 6/6, 4/6, 3/6.
 
@@ -68,28 +68,28 @@ Pour chaque groupe, les catégories de résultats sont exclusives. Les indicateu
 ### H117 à H147
 
 * Correctif vide, arbre propre · 1 cas, 5 appels et 0.000333 USD.
-* Correctif vide malgré des modifications locales · 8 cas, 3430 appels et 1.973515 USD.
+* Correctif vide malgré des modifications locales · 9 cas, 3641 appels et 2.099051 USD.
 * Échec de nouveaux tests seulement · 34 cas, 8124 appels et 3.668362 USD.
 * Échec sur au moins un test existant · 7 cas, 1709 appels et 0.767052 USD.
 * Tâche résolue · 18 cas, 4195 appels et 1.695573 USD.
 
 Chronologie des observations
 
-* Écriture postérieure au dernier diff ou statut observé · 9 cas, 5 tâches, réussites 1/9, 8 livraisons vides avec arbre modifié, 7 arrêts sans progrès.
-* Même cas, sans marqueur de commit · 8 cas, 5 tâches, réussites 0/8, 8 livraisons vides avec arbre modifié, 7 arrêts sans progrès.
-* Test direct réussi après la dernière écriture observée · 29 cas, 9 tâches, réussites 11/29, 0 livraisons vides avec arbre modifié, 0 arrêts sans progrès.
+* Écriture postérieure au dernier diff ou statut observé · 10 cas, 5 tâches, réussites 1/10, 9 livraisons vides avec arbre modifié, 7 arrêts sans progrès.
+* Même cas, sans marqueur de commit · 9 cas, 5 tâches, réussites 0/9, 9 livraisons vides avec arbre modifié, 7 arrêts sans progrès.
+* Test direct réussi après la dernière écriture observée · 30 cas, 9 tâches, réussites 11/30, 1 livraisons vides avec arbre modifié, 0 arrêts sans progrès.
 
 ### H147
 
-* Correctif vide malgré des modifications locales · 2 cas, 763 appels et 0.292870 USD.
+* Correctif vide malgré des modifications locales · 3 cas, 974 appels et 0.418406 USD.
 * Échec de nouveaux tests seulement · 6 cas, 1224 appels et 0.456613 USD.
 * Tâche résolue · 1 cas, 125 appels et 0.028218 USD.
 
 Chronologie des observations
 
-* Écriture postérieure au dernier diff ou statut observé · 2 cas, 2 tâches, réussites 0/2, 2 livraisons vides avec arbre modifié, 2 arrêts sans progrès.
-* Même cas, sans marqueur de commit · 2 cas, 2 tâches, réussites 0/2, 2 livraisons vides avec arbre modifié, 2 arrêts sans progrès.
-* Test direct réussi après la dernière écriture observée · 4 cas, 4 tâches, réussites 0/4, 0 livraisons vides avec arbre modifié, 0 arrêts sans progrès.
+* Écriture postérieure au dernier diff ou statut observé · 3 cas, 3 tâches, réussites 0/3, 3 livraisons vides avec arbre modifié, 2 arrêts sans progrès.
+* Même cas, sans marqueur de commit · 3 cas, 3 tâches, réussites 0/3, 3 livraisons vides avec arbre modifié, 2 arrêts sans progrès.
+* Test direct réussi après la dernière écriture observée · 5 cas, 5 tâches, réussites 0/5, 1 livraisons vides avec arbre modifié, 0 arrêts sans progrès.
 
 Les marqueurs absents ou détectés trop tôt ne permettent pas de conclure à l’absence réelle d’une opération. Les catégories décrivent les reçus et ne démontrent pas un effet causal.
 

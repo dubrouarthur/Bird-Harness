@@ -228,6 +228,13 @@ def _ranking(data, rows, en):
     url = "https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/random20/method150.md"
     label = "Paired results and run-to-run variation" if en else "Comparaisons par paires et variabilité des essais"
     lines[-1] = lines[-1].rstrip() + f" [{label}]({url})"
+    if set(data[147]) & set(range(1, 21)) == set(range(1, 21)) - {2, 3}:
+        lines.extend(["", (
+            "H147 finished with 18/195 graded tasks (9.23%). Two provider stops had no verdict. "
+            "Their $0.0145 in observed inference is excluded above."
+            if en else "H147 termine avec 18/195 tâches notées (9,23 %). Deux arrêts du fournisseur restent sans verdict. "
+            "Leurs 0,0145 USD d’inférence observée sont exclus du tableau."
+        )])
     return lines
 
 

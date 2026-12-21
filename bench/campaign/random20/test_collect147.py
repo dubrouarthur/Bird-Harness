@@ -92,3 +92,47 @@ def test_negative_controls(kind):
         definition["jobs"]["33d"] = definition["jobs"]["33f"]
     with pytest.raises(ValueError):
         pilot.collect({"33f" if kind == "wrong_job" else "33d": rows}, [], definition)
+
+
+def stopped(slot, alias, **changes):
+    counters = {
+        "slot": slot,
+        "v": 147,
+        "revision": MOCK["revision"],
+        "profile_job": MOCK["jobs"][alias],
+        "calls": 18,
+        "nano": 113,
+        "input": 221,
+        "output": 42,
+        "reason": "unexpected_stop",
+    }
+    return "incident147 " + json.dumps({**counters, **changes})
+
+
+@pytest.mark.parametrize("slot,alias,neighbor", [(2, "343", 13), (3, "33f", 14)])
+def test_stop_counts_replace_the_meter_without_a_score(slot, alias, neighbor):
+    prefix = events(slot)[: 3 if slot == 3 else 2]
+    data = {alias: prefix + [stopped(slot, alias)] + events(neighbor)}
+    delta, audit = pilot.collect(data, [], MOCK)
+    assert [r["slot"] for r in delta] == [neighbor]
+    assert audit["graded_nano"] == 99 and audit["ungraded_observed_nano"] == 113
+    assert "reward" not in audit["ungraded"][0]
+    assert pilot.collect(data, delta, MOCK)[0] == []
+    with pytest.raises(ValueError, match="already graded"):
+        pilot.collect(data, pilot.collect({alias: events(slot)}, [], MOCK)[0], MOCK)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"reason": "unknown"},
+        {"v": 139},
+        {"nano": 0},
+        {"calls": False},
+        {"reward": 0},
+        {"profile_job": "unbound"},
+    ],
+)
+def test_reject_unbound_stops(change):
+    with pytest.raises(ValueError):
+        pilot.collect({"33f": events(3)[:3] + [stopped(3, "33f", **change)]}, [], MOCK)
