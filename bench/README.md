@@ -37,6 +37,8 @@ Internet enabled. First attempts with verifier results on the fixed draw of 9/87
 
 [H129–H131 · Regression checks and compiler diagnostics](campaign/random20/audit131.md). Local tests only. These versions have no Qwen score yet.
 
+[H132–H133 · Launcher parity and missed tests](campaign/random20/audit133.md). Two experimental fixes. The 396 public traces are controls. No new graded Bird run.
+
 ### Each candidate vs. stable H117
 
 Same first attempts within each row. Scores show tasks solved and, for DeepSWE, new checks passed. Changes in existing checks passed and calls are candidate minus H117. Partial checks never count as a solved task.

@@ -306,6 +306,12 @@ def recent_grades(en, path):
         f"[H129 à H131 · Régressions et diagnostics de compilation]({path}/audit131.md). "
         "Tests locaux uniquement. Ces versions n’ont pas encore de score Qwen.",
     )]
+    lines += ["", tr(
+        f"[H132–H133 · Launcher parity and missed tests]({path}/audit133.md). "
+        "Two experimental fixes. The 396 public traces are controls. No new graded Bird run.",
+        f"[H132 et H133 · Lanceur et tests omis]({path}/audit133.md). "
+        "Deux correctifs expérimentaux. Les 396 traces sont des témoins publics. Aucun nouvel essai Bird noté.",
+    )]
     lines += against_stable(data, en)
     lines += kgateway_repeats(data, en)
     return lines + ["", tr(f"[Read the action audit and compare first attempts]({path}/trace118.md) · [H107 vs H114]({path}/matched118.svg)",

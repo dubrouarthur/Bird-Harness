@@ -55,6 +55,8 @@ Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches
 
 [H129 à H131 · Régressions et diagnostics de compilation](../bench/campaign/random20/audit131.md). Tests locaux uniquement. Ces versions n’ont pas encore de score Qwen.
 
+[H132 et H133 · Lanceur et tests omis](../bench/campaign/random20/audit133.md). Deux correctifs expérimentaux. Les 396 traces sont des témoins publics. Aucun nouvel essai Bird noté.
+
 ### Chaque candidate face à H117 stable
 
 Chaque ligne compare les mêmes premiers essais. Les scores indiquent les tâches résolues puis, pour DeepSWE, les nouveaux contrôles réussis. Les écarts sur les contrôles existants réussis et les appels sont calculés par rapport à H117. Une réussite partielle ne valide aucune tâche.
