@@ -14,6 +14,8 @@ import re
 import shlex
 
 MAX_CHECKS = 12
+# Allow one footer inside the 384-entry per-generation read fingerprint bound.
+MAX_NATIVE_ROWS = 383
 # A long, isolated repository session can observe additional scopes. The
 # extra slots are metadata only. They cannot acquire command replay authority.
 REPOSITORY_CHECKS = 128
@@ -2101,9 +2103,43 @@ def _read_group_paths(calls, rows):
     return paths if not ids or len(ids) == len(calls) else None
 
 
-def source_anchors(messages, turn_at, keep, *, limit=12288):
+def _merged_page_suffix(fn, row):
+    """Allow a merged final page within the same total retention budget.
+
+    The caller separately checks injection, group structure and the total size.
+    A long command, a partial read or a malformed page never gets extra room.
+    """
+    data = row["content"]
+    if (fn.get("name") != "project_read" or len(data) > 12288 or row.get("error")
+            or row.get("flags") or row.get("images") or "[line clipped" in data
+            or "[REDACTED]" in data or "Next page:" in data):
+        return False
+    args = fn["arguments"]
+    start = args.get("start", 1)
+    lines = data.split("\n")
+    if len(lines) < 202 or not re.fullmatch(r"Total lines: [1-9]\d{0,6}", lines[1]):
+        return False
+    total = int(lines[1][13:])
+    limit = args.get("to_line", total)
+    if type(start) is not int or type(limit) is not int or start < 1:
+        return False
+    end = min(limit, total)
+    footer = lines[-1:] if end < total else []
+    if footer and lines.pop() != f"Range complete. To read on: project_read start={end+1}":
+        return False
+    if (not 199 < end - start + 1 == len(lines) - 2 <= MAX_NATIVE_ROWS
+            or not all(line.startswith(f"{n}: ") for n, line in enumerate(lines[2:], start))):
+        return False
+    # Keep only complete original lines, in the same untrusted tool slot.
+    # No shell output or clipped data can certify a source page.
+    return "\n".join([lines[0], lines[1], "[First 199 rows of this read omitted.]", *lines[201:], *footer])
+
+
+def source_anchors(messages, turn_at, keep, *, limit=12288, excerpts=None):
     """Keep up to four distinct, recent read receipts intact in the soft pass.
 
+    A merged read can instead retain its original second page if a full
+    view would exceed the shared budget. Never split a group.
     Everything remains in its original untrusted tool slot. Do not copy
     readings into instructions. Do not carry them past a potential mutation.
     The hard-window pass can still remove all of them.
@@ -2148,7 +2184,9 @@ def source_anchors(messages, turn_at, keep, *, limit=12288):
             if not n or not distinct or len(chosen) + n > 4:
                 continue
             sizes = [len(messages[j]["content"]) for j in range(first, first + n)]
-            if all(240 < size <= 6144 for size in sizes) and sum(sizes) <= limit:
+            if sum(sizes) <= limit and all(
+                    240 < size <= 6144 or _merged_page_suffix(calls[k]["function"], messages[first+k])
+                    for k, size in enumerate(sizes)):
                 chosen.update(range(first, first + n))
                 limit -= sum(sizes)
                 if len(chosen) == 4 or limit <= 240:
@@ -2186,10 +2224,18 @@ def source_anchors(messages, turn_at, keep, *, limit=12288):
         if recent:
             continue
         data = m.get("content")
-        if (not isinstance(data, str) or not 240 < len(data) <= min(6144, limit)
+        if (not isinstance(data, str) or not 240 < len(data) <= 12288
                 or data.partition("\n")[0] not in guard.UNTRUSTED_NOTE.values()
                 or guard.scan_injection(data)):
             continue
+        if len(data) > min(6144, limit):
+            suffix = _merged_page_suffix(fn, m)
+            if not suffix:
+                continue
+            if len(data) > limit:
+                if excerpts is None or not 240 < len(suffix) <= min(6144, limit):
+                    continue
+                excerpts[i] = data = suffix
         chosen.add(i)
         limit -= len(data)
         if len(chosen) == 4 or limit <= 240:
@@ -2237,7 +2283,7 @@ def native_window(mem, args, result, *, batch=None):
     if re.fullmatch(r"(?:Next page: project_read start=[0-9]+(?: to_line=[0-9]+)?|"
                     r"Range complete\. To read on: project_read start=[0-9]+)", rows[-1]):
         rows.pop()
-    if len(rows) < 2 or len(rows) > 200:
+    if len(rows) < 2 or len(rows) > MAX_NATIVE_ROWS + 1:
         return None
     # Keep '..' (symlinks), strip only innocuous './' aliases. Never persist
     # the source, paths or unsanitized bodies in this ledger.
@@ -2891,7 +2937,7 @@ def save_plan(st, args):
 
 
 class ReadBatch:
-    """One local generation of up to three native reads, each at most 199 rows.
+    """One local generation of up to three native reads, each at most MAX_NATIVE_ROWS rows.
 
     Only row fingerprints and first-seen flags survive until the queue drains.
     Measuring a result does not admit it. Every expected read must separately

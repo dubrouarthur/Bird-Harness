@@ -583,7 +583,11 @@ def main(name,a):
         stop=min(len(lines),a.get('to_line',len(lines)))
         rows=['Total lines: %d'%len(lines)]
         size=len(rows[0])+1
-        for n in range(start-1,min(stop,start+198)):
+        # Coalesce the last two short pages only if the entire requested
+        # remainder fits. Keep the 199-row boundary on longer reads, the
+        # original character budget, and room for one footer in ReadProgress.
+        limit=383 if stop-start+1<=383 else 199
+        for n in range(start-1,min(stop,start-1+limit)):
             row='%d: %s'%(n+1,lines[n])
             if size+len(row)>13600:
                 if n==start-1:
@@ -591,6 +595,8 @@ def main(name,a):
                 break
             rows.append(row)
             size+=len(row)+1
+        if len(rows)>200 and (start+len(rows)-1<=stop or size>12000):
+            del rows[200:]
         nxt=start+len(rows)-1
         if nxt<=stop:
             suffix=' to_line=%d'%stop if stop<len(lines) else ''

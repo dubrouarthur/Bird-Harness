@@ -768,7 +768,7 @@ def _fold_inspections(rows, reminders=None):
                 or (type(first) is not int)
                 or (type(last) is not int)
                 or (not 1 <= first <= last <= 1000000)
-                or (last - first >= 199)
+                or (last - first >= work_evidence.MAX_NATIVE_ROWS)
                 or req.get("reasoning_content")
                 or (not isinstance(res.get("content"), str))
             ):
@@ -1016,7 +1016,13 @@ def microcompact(
             if len(protected) == 2:
                 break
     if early and retain_reads:
-        protected.update(work_evidence.source_anchors(messages, turn_at, keep))
+        excerpts = {}
+        anchors = work_evidence.source_anchors(messages, turn_at, keep, excerpts=excerpts)
+        for i, excerpt in excerpts.items():
+            if i not in protected:
+                messages[i]["content"] = excerpt
+                changed = True
+        protected.update(anchors)
     for i in results[: max(0, len(results) - keep)]:
         c = str(messages[i].get("content") or "")
         if i not in protected and len(c) > MICRO_MIN and (not c.endswith(CLEARED)):

@@ -119,6 +119,8 @@ def remember_window(index, args, head, receipt, text, prefix):
 
 def read_window(index, args, head, text, prefix):
     """Fingerprint a complete, numbered standalone read. Keep pagination metadata."""
+    from birds.canvas.work_evidence import MAX_NATIVE_ROWS
+
     path = args.get("path")
     start = args.get("start", 1)
     if (not head or not isinstance(path, str) or not path or type(start) is not int
@@ -131,7 +133,7 @@ def read_window(index, args, head, text, prefix):
         return None
     lines = text[len(prefix):].split("\n")
     title = lines.pop(0)
-    if not re.fullmatch(r"Total lines: [1-9]\d{0,6}", title) or not 4 <= len(lines) <= 199:
+    if not re.fullmatch(r"Total lines: [1-9]\d{0,6}", title) or not 4 <= len(lines) <= MAX_NATIVE_ROWS + 1:
         return None
     total = int(title[13:])
     limit = args.get("to_line", total)
@@ -141,7 +143,7 @@ def read_window(index, args, head, text, prefix):
     if lines[-1].startswith(("Next page:", "Range complete.")):
         footer = "\n" + lines.pop()
     end = start + len(lines) - 1
-    if end > min(total, limit) or len(lines) > 198:
+    if end > min(total, limit) or len(lines) > MAX_NATIVE_ROWS:
         return None
     expected = ""
     if end < min(total, limit):
