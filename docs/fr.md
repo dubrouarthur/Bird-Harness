@@ -20,14 +20,16 @@ Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer
 
 [Voir la vidéo MP4](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4) · Sorties réelles de `bird demo` et `bird check sales.xlsx --sheet Sales --charts 1` avec la 0.1.7, hors ligne. Le montage adapte le rythme de lecture et ajoute un aperçu du classeur d’exemple.
 
+[Déployer un agent Bird Studio sur Vercel](../examples/studio-vercel) · page autonome ou intégrée, protégée par un code visiteur.
+
 ### H166 en cours d’évaluation · Qwen4-35B-A3B · effort élevé
 
 Premiers essais via Pearl avec vérificateur indépendant. Seuls les essais notés entrent dans les totaux. La CLI et l’environnement de recherche diffèrent. Aucun rang officiel.
 
 | Banc | Notées / tirées | Couverture | Résolues | Appels | Inférence USD |
 |---|---:|---:|---:|---:|---:|
-| DeepSWE 1.1 | 2/11 | 2/108 | **2/2** | 329 | 0.2539 |
-| Terminal-Bench 2.1 | 5/9 | 5/87 | **5/5** | 132 | 0.0649 |
+| DeepSWE 1.1 | 3/11 | 3/108 | **2/3** | 444 | 0.3591 |
+| Terminal-Bench 2.1 | 6/9 | 6/87 | **6/6** | 239 | 0.1046 |
 
 [DeepSWE · loopback](../bench/campaign/random20/snapshot166-ds11.json) · [Terminal · online](../bench/campaign/random20/snapshot166-tb9.json) · [SDK](https://github.com/dubrouarthur/Bird-Harness/tree/142e21e25a78531afe7a9837e33f32e70a381088)
 

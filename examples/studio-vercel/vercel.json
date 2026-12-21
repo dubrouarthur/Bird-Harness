@@ -1,0 +1,14 @@
+{
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/site"
+    }
+  ],
+  "functions": {
+    "api/chat.mjs": {
+      "maxDuration": 120
+    }
+  }
+}

@@ -90,6 +90,50 @@
       "f2p_total": 2,
       "p2p_passed": 214,
       "p2p_total": 214
+    },
+    {
+      "harness": "bird",
+      "v": 166,
+      "profile": "openhands-sdk-bird-1.62.0",
+      "revision": "142e21e25a78531afe7a9837e33f32e70a381088",
+      "slot": 7,
+      "attempt": 1,
+      "calls": 115,
+      "input": 16175933,
+      "output": 160554,
+      "nano": 105211584,
+      "maxctx": 233917,
+      "actions": 115,
+      "groups": 1,
+      "tool_turns": 114,
+      "cut": 0,
+      "network": "loopback",
+      "effort": "high",
+      "model": "Qwen/Qwen4-35B-A3B:pearl-research",
+      "tools": {
+        "terminal": 80,
+        "file_editor": 32,
+        "task_tracker": 3
+      },
+      "stop": "answer",
+      "elapsed": 799.91,
+      "diagnostic": {
+        "executed": 115,
+        "repeated": 0,
+        "errors": 2,
+        "blocked": 0,
+        "incomplete": 1,
+        "unmatched": 0,
+        "pending": 0
+      },
+      "patch": 41897,
+      "digest": "c7643cb5fee7d34afea43168ce62d844524f5bc92f50354f2b9204ae3b64e607",
+      "dirty": false,
+      "reward": 0,
+      "f2p_passed": 69,
+      "f2p_total": 69,
+      "p2p_passed": 281,
+      "p2p_total": 282
     }
   ]
 }

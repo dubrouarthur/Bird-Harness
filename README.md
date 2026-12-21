@@ -20,14 +20,16 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 
 [Watch the MP4](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4) · Real output from `bird demo` and `bird check sales.xlsx --sheet Sales --charts 1` on 0.1.7. Both run offline. Playback is retimed for reading. The workbook preview is an illustration of the sample file.
 
+[Deploy a saved Bird Studio agent on Vercel](examples/studio-vercel) · standalone or embedded, with a visitor passcode.
+
 ### H166 research snapshot · Qwen4-35B-A3B · high effort
 
 First attempts graded independently via Pearl. Only graded trials contribute to totals. The research runner differs from the CLI. No official rank.
 
 | Benchmark | Graded / drawn | Coverage | Solved | Calls | Inference USD |
 |---|---:|---:|---:|---:|---:|
-| DeepSWE 1.1 | 2/11 | 2/108 | **2/2** | 329 | 0.2539 |
-| Terminal-Bench 2.1 | 5/9 | 5/87 | **5/5** | 132 | 0.0649 |
+| DeepSWE 1.1 | 3/11 | 3/108 | **2/3** | 444 | 0.3591 |
+| Terminal-Bench 2.1 | 6/9 | 6/87 | **6/6** | 239 | 0.1046 |
 
 [DeepSWE · loopback](bench/campaign/random20/snapshot166-ds11.json) · [Terminal · online](bench/campaign/random20/snapshot166-tb9.json) · [SDK](https://github.com/dubrouarthur/Bird-Harness/tree/142e21e25a78531afe7a9837e33f32e70a381088)
 

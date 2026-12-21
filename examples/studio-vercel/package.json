@@ -1,0 +1,11 @@
+{
+  "name": "bird-studio-agent",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test": "node --test checks/*.test.mjs"
+  }
+}

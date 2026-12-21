@@ -222,6 +222,51 @@
         "skipped": 0,
         "other": 0
       }
+    },
+    {
+      "harness": "bird",
+      "v": 166,
+      "revision": "142e21e25a78531afe7a9837e33f32e70a381088",
+      "profile": "openhands-sdk-bird-1.62.0",
+      "slot": 5,
+      "attempt": 1,
+      "calls": 107,
+      "input": 6571673,
+      "output": 46088,
+      "nano": 39665992,
+      "maxctx": 106778,
+      "actions": 107,
+      "groups": 0,
+      "tool_turns": 107,
+      "cut": 0,
+      "network": "online",
+      "effort": "high",
+      "model": "Qwen/Qwen4-35B-A3B:pearl-research",
+      "tools": {
+        "terminal": 102,
+        "task_tracker": 3,
+        "file_editor": 1,
+        "finish": 1
+      },
+      "elapsed": 1615.7,
+      "stop": "answer",
+      "diagnostic": {
+        "executed": 107,
+        "repeated": 0,
+        "errors": 8,
+        "blocked": 0,
+        "incomplete": 0,
+        "unmatched": 0,
+        "pending": 0
+      },
+      "reward": 1,
+      "ctrf": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "other": 0
+      }
     }
   ]
 }
