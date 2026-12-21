@@ -2745,11 +2745,15 @@ def _snapshot_base(initial, named, pinned, attested_ref=None):
 def session(task, *, model, effort, transport, prefix, trajectory=None, max_steps=40, max_output_tokens=8192,
             context_window=65536, seconds=1200, verbose=False, external_limits=False, review_checkpoints=False,
             delivery_checkpoints=False, git_contract=None, conversation=None, delivery_deadline=None, read_only=False,
-            snapshot_default_oid=None, snapshot_default_ref=None, _route=None):
+            snapshot_default_oid=None, snapshot_default_ref=None, _route=None, record_decisions=False):
     from birds.canvas import work, work_evidence
     from birds.harness.agent import Agent
     from birds.harness.config import Config
-    from birds.standalone_trace import Trajectory
+    from birds.standalone_trace import DecisionLog, Trajectory
+
+    if type(record_decisions) is not bool:
+        raise TypeError("record_decisions must be a boolean")
+    decisions = DecisionLog() if record_decisions else None
 
     if snapshot_default_oid is not None and (
         external_limits is not True or not prefix or conversation is not None or read_only
@@ -3164,6 +3168,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             payload.update(model=model, max_tokens=self.cfg.max_tokens)
             start = time.monotonic()
             self.provider_requests += 1
+            if decisions is not None:
+                decisions.begin(self.provider_requests, recover_reads, self.single_repair)
             if trajectory:
                 records.begin_request(self.provider_requests)
             data = transport(payload, None if external_limits else max(1, deadline - start))
@@ -3181,6 +3187,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             # returning the same invalid operation. Only transmit a category to
             # the controller. Never salvage the original arguments or call text.
             issue = recovery.get("batch_issue") or {}
+            if decisions is not None and recovery.get("incomplete_tool_batch"):
+                decisions.rejected(issue.get("kind"))
             if (not track_commit and not read_only and project.recovery_head
                     and project.recovery_head == project.state.get("head")
                     and recovery.get("incomplete_tool_batch") and issue.get("position") == 1
@@ -3231,6 +3239,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         policy = work.WorkPolicy(lang="en", max_steps=max_steps, segment_s=seconds, session_s=seconds,
                                  out_tokens=min(120000, max_steps * max_output_tokens), extend_steps=0)
     live = {"delivery_check": receipt} if destination and delivery_checkpoints else {}
+    if decisions is not None:
+        live["decision_log"] = decisions
     live["git_review_epoch"] = lambda: project.git_review_epoch
     live["git_tip_epoch"] = lambda: project.git_tip_epoch
     if track_commit and not external_limits:
@@ -3474,14 +3484,14 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                              "microcompactions", "compactions", "piped_check_prompt", "writes", "runs",
                              "test_scope_progress", "terminal_read_pairs", "opening_read", "refreshed_review", "test_change_notice"})
                     and type(v) is int}
-        if report.get("stop_detail") in ("command_failure", "tool_failure", "read_batch_failure",
-                                        "idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch", "partial_text"):
+        if report.get("stop_detail") in DecisionLog.DETAILS:
             counters["stop_" + report["stop_detail"]] = 1
         counters.update(gaps)
         records.append({"answer": answer})
         return {"answer": answer, "stop": run.stop_reason, "calls": len(records) - 1,
                 "provider_requests": agent.provider_requests, "outstanding": outstanding, "usage": run.usage,
-                "snapshot_fallback": bool(fallback), "work_counters": counters}
+                "snapshot_fallback": bool(fallback), "work_counters": counters,
+                **({"decision_log": decisions.report(run.stop_reason, report.get("stop_detail"))} if decisions is not None else {})}
     finally:
         agent.http.close()
 

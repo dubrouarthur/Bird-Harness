@@ -40,7 +40,9 @@ RUN_REFUSALS = (
 )
 
 
-def _refuse_run(mem, reason):
+def _refuse_run(mem, reason, decisions=None):
+    if decisions is not None:
+        decisions.refused(reason)
     mem["runs_refused"] += 1
     mem[reason] = mem.get(reason, 0) + 1
 
@@ -1790,6 +1792,7 @@ class Loop:
             return prompt
 
         agent, policy, hooks = (self.agent, self.policy, self.agent.hooks)
+        decisions = self.live.get("decision_log")
         cfg = agent.cfg
         cfg.work = policy
         lang = self.lang if self.lang in LANGS else "fr"
@@ -3750,7 +3753,7 @@ class Loop:
                     if tool.kind == "write":
                         mem["artifact_reminder_head"] = self.project.get("head")
                     if tool.kind == "exec" or name == "check_page":
-                        _refuse_run(mem, "refused_resume")
+                        _refuse_run(mem, "refused_resume", decisions)
                     messages.append(
                         {
                             "role": "tool",
@@ -3765,7 +3768,7 @@ class Loop:
                     and (stop := browser_retry_stop(self.project.get("last_page") or {}, head, args))
                 ):
                     queue.pop(0)
-                    _refuse_run(mem, "refused_browser_retry")
+                    _refuse_run(mem, "refused_browser_retry", decisions)
                     refused_checks += 1
                     messages.append({"role": "tool", "content": "Not rerun. " + stop})
                     continue
@@ -3800,7 +3803,7 @@ class Loop:
                     and (self.project.get("last_page") is unproven_page)
                 ):
                     queue.pop(0)
-                    _refuse_run(mem, "refused_browser_incomplete")
+                    _refuse_run(mem, "refused_browser_incomplete", decisions)
                     refused_checks += 1
                     messages.append(
                         {
@@ -3821,7 +3824,7 @@ class Loop:
                     and _successful_probe(self.project.get("last_run") or {})
                 ):
                     queue.pop(0)
-                    _refuse_run(mem, "refused_probe")
+                    _refuse_run(mem, "refused_probe", decisions)
                     messages.append(
                         {
                             "role": "tool",
@@ -3889,7 +3892,7 @@ class Loop:
                         # A refused command has no result. Do not copy the
                         # previous receipt or count it as another execution.
                         if tool.kind == "exec":
-                            _refuse_run(mem, "refused_repeat")
+                            _refuse_run(mem, "refused_repeat", decisions)
                         continue
                     grade = 0 if streak == REPEAT_AT[0] else 1 if streak == REPEAT_AT[1] else None
                 looks = (tool.kind == "exec" or name == "check_page") and (not c.get("gate"))
@@ -3960,7 +3963,7 @@ class Loop:
                 ):
                     queue.pop(0)
                     pre.pop(id(c), None)
-                    _refuse_run(mem, "refused_failing_test")
+                    _refuse_run(mem, "refused_failing_test", decisions)
                     messages.append(
                         {
                             "role": "tool",
@@ -4094,7 +4097,7 @@ class Loop:
                 if looks and mem["runs_idle"] >= policy.runs_idle[1]:
                     queue.pop(0)
                     pre.pop(id(c), None)
-                    _refuse_run(mem, "refused_idle")
+                    _refuse_run(mem, "refused_idle", decisions)
                     note = RUNS_REFUSED.format(n=mem["runs_idle"])
                     if (terminal_mode() and shell_unavailable()
                             and name == "project_run" and tool.origin == "project" and tool.sandboxed):
@@ -4858,6 +4861,10 @@ class Loop:
                 result = unforge(result)
                 step.chars, step.result = (len(result), result[:200])
                 run.steps.append(step)
+                if decisions is not None:
+                    decisions.action(step, head, self.project, previous_receipt)
+                    if revised_recovery:
+                        decisions.recovery(revised=True)
                 if hooks.on_step_end:
                     hooks.on_step_end(len(run.steps) - 1, step)
                 # A shell script may already have exercised the behavior without a
@@ -5103,6 +5110,8 @@ class Loop:
                             # checks, flip detection and the overall task deadline.
                             mem["errors"].clear()
                             mem["retry_after_edit"] = mem.get("retry_after_edit", 0) + 1
+                            if decisions is not None:
+                                decisions.recovery()
                         supersede(path, edited=edited)
                     wrote_now = True
                     review = mem.get("reviewed_at_limit")

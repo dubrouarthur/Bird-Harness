@@ -170,3 +170,80 @@ class Trajectory:
 def write_trajectory(path, task, model, records):
     """Validate a complete trace before exclusively creating the destination."""
     Trajectory(path, task, model, records)
+
+
+class DecisionLog:
+    """Opt-in host diagnostic, independent of ATIF and never sent to the model.
+
+    Retain only fixed categories and local request ordinals. Provider requests
+    are not bills. A refusal is not an execution. Exit zero is not a verdict.
+    """
+
+    LIMIT = 4096
+    TOOLS = ("project_read", "project_write", "project_edit", "project_run", "project_commit",
+             "project_output", "todo_write")
+    ISSUES = ("overflow", "empty", "text_tool", "read_cli", "arguments", "edit", "commit", "schema",
+              "mixed_actions")
+    DETAILS = ("command_failure", "tool_failure", "read_batch_failure", "idle", "replays", "same_check",
+               "flip", "restricted_read", "invalid_read", "invalid_batch", "partial_text")
+    STOPS = ("answer", "budget", "empty_output", "no_progress", "stopped", "stuck", "timeout")
+
+    def __init__(self):
+        self.events = []
+        self.dropped = 0
+        self.request = 0
+
+    def _record(self, kind, **fields):
+        if len(self.events) < self.LIMIT:
+            self.events.append({"request": self.request, "event": kind, **fields})
+        else:
+            self.dropped += 1
+
+    def begin(self, request, recover_reads, repair):
+        self.request = request
+        mode = "single_read" if recover_reads else "single_repair" if repair else "normal"
+        self._record("request", mode=mode)
+
+    def rejected(self, kind):
+        self._record("rejected", reason=kind if kind in self.ISSUES else "other")
+
+    def refused(self, reason):
+        from birds.canvas.work import RUN_REFUSALS
+
+        self._record("refused", reason=reason if reason in RUN_REFUSALS else "other")
+
+    @staticmethod
+    def _outcome(step, receipt, previous):
+        if step.decision not in ("allow", "confirmed"):
+            return "denied"
+        if step.error:
+            return "tool_error"
+        if step.tool != "project_run":
+            return "returned"
+        if receipt is previous or not isinstance(receipt, dict):
+            return "no_receipt"
+        if receipt.get("timed_out"):
+            return "timeout"
+        if type(receipt.get("exit")) is int and receipt["exit"] != 0:
+            return "nonzero"
+        if receipt.get("suite_issue") == "coverage":
+            return "coverage"
+        if (receipt.get("complete") is not True or receipt.get("unverified") or receipt.get("suite_issue")
+                or receipt.get("omitted") or receipt.get("checked_tail") or receipt.get("capture_incomplete")
+                or receipt.get("changed_during_run") or type(receipt.get("exit")) is not int):
+            return "uncertain"
+        return "exit_zero"
+
+    def action(self, step, before, state, previous):
+        after = state.get("head")
+        shift = ("changed" if before != after else "same") if before and after else "unknown"
+        self._record("action", tool=step.tool if step.tool in self.TOOLS else "other",
+                     outcome=self._outcome(step, state.get("last_run"), previous), revision=shift)
+
+    def recovery(self, revised=False):
+        self._record("recovery", reason="revised_check" if revised else "after_edit")
+
+    def report(self, stop, detail):
+        # Preserve the terminal summary even when the event buffer filled.
+        return {"events": self.events, "dropped": self.dropped, "requests": self.request,
+                "stop": stop if stop in self.STOPS else "other", "detail": detail if detail in self.DETAILS else None}
