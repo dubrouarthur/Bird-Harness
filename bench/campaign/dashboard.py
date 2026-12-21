@@ -3,6 +3,7 @@ import csv
 import io
 from pathlib import Path
 
+from ovh154 import summary as ovh154_summary
 from random20 import chart119, chart146, graph102, map138, paired88, progress141
 from random20 import live79, progression, results
 from random20.feedback84 import closing87, report as feedback
@@ -31,6 +32,7 @@ def generate():
         writer.writerow([row["label"], row["wins"], 9, f"{row['usd']:.9f}",
                          "" if index is None else f"{index:.4f}", row["rank"]])
     files = {"trends/fixed_score.csv": data.getvalue()}
+    files["ovh154/calls.svg"] = ovh154_summary.graph(ovh154_summary.frozen())
     files["random20/feedback84/closing87.md"] = closing87.details()
     files["random20/feedback84/closing87.svg"] = closing87.chart()
     files["random20/paired88.md"] = paired88.details()
@@ -59,7 +61,7 @@ def readme(en, link):
     """Keep earlier campaigns in the benchmark reports linked from the two landing pages."""
     bench = Path(link).parent.as_posix()
     history = f"[Earlier results]({bench}/README.md)" if en else f"[Résultats précédents]({bench}/resultats.md)"
-    return [*paired88.brief(en, link), *feedback.overview(en, link), *feedback.history(en, link), *closing87.brief(en, link),
+    return [ovh154_summary.brief(en), "", *paired88.brief(en, link), *feedback.overview(en, link), *feedback.history(en, link), *closing87.brief(en, link),
             *live79.brief(en, link, compact=True), history]
 
 
@@ -70,7 +72,7 @@ def dashboard(en, link):
         return text if en else text.replace(".", ",")
     arms, artifact = panels()
     count = len(arms[0]) // 3
-    lines = paired88.brief(en, link) + results.table(en, link)
+    lines = [ovh154_summary.brief(en), ""] + paired88.brief(en, link) + results.table(en, link)
     lines += [tr("### Development pilot · same tasks for both versions",
                  "### Pilote de développement · mêmes tâches pour les deux versions"), "",
               tr("| Bird | Terminal coverage | Full coverage | Passed | Score | Calls | Inference USD |",

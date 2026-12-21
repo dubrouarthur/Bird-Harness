@@ -3,6 +3,8 @@
 <!-- bird-progress -->
 ## Qwen4‑35B‑A3B · Classement et résultats
 
+**Pilote interne DeepSeek · 10 exercices Python, trois essais chacun.** H117 29/30 (250 appels), [H154](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh154) 30/30 (224 appels), mini-swe-agent adapté 29/30 (168 appels). Hors classement Harness Hub. [Appels, coûts et limites](https://github.com/dubrouarthur/Bird-Harness/tree/main/bench/campaign/ovh154).
+
 ### H147 · Qwen4-35B-A3B · Effort élevé
 
 Premiers essais communs uniquement. Totaux H147 et écarts face à H117 puis H139. Inférence en USD hors hébergement et essais sans verdict. Aucun rang officiel.

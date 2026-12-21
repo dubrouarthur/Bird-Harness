@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 464" role="img">
+<title>DeepSeek V4.1 Flash · Model calls on matched Python trials</title>
+<rect width="810" height="464" rx="12" fill="#F6F8FA"/>
+<g font-family="system-ui,sans-serif" font-size="12" fill="#182638">
+<text x="26" y="33" font-size="19" font-weight="700">DeepSeek V4.1 Flash · Calls per exercise</text>
+<text x="26" y="56" fill="#526071">Sum over matched attempts, including failed submissions. Fewer calls do not imply a better score.</text>
+<rect x="28" y="81" width="12" height="12" rx="2" fill="#696D81"/>
+<text x="48" y="92" font-size="14" font-weight="700">H117 · 29/30 solved</text>
+<text x="48" y="111">250 calls · USD 0.3399</text>
+<rect x="290" y="81" width="12" height="12" rx="2" fill="#0F7562"/>
+<text x="310" y="92" font-size="14" font-weight="700">H154 · 30/30 solved</text>
+<text x="310" y="111">224 calls · USD 0.2967</text>
+<rect x="552" y="81" width="12" height="12" rx="2" fill="#1E5AA9"/>
+<text x="572" y="92" font-size="14" font-weight="700">mini* · 29/30 solved</text>
+<text x="572" y="111">168 calls · USD 0.2006</text>
+<text x="35" y="379.0" text-anchor="end" fill="#56657B">0</text>
+<path d="M44 375.0H790" fill="none" stroke="#D6DFE7"/>
+<text x="35" y="321.5" text-anchor="end" fill="#56657B">10</text>
+<path d="M44 317.5H790" fill="none" stroke="#D6DFE7"/>
+<text x="35" y="264.0" text-anchor="end" fill="#56657B">20</text>
+<path d="M44 260.0H790" fill="none" stroke="#D6DFE7"/>
+<text x="35" y="206.5" text-anchor="end" fill="#56657B">30</text>
+<path d="M44 202.5H790" fill="none" stroke="#D6DFE7"/>
+<text x="35" y="149.0" text-anchor="end" fill="#56657B">40</text>
+<path d="M44 145.0H790" fill="none" stroke="#D6DFE7"/>
+<rect x="57" y="237.0" width="14" height="138.0" rx="2" fill="#696D81"/>
+<rect x="74" y="248.5" width="14" height="126.5" rx="2" fill="#0F7562"/>
+<rect x="91" y="271.5" width="14" height="103.5" rx="2" fill="#1E5AA9"/>
+<text x="82" y="398" text-anchor="middle">periods</text>
+<rect x="131" y="277.25" width="14" height="97.75" rx="2" fill="#696D81"/>
+<rect x="148" y="283.0" width="14" height="92.0" rx="2" fill="#0F7562"/>
+<rect x="165" y="260.0" width="14" height="115.0" rx="2" fill="#1E5AA9"/>
+<text x="156" y="398" text-anchor="middle">ledger</text>
+<rect x="205" y="196.75" width="14" height="178.25" rx="2" fill="#696D81"/>
+<rect x="222" y="260.0" width="14" height="115.0" rx="2" fill="#0F7562"/>
+<rect x="239" y="283.0" width="14" height="92.0" rx="2" fill="#1E5AA9"/>
+<text x="230" y="398" text-anchor="middle">discovery</text>
+<rect x="279" y="196.75" width="14" height="178.25" rx="2" fill="#696D81"/>
+<rect x="296" y="202.5" width="14" height="172.5" rx="2" fill="#0F7562"/>
+<rect x="313" y="283.0" width="14" height="92.0" rx="2" fill="#1E5AA9"/>
+<text x="304" y="398" text-anchor="middle">quota</text>
+<rect x="353" y="254.25" width="14" height="120.75" rx="2" fill="#696D81"/>
+<rect x="370" y="260.0" width="14" height="115.0" rx="2" fill="#0F7562"/>
+<rect x="387" y="271.5" width="14" height="103.5" rx="2" fill="#1E5AA9"/>
+<text x="378" y="398" text-anchor="middle">windows</text>
+<rect x="427" y="179.5" width="14" height="195.5" rx="2" fill="#696D81"/>
+<rect x="444" y="191.0" width="14" height="184.0" rx="2" fill="#0F7562"/>
+<rect x="461" y="288.75" width="14" height="86.25" rx="2" fill="#1E5AA9"/>
+<text x="452" y="398" text-anchor="middle">records</text>
+<rect x="501" y="179.5" width="14" height="195.5" rx="2" fill="#696D81"/>
+<rect x="518" y="265.75" width="14" height="109.25" rx="2" fill="#0F7562"/>
+<rect x="535" y="283.0" width="14" height="92.0" rx="2" fill="#1E5AA9"/>
+<text x="526" y="398" text-anchor="middle">rewrite</text>
+<rect x="575" y="260.0" width="14" height="115.0" rx="2" fill="#696D81"/>
+<rect x="592" y="265.75" width="14" height="109.25" rx="2" fill="#0F7562"/>
+<rect x="609" y="283.0" width="14" height="92.0" rx="2" fill="#1E5AA9"/>
+<text x="600" y="398" text-anchor="middle">ttl</text>
+<rect x="649" y="277.25" width="14" height="97.75" rx="2" fill="#696D81"/>
+<rect x="666" y="237.0" width="14" height="138.0" rx="2" fill="#0F7562"/>
+<rect x="683" y="271.5" width="14" height="103.5" rx="2" fill="#1E5AA9"/>
+<text x="674" y="398" text-anchor="middle">graph</text>
+<rect x="723" y="254.25" width="14" height="120.75" rx="2" fill="#696D81"/>
+<rect x="740" y="248.5" width="14" height="126.5" rx="2" fill="#0F7562"/>
+<rect x="757" y="288.75" width="14" height="86.25" rx="2" fill="#1E5AA9"/>
+<text x="748" y="398" text-anchor="middle">cursor</text>
+<text x="26" y="438" fill="#526071">* Adapted mini-swe-agent 2.4.6. Internal development panel only. Estimated inference USD, excluding hosting.</text></g></svg>
