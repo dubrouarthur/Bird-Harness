@@ -35,9 +35,11 @@ Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches
 
 **H126 reste incomplète.** Seuls 2/20 premiers essais ont un verdict. [Interruption du fournisseur et tests H127–H128](campaign/random20/audit126.md). Bird n’a pas de rang officiel.
 
-**[Comparatif sur les 11 tâches](campaign/random20/draw138-fr.svg)** · H119 en résout 4 en 3 288 appels, OpenHands SDK 10 en 1 336 appels. [H138](campaign/random20/audit138.md) réussit 42/42 contrôles locaux ciblés sur l’exécution des tests, contre 12/42 pour H137. Aucun verdict Qwen pour H138. Sur 14 lots, les essais interrompus représentent au moins 0,4702 USD d’inférence hors classement.
+**[Comparatif sur les 11 tâches](campaign/random20/draw138-fr.svg)** · H119 en résout 4 en 3 288 appels, OpenHands SDK 10 en 1 336 appels. Sur 14 lots, les essais interrompus représentent au moins 0,4702 USD d’inférence hors classement.
 
-Études locales précédentes · [Régressions et journaux](campaign/random20/audit131.md) · [Comparaison des lanceurs](campaign/random20/audit133.md) · [Lecture et édition](campaign/random20/audit135.md) · [Édition par ligne et mesure des tests](campaign/random20/audit137.md)
+**[H139 · Tests de lecture locaux](campaign/random20/audit139.md)** · Avec un modèle simulé, Bird termine 12/12 sessions en 102 requêtes, contre 5/12 en 155 requêtes pour H138. Aucun score Qwen pour ces deux expériences. H117 reste la version stable.
+
+Études locales précédentes · [Régressions et journaux](campaign/random20/audit131.md) · [Comparaison des lanceurs](campaign/random20/audit133.md) · [Lecture et édition](campaign/random20/audit135.md) · [Édition par ligne et mesure des tests](campaign/random20/audit137.md) · [Exécution des tests](campaign/random20/audit138.md)
 
 ### Chaque candidate face à H117 stable
 

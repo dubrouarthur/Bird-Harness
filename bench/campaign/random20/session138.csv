@@ -1,0 +1,13 @@
+mode,pages,layout,stop,requests,content_chars,visible
+edit,6,same,answer,8,175410,True
+edit,6,separate,answer,8,171975,True
+edit,7,same,no_progress,16,443598,False
+edit,7,separate,answer,9,219108,True
+edit,8,same,no_progress,17,476053,False
+edit,8,separate,no_progress,17,562684,True
+review,6,same,answer,7,126743,True
+review,6,separate,answer,7,124103,True
+review,7,same,no_progress,16,419415,False
+review,7,separate,no_progress,16,420567,True
+review,8,same,no_progress,17,449992,False
+review,8,separate,no_progress,17,444625,False

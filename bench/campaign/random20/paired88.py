@@ -303,21 +303,24 @@ def recent_grades(en, path):
     lines += ["", tr(
         f"**[Full 11-task comparison]({path}/draw138-en.svg)** · H119 solved 4/11 in 3,288 calls "
         "against 10/11 in 1,336 calls for OpenHands SDK. "
-        f"[H138]({path}/audit138.md) passed 42/42 targeted local checks for test execution, "
-        "up from 12/42 on H137. No Qwen verdict for H138. Across 14 jobs, interrupted trials "
-        "account for at least $0.4702 in inference outside the rankings.",
+        "Interrupted trials across 14 jobs add at least $0.4702 of unranked inference.",
         f"**[Comparatif sur les 11 tâches]({path}/draw138-fr.svg)** · H119 en résout 4 en 3 288 appels, "
-        "OpenHands SDK 10 en 1 336 appels. "
-        f"[H138]({path}/audit138.md) réussit 42/42 contrôles locaux ciblés sur l’exécution des tests, "
-        "contre 12/42 pour H137. Aucun verdict Qwen pour H138. Sur 14 lots, les essais interrompus "
+        "OpenHands SDK 10 en 1 336 appels. Sur 14 lots, les essais interrompus "
         "représentent au moins 0,4702 USD d’inférence hors classement.",
+    ), "", tr(
+        f"**[H139 · Local reading tests]({path}/audit139.md)** · With a simulated model, Bird finished "
+        "12/12 sessions in 102 requests, up from 5/12 in 155 requests on H138. "
+        "No Qwen score for either experiment. H117 remains stable.",
+        f"**[H139 · Tests de lecture locaux]({path}/audit139.md)** · Avec un modèle simulé, Bird termine "
+        "12/12 sessions en 102 requêtes, contre 5/12 en 155 requêtes pour H138. "
+        "Aucun score Qwen pour ces deux expériences. H117 reste la version stable.",
     ), "", tr(
         f"Earlier local studies · [Regression checks and logs]({path}/audit131.md) · "
         f"[Launcher parity]({path}/audit133.md) · [Reading and editing]({path}/audit135.md) · "
-        f"[Line edits and test detection]({path}/audit137.md)",
+        f"[Line edits and test detection]({path}/audit137.md) · [Test execution]({path}/audit138.md)",
         f"Études locales précédentes · [Régressions et journaux]({path}/audit131.md) · "
         f"[Comparaison des lanceurs]({path}/audit133.md) · [Lecture et édition]({path}/audit135.md) · "
-        f"[Édition par ligne et mesure des tests]({path}/audit137.md)",
+        f"[Édition par ligne et mesure des tests]({path}/audit137.md) · [Exécution des tests]({path}/audit138.md)",
     )]
     lines += against_stable(data, en)
     lines += kgateway_repeats(data, en)
