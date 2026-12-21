@@ -176,3 +176,27 @@ def test_bad_public_grade_is_never_counted(monkeypatch, invalid):
     monkeypatch.setitem(p.REFERENCE[m.OPENHANDS], 1, invalid)
     with pytest.raises(ValueError, match="public verdicts"):
         m.panel(fixture(1, 4))
+
+
+def test_rank_meters_use_same_first_attempts_and_include_empty_deliveries():
+    data = fixture(1, 3, 4)
+    data[147][1].update(calls=5, nano=3200000)
+    data[147][4].update(calls=17, nano=4500000, reward=0, patch=0)
+    data[147][3].update(calls=300, nano=9000000)
+    text = "\n".join(m.panel(data))
+    assert "| 22 | 0.0077 |" in next(
+        x for x in text.splitlines() if x.startswith("| H147 |")
+    )
+    assert "| 195 |" in next(
+        x for x in text.splitlines() if x.startswith("| OpenHands SDK |")
+    )
+    assert "empty patches on 1/1 DeepSWE tasks (17 calls included above)" in text
+    assert "0,0077" in "\n".join(m.panel(data, en=False))
+    data[147][4].update(patch=10)
+    assert "empty patches" not in "\n".join(m.panel(data))
+
+
+def test_missing_public_meter_cannot_reduce_the_total(monkeypatch):
+    monkeypatch.delitem(p.PUBLIC_METERS[m.OPENHANDS], 4)
+    with pytest.raises(ValueError, match="missing paired meter"):
+        m.panel(fixture(1, 4))

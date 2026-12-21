@@ -5,6 +5,7 @@ import json
 import math
 import re
 from collections import defaultdict
+from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 from statistics import mean
@@ -28,8 +29,14 @@ def pinned(name, digest):
 PLAN = {int(r["slot"]): r for r in pinned(
     "schedule.csv", "c7ba65ceaedb65e634118c07e929c14c8e994a8a69af84861be34fe6bc256070")}
 REFERENCE = defaultdict(dict)
+PUBLIC_METERS = defaultdict(dict)
 for r in pinned("controls79.csv", "ac7cef8742c8912504df189999867851ac375b7cc7cb2ce5c97cbd32c195ee2c"):
-    REFERENCE[r["harness"]][int(r["slot"])] = int(r["verdict"] == "pass")
+    h, slot = r["harness"], int(r["slot"])
+    require(slot in PLAN and slot not in REFERENCE[h] and r["verdict"] in {"pass", "fail"}, "public trial")
+    price = Decimal(r["cost_usd"])
+    require(price.is_finite() and price >= 0 and int(r["calls"]) > 0, "public meter")
+    REFERENCE[h][slot] = int(r["verdict"] == "pass")
+    PUBLIC_METERS[h][slot] = (int(r["calls"]), price)
 
 
 def read():

@@ -1,6 +1,7 @@
 """Partial H147 comparison. All four scores use exactly the same first slots."""
 
 import json
+from decimal import Decimal
 
 from random20 import collect139, collect147
 from random20 import paired88 as p
@@ -138,33 +139,50 @@ def _ranking(data, rows, en):
         "",
     ]
     header = [
-        "| Harness | Solved | Macro | Local rank |"
+        "| Harness | Solved | Macro | Local rank | Calls | Total USD |"
         if en
-        else "| Harnais | Résolues | Macro | Rang local |",
-        "|---|---:|---:|---:|",
+        else "| Harnais | Résolues | Macro | Rang local | Appels | Total USD |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
     lines.extend(header)
 
-    def row(name, solved, value, peers):
+    def row(name, solved, value, peers, meters):
         rank = 1 + sum(other > value for other in peers)
         tie = "=" if value in peers else ""
         pct = p.pct(value)
         if not en:
             pct = pct.replace(".", ",").replace("%", " %")
+        p.require(all(s in meters for s in ids), "missing paired meter")
+        calls = sum(meters[s][0] for s in ids)
+        usd = f"{sum(meters[s][1] for s in ids):.4f}"
+        if not en:
+            usd = usd.replace(".", ",")
         return (
             f"| {name} | {solved}/{len(ids)} | {pct} | {tie}{rank}/{len(peers) + 1} |"
+            f" {calls} | {usd} |"
         )
 
     bird = {}
     for v in VERSIONS:
         rewards = {s: data[v][s]["reward"] for s in ids}
         bird[v] = p.score(rewards, ids)
-        lines.append(row(f"H{v}", sum(rewards.values()), bird[v], refs.values()))
+        meters = {
+            s: (data[v][s]["calls"], Decimal(data[v][s]["nano"]) / 10**9) for s in ids
+        }
+        lines.append(
+            row(f"H{v}", sum(rewards.values()), bird[v], refs.values(), meters)
+        )
 
     def public(name):
         peers = [score for other, score in refs.items() if other != name] + [bird[147]]
         label = LABELS.get(name, name.replace("-", " ").title())
-        return row(label, sum(p.REFERENCE[name][s] for s in ids), refs[name], peers)
+        return row(
+            label,
+            sum(p.REFERENCE[name][s] for s in ids),
+            refs[name],
+            peers,
+            p.PUBLIC_METERS[name],
+        )
 
     best = max(refs.values())
     leaders = sorted(
@@ -183,6 +201,31 @@ def _ranking(data, rows, en):
     lines.extend(public(name) for name in leaders)
     if len(leaders) > 3:
         lines.extend(["", "</details>"])
+    deep = [s for s in ids if p.PLAN[s]["benchmark"] == "deep-swe"]
+    empty = [s for s in deep if data[147][s]["patch"] == 0]
+    empty_calls = sum(data[147][s]["calls"] for s in empty)
+    lines += [
+        "",
+        (
+            "Totals cover these shared first attempts. Bird uses provider rates and public rows use Hub pricing. "
+            "Hosting is excluded. "
+            if en
+            else "Totaux sur ces premiers essais communs, hors hébergement. Les tarifs du fournisseur de Bird "
+            "et ceux du Hub pour les autres harnais diffèrent. "
+        )
+        + (
+            (
+                f"H147 submitted empty patches on {len(empty)}/{len(deep)} DeepSWE tasks "
+                f"({empty_calls} calls included above)."
+                if en
+                else f"Sur DeepSWE, H147 a remis un correctif vide sur {len(empty)}/{len(deep)} tâches "
+                f"({empty_calls} appels inclus dans le total)."
+            )
+            if empty
+            else ""
+        ),
+    ]
+    lines[-1] = lines[-1].rstrip()
     return lines
 
 
