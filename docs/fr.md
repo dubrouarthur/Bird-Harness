@@ -28,7 +28,7 @@ Premiers essais via Pearl avec vérificateur indépendant. Seuls les essais not�
 
 | Banc | Notées / tirées | Couverture | Résolues | Appels | Inférence USD |
 |---|---:|---:|---:|---:|---:|
-| DeepSWE 1.1 | 3/11 | 3/108 | **2/3** | 444 | 0.3591 |
+| DeepSWE 1.1 | 4/11 | 4/108 | **3/4** | 537 | 0.4422 |
 | Terminal-Bench 2.1 | 6/9 | 6/87 | **6/6** | 239 | 0.1046 |
 
 [DeepSWE · loopback](../bench/campaign/random20/snapshot166-ds11.json) · [Terminal · online](../bench/campaign/random20/snapshot166-tb9.json) · [SDK](https://github.com/dubrouarthur/Bird-Harness/tree/142e21e25a78531afe7a9837e33f32e70a381088)
