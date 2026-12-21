@@ -784,12 +784,24 @@ def _unpack_pages(value):
         return ""
 
 
+# Source locations alone also occur in logs. Require a compiler error code
+# or an unambiguous Go diagnostic at the start of the message.
+_COMPILER_ERROR = re.compile(
+    r"(?m)^[ \t]{0,40}("
+    r"error\[E[0-9]{4}\]:"
+    r"|[\w./-]{1,220}\.tsx?\([1-9][0-9]{0,7},[1-9][0-9]{0,7}\): error TS[0-9]{4,5}:"
+    r"|[\w./-]{1,220}\.go:[1-9][0-9]{0,7}:[1-9][0-9]{0,7}: (?:undefined:|cannot use|declared and not used:)"
+    r")[ \t]+\S"
+)
+
+
 class _OutputPages:
     """Session-local snapshots. Never write into a project, transcript, or shared cache."""
 
     def __init__(self):
         self.items = {}
         self.search_views = {}
+        self.diagnostic_ends = {}
         self.go_failure = ""
 
     def keep(self, receipt, *, command=""):
@@ -844,7 +856,8 @@ class _OutputPages:
                 return ""
         # Only an opaque fingerprint of real, sanitized case names may escape this
         # invocation. The worker's own fields and a clipped preview are not evidence.
-        if type(receipt.get("exit")) is int and receipt["exit"] != 0:
+        failed = type(receipt.get("exit")) is int and receipt["exit"] != 0
+        if failed:
             self.go_failure = work.go_failure_id(text)
         rid = next((k for k, v in self.items.items() if v == stored), None)
         if rid:
@@ -856,12 +869,14 @@ class _OutputPages:
             expired = next(iter(self.items))
             del self.items[expired]
             self.search_views.pop(expired, None)
+            self.diagnostic_ends.pop(expired, None)
         self.search_views.pop(rid, None)
+        self.diagnostic_ends.pop(rid, None)
         # Point straight at hidden diagnostics. Never interpolate workspace strings.
         spots = []
         left, right = _preview_bounds(value) if text == clean else (4000, len(text) - 7000)
         patterns = [r"(?im)^([^\n]{0,80}(?:assertionerror|traceback \(|error:|failed |not ok |--- FAIL:))"]
-        if type(receipt.get("exit")) is int and receipt["exit"] != 0:
+        if failed:
             # Weaker line prefixes are navigation hints only if no primary diagnostic was found.
             patterns.append(r"(?m)^[ \t]{0,40}(error\[E[0-9]{4}\]:|Caused by:|npm ERR!|FAIL)[ \t]+\S")
         for pattern in patterns:
@@ -874,6 +889,26 @@ class _OutputPages:
                         break
             if spots:
                 break
+        if failed:
+            # A later "error: could not compile" can mask the first compiler
+            # diagnostic. Only prepend a hidden, earlier page from the safe view.
+            for hit in _COMPILER_ERROR.finditer(text):
+                start = hit.start(1)
+                offset = start // _PAGE_SIZE * _PAGE_SIZE
+                if start >= right or (spots and offset > spots[0]):
+                    break
+                if start >= left:
+                    if not spots or offset < spots[0]:
+                        spots.insert(0, offset)
+                        del spots[6:]
+                    # Preserve the offset grid. Finish one split compiler line
+                    # from the already-sanitized snapshot, never an arbitrary
+                    # chunk. Retain offsets only, not a second copy of the log.
+                    boundary = offset + _PAGE_SIZE
+                    end = text.find("\n", start, boundary + 257)
+                    if 0 < end - boundary <= 256:
+                        self.diagnostic_ends[rid] = (offset, end)
+                    break
         first = spots[0] if spots else (_PAGE_SIZE if len(text) > _PAGE_SIZE else 0)
         hint = " Diagnostic pages at " + ", ".join(map(str, spots)) + "." if spots else ""
         # Diagnostics take precedence. Skip ambiguous, redacted or transformed output.
@@ -903,6 +938,10 @@ class _OutputPages:
             raise guard.ToolError("Saved page unavailable. Check the id and offset. No command was run.")
         end = min(start + _PAGE_SIZE, len(text))
         more = "End of saved output." if end == len(text) else f"Next offset {end}."
+        extra = self.diagnostic_ends.get(rid)
+        if extra and extra[0] == start and end < extra[1] <= min(end + 256, len(text)):
+            more += f" Last {extra[1] - end} characters overlap the next page."
+            end = extra[1]
         return f"Saved output {rid} [{start},{end}) of {len(text)}. {more}\n" + text[start:end]
 
 
