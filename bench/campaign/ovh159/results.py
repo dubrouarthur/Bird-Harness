@@ -86,6 +86,7 @@ def report():
             "contenir du texte seul. Ces deux unités ne sont donc pas interchangeables."
         ),
     ]
+    detail += ["", timing.within_task()]
     return "\n".join(detail) + "\n"
 
 

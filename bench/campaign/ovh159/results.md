@@ -27,3 +27,16 @@ Comparaison en attente.
 | mini-swe-agent | Échec | 17 | 25 | 11 | 0 | 0 |
 
 Les colonnes après 20, 40 et 60 comptent les essais dont la première édition observée arrive après ce nombre de tours d’outils. Les trois tentatives sont incluses. Un tour peut regrouper plusieurs outils. Les appels du fournisseur peuvent aussi contenir du texte seul. Ces deux unités ne sont donc pas interchangeables.
+
+## À tâche identique, quel rythme distingue les réussites des échecs ?
+
+Pour chaque harnais, on garde les tâches qui ont au moins un succès et un échec parmi les trois tentatives. On calcule les deux moyennes au sein de chaque tâche, puis la moyenne sur les tâches avec le même poids pour chacune. Les colonnes indiquent le rang moyen du premier tour observé pour chaque action.
+
+| Harnais | Tâches mixtes | Action | Succès | Échec | Plus tôt en cas de succès |
+|---|---:|---|---:|---:|---:|
+| OpenHands SDK | 9 | Édition | 31,17 | 36,17 | 6/9 |
+| OpenHands SDK | 9 | Test sans édition simultanée | 54,11 | 48,83 | 2/9 |
+| mini-swe-agent | 6 | Édition | 18,83 | 17,67 | 1/6 |
+| mini-swe-agent | 6 | Test sans édition simultanée | 28,83 | 38,75 | 5/6 |
+
+Le premier test repéré arrive en moyenne plus tard dans les réussites d’OpenHands et plus tôt dans celles de mini-swe-agent. Les séries portent sur des tâches en partie différentes. Elles ne permettent ni de fixer un délai universel ni de déduire qu’un test précoce cause un succès. La détection repose sur les catégories d’outils et de commandes du [relevé public](../random20/events121.py).
