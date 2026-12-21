@@ -235,6 +235,22 @@ def _ranking(data, rows, en):
             if en else "H147 termine avec 18/195 tâches notées (9,23 %). Deux arrêts du fournisseur restent sans verdict. "
             "Leurs 0,0145 USD d’inférence observée sont exclus du tableau."
         )])
+    source = "https://github.com/dubrouarthur/Bird-Harness/blob/"
+    log = "/bench/campaign/random20/audit"
+    h148 = source + "6b089ddc7ac13eaa645af39c02c534787c40cb2b" + log + "148.md"
+    h149 = source + "29187f59dcaf67716c1d760c935850a15b142c1f/tests/test_behavior149.py"
+    h150 = source + "f20b4303762a328050f0947e8804df825c7d1d80" + log + "150.md"
+    h151 = source + "3d32e1ca9591c18f8b871e4fd694b34ea9d958ea" + log + "151.md"
+    lines.extend(["", (
+        f"**Offline experiments, no Qwen4 verdicts.** [H148]({h148}) changes the tool menu after a refusal. "
+        f"[H149]({h149}) and [H150]({h150}) track which checks apply to the latest revision. "
+        f"[H151]({h151}) reduces simulated calls from 12 to 10 on one repeated-test case. "
+        "It still stops without solving that case. H117 remains stable."
+        if en else f"**Essais locaux sans verdict Qwen4.** [H148]({h148}) adapte les outils proposés après un refus. "
+        f"[H149]({h149}) et [H150]({h150}) suivent les tests valides sur la dernière révision. "
+        f"[H151]({h151}) passe de 12 à 10 appels simulés sur un cas de test répété. "
+        "Le cas reste sans solution. H117 reste la version stable."
+    )])
     return lines
 
 

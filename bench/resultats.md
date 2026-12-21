@@ -26,6 +26,8 @@ Totaux sur ces premiers essais communs, hors hébergement. Les tarifs du fournis
 
 H147 termine avec 18/195 tâches notées (9,23 %). Deux arrêts du fournisseur restent sans verdict. Leurs 0,0145 USD d’inférence observée sont exclus du tableau.
 
+**Essais locaux sans verdict Qwen4.** [H148](https://github.com/dubrouarthur/Bird-Harness/blob/6b089ddc7ac13eaa645af39c02c534787c40cb2b/bench/campaign/random20/audit148.md) adapte les outils proposés après un refus. [H149](https://github.com/dubrouarthur/Bird-Harness/blob/29187f59dcaf67716c1d760c935850a15b142c1f/tests/test_behavior149.py) et [H150](https://github.com/dubrouarthur/Bird-Harness/blob/f20b4303762a328050f0947e8804df825c7d1d80/bench/campaign/random20/audit150.md) suivent les tests valides sur la dernière révision. [H151](https://github.com/dubrouarthur/Bird-Harness/blob/3d32e1ca9591c18f8b871e4fd694b34ea9d958ea/bench/campaign/random20/audit151.md) passe de 12 à 10 appels simulés sur un cas de test répété. Le cas reste sans solution. H117 reste la version stable.
+
 ### Qwen4-35B-A3B · Effort élevé · 19 tâches communes
 
 Comparaison locale avec 25 harnais publics. Sur les 20/195 tâches tirées (10,26 %), 19/195 (9,74 %) ont un premier verdict pour les trois versions. La tâche 3 est exclue pour tous. DeepSWE (10 tâches) et Terminal-Bench (9) pèsent chacun 50 %.
