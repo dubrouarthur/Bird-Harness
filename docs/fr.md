@@ -53,11 +53,9 @@ Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches
 
 **H126 reste incomplète.** Seuls 2/20 premiers essais ont un verdict. [Interruption du fournisseur et tests H127–H128](../bench/campaign/random20/audit126.md). Bird n’a pas de rang officiel.
 
-[H129 à H131 · Régressions et diagnostics de compilation](../bench/campaign/random20/audit131.md). Tests locaux uniquement. Ces versions n’ont pas encore de score Qwen.
+**[H137 · Édition par ligne et mesure des tests](../bench/campaign/random20/audit137.md)**. 52 contrôles ciblés réussis sur 52 en local, contre 16 sur 52 sur H135. Aucun verdict Qwen. Les huit lots H124 et H126 comptent aussi au moins 0,2410 USD d’inférence sur des essais interrompus, hors tableaux.
 
-[H132 et H133 · Lanceur et tests omis](../bench/campaign/random20/audit133.md). Deux correctifs expérimentaux. Les 396 traces sont des témoins publics. Aucun nouvel essai Bird noté.
-
-[H134 et H135 · Où passent les appels de Bird](../bench/campaign/random20/audit135.md). Sur 17 parcours de lecture programmés, les requêtes passent de 58 à 51. Quatre parcours consomment davantage de jetons d’entrée. L’éditeur modifie la ligne visée dans 22 cas sur 22 en local. Aucun nouveau verdict du classement.
+Études locales précédentes · [Régressions et journaux](../bench/campaign/random20/audit131.md) · [Comparaison des lanceurs](../bench/campaign/random20/audit133.md) · [Lecture et édition](../bench/campaign/random20/audit135.md)
 
 ### Chaque candidate face à H117 stable
 

@@ -53,11 +53,9 @@ Internet enabled. First attempts with verifier results on the fixed draw of 9/87
 
 **H126 is incomplete.** Only 2/20 first attempts have a verdict. [Provider interruption and H127–H128 tests](bench/campaign/random20/audit126.md). No official Bird rank.
 
-[H129–H131 · Regression checks and compiler diagnostics](bench/campaign/random20/audit131.md). Local tests only. These versions have no Qwen score yet.
+**[H137 · Safer line edits and test detection](bench/campaign/random20/audit137.md)**. 52/52 targeted local checks passed, up from 16/52 on H135. No Qwen grade. The eight H124 and H126 batches also recorded at least $0.2410 in inference on interrupted trials outside the tables.
 
-[H132–H133 · Launcher parity and missed tests](bench/campaign/random20/audit133.md). Two experimental fixes. The 396 public traces are controls. No new graded Bird run.
-
-[H134–H135 · Where Bird spends its calls](bench/campaign/random20/audit135.md). In 17 scripted scenarios, requests fell from 58 to 51. Four used more input tokens. The editor changed the intended line in 22/22 local cases. No new leaderboard grades.
+Earlier local studies · [Regression checks and logs](bench/campaign/random20/audit131.md) · [Launcher parity](bench/campaign/random20/audit133.md) · [Reading and editing](bench/campaign/random20/audit135.md)
 
 ### Each candidate vs. stable H117
 

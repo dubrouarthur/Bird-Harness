@@ -301,25 +301,19 @@ def recent_grades(en, path):
             f"[Interruption du fournisseur et tests H127–H128]({path}/audit126.md). Bird n’a pas de rang officiel.",
         )]
     lines += ["", tr(
-        f"[H129–H131 · Regression checks and compiler diagnostics]({path}/audit131.md). "
-        "Local tests only. These versions have no Qwen score yet.",
-        f"[H129 à H131 · Régressions et diagnostics de compilation]({path}/audit131.md). "
-        "Tests locaux uniquement. Ces versions n’ont pas encore de score Qwen.",
-    )]
-    lines += ["", tr(
-        f"[H132–H133 · Launcher parity and missed tests]({path}/audit133.md). "
-        "Two experimental fixes. The 396 public traces are controls. No new graded Bird run.",
-        f"[H132 et H133 · Lanceur et tests omis]({path}/audit133.md). "
-        "Deux correctifs expérimentaux. Les 396 traces sont des témoins publics. Aucun nouvel essai Bird noté.",
-    )]
-    lines += ["", tr(
-        f"[H134–H135 · Where Bird spends its calls]({path}/audit135.md). "
-        "In 17 scripted scenarios, requests fell from 58 to 51. Four used more input tokens. "
-        "The editor changed the intended line in 22/22 local cases. No new leaderboard grades.",
-        f"[H134 et H135 · Où passent les appels de Bird]({path}/audit135.md). "
-        "Sur 17 parcours de lecture programmés, les requêtes passent de 58 à 51. "
-        "Quatre parcours consomment davantage de jetons d’entrée. L’éditeur modifie la ligne visée "
-        "dans 22 cas sur 22 en local. Aucun nouveau verdict du classement.",
+        f"**[H137 · Safer line edits and test detection]({path}/audit137.md)**. "
+        "52/52 targeted local checks passed, up from 16/52 on H135. No Qwen grade. "
+        "The eight H124 and H126 batches also recorded at least $0.2410 in inference "
+        "on interrupted trials outside the tables.",
+        f"**[H137 · Édition par ligne et mesure des tests]({path}/audit137.md)**. "
+        "52 contrôles ciblés réussis sur 52 en local, contre 16 sur 52 sur H135. Aucun verdict Qwen. "
+        "Les huit lots H124 et H126 comptent aussi au moins 0,2410 USD d’inférence "
+        "sur des essais interrompus, hors tableaux.",
+    ), "", tr(
+        f"Earlier local studies · [Regression checks and logs]({path}/audit131.md) · "
+        f"[Launcher parity]({path}/audit133.md) · [Reading and editing]({path}/audit135.md)",
+        f"Études locales précédentes · [Régressions et journaux]({path}/audit131.md) · "
+        f"[Comparaison des lanceurs]({path}/audit133.md) · [Lecture et édition]({path}/audit135.md)",
     )]
     lines += against_stable(data, en)
     lines += kgateway_repeats(data, en)
