@@ -360,6 +360,16 @@ def failed_checks(out: str, err: str) -> str:
     return _digest("\n".join(sorted(names))) if names else ""
 
 
+def _failure_digest(receipt):
+    evidence = [
+        receipt.get("exit"),
+        bool(receipt.get("timed_out")),
+        receipt.get("failed_checks"),
+        error_signature(receipt.get("error") or ""),
+    ]
+    return _digest(json.dumps(evidence))
+
+
 def command_failure_count(errors: dict, receipt: dict, args: dict) -> int:
     command, directory = (str(args.get("command") or "").strip(), args.get("directory") or "")
     if (
@@ -377,13 +387,7 @@ def command_failure_count(errors: dict, receipt: dict, args: dict) -> int:
                 if key.startswith(scope):
                     del errors[key]
         return 0
-    evidence = [
-        receipt.get("exit"),
-        bool(receipt.get("timed_out")),
-        receipt.get("failed_checks"),
-        error_signature(receipt.get("error") or ""),
-    ]
-    key = scope + _digest(json.dumps(evidence))
+    key = scope + _failure_digest(receipt)
     errors[key] = errors.get(key, 0) + 1
     return errors[key]
 
@@ -520,13 +524,46 @@ def _repeat_risk_note(project, mem, failure, inspect, lang):
         return ""
     if lang == "fr":
         return (f"{label} a échoué deux fois avant cette sauvegarde. Un autre contrôle a réussi. "
-                "Un nouvel échec identique arrêtera ce tour. Compare le cas en échec aux modifications "
+                "Un nouvel échec identique peut arrêter ce tour. Compare le cas en échec aux modifications "
                 "non commitées. Isole la cause et conserve le test initial. Vérifie la correction avant "
                 "le commit demandé. Signale tout blocage.")
     return (f"{label} failed twice before this save. A different check passed. "
-            "Another identical failure will stop this turn. Compare the failing case with the "
+            "Another identical failure can stop this turn. Compare the failing case with the "
             "uncommitted diff. Isolate the cause and preserve the original test. Verify the fix "
             "before the requested commit. Report any blocker.")
+
+
+def _revised_failure_note(project, mem, before, current, inspect, lang):
+    """Keep the failed check open. Only a fresh, local Git snapshot qualifies."""
+    head = project.get("head")
+    checks = project.get("check_evidence") or {}
+    files = tuple(mem.get("files") or ())
+    if (not head or not files or not callable(inspect) or not before or not current
+            or (project.get("made") or [None])[-1] != head
+            or not before.get("head") or before["head"] == head or current.get("head") != head
+            or not work_evidence.check_label(before, lang)
+            or not work_evidence.check_label(current, lang)
+            or before["check_number"] != current.get("check_number")
+            or any(r.get("status") != "failed" or r.get("assertion_failed") is not True
+                   or r.get("partial_output") or r.get("no_replay") for r in (before, current))
+            or not any(r is current for r in checks.values())
+            or any(r is not current and r.get("head") == head and r.get("status") != "ok"
+                   for r in checks.values())
+            or any(project.get(k) for k in ("check_overflow", "script_diagnostic", "external_revision_seen",
+                                             "save_error", "save_uncertain"))
+            or any(mem.get(k) for k in ("revised_check_recovery", "steer_seen", "steer_pending", "partial",
+                                        "resuming_empty", "cuts", "delivery_review", "finish_review",
+                                        "delivered_at_limit", "asset_recovery", "read_retry_only",
+                                        "reserved_suite", "gates"))
+            or inspect(head, files) is not True or project.get("head") != head):
+        return ""
+    if lang == "fr":
+        return ("Le même test échoue après la réécriture. Compare le diff à l’assertion. "
+                "Corrige la cause en conservant le test, puis vérifie la correction. "
+                "Si tu ne peux pas progresser, indique le blocage.")
+    return ("The same check failed on the revised file. Compare the diff to the assertion. "
+            "Fix the cause, keep the test intact and verify the change. "
+            "If you cannot make progress, report the blocker.")
 
 
 def _effect_key(name: str, args: dict) -> str:
@@ -1852,6 +1889,7 @@ class Loop:
 
         idle_review_block = None
         repeat_failure = repeat_revision = None
+        repeat_digest = None
         repeat_blobs = {}
         repeat_notice_at = -1
 
@@ -2420,7 +2458,7 @@ class Loop:
                 "inspection_reviews", "inspection_prompts",
                 "drifting_views",
                 "retry_after_edit",
-                "repeat_risk_notice",
+                "repeat_risk_notice", "revised_check_recovery",
                 "post_commit_status",
                 "terminal_views",
                 "terminal_read_pairs",
@@ -4482,6 +4520,7 @@ class Loop:
                         mem["targets"].append(observation)
                         mem["idle"] = 0
                 failures = 0
+                revised_recovery = False
                 failed_row = None
                 prior_check = mem.pop("checked_before_inspection", "")
                 if (
@@ -4608,18 +4647,35 @@ class Loop:
                     failures = command_failure_count(mem["errors"], last, args)
                     # The error count intentionally survives full saves. Track the exact
                     # failed row in memory only. An edit, a retry or a changed ledger
-                    # invalidates this association without modifying any stop condition.
+                    # invalidates this association. Never clear a failure on a full save.
                     if (validated_batch and batch_size == 1 and not resume and validating()
                             and self.live.get("retain_repository_context") is True
-                            and callable(snapshot_delivery) and not mem.get("repeat_risk_notice")
+                            and callable(snapshot_delivery) and not mem.get("revised_check_recovery")
                             and policy.same_error == 3 and tool.origin == "project" and tool.sandboxed
                             and step.decision == "allow" and not (step.flags or c.get("gate"))
                             and last is not previous_receipt and head == last.get("head") == self.project.get("head")
                             and not (last.get("changed_during_run") or last.get("timed_out"))):
                         if failures == 2 and failed_row and failed_row.get("assertion_failed") is True:
                             repeat_failure, repeat_blobs, repeat_revision = failed_row, snapshot_delivery(), None
-                        elif repeat_revision and repeat_revision == head and last.get("ok") is True:
-                            repeat_notice_at = gen
+                            repeat_digest = (_effect_key(name, args), _failure_digest(last))
+                        elif repeat_revision and repeat_revision == head:
+                            if last.get("ok") is True and not mem.get("repeat_risk_notice"):
+                                repeat_notice_at = gen
+                            # Exactly one opportunity to repair an actual rewrite. Do not
+                            # rerun, reset the counter, grant a tool or extend any budget.
+                            elif (failures == 3 and failed_row
+                                  and repeat_digest == (_effect_key(name, args), _failure_digest(last))
+                                  and not (last.get("background") or last.get("unverified") or queue or policy.capped(tool))
+                                  and len(result) + 320 <= result_cap() and not budget_left()
+                                  and policy.ran < policy.execs and mem["runs_idle"] < policy.runs_idle[1]
+                                  and not (hooks.cancel and hooks.cancel.is_set())
+                                  and not (box and box.waiting())
+                                  and (note := _revised_failure_note(
+                                      self.project, mem, repeat_failure, failed_row, self.live.get("idle_review"), lang
+                                  ))):
+                                mem["revised_check_recovery"] = 1
+                                revised_recovery = True
+                                result += f"\n[{note}]"
                     if failures and failures == policy.same_error - 1:
                         result += (
                             "\n[This command timed out again. Narrow the check or inspect the stalled operation before retrying.]"
@@ -5094,6 +5150,7 @@ class Loop:
                 if (
                     failures
                     and failures >= policy.same_error
+                    and not revised_recovery
                     and (not mem["steer_pending"])
                     and (not (box and box.waiting()))
                 ):

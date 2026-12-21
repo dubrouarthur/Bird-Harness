@@ -18,7 +18,7 @@ CHECK = "python3 -m unittest -q test_counter"
 
 
 @pytest.mark.parametrize(
-    "scenario", ["ignored", "resolved", "native_edit", "different_failure"]
+    "scenario", ["ignored", "resolved", "native_edit", "different_failure", "late_fix", "direct", "ignored_again"]
 )
 def test_repeat_after_write(tmp_path, monkeypatch, scenario):
     root = tmp_path / "demo"
@@ -86,6 +86,21 @@ def test_repeat_after_write(tmp_path, monkeypatch, scenario):
         ),
         run(bad),
     ]
+    # These two sequences are fixed before the first response. The repair
+    # must be reachable without interpreting a version-specific reminder.
+    correction = [
+        save(9),
+        run(bad),
+        run(CHECK),
+        run("git diff --stat"),
+        ("project_commit", {"paths": ["counter.py"], "message": "Set the requested value"}),
+    ]
+    if scenario == "direct":
+        del plan[-2]
+    if scenario in {"late_fix", "direct"}:
+        plan.extend(correction)
+    if scenario == "ignored_again":
+        plan.extend([save(14), run(bad)])
     turns, executions = [], []
     original = cli.Project.rpc
 
@@ -108,17 +123,8 @@ def test_repeat_after_write(tmp_path, monkeypatch, scenario):
         )
         assert len(turns) <= 35
         if scenario == "resolved" and NOTE in turns[-1]:
-            plan[:] = [
-                save(9),
-                run(bad),
-                run(CHECK),
-                run("git diff --stat"),
-                (
-                    "project_commit",
-                    {"paths": ["counter.py"], "message": "Set the requested value"},
-                ),
-            ]
-        current = plan.pop(0) if plan else None
+            plan[:] = correction
+        current = plan.pop(0) if plan and payload.get("tools") else None
         if current is None:
             return {
                 "choices": [
@@ -153,15 +159,18 @@ def test_repeat_after_write(tmp_path, monkeypatch, scenario):
     counts = result["work_counters"]
     assert git("rev-parse", "main") == base
     assert counts["runs_refused"] == 0
-    assert executions.count(bad) == 3
+    recovery = scenario in {"late_fix", "direct", "ignored", "ignored_again"}
+    assert executions.count(bad) == 3 + (scenario in {"late_fix", "direct", "ignored_again"})
+    assert counts.get("revised_check_recovery", 0) == int(recovery)
+    assert sum("failed on the revised file" in turn for turn in turns) == int(recovery)
     assert not any(NOTE in t for t in turns[:7])
-    if scenario in ("ignored", "resolved"):
+    if scenario in ("ignored", "resolved", "late_fix", "ignored_again"):
         assert [i + 1 for i, t in enumerate(turns) if NOTE in t] == [8]
         assert counts["repeat_risk_notice"] == 1
     else:
         assert all(NOTE not in t for t in turns)
         assert not counts.get("repeat_risk_notice")
-    if scenario == "resolved":
+    if scenario in ("resolved", "late_fix", "direct"):
         assert counts["failed_here"] == counts["open_checks"] == 0
         assert git("rev-parse", "HEAD") != base and git("status", "--short") == ""
         assert executions.count("project_commit") == 1
@@ -172,11 +181,13 @@ def test_repeat_after_write(tmp_path, monkeypatch, scenario):
             and git("status", "--short") == "M counter.py"
         )
         assert counts["failed_here"] >= 1 and "project_commit" not in executions
-        if scenario == "native_edit":
+        if scenario == "ignored":
+            assert result["stop"] != "stuck" and len(turns) <= 13
+        elif scenario == "native_edit":
             assert counts["retry_after_edit"] == 1 and result["stop"] != "stuck"
         else:
             assert counts["gates"] == 0 and counts["stop_command_failure"] == 1
-            assert result["stop"] == "stuck" and len(turns) == 9
+            assert result["stop"] == "stuck" and len(turns) == (11 if scenario == "ignored_again" else 9)
 
 
 def state():
