@@ -190,7 +190,8 @@ def _pick(spans: list[Span], line: int | None) -> Span | None:
 
 
 def _find(
-    text: str, lines: list[str], old: str, idx: int, replace_all: bool, line: int | None = None
+    text: str, lines: list[str], old: str, idx: int, replace_all: bool, line: int | None = None,
+    *, literal_only: bool = False,
 ) -> list[Span]:
     height = old.count("\n") + (0 if old.endswith("\n") else 1)
     want = old.removesuffix("\n").split("\n")
@@ -216,7 +217,7 @@ def _find(
         one = _pick(spans, line)
         if one is not None:
             return [one]
-        if line is not None:
+        if line is not None or literal_only:
             raise _many(lines, [(s.start, s.end) for s in spans], idx, count, "times", line)
         whole, how = _line_matches(lines, want)
         # A line matching only after trimming must not win over two
@@ -233,7 +234,9 @@ def _find(
                 )
             ]
         raise _many(lines, [(s.start, s.end) for s in spans], idx, count, "times", line)
-    starts, how = _line_matches(lines, want)
+    # Folding punctuation or whitespace can change a string literal. In
+    # strict mode similar lines can guide a retry but cannot authorize a save.
+    starts, how = ([], "") if literal_only else _line_matches(lines, want)
     if len(starts) > MAX_MATCHES:
         raise EditError(
             f"edit {idx}: `old` matches {len(starts)} places: more than {MAX_MATCHES} at once is refused. Quote a longer `old`."
@@ -323,7 +326,7 @@ def _physical_plan(original, starts, plan):
         yield position(a), position(b), repl, n, line, span
 
 
-def apply(text: str, edits: list[dict], *, preserve_endings: bool = False) -> Result:
+def apply(text: str, edits: list[dict], *, preserve_endings: bool = False, literal_only: bool = False) -> Result:
     if not isinstance(edits, list) or not edits:
         raise EditError("give at least one edit: {old, new}.")
     if len(edits) > MAX_EDITS:
@@ -353,7 +356,7 @@ def apply(text: str, edits: list[dict], *, preserve_endings: bool = False) -> Re
             at_line if isinstance(at_line, int) and (not isinstance(at_line, bool)) and (at_line > 0) else None
         )
         try:
-            found = _find(text, lines, old, n, bool(e.get("replace_all")), at_line)
+            found = _find(text, lines, old, n, bool(e.get("replace_all")), at_line, literal_only=literal_only)
         except EditError as err:
             if new.strip() and new in text and (err.missing is not None):
                 raise _done(text, lines, new, n, err) from None

@@ -875,7 +875,7 @@ def _edit_refusal(error):
 
 _PAGE_SIZE = 4000
 _PAGE_WIRE = 131072
-# Decoded bytes only. The compressed wire and two-entry cache stay bounded.
+# Decoded bytes only. Grouped inspections share the existing two-output byte budget.
 _PAGE_LIMIT = 1048576
 _SAVED_OUTPUT = schema(
     "project_output", "Read a page of a saved command result without running it again. "
@@ -1055,6 +1055,13 @@ class _OutputPages:
         self.pending_summary = None
         self.diagnostic_ends = {}
         self.go_failure = ""
+        self._group_sizes = None
+
+    def begin_group(self, calls):
+        """Only three admitted shell inspections can outlive the usual two-entry window."""
+        triple = len(calls) == 3 and all(c["name"] == "project_run" for c in calls)
+        # Reset accounting without evicting any id the model can now ask to read.
+        self._group_sizes = {} if triple else None
 
     def keep(self, receipt, *, command="", request=None):
         from birds.canvas import work
@@ -1112,13 +1119,22 @@ class _OutputPages:
         failed = type(receipt.get("exit")) is int and receipt["exit"] != 0
         if failed:
             self.go_failure = work.go_failure_id(text)
-        rid = next((k for k, v in self.items.items() if v == stored), None)
-        if rid:
-            self.items.pop(rid)
-        else:
-            rid = "r" + os.urandom(6).hex()
+        rid = next((k for k, v in self.items.items() if v == stored), None) or "r" + os.urandom(6).hex()
+        group = self._group_sizes
+        if group is not None and rid not in group:
+            decoded = len(text.encode("utf-8"))
+            packed = len(stored) if extended else decoded
+            # Never invalidate a link earlier in this response to make room.
+            # A result over budget still has its ordinary preview and exit code.
+            if (len(group) >= 3 or packed > _PAGE_WIRE
+                    or packed + sum(v[0] for v in group.values()) > 2 * _PAGE_WIRE
+                    or decoded + sum(v[1] for v in group.values()) > 2 * _PAGE_LIMIT):
+                return ""
+            group[rid] = (packed, decoded)
+        self.items.pop(rid, None)
         self.items[rid] = stored
-        if len(self.items) > 2:
+        capacity = 3 if group and len(group) == 3 else 2
+        while len(self.items) > capacity:
             expired = next(iter(self.items))
             del self.items[expired]
             self.search_views.pop(expired, None)
@@ -1179,6 +1195,10 @@ class _OutputPages:
                     for offset, count, likely in pages) + "."
         header = (f"[Saved output, {len(text)} characters. Read without rerunning via project_output "
                 + json.dumps({"id": rid, "offset": first}) + "." + hint + "]\n")
+
+        if capacity == 3:
+            # Keep the optional preview/summary bindings within their two-entry budget.
+            return header
 
         # Bind the view to the exact captured invocation. A later tool cannot
         # supply a different header, quote another page, or change the exit code.
@@ -1821,7 +1841,8 @@ class Project:
                        or e["old"] not in lines[e["line"] - 1] for e in edits):
                     raise self._refused_save(args, "No edits applied. Check the original line numbers with project_read.")
             try:
-                updated = exactedit.apply(old, args["edits"], preserve_endings=True)
+                updated = exactedit.apply(old, args["edits"], preserve_endings=True,
+                                          literal_only=callable(self.terminal_delivery))
             except exactedit.EditError as exc:
                 raise self._refused_save(args, _edit_refusal(exc)) from None
             content = updated.text
@@ -2439,7 +2460,8 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
                     args = edit_arguments(args)
                 except (ValueError, RecursionError):
                     return rejected("edit", index + 1, proposal=args)
-            if native and repo_tools and commit_tool and worker_root_digest and not read_only:
+            if (native and repo_tools and worker_root_digest and not read_only
+                    and (commit_tool or grouped_inspections)):
                 if name in ("project_edit", "project_write", "project_read") and "path" in args:
                     args = {**args, "path": _relative_proposal(args["path"], worker_root_digest)}
                 elif name == "project_commit" and isinstance(args.get("paths"), list) and len(args["paths"]) <= 16:
@@ -3268,6 +3290,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     t.get("function", {}).get("name") == "project_commit" for t in payload["tools"]))
             project.pages.pending_summary = summary_requests[0] if summary_requests else None
             admitted = recovery.pop("validated_calls", None)
+            if "git_turns" in live and project.terminal_delivery:
+                project.pages.begin_group(admitted.calls if admitted else ())
             if admitted and "git_turns" in live:
                 counts = live["git_turns"].counts
                 if admitted.annotation:
@@ -3401,19 +3425,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                             ))
                 live["delivery_status"] = lambda head: bool(head and git_check(head) == "")
     if "git_turns" in live and project.submit_ref:
+        from birds.harness import terminal_profile
+
         project.terminal_delivery = git_check
-        # Per session only. Never mutate the shared schema or alter permissions.
-        for tool in tools:
-            if tool.name == "project_run":
-                description = (
-                    "Run at the workspace root. Group up to three independent inspections, "
-                    "such as cat src/main.py, git status --short and project_read. "
-                    "Use literal paths. Send all other commands alone. "
-                    "Run tests directly without pipes. Optional directory and timeout_s (1-300). "
-                    "Use view=summary alone for long logs."
-                )
-                tool.schema = {**tool.schema, "function": {**tool.schema["function"],
-                                                          "description": description}}
+        terminal_profile.describe(tools)
     live["output_pages"] = True
     live["take_edit_context"] = project.take_edit_context
     if external_limits is True:
@@ -3452,7 +3467,9 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                                                                "delivery_checkpoints": delivery_checkpoints})
     try:
         guide = READ_GUIDE if read_only else GUIDE
-        if track_commit and external_limits:
+        if project.terminal_delivery:
+            guide = terminal_profile.GUIDE
+        elif track_commit and external_limits:
             guide += (
                 "\nDeliver a local commit. The tree started clean. Verify the branch before editing. "
                 "Create a branch only as requested. Work in short steps. Test an edge case that "
@@ -3496,7 +3513,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             guide += "\n" + (base_issue(initial) if not entry else (
                 "The requested starting branch matches the clean initial commit. Preserve it. "
                 "Use a separate local branch for the requested change."))
-        if project.submit_ref:
+        if project.submit_ref and not project.terminal_delivery:
             guide = guide.replace(
                 "Run git add -- PATHS on intended files only. Then run git commit -m 'short description' -- PATHS at the root.",
                 "Review the index and stage only intended paths with git add -- PATHS. "
@@ -3505,41 +3522,14 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             guide += ("\nFor separate replacements in one file, use one project_edit with an edits list. "
                       "All matches use the original file, never the output of a previous replacement. "
                       "Never repeat a successful commit. Report any verification gaps.")
-            if direct_git:
-                guide += (
-                    "\nUse project_run for Git. Review both unstaged and staged changes. "
-                    "Issue git add and git commit in separate calls from the root using explicit paths. "
-                    "Use a simple title with letters and spaces. Inspect HEAD and git status --short "
-                    "afterwards. A staged change alone is absent from the delivered commit."
-                )
-            else:
-                guide += (" Use project_commit when the complete change is saved by the editing tools. "
-                          "Review the diff, run relevant tests and call project_commit with the exact "
-                          "paths and a plain title. A successful receipt verifies delivery only.")
-        if track_commit and external_limits:
-            if "git_turns" in live:
-                guide = guide.replace(" Use short tool calls.", "").replace(" Work in short steps.", "")
-                guide += (
-                    "\nFor a complex request, use todo_write to map each distinct requirement to an "
-                    "observable check. Reuse that plan. Find the implementation, caller and nearby tests "
-                    "together. Read complete relevant sections. Group related changes in one coherent "
-                    "edit per file. Once a behavior is implemented, exercise it before extending the change. "
-                    "Check both the requested case and behavior that should stay unchanged. "
-                    "When a result changes the plan, you can include a brief factual progress update "
-                    "alongside the next tool call. Use only visible outcomes. "
-                    "Review the remaining requirements against the actual diff before delivery."
-                )
-            if "git_turns" in live and project.submit_ref:
-                guide += (
-                    "\nUse up to three independent inspections together. Combine project_read with "
-                    "simple shell views like git status --short or cat src/main.py. Each runs in order. "
-                    "Use separate turns for tests, writes, dependent actions and commits."
-                )
-            else:
-                guide += (
-                    "\nTool batches: send up to three independent project_read calls together. "
-                    "Send each other action alone. Reuse unchanged results."
-                )
+            guide += (" Use project_commit when the complete change is saved by the editing tools. "
+                      "Review the diff, run relevant tests and call project_commit with the exact "
+                      "paths and a plain title. A successful receipt verifies delivery only.")
+        if track_commit and external_limits and not project.terminal_delivery:
+            guide += (
+                "\nTool batches: send up to three independent project_read calls together. "
+                "Send each other action alone. Reuse unchanged results."
+            )
         run = loop.run([{"role": "system", "content": guide}, *history, {"role": "user", "content": task}])
         outstanding = (project.final_checks() if run.stop_reason == "answer" else
                        work_evidence.summary(project.state, project.state["head"], "en"))

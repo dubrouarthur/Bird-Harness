@@ -190,3 +190,28 @@ def test_shell_exit_zero_does_not_establish_a_commit(monkeypatch):
     assert "Local Git delivery verified" not in str(requests)
     assert actual.count("project_run") <= 1
     assert result["outstanding"]
+
+
+def test_terminal_profile_does_not_depend_on_commit_schema(monkeypatch):
+    prior = json.dumps(cli.SCHEMAS)
+    _, actual, requests = session(monkeypatch, [proposal([VIEW])])
+    guide = requests[0]["messages"][0]["content"]
+    tools = {t["function"]["name"]: t["function"]["description"] for t in requests[0]["tools"]}
+    assert "Copy each old string literally" in tools["project_edit"]
+    assert guide.count("git commit -m") == 1
+    assert "Each command starts in a fresh shell" in guide
+    assert "Preserve it" in guide and "Never read hidden tests" in guide
+    assert json.dumps(cli.SCHEMAS) == prior and actual == ["project_run"]
+
+
+def test_terminal_batch_uses_worker_root_even_without_commit_tool():
+    root = hashlib.sha256(b"/work/checkout").hexdigest()
+    absolute = ("project_read", {"path": "/work/checkout/lib.py"})
+    options = dict(repo_tools=True, native=True, grouped_inspections=True, worker_root_digest=root)
+    _, _, state = cli.decode_response(proposal([absolute, VIEW]), **options)
+    assert state["validated_calls"].calls[0] == {"name": READ[0], "arguments": READ[1]}
+    for bad in ("/work/checkout2/lib.py", "/work/checkout/a/../lib.py", "/work/checkout//lib.py"):
+        _, _, state = cli.decode_response(proposal([("project_read", {"path": bad}), VIEW]), **options)
+        assert not state.get("validated_calls")
+    _, _, state = cli.decode_response(proposal([absolute, VIEW]), **{**options, "worker_root_digest": None})
+    assert not state.get("validated_calls")
