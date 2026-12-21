@@ -2759,7 +2759,7 @@ def _snapshot_base(initial, named, pinned, attested_ref=None):
 def session(task, *, model, effort, transport, prefix, trajectory=None, max_steps=40, max_output_tokens=8192,
             context_window=65536, seconds=1200, verbose=False, external_limits=False, review_checkpoints=False,
             delivery_checkpoints=False, git_contract=None, conversation=None, delivery_deadline=None, read_only=False,
-            snapshot_default_oid=None, snapshot_default_ref=None, _route=None, record_decisions=False):
+            snapshot_default_oid=None, snapshot_default_ref=None, _route=None, record_decisions=False, hybrid_router=None):
     from birds.canvas import work, work_evidence
     from birds.harness.agent import Agent
     from birds.harness.config import Config
@@ -2767,7 +2767,9 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
     if type(record_decisions) is not bool:
         raise TypeError("record_decisions must be a boolean")
-    decisions = DecisionLog() if record_decisions else None
+    if hybrid_router is not None and not callable(hybrid_router):
+        raise TypeError("hybrid_router must be callable")
+    decisions = DecisionLog() if record_decisions or hybrid_router is not None else None
 
     if snapshot_default_oid is not None and (
         external_limits is not True or not prefix or conversation is not None or read_only
@@ -3211,6 +3213,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 decisions.begin(self.provider_requests, recover_reads, self.single_repair)
             if trajectory:
                 records.begin_request(self.provider_requests)
+            if decisions is not None:
+                decisions.observe_prompt(payload["messages"])
             data = transport(payload, None if external_limits else max(1, deadline - start))
             summary_requests = []
             answer, reason, recovery = decode_response(
@@ -3280,6 +3284,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
     live = {"delivery_check": receipt} if destination and delivery_checkpoints else {}
     if decisions is not None:
         live["decision_log"] = decisions
+    if hybrid_router is not None and external_limits and track_commit and not read_only:
+        live["hybrid_router"] = hybrid_router
     live["git_review_epoch"] = lambda: project.git_review_epoch
     live["git_tip_epoch"] = lambda: project.git_tip_epoch
     if track_commit and not external_limits:
@@ -3541,7 +3547,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         return {"answer": answer, "stop": run.stop_reason, "calls": len(records) - 1,
                 "provider_requests": agent.provider_requests, "outstanding": outstanding, "usage": run.usage,
                 "snapshot_fallback": bool(fallback), "work_counters": counters,
-                **({"decision_log": decisions.report(run.stop_reason, report.get("stop_detail"))} if decisions is not None else {})}
+                **({"decision_log": decisions.report(run.stop_reason, report.get("stop_detail"))} if record_decisions else {})}
     finally:
         agent.http.close()
 

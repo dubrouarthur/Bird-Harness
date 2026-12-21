@@ -2593,6 +2593,25 @@ class Loop:
                 )
             return ""
 
+        def graph_hint(*, interrupted):
+            if (lang == "en" and validating() and not resume and not box
+                    and self.live.get("repo_milestones") is True
+                    and self.live.get("pre_edit_allowed") is True
+                    and callable(self.live.get("git_check"))
+                    and not (hooks.cancel and hooks.cancel.is_set())
+                    and mem["runs_idle"] < policy.runs_idle[1]
+                    and "project_run" in offered_names and "project_write" in offered_names
+                    and (runner := self.tools.get("project_run")) and runner.origin == "project"
+                    and runner.kind == "exec" and runner.sandboxed and not policy.capped(runner)):
+                from birds.canvas import recovery_graph
+
+                return recovery_graph.suggest(
+                    self.project, mem, run.steps, test_gap=self.live.get("test_gap"),
+                    git_observation=_git_observation, router=self.live.get("hybrid_router"),
+                    log=decisions, interrupted=interrupted,
+                )
+            return ""
+
         def prepare_recovery(*, empty_length=False):
             remember_effects()
             if self.project.get("made"):
@@ -2639,23 +2658,9 @@ class Loop:
                         note += "The last command failed. Resolve the cause before continuing."
                 # Refine the existing one-shot retry only. No Git probe, tool
                 # dispatch, new gate, budget change or additional model turn.
-                if (lang == "en" and validating() and not resume and not box
-                        and self.live.get("repo_milestones") is True
-                        and self.live.get("pre_edit_allowed") is True
-                        and callable(self.live.get("git_check"))
-                        and not (hooks.cancel and hooks.cancel.is_set())
-                        and mem["runs_idle"] < policy.runs_idle[1]
-                        and "project_run" in offered_names and "project_write" in offered_names
-                        and (runner := self.tools.get("project_run")) and runner.origin == "project"
-                        and runner.kind == "exec" and runner.sandboxed and not policy.capped(runner)):
-                    from birds.canvas import recovery_graph
-
-                    hint = recovery_graph.advice(
-                        project, mem, run.steps, test_gap=self.live.get("test_gap"),
-                        git_observation=_git_observation,
-                    )
-                    if hint:
-                        note += " " + hint
+                hint = graph_hint(interrupted=True)
+                if hint:
+                    note += " " + hint
             messages.append({"role": "user", "content": harness_note(note)})
 
         def inspect_unfinished_page(error):
@@ -3157,6 +3162,16 @@ class Loop:
                 ):
                     mem["steps_told"] = left_n
                     guidance = (STEPS_LEFT[lang].format(n=left_n) + " " + guidance).strip()
+                # One opt-in advisory on a normal turn. Never replace existing guidance,
+                # solicit an extra response, or let a forecast authorize any operation.
+                if (self.live.get("hybrid_router") is not None and not guidance and left_n > 2
+                        and not mem.get("hybrid_seen") and not mem.get("resuming_empty")
+                        and not mem.get("files") and "project_edit" in offered_names
+                        and run.steps and run.steps[-1].tool == "project_read"
+                        and len({s.arguments.get("path") for s in run.steps if s.tool == "project_read"
+                                 and isinstance(s.arguments.get("path"), str)}) >= 2):
+                    mem["hybrid_seen"] = True
+                    guidance = graph_hint(interrupted=False)
                 if guidance:
                     row = {"role": "user", "content": harness_note(guidance)}
                     messages.append(row)

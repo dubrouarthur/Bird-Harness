@@ -192,6 +192,7 @@ class DecisionLog:
         self.events = []
         self.dropped = 0
         self.request = 0
+        self._pending_graph = None
 
     def _record(self, kind, **fields):
         if len(self.events) < self.LIMIT:
@@ -203,6 +204,47 @@ class DecisionLog:
         self.request = request
         mode = "single_read" if recover_reads else "single_repair" if repair else "normal"
         self._record("request", mode=mode)
+
+    def encode(self, *, interrupted=False):
+        """One group per request. Never pass tool arguments, output or task text."""
+        if self.dropped or not 1 <= self.request <= 512:
+            return ()
+        codes = [""] * self.request
+        for row in self.events:
+            kind = row["event"]
+            if kind in ("refused", "rejected"):
+                code = "f"
+            elif kind == "action":
+                code = {"project_read": "r", "project_output": "r", "project_write": "w",
+                        "project_edit": "w", "project_run": "x"}.get(row["tool"], "o")
+                if row["outcome"] in ("denied", "tool_error"):
+                    code = "f"
+                elif code == "x":
+                    code = {"exit_zero": "x", "nonzero": "e"}.get(row["outcome"], "u")
+            else:
+                continue
+            if not 1 <= row["request"] <= self.request:
+                return ()
+            codes[row["request"] - 1] += code
+        if interrupted and not codes[-1]:
+            codes.pop()  # classify the state immediately before the truncated response
+        return tuple(code or "-" for code in codes)
+
+    def plan_graph(self, reason, hint, predictions):
+        fields = {"reason": reason, "offered": bool(hint)}
+        if predictions:
+            fields.update(zip(("table", "network", "hybrid"), predictions, strict=True))
+        self._pending_graph = hint, fields
+
+    def observe_prompt(self, messages):
+        """Verify the pending suggestion in the outgoing request after compaction."""
+        if self._pending_graph is None:
+            return
+        hint, fields = self._pending_graph
+        self._pending_graph = None
+        last = messages[-1] if messages else {}
+        sent = bool(hint and last.get("role") == "user" and hint in (last.get("content") or ""))
+        self._record("graph", delivered=sent, **fields)
 
     def rejected(self, kind):
         self._record("rejected", reason=kind if kind in self.ISSUES else "other")
