@@ -2,7 +2,7 @@
 
 From the repo root, set PYTHONPATH=bench and run this script with
 --output <new directory>. The only network reads are the pinned release index
-and five checksummed trials.csv files. No trial paths or trajectories are opened.
+and its archived aggregate, split into five checksummed tables. No trial paths or trajectories are opened.
 
 Only scored rows enter means. Bird time excludes setup and grading. HLB agent,
 model and whole-trial clocks are separate. Providers, budgets and selected
@@ -16,7 +16,11 @@ import json
 from pathlib import Path
 from statistics import mean, median
 
-from compare_hlb import INDEX, INDEX_SHA, checked_read
+from compare_hlb import INDEX, INDEX_SHA
+if __package__:
+    from .frozen_hub import checked_read
+else:
+    from frozen_hub import checked_read
 
 MODEL = "Qwen/Qwen4-35B-A3B-FP8"
 BENCH = "deep-swe"

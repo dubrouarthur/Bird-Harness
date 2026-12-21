@@ -16,8 +16,9 @@ if BENCH not in sys.path:
     sys.path.insert(0, BENCH)
 
 from compare_hlb import INDEX as OLD  # noqa: E402
-from compare_hlb import INDEX_SHA, checked_read  # noqa: E402
+from compare_hlb import INDEX_SHA  # noqa: E402
 from random20 import action_profile as a  # noqa: E402
+from random20.frozen_hub import checked_read  # noqa: E402
 from random20.deep_swe_usage import MODEL, table  # noqa: E402
 
 INDEX = "releases/v0.1.20/20261220T075659Z/index.json"

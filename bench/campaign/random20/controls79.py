@@ -5,12 +5,15 @@ import hashlib
 import io
 import json
 import sys
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+if __package__:
+    from .frozen_hub import BASE as BASE, checked_read
+else:
+    from frozen_hub import BASE as BASE, checked_read
+
 HERE = Path(__file__).parent
-BASE = "https://huggingface.co/buckets/harness-hub/harness-leaderboard/resolve/"
 INDEX = "releases/v0.1.20/20261220T075659Z/index.json"
 INDEX_SHA = "f0b94bacaa3d30db0e95e1cf373919962f5a6763a0e962e0c0eb36167e486a5f"
 PLAN_SHA = "c7ba65ceaedb65e634118c07e929c14c8e994a8a69af84861be34fe6bc256070"
@@ -37,16 +40,6 @@ def schedule(path):
         int(r["slot"]): (r["benchmark"], r["task"], int(r["attempt"]))
         for r in table(data)
     }
-
-
-def checked_read(path, sha, limit):
-    with urllib.request.urlopen(BASE + path, timeout=40) as r:
-        raw = r.read(limit + 1)
-    require(
-        len(raw) <= limit and hashlib.sha256(raw).hexdigest() == sha,
-        "public data changed",
-    )
-    return raw
 
 
 def reference(plan, out, *, all_deep=False):

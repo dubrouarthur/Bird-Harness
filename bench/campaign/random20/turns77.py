@@ -11,9 +11,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from random20.action_profile import fetch
+from random20.frozen_hub import checked_read  # noqa: E402
 from random20.deep_swe_usage import BENCH, HARNESSES, MODEL, table
 
-from compare_hlb import INDEX, INDEX_SHA, checked_read
+from compare_hlb import INDEX, INDEX_SHA
 
 ROOT = Path(__file__).parent
 VERSION20 = "releases/v0.1.20/20261220T075659Z/index.json"
