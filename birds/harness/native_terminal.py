@@ -183,7 +183,7 @@ def _text_stop(choice):
 
 
 def run(task, *, query, execute, max_steps=40, seconds=850, continuation=None,
-        window_chars=140000, audit=None, delivery=None, shell=None):
+        window_chars=140000, audit=None, delivery=None, shell=None, review_checks=None):
     """Run a single bounded session. A stop is a proposal, never a success verdict.
 
     query(messages, tools) returns one Chat Completions choice. execute(command,
@@ -203,6 +203,12 @@ def run(task, *, query, execute, max_steps=40, seconds=850, continuation=None,
     if delivery is not None and (not callable(delivery) or audit is not None):
         raise ValueError("Provide one trusted delivery callback")
 
+    if review_checks is not None:
+        from birds.harness.terminal_review import Review
+        if type(review_checks) is not Review or delivery is not None:
+            raise ValueError("Provide either an independent review or a delivery proof")
+        review_checks.bind()
+
     def verified():
         proof = delivery()
         return type(proof) is Delivery and proof.confirmed()
@@ -221,13 +227,26 @@ def run(task, *, query, execute, max_steps=40, seconds=850, continuation=None,
     strikes = 0
 
     def stop(reason):
+        if review_checks is not None:
+            stats["local_checks"] = review_checks.runs
         return dict(stats, stop=reason, reduced_groups=context.compacted,
                     dropped_groups=context.dropped, removed_extensions=context.stripped)
+
+    reserve = 1024 if review_checks is not None else 384
+    if context.total + reserve > window_chars:
+        return stop("context_limit")
 
     def closing():
         if time.monotonic() >= deadline:
             return "timeout"
-        missing = (delivery is not None and not verified()) or (audit is not None and audit())
+        gap = review_checks.inspect(deadline, audit) if review_checks is not None else ""
+        if time.monotonic() >= deadline:
+            return "timeout"
+        missing = (delivery is not None and not verified()) or (review_checks is None and audit is not None and audit())
+        if gap:
+            review["content"] = gap
+            stats["check_gap"] += 1
+            missing = True
         if time.monotonic() >= deadline:
             return "timeout"
         if not missing:
@@ -253,7 +272,7 @@ def run(task, *, query, execute, max_steps=40, seconds=850, continuation=None,
             stats["verified_text_stop"] += 1
             return stop("answer" if time.monotonic() < deadline else "timeout")
         decoded = _decode(choice, continuation, shell)
-        oversized = bool(decoded and decoded[1] and not context.accepts(*decoded))
+        oversized = bool(decoded and decoded[1] and not context.accepts(*decoded, reserve=reserve))
         if oversized:
             stats["oversized"] += 1
         if decoded is None or oversized:
@@ -295,7 +314,16 @@ def run(task, *, query, execute, max_steps=40, seconds=850, continuation=None,
             continue
         strikes = 0
         turn = [envelope]
+        interrupted = False
         for key, command in commands:
+            if interrupted:
+                # The executor cannot attest the previous operation ended
+                # normally. Return an explicit non-execution receipt for each
+                # remaining tool ID. Do not retry any command automatically.
+                stats["skipped"] += 1
+                turn.append({"role": "tool", "tool_call_id": key,
+                             "content": '{"executed":false,"reason":"earlier command interrupted"}'})
+                continue
             remaining = deadline - time.monotonic()
             if remaining < 1:
                 return stop("timeout")
@@ -320,7 +348,9 @@ def run(task, *, query, execute, max_steps=40, seconds=850, continuation=None,
                 command, result["output"], result["returncode"], result.get("timed_out") is True,
                 result.get("revision"),
             ]).encode()).digest()
-            if result.get("capture_incomplete") or result.get("timed_out"):
+            interrupted = bool(result.get("capture_incomplete") or result.get("timed_out")
+                               or result.get("exception_info"))
+            if interrupted:
                 recent.clear()
             else:
                 recent.append(identity)

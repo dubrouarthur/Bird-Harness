@@ -9,14 +9,23 @@ from pathlib import PurePosixPath
 
 _FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
 _TEST_COMMAND = re.compile(
-    r"(?:(?:python[0-9.]*) (?:-B )?-m )?(?P<runner>pytest|unittest)"
-    r"(?: (?:-q|-v|-vv|--quiet|--verbose|discover|--disable-warnings))*"
+    r"(?:(?:python[0-9.]*) (?:-B )?-m )?(?:pytest|unittest(?: discover)?)"
+    r"(?: (?:-q|-v|-vv|--quiet|--verbose|--disable-warnings))*"
 )
 _LOCAL = (
     "The requested tests remain unverified. A saved test calls a local definition "
     "with the same name as a changed function. Verify the behavior through the real "
     "module. Preserve the expected result and any intentional reference implementation."
 )
+
+
+def full_python_command(command, directory):
+    """Classify root suite scope independently of permission to repeat the command."""
+    return directory in (None, "", ".") and bool(_TEST_COMMAND.fullmatch(command or ""))
+
+
+def _full_python_row(row):
+    return row.get("full_python") is True or full_python_command(row.get("command"), row.get("directory"))
 
 
 def _fingerprint(name):
@@ -136,8 +145,7 @@ class BindingReview:
             or row.get("head") != head
             or row.get("confirmed_summary") is not True
             or row.get("status") != "ok"
-            or row.get("directory") not in (None, "", ".")
-            or not _TEST_COMMAND.fullmatch(row.get("command") or "")
+            or not _full_python_row(row)
         ):
             return ""
         return _LOCAL if self._collision() else ""
@@ -180,11 +188,7 @@ def selection_gap(rows):
     if (
         rows
         and all(row.get("runner", "").endswith(("pytest", "unittest")) for row in rows)
-        and not any(
-            row.get("directory") in (None, "", ".")
-            and _TEST_COMMAND.fullmatch(row.get("command") or "")
-            for row in rows
-        )
+        and not any(_full_python_row(row) for row in rows)
     ):
         return (
             "The requested tests remain unverified. Only a selected or unconfirmed Python test scope "

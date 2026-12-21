@@ -25,34 +25,39 @@ _TOOL = {
         },
     },
 }
-_WORKFLOW = """Use the bash tool for each step. The working tree persists between
-commands. A new process starts in the project root each time. Prefix commands
-that need a particular directory or environment. You can group independent
-inspections. Check the result of an edit before depending on it.
+_WORKFLOW = """Use the bash tool for each step. Each call starts a new process in the
+project root. Files persist. Set directories and environment in the command
+that needs them. Group independent inspections only. Use each result to
+decide the next action. Follow restrictions on commands and edits.
 
-Start with the behavior the user expects. Inspect its actual entry point, a
-representative caller and nearby tests. Reproduce the problem with a small
-local example. When more than one fix seems possible, use a distinguishing
-case to identify which layer is responsible.
+1. Find the entry point, its callers and nearby tests. For a bug, reproduce
+   the reported behavior through that interface before editing. For a feature,
+   derive a concrete example for each requested behavior.
+2. Implement the smallest complete change. Match existing argument names,
+   return values, errors and side effects. Keep unrelated files intact.
+3. Exercise the edited code through the real interface. Repeat the original
+   example. Check one case that distinguishes your approach from a plausible
+   wrong implementation and one case that must keep working. If no tests are
+   present, run a small local assertion with explicit expected results.
+4. Use the project's own test runner where possible. If tests fail, inspect
+   the first relevant diagnostic and the code it refers to. A timeout, an
+   empty test selection or a truncated log leaves the check unresolved.
+5. Review the final change against each requirement. Recheck any behavior
+   affected by a later edit. Remove temporary artifacts you created. If a
+   local commit is requested, verify the branch, commit only the intended
+   paths, then inspect HEAD and status. Otherwise leave the edits uncommitted.
+   State exactly what could not be verified.
 
-Make the smallest coherent change across the affected paths. Read the actual
-diff after writing. Repeat the reproduction and exercise the real interface
-on a contrasting case, including a behavior that should stay unchanged.
-Use the project's existing test command where available. If a command fails,
-locate the first relevant error. If output is incomplete, inspect a focused
-range instead of rerunning the same large command. Recheck after further edits.
-
-Before submitting, compare the final diff with each requirement. If asked for
-a local commit, verify the target branch and commit only the requested paths.
-Confirm the committed diff and remaining status. Otherwise leave edits in the
-workspace. Report any remaining gap honestly.
-
-End with one bash call containing exactly this command on its own:
+To finish, send just this command in a separate tool call:
 """ + _SUBMIT
+_PYTHON = """For Python, use the project's interpreter from the working tree. Verify
+the import location if an installed copy could mask the change. Prefer the
+project's module invocation (for example python -m pytest) when supported."""
 
 
 def solve(task, *, query, execute, max_steps=40, seconds=850, window_chars=140000,
-          continuation=None, delivery=None, audit=None):
+          continuation=None, delivery=None, audit=None, review_checks=None,
+          python_project=False, interpreter="bash"):
     """Use a fresh per-task history. The caller budgets and meters each model call.
 
     The host must enforce isolation, timeouts and user permissions. Supply
@@ -60,7 +65,17 @@ def solve(task, *, query, execute, max_steps=40, seconds=850, window_chars=14000
     """
     if not isinstance(task, str) or not task.strip():
         raise ValueError("A task is required")
-    request = f"{task}\n\n{_WORKFLOW}"
+    if interpreter not in ("bash", "sh") or type(python_project) is not bool:
+        raise ValueError("Invalid host capabilities")
+    tool = {**_TOOL, "function": dict(_TOOL["function"])}
+    workflow = _WORKFLOW
+    if interpreter == "sh":
+        tool["function"]["description"] = "Run a POSIX sh command in a fresh process at the project root."
+        workflow = "The bash tool runs /bin/sh. Use POSIX syntax.\n" + workflow
+    if python_project:
+        workflow = _PYTHON + "\n" + workflow
+    request = f"{task}\n\n{workflow}"
     return run(request, query=query, execute=execute, max_steps=max_steps,
                seconds=seconds, window_chars=window_chars, continuation=continuation,
-               delivery=delivery, audit=audit, shell=ShellFormat(_SYSTEM, _TOOL, _SUBMIT))
+               delivery=delivery, audit=audit, review_checks=review_checks,
+               shell=ShellFormat(_SYSTEM, tool, _SUBMIT))

@@ -13,6 +13,8 @@ import json
 import re
 import shlex
 
+from .check_binding import full_python_command
+
 MAX_CHECKS = 12
 # Allow one footer inside the 384-entry per-generation read fingerprint bound.
 MAX_NATIVE_ROWS = 383
@@ -538,6 +540,19 @@ def _scoped_suite(cmd: str) -> str:
     return cmd
 
 
+def _chain_suffix(cmd):
+    """A plain build/test chain. Only the dedicated cd rules may interpret directory changes."""
+    if "&&" not in cmd or len(cmd) > 2048:
+        return ""
+    *prefixes, suffix = (part.strip(" \t") for part in cmd.split("&&"))
+    if not _ENV_PLAIN.fullmatch(suffix):
+        return ""
+    for part in prefixes:
+        if not _ENV_PLAIN.fullmatch(part) or part.split()[0] == "cd":
+            return ""
+    return suffix
+
+
 def _root_suite(command):
     """Match the worker's literal root-prefix grammar. Never resolve a model path on the host."""
     m = re.fullmatch(r"cd (/[A-Za-z0-9_./-]{1,255}) && ([A-Za-z0-9_./:+,@%= \t-]{1,768})", command)
@@ -907,16 +922,30 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
     suite = scoped[wrapper.end():] if wrapper else scoped
     match = _SUITE.match(_runner_command(suite))
     node = bool(_NODE.match(suite) and not _NODE_TEST.search(suite))
+    # A failed final suite can follow a build step. Keep the whole chain as
+    # its identity, never as a replay command or a source of positive proof.
+    chained = False
+    if (not match and scoped == cmd and (suffix := _chain_suffix(cmd))
+            and (candidate := _SUITE.match(_runner_command(suffix)))):
+        chained = True
+        match, scoped, suite = candidate, suffix, suffix
     if not match and not node and not _PYTHON.search(cmd):
         return
     # Validate the exact transport receipt first. Only the identity of a test
     # uses lexical aliases. Keep the actual directory for any permitted retry.
     scope = _scope(cwd) if match else cwd
     key = hashlib.sha256(json.dumps([scope, cmd]).encode()).hexdigest()[:32]
+    if chained and (node or _PYTHON.search(cmd)):
+        _observe_script(project, key, receipt, output, node)
     if not match:
         _observe_script(project, key, receipt, output, node)
         return
     if _DISCOVERY.search(suite):
+        return
+    # A nonzero exit alone might be a short-circuited build. Require
+    # independent negative test evidence before opening a new check.
+    if (chained and key not in (project.get("check_evidence") or {})
+            and _suite_issue(" ".join(match["runner"].split()), output, suite) != "conflict"):
         return
     checks = project.setdefault("check_evidence", {})
     limit = REPOSITORY_CHECKS if long_repository is True else MAX_CHECKS
@@ -928,7 +957,8 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
     # Once a check changed the tree, even a later explicit read-only pass
     # cannot authorize executing it automatically after another edit.
     previous = checks.get(key, {})
-    if receipt.get("changed_during_run") or (previous.get("no_replay") and not previous.get("metadata_only")):
+    if (chained or receipt.get("changed_during_run")
+            or (previous.get("no_replay") and not previous.get("metadata_only"))):
         row["no_replay"] = True
     elif previous.get("metadata_only") or (not previous and len(checks) >= MAX_CHECKS):
         # Capacity restricts storage and replay, not the validity of a complete
@@ -1088,6 +1118,16 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
         row.pop("required_passes", None)
         row.pop("needs_summary", None)
         row.pop("pytest_coverage", None)
+        if chained:
+            # Only a complete, matching retry may retire this warning. Never
+            # promote mixed output into a passing observation.
+            if row.pop("confirmed_summary", False) or _other_pass(suite, output, receipt):
+                del checks[key]
+            else:
+                row["status"] = "unknown"
+            return
+        if row.get("confirmed_summary") and full_python_command(cmd, cwd):
+            row["full_python"] = True
     if scoped == cmd and not wrapper and row.get("confirmed_summary") is True:
         if host_go_summary:
             _go_recheck(project, checks, key, scope, cmd, row, receipt, output, True)

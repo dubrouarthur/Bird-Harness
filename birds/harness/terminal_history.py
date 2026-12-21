@@ -7,6 +7,8 @@ import json
 from collections import deque
 from copy import deepcopy
 
+from birds.harness.terminal_diagnostics import failures
+
 
 def size(value):
     return len(json.dumps(value, ensure_ascii=True))
@@ -15,6 +17,11 @@ def size(value):
 def _trim_receipt(content, limit):
     """Keep JSON, exit, timeout and both ends, even for heavily escaped text."""
     row = json.loads(content)
+    if row.get("executed") is False:
+        minimal = '{"executed":false}'
+        if size(minimal) > limit:
+            raise ValueError("Insufficient space for non-execution status")
+        return minimal
     rc = "returncode" if "returncode" in row else "exit"
     compact = {rc: row[rc], "truncated": True}
     if row.get("timed_out") or row.get("exception_info") == "Timeout":
@@ -32,6 +39,17 @@ def _trim_receipt(content, limit):
         raise ValueError("Insufficient space for result status")
     start = row.get("output", row.get("start", row.get("output_head", "")))
     end = row.get("output", row.get("end", row.get("output_tail", "")))
+    # Preserve the signal from inside an omitted log, including logs cut
+    # here for the first time. Never trade away exit or capture status.
+    if row[rc] != 0:
+        hints = row.get("diagnostics") or failures(row.get("output", start + "\n" + end))
+        for count in range(min(4, len(hints)), 0, -1):
+            compact["diagnostics"] = hints[:count]
+            candidate = render()
+            if size(candidate) <= limit * 2 // 3:
+                best = candidate
+                break
+            compact.pop("diagnostics")
     lo, hi = 1, len(start) if "output" in row else min(len(start), len(end))
     while lo <= hi:
         n = (lo + hi) // 2
@@ -75,13 +93,13 @@ class Window:
         if self.total > capacity:
             raise ValueError("Initial messages exceed the transport window")
 
-    def accepts(self, envelope, commands):
+    def accepts(self, envelope, commands, *, reserve=256):
         # Before dispatch, reserve room for every status including possible
         # timeout, incomplete capture and an independent delivery reminder.
         required = {k: v for k, v in envelope.items() if k != self.field}
         group = [required, *({"role": "tool", "tool_call_id": k, "content": " " * 152}
                              for k, _ in commands)]
-        return size(self.base) + size(group) + 256 <= self.capacity
+        return size(self.base) + size(group) + reserve <= self.capacity
 
     def append(self, turn):
         n = size(turn)

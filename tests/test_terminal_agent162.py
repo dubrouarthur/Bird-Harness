@@ -57,7 +57,7 @@ def test_long_groups_are_complete_and_sized(n, text, capacity):
     def execute(cmd):
         if cmd == FORMAT.submit:
             return {"output": "SUBMIT", "returncode": 0}
-        return {"output": text, "returncode": int(cmd), "timed_out": cmd == "1"}
+        return {"output": text, "returncode": int(cmd), "timed_out": int(cmd) == n - 1}
 
     seen, calls, result = drive([action(*map(str, range(n))), action(FORMAT.submit)], execute=execute,
                                 window_chars=capacity)
@@ -67,7 +67,7 @@ def test_long_groups_are_complete_and_sized(n, text, capacity):
         receipt = json.loads(row["content"])
         assert row["tool_call_id"] == str(i) and receipt["returncode"] == i
         assert receipt["truncated"] and receipt["tail"] and receipt["head"]
-        if i == 1:
+        if i == n - 1:
             assert receipt["timed_out"]
 
 

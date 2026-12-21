@@ -2632,6 +2632,21 @@ def _post_completion(http, url, payload, timeout):
         return {"choices": [{"message": {}, "finish_reason": "tool_calls"}]}
 
 
+def _restricted_replay(task):
+    """Conservative veto on optional host retries, never authority to run a tool."""
+    # A limit in a separate sentence still applies at submission. Do not rely
+    # on the request recognizer: it intentionally ignores negative clauses.
+    text = " ".join(task.casefold().replace("’", "'").split())
+    return bool(re.search(
+        r"\b(?:no|not|never|nothing|without|avoid|skip|cannot|\w+n['‘]t|dont|cant|forbid\w*|prohibit\w*|"
+        r"only|just|once|twice|exactly|at most|before|prior to|unless|if|approval|permission|"
+        r"limit\w*|max(?:imum)?|stop|refrain|read[ -]only|single|(?:\d+|one|two|three) (?:commands?|runs?|times?)|"
+        r"ne|n'\w+|pas|jamais|rien|sans|aucun\w*|interdi\w*|[ée]vite\w*|seul(?:e)?|"
+        r"uniquement|seulement|exactement|fois|avant|sauf|si|accord|autorisation|"
+        r"au plus|arr[êe]te\w*|lecture seule)\b", text,
+    ))
+
+
 def _test_goal(task):
     """Classify explicit requests only. No task text becomes a tool call or a reminder."""
     text = " ".join(task.lower().replace("’", "'").replace("`", "").split())
@@ -3461,10 +3476,38 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             live["unchecked_save"] = unchecked_save
     agent = Client(SimpleNamespace(generate=transport), Messages(project.pages), cfg, confirm=lambda *_: True, extras=tools)
     agent.audit = _TerminalAudit()
-    loop = work.Loop(agent, {t.name: t for t in tools}, policy, "en", False, project.state,
-                     head=lambda: project.state["head"], live=live,
-                     extra={"review_checkpoints": review_checkpoints,
-                                                               "delivery_checkpoints": delivery_checkpoints})
+    restricted_replay = _restricted_replay(task)
+
+    class SessionLoop(work.Loop):
+        def _gate(self, mem, spent, unproven_page=None):
+            gate = super()._gate(mem, spent, unproven_page)
+            if not gate or gate[0] != "rerun":
+                return gate
+            # A restored observation can explain a missing check, but cannot
+            # authorize a command. A new execution replaces that row by identity.
+            rows = project.state.get("check_evidence") or {}
+            restored = any(
+                rows.get(k) is row and row.get("command") == gate[1]
+                and (row.get("directory") or "") == mem.get("retry_directory", "")
+                for k, row in prior_checks.items()
+            )
+            if not restricted_replay and not restored:
+                return gate
+            mem.pop("retry_directory", None)
+            head = project.state.get("head")
+            pending = work_evidence.summary(project.state, head, "en")
+            notice = (head, pending)
+            if mem.get("replay_notice") == notice:
+                return None
+            mem["replay_notice"] = notice
+            return ("note", (pending or "An earlier check predates these edits.") +
+                    " No command was repeated. Respect the current request's restrictions. "
+                    "Report any unverified behavior.")
+
+    loop = SessionLoop(agent, {t.name: t for t in tools}, policy, "en", False, project.state,
+                       head=lambda: project.state["head"], live=live,
+                       extra={"review_checkpoints": review_checkpoints,
+                              "delivery_checkpoints": delivery_checkpoints})
     try:
         guide = READ_GUIDE if read_only else GUIDE
         if project.terminal_delivery:

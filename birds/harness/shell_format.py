@@ -7,6 +7,7 @@ import json
 from dataclasses import dataclass
 
 from birds.harness import guard
+from birds.harness.terminal_diagnostics import failures
 
 
 @dataclass(frozen=True)
@@ -21,7 +22,7 @@ class ShellFormat:
                 and isinstance(self.schema.get("function"), dict)
                 and self.schema["function"].get("name") == "bash"
                 and isinstance(self.submit, str) and self.submit.startswith("echo ")
-                and self.submit[5:].isidentifier() and self.submit.isascii()):
+                and len(self.submit) <= 128 and self.submit[5:].isidentifier() and self.submit.isascii()):
             raise ValueError("Invalid single-tool format")
 
     def closed(self, command, receipt):
@@ -37,6 +38,10 @@ class ShellFormat:
         if len(text) >= 2 * limit:
             data.update(output_head=text[:limit], output_tail=text[-limit:],
                         elided_chars=len(text) - 2 * limit, warning="Output too long.")
+            if receipt["returncode"] != 0:
+                lines = failures(text[limit:-limit])
+                if lines:
+                    data["diagnostics"] = lines
         else:
             data["output"] = text
         if receipt.get("capture_incomplete"):
