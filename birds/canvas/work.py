@@ -1517,6 +1517,7 @@ class Loop:
         terminal_notice_at = -1
         shell_pause = None  # Current loop only. A refusal never becomes a permission or a persisted restriction.
         checked_modules = set()
+        probe_scopes = {}
         terminal_reads = work_evidence.TerminalReadPairs()
         opening_errors = set()
 
@@ -2323,6 +2324,7 @@ class Loop:
             }
             for counter in (
                 *RUN_REFUSALS,
+                *work_evidence.BEHAVIOR_COUNTERS,
                 "read_overlaps",
                 "read_restorations",
                 "retained_ranges", "edit_previews",
@@ -2831,7 +2833,16 @@ class Loop:
                                     and not (run.steps[-1].flags or run.steps[-1].error)):
                                 guidance = drift.review(
                                     self.project, mem, gen, self.live.get("unsubmitted")
-                                ) or work_evidence.behavior_probe(self.project, mem)
+                                ) or work_evidence.behavior_probe(
+                                    self.project, mem, lang=lang,
+                                    scopes=probe_scopes if (
+                                        not resume and not delivery_notice and policy.end_gates > 0
+                                        and not policy.capped(self.tools["project_run"])
+                                        and mem["runs_idle"] < policy.runs_idle[1]
+                                        and not (box and box.waiting())
+                                        and not (hooks.cancel is not None and hooks.cancel.is_set())
+                                    ) else None,
+                                )
                                 if (not guidance and not resume and not delivery_notice
                                         and self.live.get("pre_edit_allowed") is True
                                         and self.live.get("retain_repository_context") is True
@@ -4381,6 +4392,11 @@ class Loop:
                                     and looks):
                                 looks = False
                                 mem["test_scope_progress"] = mem.get("test_scope_progress", 0) + 1
+                            if (tool.sandboxed and self.live.get("retain_repository_context") is True
+                                    and self.live.get("pre_edit_allowed") is True
+                                    and observed is self.project.get("last_run")
+                                    and args.get("command") == observed.get("command")):
+                                work_evidence.remember_probe_scope(self.project, probe_scopes)
                             drift.observe(self.project, head, args, gen)
                             # Notify on the actual test receipt. A generated report
                             # is enough to invalidate the revision. Do not mark the

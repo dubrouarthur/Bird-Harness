@@ -3366,7 +3366,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     conversation.pop(field, None)
         report = (getattr(run, "report", None) or {}).get("work", {})
         counters = {k: v for k, v in report.items()
-                    if (k in work.IDLE_REVIEW_COUNTERS or k in work.RUN_REFUSALS or k in {"gates", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
+                    if (k in work.IDLE_REVIEW_COUNTERS or k in work.RUN_REFUSALS
+                        or k in work_evidence.BEHAVIOR_COUNTERS or k in {"gates", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
                                       "retained_ranges", "edit_previews",
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "changed_test_runs", "invalidated_summaries",

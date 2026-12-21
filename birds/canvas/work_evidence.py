@@ -1887,7 +1887,72 @@ def review_test_progress(project, mem, unsubmitted):
             "Use existing evidence when sufficient. Do not restore or overwrite the original files.")
 
 
-def behavior_probe(project, mem):
+# Presence flags, not counts. A closing gate may revisit one observation.
+# Only positive candidates are classified. No untrusted text enters diagnostics.
+BEHAVIOR_COUNTERS = (
+    "behavior_sent", "behavior_stale_sent", "behavior_block_failure",
+    "behavior_block_baseline", "behavior_block_current", "behavior_block_stale",
+)
+
+
+def remember_probe_scope(project, scopes):
+    """Run-local links to ledger rows. No command copies or change to replay rights.
+
+    A tail view or a check that changed the working tree remains unverified. Only a
+    separate positive receipt for another module can prompt a coverage question.
+    """
+    last = project.get("last_run") or {}
+    cmd = last.get("command")
+    if (not isinstance(cmd, str) or not 1 <= len(cmd) <= 512 or last.get("directory")
+            or not last.get("head") or last.get("complete") is not True or last.get("ok") is not True
+            or type(last.get("exit")) is not int or last["exit"] != 0
+            or any(last.get(k) for k in ("timed_out", "unverified", "background", "capture_incomplete",
+                                          "truncated", "clipped", "omitted", "error", "suite_issue", "empty_suite"))):
+        return
+    key = hashlib.sha256(json.dumps(["", cmd]).encode()).hexdigest()[:32]
+    row = (project.get("check_evidence") or {}).get(key)
+    if (not row or row.get("head") != last["head"] or not row.get("runner", "").endswith("pytest")
+            or (len(scopes) >= REPOSITORY_CHECKS and key not in scopes)):
+        return
+    if last.get("checked_tail") is True:
+        display = _DISPLAY_ONLY.fullmatch(cmd)
+        if not display or row.get("status") != "unknown":
+            return
+        cmd = display["base"]
+    elif last.get("changed_during_run") is True:
+        if row.get("status") != "changed":
+            return
+    elif (row.get("status") != "ok" or row.get("confirmed_summary") is not True
+          or row.get("command") != cmd or row.get("no_replay")):
+        return
+    match = _DIRECT_MODULE.fullmatch(cmd)
+    if match and match["py"]:
+        scopes[key] = (row, hashlib.sha256(match["py"].encode()).digest())
+
+
+def _distinct_stale_modules(checks, scopes, last, head):
+    """Require the exact live rows. Equivalent module spellings do not qualify."""
+    if not scopes or last.get("directory") or last.get("regression"):
+        return False
+    key = hashlib.sha256(json.dumps(["", last["command"]]).encode()).hexdigest()[:32]
+    current, module = scopes.get(key, (None, None))
+    if (not current or checks.get(key) is not current or current.get("head") != head
+            or current.get("status") != "ok" or current.get("confirmed_summary") is not True
+            or current.get("command") != last["command"] or current.get("no_replay")):
+        return False
+    for other, row in checks.items():
+        if row.get("status") == "ok":
+            continue
+        old, selected = scopes.get(other, (None, None))
+        if (row is not old or not row.get("head") or row["head"] == head or selected == module
+                or row.get("status") not in ("unknown", "changed")
+                or any(row.get(k) for k in ("required_passes", "assertion_failed", "needs_summary",
+                                             "pytest_coverage", "partial_output", "check_number"))):
+            return False
+    return True
+
+
+def behavior_probe(project, mem, *, scopes=None, lang="en"):
     """One coverage question for an edit-first workflow. Never certify a new behavior."""
     head = project.get("head")
     if (not head or not project.get("made") or project["made"][-1] != head
@@ -1904,9 +1969,7 @@ def behavior_probe(project, mem):
         return ""
     checks = project.get("check_evidence") or {}
     rows = checks.values()
-    # Advice is not certification. A previous pass becomes stale on an edit,
-    # but does not prevent a new targeted experiment. Failures take priority.
-    if not last.get("command") or any(row.get("baseline") or row.get("status") != "ok" for row in rows):
+    if not isinstance(last.get("command"), str) or not last["command"]:
         return ""
     if last.get("go_probe"):
         key = hashlib.sha256(json.dumps([_scope(last.get("directory") or ""), last["command"]]).encode()).hexdigest()[:32]
@@ -1914,15 +1977,42 @@ def behavior_probe(project, mem):
         if (key != last["go_probe"] or row.get("runner") != "go test" or row.get("head") != head
                 or row.get("no_replay") or not _GO_ONE_CASE.fullmatch(last["command"])):
             return ""
+    elif not any(row.get("command") == last["command"] and row.get("head") == head
+                 and row.get("directory", "") == last.get("directory", "")
+                 and row.get("confirmed_summary") is True for row in rows):
+        return ""
+
+    def blocked(reason):
+        mem[reason] = 1
+        return ""
+
+    if any(row.get("status") == "failed" or row.get("regression") for row in rows):
+        return blocked("behavior_block_failure")
+    if any(row.get("baseline") for row in rows):
+        return blocked("behavior_block_baseline")
+    if any(row.get("head") == head and row.get("status") != "ok" for row in rows):
+        return blocked("behavior_block_current")
+    if any(row.get("status") != "ok" for row in rows):
+        if (last.get("go_probe") or project.get("save_error") or project.get("save_uncertain")
+                or any(mem.get(k) for k in ("growth_review", "finish_review", "delivery_review",
+                                             "pre_edit_hint", "filter_review", "gates"))
+                or not _distinct_stale_modules(checks, scopes, last, head)):
+            return blocked("behavior_block_stale")
         mem["behavior_probe"] = True
+        mem["behavior_stale_sent"] = 1
+        return ("Ce module vient de réussir. Les contrôles antérieurs restent à vérifier. "
+                "Quel cas demandé aurait échoué avant la modification ? Si autorisé et nécessaire, "
+                "vérifie son résultat via le point d’entrée public et un cas voisin qui doit rester inchangé. "
+                "Signale les contrôles encore incertains." if lang == "fr" else
+                "This module passed. Earlier checks remain unverified. Which requested case would fail "
+                "before this edit? If permitted and still needed, check it through the public entry point "
+                "and one nearby input that should stay unchanged. Report unresolved checks.")
+    mem["behavior_probe"] = True
+    mem["behavior_sent"] = 1
+    if last.get("go_probe"):
         return ("One focused Go case passed. The wider suite remains unverified. "
                 "Which requested behavior would have failed before this edit? If in scope, "
                 "check it through the public entry point and try one nearby input that should stay unchanged.")
-    if not any(row.get("command") == last["command"] and row.get("head") == head
-               and row.get("directory", "") == last.get("directory", "")
-               and row.get("confirmed_summary") is True for row in rows):
-        return ""
-    mem["behavior_probe"] = True
     return ("A passing suite alone cannot distinguish the change from the original behavior. "
             "Which requested case would fail before the edit? If not already covered and tests are permitted, "
             "check its expected result through the public entry point and one nearby input that should stay "
