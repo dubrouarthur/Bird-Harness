@@ -48,14 +48,14 @@
 <text x="762" y="303" font-size="16" font-weight="700" fill="#1655b4">=25/26</text>
 <rect x="16" y="320" width="888" height="40" rx="8" fill="#e9f1ff"/>
 <text x="30" y="345" font-size="16" font-weight="700" fill="#192946">H139</text>
-<text x="122" y="345" font-size="16" font-weight="700" fill="#1655b4">3/6</text>
+<text x="122" y="345" font-size="16" font-weight="700" fill="#1655b4">3/10</text>
 <rect x="184" y="328" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="328" width="128.0" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="328" width="76.8" height="8" rx="3" fill="#1655b4"/>
 <rect x="184" y="341" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="341" width="128.0" height="8" rx="3" fill="#626e82"/>
-<text x="473" y="345" font-size="16" font-weight="550" fill="#626e82">3/6</text>
-<text x="585" y="345" font-size="16" font-weight="550" fill="#192946">5/6</text>
-<text x="762" y="345" font-size="16" font-weight="700" fill="#1655b4">=5/26</text>
+<rect x="184" y="341" width="102.4" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="345" font-size="16" font-weight="550" fill="#626e82">4/10</text>
+<text x="585" y="345" font-size="16" font-weight="550" fill="#192946">9/10</text>
+<text x="762" y="345" font-size="16" font-weight="700" fill="#1655b4">=23/26</text>
 <text x="30" y="395" font-size="19" font-weight="710" fill="#192946">Terminal-Bench 2.1</text>
 <text x="30" y="420" font-size="14" font-weight="650" fill="#1655b4">Bird</text>
 <text x="122" y="420" font-size="14" font-weight="650" fill="#1655b4">Solved</text>
@@ -89,16 +89,23 @@
 <text x="473" y="541" font-size="16" font-weight="550" fill="#626e82">1/2</text>
 <text x="585" y="541" font-size="16" font-weight="550" fill="#192946">2/2</text>
 <text x="762" y="541" font-size="16" font-weight="700" fill="#1655b4">=1/26</text>
+<rect x="833" y="521" width="77" height="27" rx="6" fill="#ffefcf"/>
+<text x="842" y="539" font-size="13" font-weight="650" fill="#83470c">2 tasks</text>
 <rect x="16" y="558" width="888" height="40" rx="8" fill="#e9f1ff"/>
 <text x="30" y="583" font-size="16" font-weight="700" fill="#192946">H139</text>
-<text x="122" y="583" font-size="16" font-weight="700" fill="#1655b4">2/7</text>
+<text x="122" y="583" font-size="16" font-weight="700" fill="#1655b4">3/9</text>
 <rect x="184" y="566" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="566" width="73.14" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="566" width="85.33" height="8" rx="3" fill="#1655b4"/>
 <rect x="184" y="579" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="579" width="146.29" height="8" rx="3" fill="#626e82"/>
-<text x="473" y="583" font-size="16" font-weight="550" fill="#626e82">4/7</text>
-<text x="585" y="583" font-size="16" font-weight="550" fill="#192946">6/7</text>
-<text x="762" y="583" font-size="16" font-weight="700" fill="#1655b4">=23/26</text>
-<text x="30" y="628" font-size="14" font-weight="600" fill="#192946">Blue · candidate     Grey · H117     = tied on solves     First graded attempts only</text>
+<rect x="184" y="579" width="113.78" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="583" font-size="16" font-weight="550" fill="#626e82">4/9</text>
+<text x="585" y="583" font-size="16" font-weight="550" fill="#192946">7/9</text>
+<text x="762" y="583" font-size="16" font-weight="700" fill="#1655b4">=21/26</text>
+<rect x="30" y="617" width="24" height="8" rx="3" fill="#1655b4"/>
+<text x="63" y="627" font-size="14" font-weight="650" fill="#1655b4">Candidate</text>
+<rect x="172" y="617" width="24" height="8" rx="3" fill="#626e82"/>
+<text x="205" y="627" font-size="14" font-weight="650" fill="#626e82">H117</text>
+<text x="300" y="627" font-size="14" font-weight="550" fill="#192946">= tied on solves</text>
+<text x="583" y="627" font-size="14" font-weight="550" fill="#192946">First graded attempts only</text>
 <text x="30" y="654" font-size="14" font-weight="450" fill="#626e82">Qwen4-35B-A3B · high effort · local comparison only · missing grades excluded</text>
 </g></svg>

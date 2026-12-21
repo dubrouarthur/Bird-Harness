@@ -110,18 +110,16 @@ def render(en):
             label(473, y + 23, f"{b}/{n}", 16, 550, gray)
             label(585, y + 23, f"{best}/{n}", 16, 550)
             label(762, y + 23, f"{rank}/26", 16, 700, blue)
+            if n < 5:
+                out.append(f'<rect x="833" y="{y + 3}" width="77" height="27" rx="6" fill="#ffefcf"/>')
+                label(842, y + 21, tr(f"{n} tasks", f"{n} tâches"), 13, 650, "#83470c")
             y += 42
         y += 9
-    label(
-        30,
-        y + 17,
-        tr(
-            "Blue · candidate     Grey · H117     = tied on solves     First graded attempts only",
-            "Bleu · candidat     Gris · H117     = ex æquo sur les réussites     Premiers essais notés",
-        ),
-        14,
-        600,
-    )
+    for x, color, name in [(30, blue, tr("Candidate", "Candidat")), (172, gray, "H117")]:
+        out.append(f'<rect x="{x}" y="{y + 6}" width="24" height="8" rx="3" fill="{color}"/>')
+        label(x + 33, y + 16, name, 14, 650, color)
+    label(300, y + 16, tr("= tied on solves", "= ex æquo sur les réussites"), 14, 550)
+    label(583, y + 16, tr("First graded attempts only", "Premiers essais notés uniquement"), 14, 550)
     label(
         30,
         y + 43,

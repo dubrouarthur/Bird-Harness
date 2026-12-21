@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1242" height="902" viewBox="0 0 1242 902" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1316" height="902" viewBox="0 0 1316 902" role="img">
 <title>Bird vs public controls, with a separate three-task DeepSWE comparison</title>
-<rect width="1242" height="902" fill="#F6F8FC" rx="14"/>
+<rect width="1316" height="902" fill="#F6F8FC" rx="14"/>
 <g fill="#13243a" font-family="system-ui,sans-serif" font-size="15">
 <text x="24" y="34" font-size="21" font-weight="700">Qwen4-35B-A3B · Paired trials / Essais appariés</text>
 <text x="24" y="60">Local · 18/195 tasks · 24/585 trials · No official rank / Hors classement</text>
@@ -50,8 +50,8 @@
 <text x="24" y="494" font-weight="700">Best public / Meilleur public · 3/3</text>
 <text x="24" y="578" font-weight="700">Solved</text>
 <text x="24" y="600">Tâches résolues</text>
-<path d="M200 538H1207 M200 588H1207 M200 638H1207" stroke="#D3DAE6" fill="none"/>
-<path d="M223,638 L297,638 L371,638 L445,638 L519,638 L593,638 L667,638 L741,638 L815,638 L889,638 L963,638 L1037,638 L1111,605 L1185,638" stroke="#144E94" stroke-width="3" fill="none"/>
+<path d="M200 538H1281 M200 588H1281 M200 638H1281" stroke="#D3DAE6" fill="none"/>
+<path d="M223,638 L297,638 L371,638 L445,638 L519,638 L593,638 L667,638 L741,638 L815,638 L889,638 L963,638 L1037,638 L1111,605 L1185,638 L1259,638" stroke="#144E94" stroke-width="3" fill="none"/>
 <rect x="189" y="612" width="68" height="19" fill="#F6F8FC"/>
 <circle cx="223" cy="638" r="5" fill="#144E94"/>
 <text x="223" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
@@ -94,10 +94,13 @@
 <rect x="1151" y="612" width="68" height="19" fill="#F6F8FC"/>
 <circle cx="1185" cy="638" r="5" fill="#144E94"/>
 <text x="1185" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
+<rect x="1225" y="612" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="1259" cy="638" r="5" fill="#144E94"/>
+<text x="1259" y="627" text-anchor="middle" fill="#144E94" font-weight="700">0/3</text>
 <text x="24" y="725" font-weight="700">New tests</text>
 <text x="24" y="747">Nouveaux tests</text>
-<path d="M200 685H1207 M200 735H1207 M200 785H1207" stroke="#D3DAE6" fill="none"/>
-<path d="M223,756 L297,785 L371,785 L445,785 L519,785 L593,744 L667,695 L741,732 L815,720 L889,712 L963,708 L1037,734 L1111,713 L1185,711" stroke="#006755" stroke-width="3" fill="none"/>
+<path d="M200 685H1281 M200 735H1281 M200 785H1281" stroke="#D3DAE6" fill="none"/>
+<path d="M223,756 L297,785 L371,785 L445,785 L519,785 L593,744 L667,695 L741,732 L815,720 L889,712 L963,708 L1037,734 L1111,713 L1185,711 L1259,715" stroke="#006755" stroke-width="3" fill="none"/>
 <rect x="189" y="730" width="68" height="19" fill="#F6F8FC"/>
 <circle cx="223" cy="756" r="5" fill="#006755"/>
 <text x="223" y="745" text-anchor="middle" fill="#006755" font-weight="700">53/180</text>
@@ -140,6 +143,9 @@
 <rect x="1151" y="685" width="68" height="19" fill="#F6F8FC"/>
 <circle cx="1185" cy="711" r="5" fill="#006755"/>
 <text x="1185" y="700" text-anchor="middle" fill="#006755" font-weight="700">133/180</text>
+<rect x="1225" y="689" width="68" height="19" fill="#F6F8FC"/>
+<circle cx="1259" cy="715" r="5" fill="#006755"/>
+<text x="1259" y="704" text-anchor="middle" fill="#006755" font-weight="700">126/180</text>
 <text x="223" y="815" font-weight="700" text-anchor="middle">v86</text>
 <text x="297" y="815" font-weight="700" text-anchor="middle">v87</text>
 <text x="371" y="815" font-weight="700" text-anchor="middle">v92</text>
@@ -154,6 +160,7 @@
 <text x="1037" y="815" font-weight="700" text-anchor="middle">v117</text>
 <text x="1111" y="815" font-weight="700" text-anchor="middle">v119</text>
 <text x="1185" y="815" font-weight="700" text-anchor="middle">v120</text>
+<text x="1259" y="815" font-weight="700" text-anchor="middle">v139</text>
 <text x="24" y="815" font-weight="700">Bird</text>
 <text x="24" y="857" fill="#44546b">Only solved tasks count toward the score. Partial tests help diagnose each change.</text>
 <text x="24" y="881" fill="#44546b">Seules les tâches résolues comptent. Les tests partiels aident à diagnostiquer les écarts.</text>

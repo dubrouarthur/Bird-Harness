@@ -1,0 +1,19 @@
+language,git_probe,pre_stage_calls,check_scripted,sends,observations,stop,outstanding,refused,gates,observed_staged,check_passed
+en,git diff --cached --stat,1,1,7,6,answer,0,0,0,1,1
+en,git diff --cached --stat,2,1,8,7,answer,0,0,0,1,1
+en,git diff --cached --stat,3,1,9,7,answer,0,1,0,1,1
+en,git status --short,1,1,7,6,answer,0,0,0,1,1
+en,git status --short,2,1,8,7,answer,0,0,0,1,1
+en,git status --short,3,1,9,7,answer,0,1,0,1,1
+en,-,0,0,4,2,answer,0,0,1,0,0
+en,git status --short,1,0,7,5,answer,0,0,1,1,0
+en,-,0,1,4,3,answer,0,0,0,0,1
+fr,-,0,0,4,2,answer,0,0,1,0,0
+fr,git status --short,1,0,7,5,answer,0,0,1,1,0
+fr,-,0,1,4,3,answer,0,0,0,0,1
+facultatif,-,0,0,4,2,answer,0,0,1,0,0
+facultatif,git status --short,1,0,7,5,answer,0,0,1,1,0
+facultatif,-,0,1,4,3,answer,0,0,0,0,1
+optional,-,0,0,4,2,answer,0,0,1,0,0
+optional,git status --short,1,0,7,5,answer,0,0,1,1,0
+optional,-,0,1,4,3,answer,0,0,0,0,1
