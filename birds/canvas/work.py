@@ -1469,10 +1469,10 @@ class Loop:
         else:
             gen, queue, pre_notes = (0, [], [])
             mem = {}
+        from birds.harness.controller import HARNESS_VERSION, controller
         turn166 = None
-        if self.live.get("harness_version") == 166:
-            from birds.harness.h166.host import ProjectTurn
-            turn166 = ProjectTurn(mem.setdefault("h166", {}))
+        if self.live.get("harness_version") == HARNESS_VERSION:
+            turn166 = controller(mem.setdefault("h166", {}))
         mem.setdefault("hist", [])
         mem.setdefault("errors", {})
         mem.setdefault("targets", [])
@@ -1999,7 +1999,7 @@ class Loop:
             except Exception:
                 run.report = {}
             if turn166 is not None:
-                run.report["harness"] = {"version": 166, "engine": "openhands-sdk", **turn166.counts}
+                run.report["harness"] = {"version": HARNESS_VERSION, "engine": "openhands-sdk", **turn166.counts}
             run.report["work"] = {
                 "steps": gen,
                 "calls": policy.calls,
