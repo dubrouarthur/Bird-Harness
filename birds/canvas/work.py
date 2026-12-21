@@ -23,6 +23,14 @@ from birds.canvas import work_evidence
 
 LANGS = ("fr", "en")
 
+# First failing condition on the final idle exit, never tool text or paths.
+IDLE_REVIEW_COUNTERS = frozenset({
+    "idle_review_context", "idle_review_revision", "idle_review_budget",
+    "idle_review_shell", "idle_review_pending", "idle_review_last_run",
+    "idle_review_prior", "idle_review_git", "idle_review_interrupted",
+    "idle_review_after_commit",
+})
+
 
 def _int(v) -> int | None:
     return v if isinstance(v, int) and (not isinstance(v, bool)) and (v > 0) else None
@@ -1613,28 +1621,41 @@ class Loop:
         reviewed_blobs = {}
         snapshot_delivery = self.live.get("refresh_delivery")
 
-        def submission_review():
+        idle_review_block = None
+
+        def submission_review(*, idle=False):
             nonlocal first_review_head, reviewed_blobs
+
+            def decline(reason):
+                nonlocal idle_review_block
+                if idle and callable(snapshot_delivery) and reason in IDLE_REVIEW_COUNTERS:
+                    idle_review_block = reason
+                return ""
+
             probe = self.live.get("unsubmitted")
             tool = self.tools.get("project_run")
             head = self.project.get("head")
             made = self.project.get("made")
-            if (
-                not callable(probe) or not validating() or self.live.get("repo_milestones") is not True
-                or not callable(self.live.get("git_check")) or not head or not made or made[-1] != head
-                or resume or budget_left() or policy.ran >= policy.execs or mem["gates"] >= policy.end_gates
-                or not tool or tool.origin != "project" or policy.capped(tool)
-                or mem["runs_idle"] >= policy.runs_idle[1]
-                or self.project.get("save_error") or self.project.get("save_uncertain")
-                or any(mem.get(k) for k in ("delivery_review", "delivered_at_limit",
-                                            "resuming_empty", "partial", "asset_recovery", "read_retry_only",
-                                            "steer_pending", "steer_seen"))
-                or (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set())
-            ):
-                return ""
+            if (not callable(probe) or not validating() or self.live.get("repo_milestones") is not True
+                    or not callable(self.live.get("git_check"))):
+                return decline("idle_review_context")
+            if not head or not made or made[-1] != head:
+                return decline("idle_review_revision")
+            if (resume or budget_left() or policy.ran >= policy.execs or mem["gates"] >= policy.end_gates
+                    or not tool or tool.origin != "project" or policy.capped(tool)):
+                return decline("idle_review_budget")
+            if mem["runs_idle"] >= policy.runs_idle[1]:
+                return decline("idle_review_shell")
+            if (self.project.get("save_error") or self.project.get("save_uncertain")
+                    or any(mem.get(k) for k in ("delivery_review", "delivered_at_limit",
+                                                "resuming_empty", "partial", "asset_recovery", "read_retry_only",
+                                                "steer_pending", "steer_seen"))):
+                return decline("idle_review_pending")
+            if (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set()):
+                return decline("idle_review_interrupted")
             last = self.project.get("last_run") or {}
             if any(last.get(k) for k in ("unverified", "background", "timed_out")):
-                return ""
+                return decline("idle_review_last_run")
             renewed = bool(mem.get("finish_review"))
             if renewed and (
                 not callable(snapshot_delivery) or not first_review_head
@@ -1643,16 +1664,19 @@ class Loop:
                 or mem.get("refreshed_review") or mem.get("after_commit_review") or mem.get("git_after_repair")
                 or mem.get("cuts") or last.get("changed_during_run") or last.get("capture_incomplete")
             ):
-                return ""
+                return decline("idle_review_prior")
             pending = probe(head)
-            if ((pending is not True and pending != "after_commit")
-                    or (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set())):
-                return ""
+            if pending is not True and pending != "after_commit":
+                return decline("idle_review_git")
+            if (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set()):
+                return decline("idle_review_interrupted")
             if renewed:
                 # The ordinary git check already handles some tested repairs.
                 # This note only asks for review. It grants no command or replay.
-                if pending is not True or budget_left():
-                    return ""
+                if pending is not True:
+                    return decline("idle_review_after_commit")
+                if budget_left():
+                    return decline("idle_review_budget")
                 mem["refreshed_review"] = 1
                 return ("Delivery changed since review. A later save remains outside any new local commit. "
                         "Compare git status --short and the intended diff with the request. Check affected "
@@ -2154,6 +2178,8 @@ class Loop:
             ):
                 if counter in mem:
                     run.report["work"][counter] = mem[counter]
+            if idle_review_block and mem.get("stop_detail") == "idle":
+                run.report["work"][idle_review_block] = 1
             if drift_stats:
                 run.report["work"].update(drift_stats)
             if drift.events:
@@ -4093,6 +4119,7 @@ class Loop:
                     ):
                         observed["unverified"] = True
                     take_go = self.live.get("take_go_summary")
+                    prior_changes = (drift_stats or {}).get("changed_test_runs", 0)
                     work_evidence.observe(
                         self.project, args, observed, measured_result,
                         host_go_summary=callable(take_go) and take_go(observed, measured_result),
@@ -4118,6 +4145,30 @@ class Loop:
                                 and self.live.get("repo_milestones") is True
                                 and callable(self.live.get("unsubmitted"))):
                             drift.observe(self.project, head, args, gen)
+                            # Notify on the actual test receipt. A generated report
+                            # is enough to invalidate the revision. Do not mark the
+                            # suite green, grant a retry or alter either idle limit.
+                            if (callable(snapshot_delivery) and tool.sandboxed
+                                    and self.live.get("pre_edit_allowed") is True
+                                    and drift_stats and not drift_stats.get("test_change_notice")
+                                    and drift_stats.get("changed_test_runs") == prior_changes + 1
+                                    and drift.last_turn == gen and observed.get("ok") is True
+                                    and not any(observed.get(k) for k in ("error", "suite_issue", "empty_suite"))
+                                    and mem.get("files") and not mem.get("partial") and not mem.get("cuts")
+                                    and not self.project.get("check_overflow")
+                                    and len(result) + 360 <= result_cap()):
+                                drift_stats["test_change_notice"] = 1
+                                result += (
+                                    "\n[La révision a changé pendant le test. Le code de sortie ne valide pas "
+                                    "les fichiers actuels. Distinguez les modifications prévues des rapports "
+                                    "générés. Préservez les autres fichiers. Évitez les relances identiques. "
+                                    "Signalez ce qui reste à vérifier.]"
+                                    if lang == "fr"
+                                    else "\n[Revision changed during this test. Exit zero does not verify the current "
+                                         "files. Distinguish intended changes from generated reports. Preserve "
+                                         "unrelated work. Keep scratch output outside the source tree when allowed. "
+                                         "Avoid repeating an unchanged command. Report any remaining uncertainty.]"
+                                )
                         if (
                             delivery_candidate
                             and (not c.get("gate"))
@@ -4604,7 +4655,7 @@ class Loop:
                 messages.append({"role": "user", "content": harness_note(remind)})
             if mem["idle"] >= policy.no_progress:
                 if mem["nudged"]:
-                    if not queue and (review := submission_review()):
+                    if not queue and (review := submission_review(idle=True)):
                         mem["idle_finish_review"] = 1
                         mem["gates"] += 1
                         mem["idle"] = 0

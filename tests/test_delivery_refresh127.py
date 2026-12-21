@@ -32,6 +32,18 @@ def run_case(monkeypatch, tmp_path, mode):
         "import unittest, calc\nclass Test(unittest.TestCase):\n"
         "    def test_value(self): self.assertEqual(calc.value, 3)\n"
     )
+    if mode.startswith("probe-"):
+        report = (
+            '        with open("generated.txt", "w") as out: out.write("report")\n'
+            if "report" in mode
+            else ""
+        )
+        Path("test_calc.py").write_text(
+            "import unittest, calc\nclass Test(unittest.TestCase):\n"
+            "    def test_value(self):\n"
+            + report
+            + "        self.assertEqual(calc.value, 2)\n"
+        )
     git("add", "--", "calc.py", "test_calc.py")
     git(
         "-c",
@@ -45,6 +57,7 @@ def run_case(monkeypatch, tmp_path, mode):
     baseline = git("rev-parse", "HEAD")
     actions = []
     calls = []
+    seen_notices = set()
     first = renewed = False
 
     def edit(a, b):
@@ -64,15 +77,37 @@ def run_case(monkeypatch, tmp_path, mode):
 
     script = [cmd("git switch -c demo"), edit(1, 2)]
 
+    if mode.startswith("probe-"):
+        n = int(mode.split("-")[2])
+        script += [cmd(f"echo inspection-{i}") for i in range(n - 1)]
+        script += [cmd("python3 -m unittest -q test_calc.py")]
+        if "committed" in mode:
+            script += [
+                (
+                    "project_commit",
+                    {"paths": ["calc.py"], "message": "Update calculation"},
+                )
+            ]
+        script.extend([("project_read", {"path": "calc.py"})] * 18)
+
     def send(client, url, payload, timeout):
         nonlocal first, renewed
         assert len(calls) < 42
+        for message in payload["messages"]:
+            if message.get(
+                "role"
+            ) == "tool" and "Revision changed during this test." in str(
+                message.get("content")
+            ):
+                seen_notices.add(message.get("tool_call_id"))
         calls.append(1)
         recent = str(payload["messages"][-1].get("content"))
         if "Delivery review. Git still" in recent:
             assert not first
             first = True
-            if mode == "shell":
+            if mode.startswith("probe-"):
+                script.clear()
+            elif mode == "shell":
                 script.append(cmd("sed -i 's/2/3/' calc.py"))
             elif mode == "existing":
                 script.append(
@@ -164,6 +199,10 @@ def run_case(monkeypatch, tmp_path, mode):
     def controller(self, *a, **kw):
         if mode in ("blocked", "idle_blocked"):
             self.policy.end_gates = 1
+        if mode.startswith("probe-reportrestricted"):
+            self.live.pop("pre_edit_allowed", None)
+        if mode.startswith("probe-limit"):
+            self.policy.end_gates = 0
         if mode in ("disable", "idle_disable"):
             self.live.pop("refresh_delivery", None)
         return run(self, *a, **kw)
@@ -194,10 +233,13 @@ def run_case(monkeypatch, tmp_path, mode):
             "https://meter.invalid/v1",
         ]
     )
-    assert git("rev-parse", "main") == baseline and first
+    assert git("rev-parse", "main") == baseline and (first or mode.startswith("probe-"))
     return {
         "code": code,
         "stop": results[0]["stop"],
+        "first": first,
+        "report": Path("generated.txt").is_file(),
+        "notice": len(seen_notices),
         "renewed": renewed,
         "calls": len(calls),
         "actions": actions,
@@ -242,3 +284,41 @@ def test_delivery_after_edit(monkeypatch, tmp_path, mode):
     elif mode != "commit":
         assert not result["committed"] and result["code"] != 0
         assert "project_commit" not in result["actions"]
+
+
+@pytest.mark.parametrize(
+    "mode,first,calls,reason",
+    [
+        ("probe-clean-7", True, 20, None),
+        ("probe-report-7", True, 20, None),
+        ("probe-clean-8", True, 21, None),
+        ("probe-report-8", False, 20, "idle_review_shell"),
+        ("probe-reportrestricted-8", False, 20, "idle_review_shell"),
+        ("probe-limit-1", False, 13, "idle_review_budget"),
+        ("probe-committed-1", False, 14, "idle_review_git"),
+    ],
+)
+def test_idle_gate_probe(monkeypatch, tmp_path, mode, first, calls, reason):
+    """Use a short repeated read. New substantial output would reset shell pressure."""
+    r = run_case(monkeypatch, tmp_path, mode)
+    counts = r["counters"]
+    assert r["committed"] == ("committed" in mode)
+    assert r["report"] == ("report" in mode)
+    assert r["first"] == first and r["calls"] == calls
+    assert r["stop"] == ("answer" if first else "no_progress")
+    assert r["actions"].count("project_run") == 1 + int(mode.split("-")[2])
+    assert r["actions"].count("project_commit") == int("committed" in mode)
+    assert counts.get("runs_refused", 0) == 0
+    assert (
+        counts.get("open_checks", 0)
+        == counts.get("stale_checks", 0)
+        == int(r["report"])
+    )
+    assert (
+        counts.get("test_change_notice", 0)
+        == r["notice"]
+        == int(mode.startswith("probe-report-"))
+    )
+    assert {k: v for k, v in counts.items() if k.startswith("idle_review_")} == (
+        {reason: 1} if reason else {}
+    )
