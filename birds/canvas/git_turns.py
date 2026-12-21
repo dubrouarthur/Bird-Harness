@@ -5,6 +5,7 @@ verified outstanding work and response interruptions justify advice. This
 object owns no tools, messages, credentials, permissions or deadlines.
 """
 from collections import Counter
+
 from .short_repair import hint
 from .turn_watch import TurnWatch
 
@@ -27,10 +28,15 @@ class GitTurns:
     def __init__(self):
         self.watch = TurnWatch()
         self.pending = ""
-        self.counts = Counter(core159=1)
+        self.counts = Counter(core160=1)
         self.head = None
         self.failures = 0
         self.since_edit = 0
+        # Session milestones are separate from same-revision duplicate detection.
+        # A new edit invalidates a test, but does not erase the fact that editing began.
+        self.saves = 0
+        self.revisits = 0
+        self.opening_review = self.patch_review = False
         self.sent = set()
         self.backoff_used = False
         self.reviewed = False
@@ -60,9 +66,9 @@ class GitTurns:
     def barrier(self):
         self.watch.observe((), (), changed=True)
         self.pending = ""
-        self.failures = self.since_edit = 0
+        self.failures = self.since_edit = self.revisits = 0
 
-    def observe(self, number, actions, results, *, head, changed, edited=False, failed=False):
+    def observe(self, number, actions, results, *, head, changed, edited=False, failed=False, coverage=None):
         if self.last_turn is not None and number != self.last_turn + 1:
             self.barrier()
         self.last_turn = number
@@ -77,6 +83,17 @@ class GitTurns:
             self.head = head
             self.barrier()
         self.counts["turn_observed"] += 1
+        if edited and not failed:
+            self.saves += 1
+        # A long productive investigation is not a loop. Only count consecutive,
+        # fully observed windows with substantial previously seen source lines.
+        # New files, tiny slices, other operations and revision changes break it.
+        if (coverage and not (changed or edited or failed) and coverage[0] >= 16
+                and 0 <= coverage[1] * 2 < coverage[0]):
+            self.revisits += 1
+            self.counts["turn_low_novelty"] += 1
+        else:
+            self.revisits = 0
         self.since_edit = self.since_edit + 1 if not changed and not edited else 0
         self.failures = self.failures + 1 if not changed and failed else 0
         reason = self.watch.observe(actions, results, changed=changed or edited)
@@ -88,7 +105,8 @@ class GitTurns:
         self.counts["turn_rejected"] += 1
         self.barrier()
 
-    def advice(self, *, head, edited, failed, verified, need_test, fresh_run, pending):
+    def advice(self, *, head, edited, failed, verified, need_test, fresh_run, pending,
+               allow_check=False, checked=False):
         """One short suggestion per transition. The pending probe must be read-only."""
         reason, self.pending = self.pending, ""
         if head != self.head or not head:
@@ -99,6 +117,23 @@ class GitTurns:
             if reason == "stalled":
                 return self._once("stalled", SCOPE)
             return self._once("unchanged", LOOP)
+        # No tool is dispatched here. Only a fresh, authorized turn may
+        # surface a milestone. A prior check (including a failed or partial
+        # check) suppresses the opening advice without implying success.
+        if (allow_check and not checked and not verified and not failed and not self.failures):
+            if (self.revisits >= 2 and not self.opening_review):
+                self.opening_review = True
+                self.counts["turn_focus"] += 1
+                return ("Most lines in both recent inspections had already been shown. "
+                        "If the cause is clear, implement one complete change. Otherwise resolve the "
+                        "remaining uncertainty with a focused check or related reads in one turn.")
+            if edited and self.saves >= 4 and not self.patch_review and "verify" not in self.sent:
+                self.patch_review = True
+                return self._once("first_check", (
+                    "Several edits are saved. If the behavior is ready to exercise, run a focused check "
+                    "before extending the patch. Compare the observed result with the requested case "
+                    "and a case that must stay unchanged. Keep any untested requirements open."
+                ))
         if not edited or failed:
             return ""
         # Do not poll Git throughout a run. Ask once after a proven green check,
@@ -108,7 +143,7 @@ class GitTurns:
             self.sent.add("probe")
             if pending(head) is True:
                 return self._once("delivery", READY)
-        if need_test and not verified and self.since_edit >= 4:
+        if need_test and not verified and self.since_edit >= 4 and (checked or not self.patch_review):
             return self._once("verify", VERIFY)
         return ""
 

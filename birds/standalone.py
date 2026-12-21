@@ -1487,6 +1487,7 @@ class Project:
         self.named_delivery = None
         self.submit_ref = None
         self.committed_snapshot = None
+        self.terminal_delivery = None
         self.review_after_save = None
         self._go_summary = None
         self.saved_blobs = {}
@@ -2036,6 +2037,20 @@ class Project:
                     and not _only_git(last["command"]) and not _git_save_pair(last["command"])
                     and not work_evidence.probe(last)):
                 self.possible_check_head = head
+            if (self.terminal_delivery and ok and previous == head and not args.get("background")
+                    and not result.get("capture_incomplete") and args.get("directory") in (None, "", ".")
+                    and re.match(r"git[ \t]+commit(?:[ \t]|$)", cmd)):
+                # The actual process may have succeeded. A missing read-only
+                # receipt must never turn this into a retry or a claimed delivery.
+                try:
+                    problem = self.terminal_delivery(head)
+                except (OSError, RuntimeError, ValueError, guard.ToolError):
+                    problem = "Git delivery could not be verified. Inspect HEAD and status."
+                if problem == "":
+                    self.committed_snapshot = head
+                    text = "Local Git delivery verified on this revision. Tests are separate.\n" + text
+                else:
+                    text = "Check Git before another change. " + problem + "\n" + text
             if self.submit_ref and (help_text := _identity_help(args, result)):
                 # Put the fixed explanation first so truncated stderr cannot hide it.
                 text = help_text + "\n" + text
@@ -2252,9 +2267,25 @@ def _rejected_shape(kind, args):
     return None
 
 
+def _visible_update(value):
+    """Keep only short ordinary text from a complete, validated tool turn."""
+    from birds.harness import guard
+
+    if not isinstance(value, str) or not 0 < len(value) <= 480:
+        return ""
+    # No provider markup, hidden blocks, code fences, control sequences,
+    # JSON calls or partial words from truncated output. Never strip a tag
+    # and keep its contents. A rejected annotation has no effect on actions.
+    if (any(not c.isprintable() for c in value) or any(c in value for c in "<>{}`")
+            or re.search(r"(?i)\b(?:tool_calls?|reasoning_content|function_call)\b", value)
+            or guard.redact(value) != value or terminal_text(value) != value):
+        return ""
+    return value.strip()
+
+
 def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=False, read_only=False,
                     commit_tool=False, native=False, worker_root_digest=None, single_read=False,
-                    summary_requests=None):
+                    summary_requests=None, grouped_inspections=False):
     """Preserve native truncation for Loop and reject malformed batches atomically."""
     from jsonschema import Draft202012Validator
 
@@ -2463,19 +2494,24 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
         # normal bounded recovery. No valid prefix of a mixed batch may run.
         text = "\n".join(rendered)
         text.encode("utf-8")
+        richer = (grouped_inspections and native and repo_tools and not read_only and not single_read)
+        if not groupable and richer:
+            from birds.harness.git_inspection import inspection_batch
+            groupable = inspection_batch(admitted)
         if not groupable:
-            merged = _same_file_edits(admitted) if native and repo_tools and commit_tool else None
+            merged = _same_file_edits(admitted) if native and repo_tools and (commit_tool or richer) else None
             if not merged:
                 result = rejected("mixed_actions")
                 if diagnostics and native and sum(c["name"] == "project_run" for c in admitted) > 1:
-                    result[2]["batch_issue"]["problem"] = "shell_group"
+                    result[2]["batch_issue"]["problem"] = "inspection_group" if richer else "shell_group"
                 return result
             admitted = [merged]
         if summary_request is not None and summary_requests is not None:
             summary_requests.append(summary_request)
         if native:
             from birds.canvas.work import NativeCalls
-            return "", reason, {"validated_calls": NativeCalls(tuple(admitted))}
+            visible = (_visible_update(msg.get("content")) if richer and reason == "tool_calls" else "")
+            return "", reason, {"validated_calls": NativeCalls(tuple(admitted), visible)}
         return text, reason, {}
     except (ValueError, KeyError, TypeError, OverflowError, RecursionError):
         return malformed
@@ -3225,12 +3261,19 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             answer, reason, recovery = decode_response(
                 data, diagnostics=True, saved_output=bool(project.pages.items), repo_tools=planning,
                 summary_requests=summary_requests,
+                grouped_inspections=bool("git_turns" in live and not self.single_repair),
                 worker_root_digest=initial.get("root_digest"),
                 read_only=read_only or recover_reads, single_read=recover_reads,
                 native=bool(project.submit_ref and planning), commit_tool=planning and any(
                     t.get("function", {}).get("name") == "project_commit" for t in payload["tools"]))
             project.pages.pending_summary = summary_requests[0] if summary_requests else None
             admitted = recovery.pop("validated_calls", None)
+            if admitted and "git_turns" in live:
+                counts = live["git_turns"].counts
+                if admitted.annotation:
+                    counts["turn_annotation"] += 1
+                if len(admitted.calls) > 1 and any(c["name"] == "project_run" for c in admitted.calls):
+                    counts["turn_inspection_groups"] += 1
             # No Git delivery contract: after a saved edit the provider may keep
             # returning the same invalid operation. Only transmit a category to
             # the controller. Never salvage the original arguments or call text.
@@ -3348,12 +3391,29 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                         live["opening_read"] = lambda: project.only_git
                         live["refresh_delivery"] = project.saved_blobs.copy
                         project.review_after_save = unsubmitted
-                        tools.append(ExtraTool(
-                            "project_commit", _commit_schema(), lambda a: project.execute("project_commit", a),
-                            risk="exec", label="Local commit", origin="project", sandboxed=True,
-                            info={"atelier": True},
-                        ))
+                        # Direct Git has one delivery path. Keep branch and snapshot
+                        # verification for terminal operations and native edits.
+                        if not direct_git:
+                            tools.append(ExtraTool(
+                                "project_commit", _commit_schema(), lambda a: project.execute("project_commit", a),
+                                risk="exec", label="Local commit", origin="project", sandboxed=True,
+                                info={"atelier": True},
+                            ))
                 live["delivery_status"] = lambda head: bool(head and git_check(head) == "")
+    if "git_turns" in live and project.submit_ref:
+        project.terminal_delivery = git_check
+        # Per session only. Never mutate the shared schema or alter permissions.
+        for tool in tools:
+            if tool.name == "project_run":
+                description = (
+                    "Run at the workspace root. Group up to three independent inspections, "
+                    "such as cat src/main.py, git status --short and project_read. "
+                    "Use literal paths. Send all other commands alone. "
+                    "Run tests directly without pipes. Optional directory and timeout_s (1-300). "
+                    "Use view=summary alone for long logs."
+                )
+                tool.schema = {**tool.schema, "function": {**tool.schema["function"],
+                                                          "description": description}}
     live["output_pages"] = True
     live["take_edit_context"] = project.take_edit_context
     if external_limits is True:
@@ -3439,30 +3499,47 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         if project.submit_ref:
             guide = guide.replace(
                 "Run git add -- PATHS on intended files only. Then run git commit -m 'short description' -- PATHS at the root.",
-                "For shell edits, review the index and stage only intended paths with git add -- PATHS. "
+                "Review the index and stage only intended paths with git add -- PATHS. "
                 "Then send git commit -m 'Title' -- PATHS alone at the root. Only a separate literal "
                 "commit can receive the isolated Git identity. Never change identity settings.")
             guide += ("\nFor separate replacements in one file, use one project_edit with an edits list. "
                       "All matches use the original file, never the output of a previous replacement. "
-                      "Use project_commit when the complete change is "
-                      "saved by the editing tools. Review the diff, run relevant tests and call project_commit "
-                      "with the exact paths and a plain title. A successful receipt verifies delivery only. "
                       "Never repeat a successful commit. Report any verification gaps.")
+            if direct_git:
+                guide += (
+                    "\nUse project_run for Git. Review both unstaged and staged changes. "
+                    "Issue git add and git commit in separate calls from the root using explicit paths. "
+                    "Use a simple title with letters and spaces. Inspect HEAD and git status --short "
+                    "afterwards. A staged change alone is absent from the delivered commit."
+                )
+            else:
+                guide += (" Use project_commit when the complete change is saved by the editing tools. "
+                          "Review the diff, run relevant tests and call project_commit with the exact "
+                          "paths and a plain title. A successful receipt verifies delivery only.")
         if track_commit and external_limits:
             if "git_turns" in live:
+                guide = guide.replace(" Use short tool calls.", "").replace(" Work in short steps.", "")
                 guide += (
-                    "\nKeep the investigation short. Read the relevant implementation and a nearby "
-                    "test. Choose one concrete behavior the fix must change. Once the cause is clear, "
-                    "make a small edit. Check the observed result before deciding what to do next. "
-                    "If a check fails, use the first mismatch. Do not retry an unchanged failure. "
-                    "Once the request is satisfied, deliver the reviewed local commit and stop."
+                    "\nFor a complex request, use todo_write to map each distinct requirement to an "
+                    "observable check. Reuse that plan. Find the implementation, caller and nearby tests "
+                    "together. Read complete relevant sections. Group related changes in one coherent "
+                    "edit per file. Once a behavior is implemented, exercise it before extending the change. "
+                    "Check both the requested case and behavior that should stay unchanged. "
+                    "When a result changes the plan, you can include a brief factual progress update "
+                    "alongside the next tool call. Use only visible outcomes. "
+                    "Review the remaining requirements against the actual diff before delivery."
                 )
-            # Mirror decode_response's atomic groups. No raw branch, path or
-            # tool output enters the system message. A rejected group is never replayed.
-            guide += (
-                "\nTool batches: send up to three independent project_read calls together. "
-                "Send each other action alone. Reuse unchanged results."
-            )
+            if "git_turns" in live and project.submit_ref:
+                guide += (
+                    "\nUse up to three independent inspections together. Combine project_read with "
+                    "simple shell views like git status --short or cat src/main.py. Each runs in order. "
+                    "Use separate turns for tests, writes, dependent actions and commits."
+                )
+            else:
+                guide += (
+                    "\nTool batches: send up to three independent project_read calls together. "
+                    "Send each other action alone. Reuse unchanged results."
+                )
         run = loop.run([{"role": "system", "content": guide}, *history, {"role": "user", "content": task}])
         outstanding = (project.final_checks() if run.stop_reason == "answer" else
                        work_evidence.summary(project.state, project.state["head"], "en"))

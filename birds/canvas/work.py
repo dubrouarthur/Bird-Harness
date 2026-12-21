@@ -232,6 +232,9 @@ class NativeCalls:
     """An in-process receipt from a validating adapter, never deserialized from a model."""
 
     calls: tuple[dict, ...]
+    # Visible provider content, for assistant history only. Never parsed or
+    # forwarded to the final answer, tool arguments, audit or decision log.
+    annotation: str = ""
 
 
 @dataclass
@@ -1404,6 +1407,9 @@ def _native_retry(issue, lang):
     kind, pos = (issue.get("kind"), issue.get("position"))
     problem = issue.get("problem")
     if lang == "en" and isinstance(problem, str):
+        if kind == "mixed_actions" and problem == "inspection_group":
+            return ("No action ran. This group exceeds the independent inspection subset. "
+                    "Send one fresh operation alone and wait for its result.")
         if kind == "mixed_actions" and problem == "shell_group":
             return ("No action ran. Multiple project_run calls cannot share a turn. "
                     "Send just the next necessary command and wait for its result. "
@@ -2992,6 +2998,8 @@ class Loop:
                             head=revision, edited=bool(mem["files"] and revision
                                 and (self.project.get("made") or [None])[-1] == revision),
                             failed=assertion, verified=verified, need_test=requested,
+                            allow_check=self.live.get("pre_edit_allowed") is True,
+                            checked=bool(self.project.get("check_evidence")),
                             fresh_run=bool(run.steps and run.steps[-1].tool == "project_run"),
                             pending=self.live.get("unsubmitted") or self.live.get("review_pending"),
                         )
@@ -3739,7 +3747,9 @@ class Loop:
                 messages.append(
                     {
                         "role": "assistant",
-                        "content": said,
+                        "content": (native.annotation if isinstance(native, NativeCalls)
+                                    and direct_ok() and not any(pre_notes) and not mem.get("read_retry_only")
+                                    else said),
                         "reasoning_content": parsed["reasoning"],
                         "tool_calls": [
                             {
@@ -5342,7 +5352,10 @@ class Loop:
                 if observe_turn and direct_ok() and len(turn_results) == batch_size:
                     controller.observe(gen, tuple(turn_actions), tuple(turn_results),
                                        head=self.project.get("head"), changed=turn_changed,
-                                       edited=wrote_now, failed=turn_failed)
+                                       edited=wrote_now, failed=turn_failed,
+                                       # One complete source window only. Unknown and mixed
+                                       # groups are not evidence of redundant reading.
+                                       coverage=coverage if batch_size == 1 else None)
                 else:
                     controller.rejected()
             if pending_read_stop:

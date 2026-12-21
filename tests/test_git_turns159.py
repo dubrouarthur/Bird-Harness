@@ -136,12 +136,12 @@ def test_empty_retry_before_edit_only(monkeypatch):
     result, observed, prompts = run(monkeypatch, [READ])
     counts = result["work_counters"]
     assert observed == old == ["project_read"]
-    assert counts["core159"] == counts["turn_observed"] == 1
+    assert counts["core160"] == counts["turn_observed"] == 1
     assert counts["turn_repair"] == 2
     assert result["provider_requests"] == legacy["provider_requests"] + 1 == 4
     assert "Cut off again" in prompts[-1]
     assert result["stop"] == "empty_output"
-    assert "core159" not in legacy["work_counters"]
+    assert "core160" not in legacy["work_counters"]
 
 
 @pytest.mark.parametrize("actions,reason", [([WRITE], "length"), ([READ], "think_budget")])
