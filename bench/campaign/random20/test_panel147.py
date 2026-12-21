@@ -72,6 +72,48 @@ def test_bad_row(field, bad):
         m.panel(data)
 
 
+@pytest.mark.parametrize("version", [117, 139, 147])
+def test_job_must_match_the_arm_and_slot(version):
+    data = fixture(1, 4)
+    data[version][1]["profile_job"] = data[version][4]["profile_job"]
+    with pytest.raises(ValueError, match=f"H{version} job"):
+        m.panel(data)
+
+
+@pytest.mark.parametrize("version", [117, 139, 147])
+@pytest.mark.parametrize("invalid", ["other", "mixed", "skipped", "negative", "bool"])
+def test_invalid_ctrf_cannot_claim_a_win(version, invalid):
+    data = fixture(1, 4)
+    row = data[version][1]
+    tests = row["ctrf"]["tests"]
+    ctrf = {"tests": tests, "passed": 0, "failed": 0, "skipped": 0, "other": 0}
+    if invalid == "negative":
+        ctrf.update(passed=tests + 1, skipped=-1)
+    elif invalid == "bool":
+        ctrf.update(passed=True, skipped=tests - 1)
+    elif invalid == "mixed":
+        ctrf.update(passed=tests - 1, other=1)
+    else:
+        ctrf[invalid] = tests
+    row.update(reward=1, ctrf=ctrf)
+    with pytest.raises(ValueError, match="CTRF|invalid count"):
+        m.panel(data)
+
+
+def test_failed_patch_application_cannot_claim_a_win():
+    data = fixture(1, 4)
+    row = data[117][4]
+    row.update(
+        reward=1,
+        patch=1,
+        apply_failed=True,
+        f2p_passed=row["f2p_total"],
+        p2p_passed=row["p2p_total"],
+    )
+    with pytest.raises(ValueError, match="application failed"):
+        m.panel(data)
+
+
 def test_no_global_rank_with_an_empty_benchmark():
     for ids in ((1,), (1, 3), (4, 7)):
         assert "Local rank" not in "\n".join(m.panel(fixture(*ids)))

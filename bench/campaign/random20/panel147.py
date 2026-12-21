@@ -2,10 +2,24 @@
 
 import json
 
-from random20 import collect147
+from random20 import collect139, collect147
 from random20 import paired88 as p
 
 VERSIONS = (117, 139, 147)
+# First graded H117 jobs, including the infrastructure replacements on 7, 9
+# and 17. Slot 3 has no verified H117 receipt. Repeats are never substitutes.
+JOBS117 = {
+    "6b2842871ba84414f287fa70": (15,),
+    "6b2842871ba84414f287fa72": (18, 4, 14),
+    "6b2842881ba84414f287fa74": (19,),
+    "6b2842891ba84414f287fa76": (12, 10),
+    "6b284a7c1ba84414f287ff34": (9,),
+    "6b284f091ba84414f28803f7": (17,),
+    "6b285342b24e6835cb5ca27f": (7,),
+    "6b28500a1ba84414f2880487": (1, 6, 8),
+    "6b285030b24e6835cb5ca051": (2, 5, 11),
+    "6b285031b24e6835cb5ca053": (13, 16, 20),
+}
 OPENHANDS = "openhands-sdk"
 LABELS = {
     OPENHANDS: "OpenHands SDK",
@@ -26,8 +40,13 @@ def compare(data):
     if not data.get(147):
         return
     run = collect147.campaign(json.loads((p.HERE / "run147.json").read_text()))
-    jobs = {s: job for job, ids in run.jobs.values() for s in ids}
+    jobs = {
+        117: {s: job for job, ids in JOBS117.items() for s in ids},
+        139: {s: job for job, ids in collect139.JOBS.values() for s in ids},
+        147: {s: job for job, ids in run.jobs.values() for s in ids},
+    }
     versions = {117: p.PILOTS[117], 139: p.PILOTS[139], 147: run.revision}
+    p.require(versions[139] == collect139.REVISION, "H139 pin")
     p.require(p.PILOTS.get(147, run.revision) == run.revision, "H147 pin")
     rows = []
     for v in VERSIONS:
@@ -35,13 +54,30 @@ def compare(data):
             p.require(row["slot"] == i and row["v"] == v, "misfiled receipt")
             if p.PLAN[i]["attempt"] != "1":
                 continue
-            if v == 147:
-                p.require(row.get("profile_job") == jobs[i], "H147 job")
+            p.require(
+                i in jobs[v] and row.get("profile_job") == jobs[v][i], f"H{v} job"
+            )
             if row["benchmark"] == "deep-swe":
                 p.require(
                     row.get("local_loopback") is True
                     and row.get("host_pin_expanded") is (i == 12),
                     "network",
+                )
+                p.require(
+                    not row["reward"] or row.get("apply_failed", False) is False,
+                    "application failed",
+                )
+            else:
+                # Recheck the collector's evidence before ranking stored receipts.
+                # p.group below also checks totals and rejects failed tests on wins.
+                ctrf = collect139.counts(
+                    row.get("ctrf"),
+                    {"tests", "passed", "failed", "skipped", "other"},
+                    exact=True,
+                )
+                p.require(
+                    not row["reward"] or (ctrf["passed"] > 0 and not ctrf["other"]),
+                    "CTRF inconsistent",
                 )
             rows.append(row)
     arms, shared = p.group(rows, versions=versions, matched=False)
