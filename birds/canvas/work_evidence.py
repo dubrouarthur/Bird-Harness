@@ -567,6 +567,35 @@ def _pytest_coverage(output, code):
             sum(counts.get(k, 0) for k in ("deselected", "skipped", "xfailed")))
 
 
+def _failed_cases(runner, output):
+    """Minimum cases for a matching recheck, even when the first run was red.
+
+    Only flat, complete reports without skips. A count can disprove coverage,
+    never identify a case, prove a repair or make a command replayable.
+    """
+    if not (runner.endswith("unittest") or runner == "node --test") or len(output) > 8192:
+        return 0
+    body = _COLOR.sub("", output).replace("\r\n", "\n").strip().removesuffix("\n[exit code 1]").strip()
+    if runner.endswith("unittest"):
+        # Errors can be discovery/setup failures. Subtests can also report
+        # more failures than top-level cases. Leave ambiguous counts alone.
+        if len(_UNIT_RUN.findall(body)) == 1 and (m := re.search(
+                r"(?m)^Ran ([1-9][0-9]{0,8}) tests? in [0-9]+(?:\.[0-9]+)?s\n\n?"
+                r"FAILED \(failures=([1-9][0-9]{0,8})\)\Z", body)):
+            if int(m[2]) <= int(m[1]):
+                return int(m[1])
+    elif len(_NODE_TOTAL.findall(body)) == 6:
+        # Spec repeats diagnostics after the totals. TAP ends at duration.
+        m = re.search(
+            r"(?m)^(#|ℹ) tests ([1-9][0-9]{0,8})\n\1 suites 0\n"
+            r"\1 pass ([0-9]{1,9})\n\1 fail ([1-9][0-9]{0,8})\n"
+            r"\1 cancelled 0\n\1 skipped 0\n\1 todo 0\n\1 duration_ms [0-9]+(?:\.[0-9]+)?"
+            r"(?=\Z|\n\n✖ failing tests:\n)", body)
+        if m and int(m[2]) == int(m[3]) + int(m[4]):
+            return int(m[2])
+    return 0
+
+
 def _contrast_count(runner, output, receipt):
     """Conservative counts for guidance only. No authorization or test verdict."""
     if (len(output) > 8192 or receipt.get("ok") is not True or receipt.get("capture_incomplete")
@@ -969,6 +998,12 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
         return  # shell syntax can replace or hide the suite's exit status
     if receipt["exit"] or not receipt.get("ok"):
         row["status"] = "failed"
+        if (receipt["exit"] == 1 and receipt.get("ok") is False and not wrapper and scoped == cmd
+                and not re.search(r"[;|\n&<>$`]", suite)
+                and not any(receipt.get(k) for k in ("changed_during_run", "truncated", "clipped",
+                                                      "omitted", "capture_incomplete", "empty_suite", "suite_issue"))
+                and (count := _failed_cases(row["runner"], output))):
+            row["required_passes"] = max(count, row.get("required_passes", 0))
         # A process error can also be a missing dependency or a launcher issue.
         # Preserve a boolean only for explicit foreground test failure summaries.
         if (type(receipt.get("exit")) is int and receipt["exit"] == 1
@@ -1033,6 +1068,9 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
         restored = (_contrast_count(row["runner"], output, receipt)
                     if row.get("confirmed_summary") and row["head"] == project.get("head") else 0)
         if restored < row["required_passes"]:
+            # A missing or ambiguous count is not a measured zero.
+            if restored > 0:
+                row["recheck_passes"] = restored
             row.pop("confirmed_summary", None)
             row["status"] = receipt["suite_issue"] = "coverage"
             return
@@ -1332,6 +1370,11 @@ def summary(project: dict, head, lang: str) -> str:
                                     not (r.get("regression") or r.get("required_passes"))))
     for row in outstanding[:4]:
         status = labels.get(row["status"], "")
+        if row["status"] == "coverage":
+            seen, prior = row.get("recheck_passes"), row.get("required_passes")
+            if type(seen) is int and type(prior) is int and 0 < seen < prior < 10**9:
+                status += (f". Réussites confirmées {seen}, minimum antérieur {prior}. Vérifier le cas initial"
+                           if fr else f". Confirmed passes {seen}, previous minimum {prior}. Check the original case")
         if row.get("regression") and row["status"] == "failed":
             status += ", régression possible" if fr else ", possible regression"
         if row["head"] != head and row["status"] != "changed":
