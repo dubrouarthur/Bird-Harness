@@ -674,13 +674,15 @@ def main(name,a):
         prior=None
         if (not a.get('background') and a.get('directory') in (None,'','.')
                 and re.match(r'git[ \t]+(?:add|commit|switch|checkout|restore[ \t]+(?:--staged|-S)|'
-                             r'reset[ \t]+--|rm[ \t]+--cached)[ \t]+',a['command'])):
+                             r'reset[ \t]+(?:(?:-q|--quiet)[ \t]+)?(?:HEAD[ \t]+)?--|rm[ \t]+--cached)[ \t]+',a['command'])):
             prior=_review_position()
         result=run(a)
         if (prior is not None and type(result.get('exit')) is int and result['exit']==0
                 and not result.get('timed_out') and not result.get('capture_incomplete')):
             current=_review_position()
-            if current is not None and current!=prior:result['git_position_changed']=True
+            if current is not None and current!=prior:
+                result['git_position_changed']=True
+                if current[:2]!=prior[:2]:result['git_tip_changed']=True
         if root and mark[1]==os.getcwd():result['root_cd']=True
         return result
     if name=='project_write':return _save(a)
@@ -1221,6 +1223,205 @@ class _MissingSaveReceipt(Exception):
 _SAVE_PENDING = "Save unconfirmed. Inspect the target with project_read. Do not replay the change."
 
 
+def _fresh_selection(old, edits, ranges):
+    lines = old.replace("\r\n", "\n").split("\n")
+    for edit in edits:
+        if "line" not in edit:
+            continue
+        n = edit["line"]
+        target = edit["old"].replace("\r\n", "\n")
+        end = n + target.removesuffix("\n").count("\n") if type(n) is int else 0
+        if (type(n) is not int or edit.get("replace_all") or not target
+                or not any(a <= n <= end <= b for a, b in ranges)
+                or end > len(lines)):
+            return False
+        excerpt = "\n".join(lines[n - 1:end]) + ("\n" if end < len(lines) else "")
+        if target not in excerpt:
+            return False
+    return True
+
+
+class _ReadContinuity:
+    """Keep only complete, bounded source pages proved unchanged by our own save.
+
+    A read fingerprint is never a grant to read a file. The loop can retain only
+    a matching message it already has. All state is host-local and ephemeral.
+    """
+
+    def __init__(self):
+        self.views = {}
+        self.current = {}
+        self.position = None
+        self.visible = set()
+        self.room = 0
+
+    @staticmethod
+    def _hash(text):
+        return hashlib.sha256(text.encode("utf-8", "replace")).digest()
+
+    def observe(self, path, args, result, view):
+        from birds.harness import guard
+
+        lo, hi = args.get("start", 1), args.get("to_line")
+        text = result.get("output")
+        if (
+            "find" in args
+            or type(lo) is not int
+            or type(hi) is not int
+            or not 1 <= lo <= hi < lo + 48
+            or not view
+            or len(view[1]) != hi - lo + 1
+            or "Next page:" in text
+            or not isinstance(text, str)
+            or len(text) > 2500
+            or not text.startswith("Total lines: ")
+            or "[line clipped" in text
+            or "[separator escaped]" in text
+            or guard.redact(text) != text
+            or guard.scan_injection(text)
+        ):
+            return
+        token = self._hash(text)
+        self.views[token] = (path, result["view_sha"], lo, hi)
+        if len(self.views) > 24:
+            del self.views[next(iter(self.views))]
+
+    def advance(self, path, before, after, key, old, updated, edits, prior):
+        incoming = self.position
+        old_visible = self.visible
+        self.current = {}
+        self.visible = set()
+        self.position = None
+        self.room = 0
+        if not (
+            before
+            and after
+            and before != after
+            and prior
+            and self.views
+            and old != updated
+        ):
+            return
+        if any("\n" in e[k] or "\r" in e[k] for e in edits for k in ("old", "new")):
+            return
+        stamp = hashlib.sha256(old.encode()).hexdigest()
+        repeated = incoming == (path, before, key, stamp)
+        if prior != stamp and not repeated:
+            return
+        original, saved = old.split("\n"), updated.split("\n")
+        if len(original) != len(saved) or old.endswith("\n") != updated.endswith("\n"):
+            return
+        if old.endswith("\n"):
+            original.pop()
+            saved.pop()
+        new = hashlib.sha256(updated.encode()).hexdigest()
+        for token, (name, digest, lo, hi) in self.views.items():
+            if name != path or digest != stamp or hi > len(saved):
+                continue
+            if prior != stamp and token not in old_visible:
+                continue
+            if original[lo - 1 : hi] == saved[lo - 1 : hi]:
+                self.current[token] = (lo, hi)
+        if self.current:
+            self.position = (path, after, key, new)
+            self.room = 4096
+
+    def retain(self, path, head, message):
+        from birds.harness import guard
+
+        if (
+            not self.position
+            or self.position[:2] != (path, head)
+            or self.room <= 0
+            or len(self.visible) >= 4
+            or not isinstance(message, str)
+            or len(message) > self.room
+        ):
+            return False
+        envelope = guard.wrap_untrusted("", "en")
+        if not message.startswith(envelope):
+            return False
+        token = self._hash(message[len(envelope) :])
+        if token not in self.current or token in self.visible:
+            return False
+        self.visible.add(token)
+        self.room -= len(message)
+        lo, hi = self.current[token]
+        self.views[token] = (path, self.position[3], lo, hi)
+        return True
+
+    def matches(self, path, head, key, stamp, old, edits):
+        # A stale full-file selector stays stale. The sole exception is an exact
+        # single-line target inside a retained page of this confirmed revision.
+        if self.position != (path, head, key, stamp) or not self.visible:
+            return False
+        lines = old.replace("\r\n", "\n").split("\n")
+        for edit in edits:
+            n = edit.get("line")
+            if (
+                set(edit) != {"line", "old", "new"}
+                or type(n) is not int
+                or not 1 <= n <= len(lines)
+                or not edit["old"]
+                or "\n" in edit["old"]
+                or "\r" in edit["old"]
+                or edit["old"] not in lines[n - 1]
+                or not any(
+                    self.current[t][0] <= n <= self.current[t][1] for t in self.visible
+                )
+            ):
+                return False
+        return True
+
+
+def _edit_context(old, updated, edits, window):
+    """Small post-save view. Never expand the previously displayed source range."""
+    from birds.canvas import work
+    from birds.harness import guard
+
+    if (not window or updated.notes or not 1 <= len(updated.placements) <= 3
+            or len(updated.placements) != len(edits) or any(e.get("replace_all") for e in edits)):
+        return ""
+    # Scan whole files before selecting rows. Redaction can span the view boundary.
+    for text in (old, updated.text):
+        if (len(text) > 160000 or guard.scan_injection(text) or guard.redact(text) != text
+                or guard.defang(text) != text or work.unforge(text) != text
+                or "PRIVATE KEY" in text or any(
+                    not c.isprintable() and c not in "\n\t" for c in text.replace("\r\n", "\n"))):
+            return ""
+    lo, hi, signature = window
+    before = old.replace("\r\n", "\n").split("\n")
+    after = updated.text.replace("\r\n", "\n").split("\n")
+    if not before[-1]:
+        before.pop()
+    if not after[-1]:
+        after.pop()
+    if not 1 <= lo <= hi <= len(before):
+        return ""
+    numbered = "\n".join(f"{n}: {before[n-1]}" for n in range(lo, hi + 1))
+    if hashlib.sha256(numbered.encode()).digest() != signature:
+        return ""
+    # Require identical untouched rows on both sides, even after deletions.
+    last = hi + len(after) - len(before)
+    if (last < lo or before[:lo-1] != after[:lo-1] or before[hi:] != after[last:]):
+        return ""
+    rows = set()
+    for original, line, start, end in updated.placements:
+        if not lo <= original <= hi or not lo <= line <= last + (start == end):
+            return ""
+        replacement = updated.text[start:end]
+        final = line + replacement.removesuffix("\n").count("\n")
+        if final - line > 2:
+            return ""
+        rows.update(range(max(lo, line-1), min(last, final+1)+1))
+    if not 1 <= len(rows) <= 9:
+        return ""
+    body = "\n".join(f"{n}: {after[n-1]}" for n in sorted(rows))
+    if len(body) > 640 or guard.redact(body) != body or guard.scan_injection(body):
+        return ""
+    return "[Nearby saved lines, partial view]\n" + body
+
+
 class Project:
     def __init__(self, prefix, records):
         self.prefix = prefix
@@ -1231,6 +1432,7 @@ class Project:
         self.recovery_head = None
         self.only_git = True
         self.git_review_epoch = 0
+        self.git_tip_epoch = 0
         # A local, turn-only absence check. Never a test pass or replay right.
         from birds.canvas.check_binding import BindingReview
 
@@ -1244,6 +1446,10 @@ class Project:
         self.saved_blobs = {}
         self.created_sources = set()
         self._numbered_views = {}
+        self._fresh_ranges = {}
+        self._view_ranges = {}
+        self._edit_view = None
+        self._continuity = None
         self.records = records
         first = self.rpc("head", {})
         # Worker paths, never host resolution. Only opaque keys are retained
@@ -1442,10 +1648,20 @@ class Project:
                     and proof[1] == self._go_binding(receipt, shown)
                     and self._go_summary_scope(task, receipt))
 
+    def take_edit_context(self, args, head, shown):
+        """One use, tied to the exact edit invocation and unmodified receipt."""
+        view, self._edit_view = self._edit_view, None
+        if (not view or view[0] != head or head != self.state.get("head")
+                or view[1] != self._save_key(args["path"]) or view[2] != self._operation(args)
+                or shown != view[3]):
+            return ""
+        return view[4]
+
     def execute(self, name, args):
         from birds.harness import guard
 
         self._go_summary = None
+        self._edit_view = None
 
         try:
             text = self._perform(name, args)
@@ -1487,6 +1703,7 @@ class Project:
                 raise guard.ToolError("Workspace changed. Check HEAD and status before proceeding.")
             self.committed_snapshot = previous
             self.git_review_epoch += 1
+            self.git_tip_epoch += 1
             return result["output"]
         if name == "project_run":
             self.state["last_run"] = {"command": args["command"].strip(), "directory": args.get("directory", ""),
@@ -1506,7 +1723,17 @@ class Project:
             # edit. A line selector can also be stale *before* matching.
             # Internal full reads and rejected edits never refresh a view.
             prior = self._numbered_views.get(observed.get("view_key"))
-            if prior and prior != digest and any("line" in e for e in args["edits"]):
+            continuity = self._continuity
+            same_target = (continuity and previous == observed["head"] and not self._pending_saves
+                           and observed.get("view_key") == self._save_key(args["path"]))
+            visible = self._fresh_ranges.get(observed.get("view_key"))
+            # A disjoint read of a changed file must not refresh old coordinates.
+            # Only exact matches inside the pages shown at this revision qualify.
+            if (prior and any("line" in e for e in args["edits"])
+                    and (prior != digest or (visible is not None
+                         and not _fresh_selection(old, args["edits"], visible)))
+                    and not (same_target and continuity.matches(
+                        args["path"], previous, observed.get("view_key"), digest, old, args["edits"]))):
                 raise guard.ToolError("No edits applied. File changed since project_read. "
                                       "Read the target again with project_read and select the current line.")
             edits = args["edits"]
@@ -1527,7 +1754,27 @@ class Project:
                 raise guard.ToolError("No edits applied. The batch would leave this file unchanged.")
             # Prepare before the write, emit only on a successful atomic save.
             preview = exactedit.feedback(updated, guard.redact)
+            view_key = observed.get("view_key")
+            cached = self._view_ranges.get(view_key)
+            candidate = None
+            if (cached and cached[0] == digest == prior and previous == observed["head"]
+                    and re.fullmatch(r"[a-f0-9]{20}", previous)
+                    and view_key == self._save_key(args["path"]) and "clipped" not in preview
+                    and not self.state.get("save_uncertain") and not self.state.get("save_error")
+                    and not re.search(r"(?i)(?:^|[/.\_-])(?:env|secrets?|credentials?|tokens?|passwords?|"
+                                      r"pem|p12|key|id_rsa)(?:[/.\_-]|$)", args["path"])
+                    and (excerpt := _edit_context(old, updated, edits, cached[1]))):
+                candidate = (view_key, self._operation(args), preview, excerpt)
             result = self._save(args, {"path": args["path"], "content": content, "expected": digest})
+            self._view_ranges.pop(view_key, None)
+            if (candidate and result.get("created") is False and result.get("head") != previous
+                    and re.fullmatch(r"[a-f0-9]{20}", result["head"]) and not result.get("unchanged")):
+                self._edit_view = (result["head"], *candidate)
+            if (same_target and result.get("created") is False and not result.get("unchanged")
+                    and not self.state.get("save_error") and re.fullmatch(r"[a-f0-9]{20}", previous)
+                    and re.fullmatch(r"[a-f0-9]{20}", result["head"])):
+                continuity.advance(args["path"], previous, result["head"], observed.get("view_key"),
+                                   old, content, args["edits"], prior)
         elif name == "project_write":
             result = self._save(args, args)
             if result.get("unchanged") is True:
@@ -1571,7 +1818,31 @@ class Project:
                 pending = self._pending_saves.get(key)
                 if not pending or (result["output"] == "Total lines: 0" or
                                    re.match(r"Total lines: [1-9]\d*\n[1-9]\d*: ", result["output"])):
-                    self._numbered_views[key] = result["view_sha"]
+                    from birds.canvas import work_evidence
+
+                    stamp = result["view_sha"]
+                    previous_view = self._numbered_views.get(key)
+                    view = work_evidence._numbered_view(args, result["output"])
+                    if previous_view and previous_view != stamp:
+                        self._fresh_ranges[key] = []
+                    if view and key in self._fresh_ranges:
+                        start = args.get("start", 1)
+                        if start == 1 and len(view[1]) == int(result["output"].split("\n", 1)[0][13:]):
+                            del self._fresh_ranges[key]
+                        else:
+                            ranges = self._fresh_ranges[key]
+                            ranges.append((start, start + len(view[1]) - 1))
+                            del ranges[:-24]
+                    self._numbered_views[key] = stamp
+                    self._view_ranges.pop(key, None)
+                    if not pending and view:
+                        first = args.get("start", 1)
+                        signature = hashlib.sha256("\n".join(view[1]).encode()).digest()
+                        self._view_ranges[key] = (result["view_sha"], (first, first + len(view[1]) - 1, signature))
+                        if len(self._view_ranges) > 24:
+                            self._view_ranges.pop(next(iter(self._view_ranges), None), None)
+                    if self._continuity and not self._pending_saves and key == self._save_key(args["path"]):
+                        self._continuity.observe(args["path"], args, result, view)
                     if pending:
                         expected, tail = pending
                         if result.get("tail_sha" if tail else "view_sha") == expected:
@@ -1648,6 +1919,8 @@ class Project:
             if (ok and result.get("git_position_changed") is True and previous and previous == head
                     and not result.get("capture_incomplete") and not args.get("background")):
                 self.git_review_epoch += 1
+                if result.get("git_tip_changed") is True:
+                    self.git_tip_epoch += 1
             self.state["last_run"] = {"command": args["command"].strip(), "directory": args.get("directory", ""),
                                       "head": previous, "complete": True, "ok": ok, "exit": result["exit"],
                                       "timed_out": result["timed_out"], "error": "" if ok else text[-500:],
@@ -2871,6 +3144,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                                  out_tokens=min(120000, max_steps * max_output_tokens), extend_steps=0)
     live = {"delivery_check": receipt} if destination and delivery_checkpoints else {}
     live["git_review_epoch"] = lambda: project.git_review_epoch
+    live["git_tip_epoch"] = lambda: project.git_tip_epoch
     if track_commit and not external_limits:
         # Standalone only. Keep the step, tool, token and wall limits. Additional
         # shell capacity never applies to shared VMs, web policies or Harbor.
@@ -2910,6 +3184,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     # A clean, independently attested snapshot qualifies without a synthetic ref.
                     if named and entry and origin:
                         live["retain_repository_context"] = True
+                        project._continuity = _ReadContinuity()
+                        live["retain_unchanged_page"] = project._continuity.retain
                         live["take_go_summary"] = lambda last, shown: project.take_go_summary(last, shown, task)
                     live["unsubmitted"] = unsubmitted
                     if origin and named and entry:
@@ -2928,6 +3204,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                         ))
                 live["delivery_status"] = lambda head: bool(head and git_check(head) == "")
     live["output_pages"] = True
+    live["take_edit_context"] = project.take_edit_context
     if external_limits is True:
         # Host-only capability. Never inferred from task text, tool arguments or a restored session.
         live["external_validation"] = True
@@ -2979,7 +3256,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 "test, reproduce a bug on the real path before fixing it when feasible. For a feature, "
                 "check the first missing behavior. Change related sites together using one project_edit "
                 "with distinct replacements against the original file. For repeated text specify its original "
-                "line in each edit. Avoid long reading loops. "
+                "line in each edit. Reuse numbered ranges still visible after a save. If the next change "
+                "is clear, make it without re-reading the file. Otherwise name the missing fact and use "
+                "a bounded read or a discriminating check. If a check fails twice for the same reason, "
+                "revisit the cause before trying another change. "
                 "For a new behavior, exercise a boundary and a counterexample. Compare actual values to "
                 "expected ones with assertions. Check deterministic output and unchanged behavior when relevant. "
                 "Run test commands directly without pipes, redirects or chains. Use project_output for long "
@@ -3087,6 +3367,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         report = (getattr(run, "report", None) or {}).get("work", {})
         counters = {k: v for k, v in report.items()
                     if (k in work.IDLE_REVIEW_COUNTERS or k in work.RUN_REFUSALS or k in {"gates", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
+                                      "retained_ranges", "edit_previews",
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "changed_test_runs", "invalidated_summaries",
                              "native_rows", "native_new_rows", "native_after_shell", "shell_after_native",

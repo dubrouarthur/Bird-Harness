@@ -416,6 +416,42 @@ def _call_key(name: str, args: dict) -> str:
     return name + ":" + _digest(json.dumps(args, sort_keys=True, ensure_ascii=False, default=str))
 
 
+def _git_observation(command):
+    """Classify literal review requests for the repeat key, never for execution.
+
+    The worktree digest excludes Git metadata. A staged path can change
+    without editing the file, but staging alone must not refresh HEAD reads.
+    """
+    if (not isinstance(command, str) or not command.startswith("git")
+            or len(command) > 1024 or not re.fullmatch(r"[a-zA-Z0-9_./= \t-]+", command)):
+        return None
+    words = command.split()
+    if words == ["git", "rev-parse", "HEAD"]:
+        return "git_tip_epoch"
+    if len(words) < 2 or words[0] != "git" or words[1] not in ("status", "diff"):
+        return None
+    opts = words[2:]
+    if "--" in opts:
+        at = opts.index("--")
+        paths, opts = opts[at + 1:], opts[:at]
+        if not 1 <= len(paths) <= 16 or any(
+            len(p) > 256 or any(not re.fullmatch("[a-zA-Z0-9_][a-zA-Z0-9_.-]*", part)
+                                 for part in p.split("/")) for p in paths
+        ):
+            return None
+    if words[1] == "status":
+        formats = {"-s", "-sb", "-bs", "--short", "--porcelain", "--porcelain=v1", "--porcelain=v2"}
+        modifiers = {"-b", "--branch"}
+    else:
+        formats = {"--stat", "--numstat", "--shortstat", "--name-only", "--name-status", "--check"}
+        modifiers = {"--staged", "--cached", "HEAD"}
+    flags = set(opts)
+    if (len(flags) != len(opts) or flags - formats - modifiers
+            or len(flags & formats) > 1 or len(flags & modifiers) > 1):
+        return None
+    return "git_tip_epoch" if "HEAD" in flags else "git_review_epoch"
+
+
 def _effect_key(name: str, args: dict) -> str:
     if name == "project_run":
         args = {"command": str(args.get("command") or "").strip(), "directory": args.get("directory") or ""}
@@ -2162,6 +2198,13 @@ class Loop:
                             and (CLEARED not in prior)
                             and (not guard.scan_injection(prior))
                         ):
+                            retain = self.live.get("retain_unchanged_page")
+                            if (callable(retain) and not (run.flagged or policy.tainted or step.flags)
+                                    and not self.project.get("save_uncertain")
+                                    and retain(path, self.project.get("head"), prior)):
+                                mem["retained_ranges"] = mem.get("retained_ranges", 0) + 1
+                                kept.append(r)
+                                continue
                             removed_pages[_digest(path), _digest(prior)] = (a, b)
                             if len(removed_pages) > 16:
                                 del removed_pages[next(iter(removed_pages))]
@@ -2262,6 +2305,7 @@ class Loop:
                 *RUN_REFUSALS,
                 "read_overlaps",
                 "read_restorations",
+                "retained_ranges", "edit_previews",
                 "shell_overlaps",
                 "native_rows", "native_new_rows", "native_after_shell", "shell_after_native",
                 "source_rows",
@@ -3546,11 +3590,8 @@ class Loop:
                 # global idle counter, test evidence or other history.
                 if (name == "project_run" and tool.origin == "project"
                         and not args.get("background") and args.get("directory") in (None, "", ".")
-                        and args.get("command") in (
-                            "git status", "git status -s", "git status --short", "git status --porcelain",
-                            "git diff", "git diff --stat", "git diff --check", "git diff --cached",
-                            "git diff --cached --stat", "git diff --staged", "git diff --staged --stat",
-                        ) and callable(position := self.live.get("git_review_epoch"))):
+                        and (scope := _git_observation(args.get("command")))
+                        and callable(position := self.live.get(scope))):
                     epoch = position()
                     if type(epoch) is int and epoch > 0:
                         key += f":review:{epoch}"
@@ -4578,6 +4619,23 @@ class Loop:
                               and result.startswith(guard.wrap_untrusted("", run.lang))
                               and (name != "project_run" or previous_receipt is not self.project.get("last_run"))),
                 )
+                # Add a bounded view to the untrusted tool message only. Do not
+                # change the recorded step, read coverage or any test receipt.
+                if (name == "project_edit" and validated_batch and batch_size == 1
+                        and tool.origin == "project" and tool.sandboxed and step.decision == "allow"
+                        and not (resume or clipped or step.error or step.flags or run.flagged
+                                 or policy.ask_runs or policy.tainted or c.get("gate") or self.extra.get("page")
+                                 or mem.get("steer_seen") or mem.get("steer_pending") or mem.get("partial")
+                                 or self.project.get("save_uncertain") or self.project.get("save_error"))
+                        and head and head != self.project.get("head")
+                        and len(self.project.get("made") or []) == made_n + 1
+                        and callable(take_context := self.live.get("take_edit_context"))
+                        and result.startswith(guard.wrap_untrusted("", run.lang))
+                        and (context := take_context(args, self.project["head"],
+                                                     result.removeprefix(guard.wrap_untrusted("", run.lang))))
+                        and len(result) + 1 + len(context) <= cap):
+                    result += "\n" + context
+                    mem["edit_previews"] = mem.get("edit_previews", 0) + 1
                 tool_row = {"role": "tool", "content": result}
                 if read_ids and name == "project_read" and len(read_ids) == batch_size:
                     tool_row["tool_call_id"] = read_ids[batch_size - len(queue) - 1]

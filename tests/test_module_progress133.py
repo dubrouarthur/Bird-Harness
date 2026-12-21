@@ -14,15 +14,15 @@ from birds import standalone as cli
 from birds.canvas import work_evidence as rules
 
 
-def simulate(kind, count=12):
+def simulate(kind, count=12, *, trailing=False):
     with tempfile.TemporaryDirectory() as root:
         base = Path(root).resolve()
         (base / "repo").mkdir()
         with chdir(base / "repo"):
-            return run(base, kind, count)
+            return run(base, kind, count, trailing=trailing)
 
 
-def run(base, kind, count):
+def run(base, kind, count, *, trailing=False):
     env = {
         "PATH": f"{Path(sys.executable).parent}:{os.defpath}",
         "LANG": "C.UTF-8",
@@ -66,7 +66,8 @@ def run(base, kind, count):
     ]
     for i in range(count):
         fn = "test_case0" if kind == "identical" else f"test_case{i}"
-        plan.append(command(f"python3 -m unittest -q {fn}.py"))
+        selection = f"{fn}.py -q" if trailing else f"-q {fn}.py"
+        plan.append(command(f"python3 -m unittest {selection}"))
     plan += [command("git status --short"), command("git diff --stat")]
     requests = []
 
@@ -125,8 +126,9 @@ if __name__ == "__main__":
 
 
 @pytest.mark.parametrize("kind", ["different", "regression", "identical"])
-def test_real_modules(kind):
-    stats = simulate(kind)
+@pytest.mark.parametrize("trailing", [False, True])
+def test_real_modules(kind, trailing):
+    stats = simulate(kind, trailing=trailing)
     if kind == "identical":
         assert stats["tracked_checks"] == 1
         assert stats["test_scope_progress"] == 0
@@ -177,6 +179,8 @@ def test_one_observation_per_module_and_capacity_per_run():
         "python -m pytest -v tests/test_a.py",
         "pytest tests/test_a.py",
         "unittest tests/test_a.py",
+        "pytest tests/test_a.py -v",
+        "python -m unittest tests/test_a.py -q",
     ):
         assert not observe(alias, seen)
     assert observe("node --test tests/new.spec.js", seen)
@@ -200,6 +204,11 @@ def test_one_observation_per_module_and_capacity_per_run():
         "pytest /test_b.py",
         "pytest ./test_b.py",
         "pytest --ignore tests/test_b.py",
+        "pytest -q tests/test_b.py -v",
+        "pytest tests/test_b.py -v -v",
+        "python -m unittest tests/test_b.py -f",
+        "node --test app.spec.js -v",
+        "pytest tests/test_b.py -q; true",
         "pytest test_b.py; true",
         "python3 -m unittest -q test_b",
         "node --test app.js",
@@ -263,3 +272,11 @@ def test_unrecognized_scope(cmd):
 def test_bad_proof_never_grants_progress(invalid):
     seen = {b"known"}
     assert not observe("pytest test_b.py", seen, **invalid) and seen == {b"known"}
+
+
+@pytest.mark.parametrize("launcher", ["pytest", "python3 -m pytest", "python -m unittest"])
+@pytest.mark.parametrize("option", ["-q", "-v"])
+def test_single_trailing_option(launcher, option):
+    seen = {b"known"}
+    assert observe(f"{launcher} tests/test_c.py {option}", seen)
+    assert not observe(f"{launcher} {option} tests/test_c.py", seen)

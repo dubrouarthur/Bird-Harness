@@ -1133,8 +1133,10 @@ def current_test(project: dict, head) -> bool:
 
 
 _DIRECT_MODULE = re.compile(
-    r"(?:(?:python3? -m )?(?:pytest|unittest)(?: -[qv])? "
+    r"(?:(?:python3? -m )?(?:pytest|unittest)(?P<leading> -[qv])? "
     r"(?P<py>(?:[A-Za-z_]\w*/)*(?:test_\w+|\w+_test)\.py)"
+    # Accept a single verbosity flag on either side of the module name.
+    r"(?(leading)|(?: -[qv])?)"
     r"|node --test (?P<js>(?:[A-Za-z_]\w*/)*[A-Za-z_]\w*\.(?:spec|test)\.[cm]?js))",
     re.ASCII,
 )
