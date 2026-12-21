@@ -53,6 +53,8 @@ Internet enabled. First attempts with verifier results on the fixed draw of 9/87
 
 **H126 is incomplete.** Only 2/20 first attempts have a verdict. [Provider interruption and H127–H128 tests](bench/campaign/random20/audit126.md). No official Bird rank.
 
+[H129–H131 · Regression checks and compiler diagnostics](bench/campaign/random20/audit131.md). Local tests only. These versions have no Qwen score yet.
+
 ### Each candidate vs. stable H117
 
 Same first attempts within each row. Scores show tasks solved and, for DeepSWE, new checks passed. Changes in existing checks passed and calls are candidate minus H117. Partial checks never count as a solved task.

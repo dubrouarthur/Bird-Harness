@@ -35,6 +35,8 @@ Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches
 
 **H126 reste incomplète.** Seuls 2/20 premiers essais ont un verdict. [Interruption du fournisseur et tests H127–H128](./random20/audit126.md). Bird n’a pas de rang officiel.
 
+[H129 à H131 · Régressions et diagnostics de compilation](./random20/audit131.md). Tests locaux uniquement. Ces versions n’ont pas encore de score Qwen.
+
 ### Chaque candidate face à H117 stable
 
 Chaque ligne compare les mêmes premiers essais. Les scores indiquent les tâches résolues puis, pour DeepSWE, les nouveaux contrôles réussis. Les écarts sur les contrôles existants réussis et les appels sont calculés par rapport à H117. Une réussite partielle ne valide aucune tâche.

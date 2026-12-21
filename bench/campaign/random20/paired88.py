@@ -300,6 +300,12 @@ def recent_grades(en, path):
             f"**H126 reste incomplète.** Seuls {len(first126)}/20 premiers essais ont un verdict. "
             f"[Interruption du fournisseur et tests H127–H128]({path}/audit126.md). Bird n’a pas de rang officiel.",
         )]
+    lines += ["", tr(
+        f"[H129–H131 · Regression checks and compiler diagnostics]({path}/audit131.md). "
+        "Local tests only. These versions have no Qwen score yet.",
+        f"[H129 à H131 · Régressions et diagnostics de compilation]({path}/audit131.md). "
+        "Tests locaux uniquement. Ces versions n’ont pas encore de score Qwen.",
+    )]
     lines += against_stable(data, en)
     lines += kgateway_repeats(data, en)
     return lines + ["", tr(f"[Read the action audit and compare first attempts]({path}/trace118.md) · [H107 vs H114]({path}/matched118.svg)",
