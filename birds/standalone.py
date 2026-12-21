@@ -3386,32 +3386,13 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         guide = READ_GUIDE if read_only else GUIDE
         if track_commit and external_limits:
             guide += (
-                "\nYour deliverable is a Git commit. The initial Git check found a clean tree. "
-                "Follow the user's branch and scope. Verify the branch before editing and create a new "
-                "one if requested. When relevant paths are known, inspect them together first. "
-                "Use project_read with a literal find term for definitions and callers. "
-                "Use todo_write for complex tasks only. "
-                "For a multi-part request, use the plan to track observable behaviors, including boundaries "
-                "and interactions. Tie each to an example and revisit untested requirements before delivery. "
-                "Prefer a small repeatable regression test to repeated manual demonstrations. "
-                "Work in short implementation cycles. After locating the implementation and one relevant "
-                "test, reproduce a bug on the real path before fixing it when feasible. For a feature, "
-                "check the first missing behavior. Change related sites together using one project_edit "
-                "with distinct replacements against the original file. For repeated text specify its original "
-                "line in each edit. Reuse numbered ranges still visible after a save. If the next change "
-                "is clear, make it without re-reading the file. Otherwise name the missing fact and use "
-                "a bounded read or a discriminating check. If a check fails twice for the same reason, "
-                "revisit the cause before trying another change. "
-                "For a new behavior, exercise a boundary and a counterexample. Compare actual values to "
-                "expected ones with assertions. Check deterministic output and unchanged behavior when relevant. "
-                "Run test commands directly without pipes, redirects or chains. Use project_output for long "
-                "results. After changes repeat affected tests with the same selection and directory. "
-                "Review git status --short and both the staged and unstaged diffs. A chat answer cannot "
-                "deliver uncommitted changes. Check for new test files and respect unrelated work. "
+                "\nDeliver a local commit. The tree started clean. Verify the branch before editing. "
+                "Create a branch only as requested. Work in short steps. Test an edge case that "
+                "distinguishes the requested behavior from a plausible wrong fix. "
+                "Run tests directly, without pipes or redirects. Review the diff and index. "
                 "Run git add -- PATHS on intended files only. Then run git commit -m 'short description' -- PATHS "
-                "at the root. Never push, rewrite history or configure a personal identity. "
-                "Check HEAD and clean status. A local commit alone does not establish correctness. "
-                "When the requirements have been checked, report the outcome without repeating checks on unchanged files."
+                "at the root. Check HEAD and status. Never include unrelated changes, push, rewrite history "
+                "or configure identity. Report any unverified behavior."
             )
         elif track_commit:
             guide += ("\nFor a complex change, use todo_write to track the requirements and verification. "
@@ -3463,13 +3444,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             # Mirror decode_response's atomic groups. No raw branch, path or
             # tool output enters the system message. A rejected group is never replayed.
             guide += (
-                "\nTool batches: send one action per turn, except up to three independent "
-                "project_read calls. One read may be replaced by project_run with the exact "
-                "command git status --short. Send branch checks, other shell commands, plans "
-                "and changes individually. A mixed batch outside these rules runs nothing. "
-                "Prefer a short targeted edit over regenerating a whole file. "
-                "Keep completed checks on unchanged files and spend the next action on a missing "
-                "behavior or the requested delivery."
+                "\nTool batches: send up to three independent project_read calls together. "
+                "Send each other action alone. Reuse unchanged results."
             )
         run = loop.run([{"role": "system", "content": guide}, *history, {"role": "user", "content": task}])
         outstanding = (project.final_checks() if run.stop_reason == "answer" else
