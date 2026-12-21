@@ -74,13 +74,13 @@
 <text x="762" y="513" font-size="16" font-weight="700" fill="#1655b4">=23/26</text>
 <rect x="16" y="530" width="888" height="40" rx="8" fill="#e9f1ff"/>
 <text x="30" y="555" font-size="16" font-weight="700" fill="#192946">H147</text>
-<text x="122" y="555" font-size="16" font-weight="700" fill="#1655b4">1/7</text>
+<text x="122" y="555" font-size="16" font-weight="700" fill="#1655b4">1/9</text>
 <rect x="184" y="538" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="538" width="36.57" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="538" width="28.44" height="8" rx="3" fill="#1655b4"/>
 <rect x="184" y="551" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="551" width="109.71" height="8" rx="3" fill="#626e82"/>
-<text x="473" y="555" font-size="16" font-weight="550" fill="#626e82">3/7</text>
-<text x="585" y="555" font-size="16" font-weight="550" fill="#192946">6/7</text>
+<rect x="184" y="551" width="85.33" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="555" font-size="16" font-weight="550" fill="#626e82">3/9</text>
+<text x="585" y="555" font-size="16" font-weight="550" fill="#192946">8/9</text>
 <text x="762" y="555" font-size="16" font-weight="700" fill="#1655b4">=25/26</text>
 <text x="30" y="605" font-size="19" font-weight="710" fill="#192946">Terminal-Bench 2.1</text>
 <text x="30" y="630" font-size="14" font-weight="650" fill="#1655b4">Bird</text>
@@ -128,14 +128,14 @@
 <text x="762" y="793" font-size="16" font-weight="700" fill="#1655b4">=21/26</text>
 <rect x="16" y="810" width="888" height="40" rx="8" fill="#e9f1ff"/>
 <text x="30" y="835" font-size="16" font-weight="700" fill="#192946">H147</text>
-<text x="122" y="835" font-size="16" font-weight="700" fill="#1655b4">2/6</text>
+<text x="122" y="835" font-size="16" font-weight="700" fill="#1655b4">2/8</text>
 <rect x="184" y="818" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="818" width="85.33" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="818" width="64.0" height="8" rx="3" fill="#1655b4"/>
 <rect x="184" y="831" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="831" width="128.0" height="8" rx="3" fill="#626e82"/>
-<text x="473" y="835" font-size="16" font-weight="550" fill="#626e82">3/6</text>
-<text x="585" y="835" font-size="16" font-weight="550" fill="#192946">5/6</text>
-<text x="762" y="835" font-size="16" font-weight="700" fill="#1655b4">=22/26</text>
+<rect x="184" y="831" width="96.0" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="835" font-size="16" font-weight="550" fill="#626e82">3/8</text>
+<text x="585" y="835" font-size="16" font-weight="550" fill="#192946">7/8</text>
+<text x="762" y="835" font-size="16" font-weight="700" fill="#1655b4">25/26</text>
 <rect x="30" y="869" width="24" height="8" rx="3" fill="#1655b4"/>
 <text x="63" y="879" font-size="14" font-weight="650" fill="#1655b4">Candidat</text>
 <rect x="172" y="869" width="24" height="8" rx="3" fill="#626e82"/>

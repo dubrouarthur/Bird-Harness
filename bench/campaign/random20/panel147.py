@@ -225,7 +225,9 @@ def _ranking(data, rows, en):
             else ""
         ),
     ]
-    lines[-1] = lines[-1].rstrip()
+    url = "https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/random20/method150.md"
+    label = "Paired results and run-to-run variation" if en else "Comparaisons par paires et variabilité des essais"
+    lines[-1] = lines[-1].rstrip() + f" [{label}]({url})"
     return lines
 
 
