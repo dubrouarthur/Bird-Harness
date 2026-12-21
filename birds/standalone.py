@@ -2829,7 +2829,7 @@ def _snapshot_base(initial, named, pinned, attested_ref=None):
     return ref
 
 
-def session(task, *, model, effort, transport, prefix, trajectory=None, max_steps=40, max_output_tokens=8192,
+def session(task, *, model, effort, transport, prefix, trajectory=None, max_steps=40, max_output_tokens=None,
             context_window=65536, seconds=1200, verbose=False, external_limits=False, review_checkpoints=False,
             delivery_checkpoints=False, git_contract=None, conversation=None, delivery_deadline=None, read_only=False,
             snapshot_default_oid=None, snapshot_default_ref=None, _route=None, record_decisions=False, hybrid_router=None,
@@ -2838,6 +2838,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
     from birds.harness.agent import Agent
     from birds.harness.config import Config
     from birds.standalone_trace import DecisionLog, Trajectory
+    from birds.harness.llm import EndpointError
+
+    if max_output_tokens is not None and (type(max_output_tokens) is not int or max_output_tokens < 1):
+        raise ValueError("Invalid output allowance")
 
     if type(record_decisions) is not bool:
         raise TypeError("record_decisions must be a boolean")
@@ -3245,6 +3249,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         single_repair = False
         recover_reads = False
         provider_requests = 0
+        context_retry = False
 
         def _window(self):
             return context_window
@@ -3284,7 +3289,15 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 payload["reasoning_effort"] = effort
             if payload.get("tools") and (note := closeout(payload.get("messages"))):
                 payload["messages"].append({"role": "user", "content": note})
-            payload.update(model=model, max_tokens=self.cfg.max_tokens)
+            payload["model"] = model
+            # A planner reserve is not a request to cap every generation.
+            # Only enforce an explicit override, a bounded internal summary
+            # or the smaller retry selected after a real context refusal.
+            quiet = kwargs.get("quiet", False)
+            if max_output_tokens is not None or quiet or self.context_retry:
+                payload["max_tokens"] = self.cfg.max_tokens
+            else:
+                payload.pop("max_tokens", None)
             start = time.monotonic()
             self.provider_requests += 1
             if decisions is not None:
@@ -3293,7 +3306,14 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                 records.begin_request(self.provider_requests)
             if decisions is not None:
                 decisions.observe_prompt(payload["messages"])
-            data = transport(payload, None if external_limits else max(1, deadline - start))
+            try:
+                data = transport(payload, None if external_limits else max(1, deadline - start))
+            except EndpointError as exc:
+                if not quiet:
+                    self.context_retry = exc.kind in ("context_full", "context_too_long")
+                raise
+            if not quiet:
+                self.context_retry = False
             summary_requests = []
             answer, reason, recovery = decode_response(
                 data, diagnostics=True, saved_output=bool(project.pages.items), repo_tools=planning,
@@ -3355,19 +3375,23 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     "validated_calls": admitted,
                     "seconds": time.monotonic() - start}, None
 
-    cfg = Config(workspace=Path.cwd(), max_tokens=max_output_tokens, audit_file=None,
+    # Keep the existing room estimate for history planning. Without a user
+    # override this estimate never becomes a normal response limit.
+    reserve = max_output_tokens if max_output_tokens is not None else 8192
+    cfg = Config(workspace=Path.cwd(), max_tokens=reserve, audit_file=None,
                  max_result_chars=14000, runner_wall_s=300)
     # This caller is used only with a disposable sandbox. No access to Bird user tools.
     if external_limits:
         # Harbor owns the wall clock and kills the sandbox at the task deadline.
-        # Keep the ordinary controller, error recovery and per-call model limits.
+        # Keep the ordinary controller, error recovery and explicit overrides.
         unlimited = sys.maxsize
         policy = work.WorkPolicy(lang="en", max_steps=unlimited, segment_s=unlimited,
                                  session_s=unlimited, out_tokens=unlimited, tool_calls=unlimited,
                                  writes=unlimited, execs=unlimited, extend_steps=0)
     else:
         policy = work.WorkPolicy(lang="en", max_steps=max_steps, segment_s=seconds, session_s=seconds,
-                                 out_tokens=min(120000, max_steps * max_output_tokens), extend_steps=0)
+                                 out_tokens=(sys.maxsize if max_output_tokens is None
+                                             else max_steps * max_output_tokens), extend_steps=0)
     live = {"delivery_check": receipt} if destination and delivery_checkpoints else {}
     if decisions is not None:
         live["decision_log"] = decisions
@@ -3707,7 +3731,8 @@ def main(argv=None):
     cli.add_argument("--model", default=DEFAULT_MODEL)
     cli.add_argument("--effort", default="default")
     cli.add_argument("--context-window", type=int, default=65536)
-    cli.add_argument("--max-output-tokens", type=int, default=8192)
+    cli.add_argument("--max-output-tokens", type=int,
+                     help="Optional reply limit. By default the provider chooses the available output.")
     cli.add_argument("--base-url", default=HF_ROUTER)
     cli.add_argument("--trajectory", type=Path)
     cli.add_argument("--delivery-checkpoints", action="store_true",
@@ -3717,7 +3742,7 @@ def main(argv=None):
     args = cli.parse_args(argv)
     if args.external_limits and (not args.isolated or not args.trajectory or not args.task_file):
         cli.error("--external-limits requires --isolated, --task-file and --trajectory")
-    if min(args.max_output_tokens, args.context_window) < 1:
+    if args.context_window < 1 or (args.max_output_tokens is not None and args.max_output_tokens < 1):
         cli.error("model limits must be positive")
     try:
         base_url, key = _resolve_auth(args.base_url, isolated=args.isolated)

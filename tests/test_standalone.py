@@ -367,7 +367,8 @@ def test_unambiguous_tool_envelope_still_works(outer):
     ("zai-org/GLM-5.3-Flash", "low"), ("deepseek-ai/DeepSeek-V4.1-Flash", "high"),
     ("deepseek-ai/DeepSeek-V4.1-Flash", "low"),
 ])
-def test_multistep_adapter_faults_across_routes(monkeypatch, model, effort):
+@pytest.mark.parametrize("override", [None, 8192])
+def test_multistep_adapter_faults_across_routes(monkeypatch, model, effort, override):
     import httpx
 
     seen, changes = [], []
@@ -396,6 +397,11 @@ def test_multistep_adapter_faults_across_routes(monkeypatch, model, effort):
     with httpx.Client(transport=httpx.MockTransport(serve)) as client:
         def send(body, timeout):
             return runner._post_completion(client, "https://meter.invalid/v1/chat/completions", body, timeout)
-        out = runner.session("Save result.py", model=model, effort=effort, prefix=[], transport=send)
+        options = {} if override is None else {"max_output_tokens": override}
+        out = runner.session("Save result.py", model=model, effort=effort, prefix=[], transport=send, **options)
     assert changes == [expected] and out["stop"] == "answer"
-    assert seen[2]["max_tokens"] > seen[3]["max_tokens"] or seen[2]["messages"] != seen[3]["messages"]
+    if override is None:
+        assert all(not {"max_tokens", "max_completion_tokens"}.intersection(p) for p in seen[:3])
+        assert 0 < seen[3]["max_tokens"] < 8192 or seen[2]["messages"] != seen[3]["messages"]
+    else:
+        assert seen[2]["max_tokens"] > seen[3]["max_tokens"] or seen[2]["messages"] != seen[3]["messages"]
