@@ -1,0 +1,6 @@
+{
+  "openhands-sdk/openhands/sdk/agent/action_ledger.py": "5d747396dfafe39e0a3f060b92abf053c8ae886048ae63d376c626b7cbaed707",
+  "openhands-sdk/openhands/sdk/agent/agent.py": "033eed287767d5d6d93d66db17f48e8b5b11ccadb8822a7ff24ebd9e238a8643",
+  "openhands-sdk/openhands/sdk/agent/response_dispatch.py": "97f0c01a0dab09522398cfdc33fe01791435b536e566de0d86a521f13ed4c301",
+  "tests/sdk/agent/test_bird_turn.py": "f261a0874ea689fd1721f652301c78a63010d771e67c19f95dbd6bd7729d0709"
+}
