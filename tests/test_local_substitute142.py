@@ -43,6 +43,9 @@ def repo(tmp_path, monkeypatch):
         return subprocess.check_output(["git", *args], text=True, timeout=10).strip()
 
     git("init", "-q", "-b", "main")
+    # Project.rpc deliberately isolates the worker from the parent Git identity.
+    git("config", "--local", "user.name", "Local")
+    git("config", "--local", "user.email", "test@example.invalid")
     Path("app.py").write_text("def rate(n): return 0\n")
     git("add", "app.py")
     git("commit", "-qm", "seed")

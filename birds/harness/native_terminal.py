@@ -182,8 +182,50 @@ def _text_stop(choice):
     return not any(x in text.lower() for x in ("<tool", "<function", "tool_calls", "function_call"))
 
 
+class _Timeouts:
+    """Track only recent host-confirmed timeouts. Never retain command text.
+
+    The same slow command can emit different progress lines on every attempt.
+    A successful retry, a revision change or eight other actions retire it.
+    Without revision metadata the result is advisory, never a veto.
+    """
+
+    def __init__(self):
+        self.recent = deque(maxlen=8)
+        self.revision = None
+        self.last_hint = -8
+        self.tick = 0
+
+    def observe(self, command, receipt):
+        self.tick += 1
+        revision = receipt.get("revision")
+        if revision != self.revision:
+            self.recent.clear()
+            self.revision = revision
+        key = hashlib.sha256(command.encode()).digest()
+        timed = receipt.get("timed_out") is True
+        if not timed:
+            self.recent = deque((None if previous == key else previous
+                                 for previous in self.recent), maxlen=8)
+        self.recent.append(key if timed else None)
+        if not timed or self.tick - self.last_hint < 6:
+            return ""
+        if self.recent.count(key) >= 2:
+            text = "This command timed out more than once."
+        elif sum(item is not None for item in self.recent) >= 3:
+            text = "Three recent commands timed out."
+        else:
+            return ""
+        self.last_hint = self.tick
+        self.recent.clear()
+        return (text + " Check what changed before trying again. Narrow the slow step "
+                "to one reproduction or test and inspect its first failure. "
+                "A timeout leaves that check unresolved.")
+
+
 def run(task, *, query, execute, max_steps=40, seconds=850, continuation=None,
-        window_chars=140000, audit=None, delivery=None, shell=None, review_checks=None):
+        window_chars=140000, audit=None, delivery=None, shell=None, review_checks=None,
+        timeout_guidance=True):
     """Run a single bounded session. A stop is a proposal, never a success verdict.
 
     query(messages, tools) returns one Chat Completions choice. execute(command,
@@ -192,8 +234,9 @@ def run(task, *, query, execute, max_steps=40, seconds=850, continuation=None,
     An alternative delivery() callback must independently attest the exact
     tested Git revision and scope. No callback means no inferred completion.
     """
-    if (type(max_steps) is not int or max_steps <= 0 or type(seconds) not in (int, float)
-            or not 0 < seconds < float("inf") or type(window_chars) is not int or window_chars < 4096
+    if (type(timeout_guidance) is not bool or type(max_steps) is not int or max_steps <= 0
+            or type(seconds) not in (int, float) or not 0 < seconds < float("inf")
+            or type(window_chars) is not int or window_chars < 4096
             or not isinstance(task, str) or not task.strip()
             or continuation not in (None, "reasoning", "reasoning_content")):
         raise ValueError("Invalid terminal session")
@@ -223,6 +266,7 @@ def run(task, *, query, execute, max_steps=40, seconds=850, continuation=None,
                       continuation, window_chars)
     stats = Counter(calls=0, runs=0, nonzero=0)
     recent = deque(maxlen=6)
+    timed_runs = _Timeouts()
     deadline = time.monotonic() + seconds
     strikes = 0
 
@@ -315,6 +359,7 @@ def run(task, *, query, execute, max_steps=40, seconds=850, continuation=None,
         strikes = 0
         turn = [envelope]
         interrupted = False
+        guidance = ""
         for key, command in commands:
             if interrupted:
                 # The executor cannot attest the previous operation ended
@@ -338,24 +383,32 @@ def run(task, *, query, execute, max_steps=40, seconds=850, continuation=None,
                         return stop(reason)
                     turn.extend([{"role": "tool", "tool_call_id": key, "content": shown}, review])
                     recent.clear()
+                    timed_runs = _Timeouts()
                     break
             else:
                 shown = _observation(result)
             stats["nonzero"] += int(result["returncode"] != 0)
             stats["timeouts"] += int(result.get("timed_out") is True)
-            # Ignore cosmetic transport envelopes. Equal previews can mask different output.
-            identity = hashlib.sha256(json.dumps([
-                command, result["output"], result["returncode"], result.get("timed_out") is True,
-                result.get("revision"),
-            ]).encode()).digest()
             interrupted = bool(result.get("capture_incomplete") or result.get("timed_out")
                                or result.get("exception_info"))
+            if timeout_guidance:
+                guidance = timed_runs.observe(command, result)
             if interrupted:
                 recent.clear()
             else:
+                # Equal previews may hide different output. Incomplete results
+                # never enter the detector of identical complete observations.
+                identity = hashlib.sha256(json.dumps([
+                    command, result["output"], result["returncode"], False,
+                    result.get("revision"),
+                ]).encode()).digest()
                 recent.append(identity)
             turn.append({"role": "tool", "tool_call_id": key, "content": shown})
-        if len(recent) == 6 and list(recent)[:2] * 3 == list(recent):
+        if guidance:
+            # Keep all tool IDs, including skipped siblings, before the hint.
+            turn.append({"role": "user", "content": guidance})
+            stats["timeout_hints"] += 1
+        elif len(recent) == 6 and list(recent)[:2] * 3 == list(recent):
             stats["repeated"] += 1
             turn.append({"role": "user", "content": (
                 "The last actions returned the same evidence three times. Try a different check or finish "

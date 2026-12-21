@@ -29,6 +29,9 @@ def checkout(monkeypatch, tmp_path):
         return subprocess.check_output(["git", *args], text=True, timeout=8)
 
     git("init", "-q", "-b", "main")
+    # Project.rpc deliberately isolates the worker from the parent Git identity.
+    git("config", "--local", "user.name", "Local")
+    git("config", "--local", "user.email", "local@example.invalid")
     Path("sample.py").write_text("value = 1\n")
     git("add", "sample.py")
     git("commit", "-qm", "base")

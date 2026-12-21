@@ -212,21 +212,16 @@ def reference(script, config, *, task=TASK, steps=DEFAULT_STEPS):
 def candidate(
     script, config, *, task=TASK, steps=DEFAULT_STEPS, audit=None, window=140000
 ):
-    from jinja2 import StrictUndefined, Template
-    from minisweagent.models.utils.actions_toolcall import BASH_TOOL
+    # The candidate must enter through the same public function used by a host.
+    # Do not feed upstream's rendered data or schema to the candidate here.
+    from birds.harness.terminal_agent import solve
 
-    from birds.harness.native_terminal import run
-    from birds.harness.shell_format import ShellFormat
-
-    def render(key):
-        template = Template(config["agent"][key], undefined=StrictUndefined)
-        return template.render(task=task, **PLATFORM)
-
-    return run(
-        render("instance_template"),
+    return solve(
+        task,
         query=script.query,
         execute=script.execute,
-        shell=ShellFormat(render("system_template"), BASH_TOOL, SUBMIT),
+        profile="mini-2.4.6",
+        sandbox_platform=PLATFORM,
         continuation=script.field,
         max_steps=steps,
         window_chars=window,

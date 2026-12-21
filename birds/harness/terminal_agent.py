@@ -57,16 +57,38 @@ project's module invocation (for example python -m pytest) when supported."""
 
 def solve(task, *, query, execute, max_steps=40, seconds=850, window_chars=140000,
           continuation=None, delivery=None, audit=None, review_checks=None,
-          python_project=False, interpreter="bash"):
+          python_project=False, interpreter="bash", profile="bird", sandbox_platform=None,
+          timeout_guidance=True):
     """Use a fresh per-task history. The caller budgets and meters each model call.
 
     The host must enforce isolation, timeouts and user permissions. Supply
     delivery for authorized Git delivery tasks only. An answer is not a grade.
+
+    For isolated comparisons pass profile="mini-2.4.6" and sandbox_platform
+    with the actual worker identity. Both profiles call the same Bird engine.
+    Set timeout_guidance=False for the control arm only.
     """
     if not isinstance(task, str) or not task.strip():
         raise ValueError("A task is required")
     if interpreter not in ("bash", "sh") or type(python_project) is not bool:
         raise ValueError("Invalid host capabilities")
+    if profile == "mini-2.4.6":
+        if interpreter != "bash" or python_project:
+            raise ValueError("Reference profile uses Bash without additional instructions")
+        from birds.harness.terminal_reference import linux_request
+
+        request, shell = linux_request(task, sandbox_platform)
+    elif profile == "bird" and sandbox_platform is None:
+        request, shell = _bird_request(task, interpreter, python_project)
+    else:
+        raise ValueError("Unknown or conflicting host profile")
+    return run(request, query=query, execute=execute, max_steps=max_steps,
+               seconds=seconds, window_chars=window_chars, continuation=continuation,
+               delivery=delivery, audit=audit, review_checks=review_checks,
+               shell=shell, timeout_guidance=timeout_guidance)
+
+
+def _bird_request(task, interpreter, python_project):
     tool = {**_TOOL, "function": dict(_TOOL["function"])}
     workflow = _WORKFLOW
     if interpreter == "sh":
@@ -75,7 +97,4 @@ def solve(task, *, query, execute, max_steps=40, seconds=850, window_chars=14000
     if python_project:
         workflow = _PYTHON + "\n" + workflow
     request = f"{task}\n\n{workflow}"
-    return run(request, query=query, execute=execute, max_steps=max_steps,
-               seconds=seconds, window_chars=window_chars, continuation=continuation,
-               delivery=delivery, audit=audit, review_checks=review_checks,
-               shell=ShellFormat(_SYSTEM, tool, _SUBMIT))
+    return request, ShellFormat(_SYSTEM, tool, _SUBMIT)

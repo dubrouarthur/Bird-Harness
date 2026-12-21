@@ -32,6 +32,9 @@ def session(tmp_path, monkeypatch, actions, task=ASK, *, external=True):
         return subprocess.check_output(["git", *args], timeout=10).decode().strip()
 
     git("init", "-q", "-b", "main")
+    # Project.rpc deliberately isolates the worker from the parent Git identity.
+    git("config", "--local", "user.name", "Local")
+    git("config", "--local", "user.email", "test@example.invalid")
     Path("report.py").write_text("value = 1\n")
     git("add", "report.py")
     git("commit", "-qm", "seed")
