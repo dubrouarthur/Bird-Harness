@@ -2112,7 +2112,7 @@ def _merged_page_suffix(fn, row):
     data = row["content"]
     if (fn.get("name") != "project_read" or len(data) > 12288 or row.get("error")
             or row.get("flags") or row.get("images") or "[line clipped" in data
-            or "[REDACTED]" in data or "Next page:" in data):
+            or "[REDACTED]" in data or "[separator escaped]" in data or "Next page:" in data):
         return False
     args = fn["arguments"]
     start = args.get("start", 1)
@@ -2292,7 +2292,7 @@ def native_window(mem, args, result, *, batch=None):
         return None
     lines = []
     for n, row in enumerate(rows[1:], start):
-        if not row.startswith(f"{n}: ") or "[line clipped" in row:
+        if not row.startswith(f"{n}: ") or "[line clipped" in row or "[separator escaped]" in row:
             return None
         lines.append((n, row.partition(": ")[2]))
     return _record_source(mem, path, lines, batch=batch)

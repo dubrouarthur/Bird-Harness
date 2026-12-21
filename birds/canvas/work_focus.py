@@ -127,7 +127,7 @@ def read_window(index, args, head, text, prefix):
             or not 1 <= start <= 10000000 or set(args) - {"path", "start", "to_line"}
             or not isinstance(text, str) or not 320 <= len(text) <= 14000
             or not text.startswith(prefix) or re.search(
-                r"[\x00-\x08\x0b-\x1f\x7f]|\[(?:line clipped|truncated|redacted)|"
+                r"[\x00-\x08\x0b-\x1f\x7f]|\[(?:line clipped|separator escaped|truncated|redacted)|"
                 r"\b(?:error|failed|warning|exception|denied|incomplete|failure|traceback|erreur|échec)\b",
                 text[len(prefix):], re.I)):
         return None

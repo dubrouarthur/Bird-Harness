@@ -579,7 +579,12 @@ def main(name,a):
             if type(start) is not int or type(end) is not int or not 1<=start<=end:
                 raise ValueError('use positive integer lines with start <= to_line')
         start=max(1,start)
-        lines=text.splitlines()
+        # exactedit and the shell count physical LF boundaries. splitlines()
+        # also splits form feeds and Unicode separators, silently moving a
+        # repeated match to a different line. Preserve actual edit bytes.
+        lines=text.replace('\r\n','\n').split('\n')
+        if not lines[-1]:lines.pop()
+        separator=re.compile(r'[\v\f\r\x1c-\x1e\x85\u2028\u2029]')
         stop=min(len(lines),a.get('to_line',len(lines)))
         rows=['Total lines: %d'%len(lines)]
         size=len(rows[0])+1
@@ -588,7 +593,10 @@ def main(name,a):
         # original character budget, and room for one footer in ReadProgress.
         limit=383 if stop-start+1<=383 else 199
         for n in range(start-1,min(stop,start-1+limit)):
-            row='%d: %s'%(n+1,lines[n])
+            body=lines[n]
+            if separator.search(body):
+                body=separator.sub(lambda m:ascii(m[0])[1:-1],body)+' [separator escaped]'
+            row='%d: %s'%(n+1,body)
             if size+len(row)>13600:
                 if n==start-1:
                     rows.append(row[:12000]+' [line clipped, inspect a smaller slice with project_run]')
