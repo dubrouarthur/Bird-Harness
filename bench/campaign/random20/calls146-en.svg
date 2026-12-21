@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="575" viewBox="0 0 920 575" role="img">
+<title>Where Bird used more calls</title><desc>Six DeepSWE failures for H139 solved by OpenHands on the first attempt.</desc>
+<rect width="920" height="575" rx="14" fill="#f7f9fd"/>
+<g font-family="system-ui,sans-serif" fill="#122849">
+<text x="28" y="38" font-size="25" fill="#122849" font-weight="720">Where Bird used more calls</text>
+<text x="28" y="67" font-size="16" fill="#4b5c77" font-weight="500">Six DeepSWE failures for H139 solved by OpenHands on the first attempt.</text>
+<circle cx="34" cy="101" r="6" fill="#1c55b5"/>
+<text x="49" y="107" font-size="17" fill="#1c55b5" font-weight="700">Bird H139   1,733</text>
+<circle cx="306" cy="101" r="6" fill="#127855"/>
+<text x="321" y="107" font-size="17" fill="#127855" font-weight="700">OpenHands SDK   814</text>
+<text x="747" y="107" font-size="17" fill="#122849" font-weight="700">Gap  +919</text>
+<path d="M28 123h864" stroke="#dce3ed"/>
+<text x="28" y="158" font-size="14" fill="#4b5c77" font-weight="500">17</text>
+<text x="65" y="158" font-size="16" fill="#122849" font-weight="650">python-statemachine</text>
+<rect x="260" y="135" width="425" height="13" rx="4" fill="#1c55b5"/>
+<text x="696" y="147" font-size="15" fill="#1c55b5" font-weight="650">465</text>
+<rect x="260" y="156" width="163" height="13" rx="4" fill="#127855"/>
+<text x="434" y="168" font-size="15" fill="#127855" font-weight="650">178</text>
+<text x="801" y="159" font-size="18" fill="#122849" font-weight="700">+287</text>
+<path d="M28 183h864" stroke="#dce3ed"/>
+<text x="28" y="218" font-size="14" fill="#4b5c77" font-weight="500">18</text>
+<text x="65" y="218" font-size="16" fill="#122849" font-weight="650">ofetch</text>
+<rect x="260" y="195" width="294" height="13" rx="4" fill="#1c55b5"/>
+<text x="565" y="207" font-size="15" fill="#1c55b5" font-weight="650">322</text>
+<rect x="260" y="216" width="62" height="13" rx="4" fill="#127855"/>
+<text x="333" y="228" font-size="15" fill="#127855" font-weight="650">68</text>
+<text x="801" y="219" font-size="18" fill="#122849" font-weight="700">+254</text>
+<path d="M28 243h864" stroke="#dce3ed"/>
+<text x="28" y="278" font-size="14" fill="#4b5c77" font-weight="500">04</text>
+<text x="65" y="278" font-size="16" fill="#122849" font-weight="650">Koota</text>
+<rect x="260" y="255" width="324" height="13" rx="4" fill="#1c55b5"/>
+<text x="595" y="267" font-size="15" fill="#1c55b5" font-weight="650">355</text>
+<rect x="260" y="276" width="164" height="13" rx="4" fill="#127855"/>
+<text x="435" y="288" font-size="15" fill="#127855" font-weight="650">179</text>
+<text x="801" y="279" font-size="18" fill="#122849" font-weight="700">+176</text>
+<path d="M28 303h864" stroke="#dce3ed"/>
+<text x="28" y="338" font-size="14" fill="#4b5c77" font-weight="500">10</text>
+<text x="65" y="338" font-size="16" fill="#122849" font-weight="650">sqlite-utils</text>
+<rect x="260" y="315" width="250" height="13" rx="4" fill="#1c55b5"/>
+<text x="521" y="327" font-size="15" fill="#1c55b5" font-weight="650">274</text>
+<rect x="260" y="336" width="120" height="13" rx="4" fill="#127855"/>
+<text x="391" y="348" font-size="15" fill="#127855" font-weight="650">131</text>
+<text x="801" y="339" font-size="18" fill="#122849" font-weight="700">+143</text>
+<path d="M28 363h864" stroke="#dce3ed"/>
+<text x="28" y="398" font-size="14" fill="#4b5c77" font-weight="500">14</text>
+<text x="65" y="398" font-size="16" fill="#122849" font-weight="650">kgateway</text>
+<rect x="260" y="375" width="199" height="13" rx="4" fill="#1c55b5"/>
+<text x="470" y="387" font-size="15" fill="#1c55b5" font-weight="650">218</text>
+<rect x="260" y="396" width="164" height="13" rx="4" fill="#127855"/>
+<text x="435" y="408" font-size="15" fill="#127855" font-weight="650">179</text>
+<text x="801" y="399" font-size="18" fill="#122849" font-weight="700">+39</text>
+<path d="M28 423h864" stroke="#dce3ed"/>
+<text x="28" y="458" font-size="14" fill="#4b5c77" font-weight="500">09</text>
+<text x="65" y="458" font-size="16" fill="#122849" font-weight="650">Clack</text>
+<rect x="260" y="435" width="90" height="13" rx="4" fill="#1c55b5"/>
+<text x="361" y="447" font-size="15" fill="#1c55b5" font-weight="650">99</text>
+<rect x="260" y="456" width="72" height="13" rx="4" fill="#127855"/>
+<text x="343" y="468" font-size="15" fill="#127855" font-weight="650">79</text>
+<text x="801" y="459" font-size="18" fill="#122849" font-weight="700">+20</text>
+<path d="M28 486h864" stroke="#dce3ed"/>
+<text x="28" y="519" font-size="15" fill="#4b5c77" font-weight="500">Model calls · Qwen4-35B-A3B · high effort · local Bird logs vs Hub proxy</text>
+<text x="28" y="548" font-size="14" fill="#4b5c77" font-weight="500">Selection based on outcomes. The ten shared tasks include four others.</text>
+</g></svg>

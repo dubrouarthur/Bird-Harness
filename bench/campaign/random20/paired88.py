@@ -310,7 +310,12 @@ def recent_grades(en, path):
         "représentent au moins 0,4702 USD d’inférence hors classement.",
     )]
     if data.get(139):
-        lines = delivery145.panel(data, en, path) + lines
+        lines = delivery145.panel(data, en, path) + [tr(
+            f"[Six DeepSWE losses]({path}/calls146-en.svg) · H139 used 1,733 calls and OpenHands SDK 814. "
+            f"[Trace audit and H146 offline checks]({path}/audit146.md). No H146 benchmark verdict yet.",
+            f"[Six échecs DeepSWE]({path}/calls146-fr.svg) · 1 733 appels pour H139 et 814 pour OpenHands SDK. "
+            f"[Analyse des trajectoires et contrôles H146]({path}/audit146.md). H146 reste sans verdict Qwen.",
+        ), ""] + lines
         totals = ledger144.audit(data)
         def amount(key):
             return f"{totals[key] / 1e9:.4f}".replace(".", "." if en else ",")
@@ -318,11 +323,11 @@ def recent_grades(en, path):
             f"**[H139 · {totals['graded']}/20 graded tasks]({path}/audit144.md)** · "
             f"USD {amount('graded_nano')} graded and USD {amount('extra_nano')} for {totals['extra_calls']} calls before a 401 error. "
             f"Observed inference totals USD {amount('observed_nano')} excluding hosting. The interruption has no score. "
-            "H140–H145 have local tests only. H117 remains stable.",
+            "H140–H146 have local tests only. H117 remains stable.",
             f"**[H139 · {totals['graded']}/20 tâches notées]({path}/audit144.md)** · "
             f"{amount('graded_nano')} USD sur les essais notés et {amount('extra_nano')} USD pour {totals['extra_calls']} appels avant une erreur 401. "
             f"Total d’inférence observé de {amount('observed_nano')} USD hors hébergement. L’interruption reste sans note. "
-            "H140 à H145 ont des tests locaux uniquement. H117 reste stable.",
+            "H140 à H146 ont des tests locaux uniquement. H117 reste stable.",
         )]
     lines += ["", tr(
         f"![Bird against H117 on the same first attempts]({path}/progress141-en.svg)",

@@ -15,6 +15,8 @@ Comparaison locale avec 25 harnais publics. Sur les 20/195 tâches tirées (10,2
 
 **OpenHands SDK arrive en tête de cet échantillon avec 72,8 %.** Coûts des essais notés, hors hébergement. Bird n’a pas de rang officiel. [Contrôles locaux H145 et analyse des actions publiques](../campaign/random20/audit145.md).
 
+[Six échecs DeepSWE](../campaign/random20/calls146-fr.svg) · 1 733 appels pour H139 et 814 pour OpenHands SDK. [Analyse des trajectoires et contrôles H146](../campaign/random20/audit146.md). H146 reste sans verdict Qwen.
+
 ### DeepSWE 1.1 · Résultats expérimentaux
 
 [H126 et H124](../campaign/random20/audit126.md) · [720 trajectoires publiques](../campaign/random20/study121.md) · [Portée des tests](../campaign/random20/audit124.md) · [Mesures appariées](../campaign/random20/pairs121.md)
@@ -51,7 +53,7 @@ Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches
 
 **[Comparatif sur les 11 tâches](../campaign/random20/draw138-fr.svg)** · H119 en résout 4 en 3 288 appels, OpenHands SDK 10 en 1 336 appels. Jusqu’à H126, sur 14 lots, les essais interrompus représentent au moins 0,4702 USD d’inférence hors classement.
 
-**[H139 · 19/20 tâches notées](../campaign/random20/audit144.md)** · 1,3553 USD sur les essais notés et 0,1273 USD pour 330 appels avant une erreur 401. Total d’inférence observé de 1,4826 USD hors hébergement. L’interruption reste sans note. H140 à H145 ont des tests locaux uniquement. H117 reste stable.
+**[H139 · 19/20 tâches notées](../campaign/random20/audit144.md)** · 1,3553 USD sur les essais notés et 0,1273 USD pour 330 appels avant une erreur 401. Total d’inférence observé de 1,4826 USD hors hébergement. L’interruption reste sans note. H140 à H146 ont des tests locaux uniquement. H117 reste stable.
 
 ![Bird et H117 sur les mêmes premiers essais](../campaign/random20/progress141-fr.svg)
 

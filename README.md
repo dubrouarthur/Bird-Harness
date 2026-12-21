@@ -33,6 +33,8 @@ Local comparison with 25 public harnesses. The draw covers 20/195 tasks (10.26%)
 
 **OpenHands SDK leads this sample at 72.8%.** Costs cover graded attempts only, excluding hosting. Bird has no official rank. [H145 offline checks and public action study](bench/campaign/random20/audit145.md).
 
+[Six DeepSWE losses](bench/campaign/random20/calls146-en.svg) · H139 used 1,733 calls and OpenHands SDK 814. [Trace audit and H146 offline checks](bench/campaign/random20/audit146.md). No H146 benchmark verdict yet.
+
 ### DeepSWE 1.1 · Experimental results
 
 [H126 vs. H124](bench/campaign/random20/audit126.md) · [720 public trajectories](bench/campaign/random20/study121.md) · [Test scope](bench/campaign/random20/audit124.md) · [Paired data](bench/campaign/random20/pairs121.md)
@@ -69,7 +71,7 @@ Internet enabled. First attempts with verifier results on the fixed draw of 9/87
 
 **[Full 11-task comparison](bench/campaign/random20/draw138-en.svg)** · H119 solved 4/11 in 3,288 calls against 10/11 in 1,336 calls for OpenHands SDK. Earlier interruptions across 14 jobs through H126 add at least $0.4702 of unranked inference.
 
-**[H139 · 19/20 graded tasks](bench/campaign/random20/audit144.md)** · USD 1.3553 graded and USD 0.1273 for 330 calls before a 401 error. Observed inference totals USD 1.4826 excluding hosting. The interruption has no score. H140–H145 have local tests only. H117 remains stable.
+**[H139 · 19/20 graded tasks](bench/campaign/random20/audit144.md)** · USD 1.3553 graded and USD 0.1273 for 330 calls before a 401 error. Observed inference totals USD 1.4826 excluding hosting. The interruption has no score. H140–H146 have local tests only. H117 remains stable.
 
 ![Bird against H117 on the same first attempts](bench/campaign/random20/progress141-en.svg)
 

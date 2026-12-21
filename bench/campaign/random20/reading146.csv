@@ -1,0 +1,15 @@
+case,method,actions,characters,verified_lines
+single,find,1,379,11
+single,grep_context,1,274,11
+ends,find,1,417,12
+ends,grep_context,1,313,12
+overlap,find,1,759,23
+overlap,grep_context,1,641,23
+disjoint,find,1,976,33
+disjoint,grep_context,1,854,33
+mixed,find,1,1301,46
+mixed,grep_context,1,1166,46
+paged,find,2,4350,154
+paged,grep_context,1,4029,154
+absent,find,1,53,0
+absent,grep_context,1,7,0
