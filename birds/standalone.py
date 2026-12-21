@@ -179,7 +179,7 @@ def _save(a):
         finally:
             try:os.unlink(temp,dir_fd=directory)
             except FileNotFoundError:pass
-    return dict(output='Wrote %s (%d bytes)'%(a['path'],size))
+    return dict(output='Wrote %s (%d bytes)'%(a['path'],size),created=before is None)
 
 def _anonymous_commit(a,env):
     # Only a single literal commit, at the isolated worker's original root.
@@ -1123,6 +1123,9 @@ class Project:
         else:
             result = self.rpc(name, args)
         if self.submit_ref and name in ("project_edit", "project_write"):
+            # A directory entry can be replaced without changing file content.
+            # Only the trusted save result can attest creation of a new file.
+            self.state["created_in_save"] = result.get("created") is True
             if args.get("append"):
                 self.saved_blobs.pop(args["path"], None)
             else:
@@ -2315,6 +2318,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                         # Eligibility only. This callback cannot dispatch a tool,
                         # replay a batch, or assert that the task is complete.
                         live["opening_read"] = lambda: project.only_git
+                        live["refresh_delivery"] = project.saved_blobs.copy
                         project.review_after_save = unsubmitted
                         tools.append(ExtraTool(
                             "project_commit", _commit_schema(), lambda a: project.execute("project_commit", a),
@@ -2457,7 +2461,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                              "revision_events", "revision_probes", "revision_reviews", "checkpoint_read", "filter_review", "growth_review",
                              "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry", "pre_edit_hint",
                              "microcompactions", "compactions", "piped_check_prompt", "writes", "runs",
-                             "terminal_read_pairs", "opening_read"}
+                             "terminal_read_pairs", "opening_read", "refreshed_review"}
                     and type(v) is int}
         if report.get("stop_detail") in ("idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch", "partial_text"):
             counters["stop_" + report["stop_detail"]] = 1

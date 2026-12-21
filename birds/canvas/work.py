@@ -1607,9 +1607,14 @@ class Loop:
                 return f"{policy.tool_calls} tool calls"
             return ""
 
+        # These receipts live only in this run. A restored conversation or
+        # model-provided string cannot renew an earlier delivery check.
+        first_review_head = revised_delivery_head = None
+        reviewed_blobs = {}
+        snapshot_delivery = self.live.get("refresh_delivery")
+
         def submission_review():
-            # A single opportunity within the original gates. Do not recover
-            # after cancellation, a changed request or uncertain tool activity.
+            nonlocal first_review_head, reviewed_blobs
             probe = self.live.get("unsubmitted")
             tool = self.tools.get("project_run")
             head = self.project.get("head")
@@ -1621,7 +1626,7 @@ class Loop:
                 or not tool or tool.origin != "project" or policy.capped(tool)
                 or mem["runs_idle"] >= policy.runs_idle[1]
                 or self.project.get("save_error") or self.project.get("save_uncertain")
-                or any(mem.get(k) for k in ("finish_review", "delivery_review", "delivered_at_limit",
+                or any(mem.get(k) for k in ("delivery_review", "delivered_at_limit",
                                             "resuming_empty", "partial", "asset_recovery", "read_retry_only",
                                             "steer_pending", "steer_seen"))
                 or (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set())
@@ -1630,10 +1635,33 @@ class Loop:
             last = self.project.get("last_run") or {}
             if any(last.get(k) for k in ("unverified", "background", "timed_out")):
                 return ""
+            renewed = bool(mem.get("finish_review"))
+            if renewed and (
+                not callable(snapshot_delivery) or not first_review_head
+                or head == first_review_head or head != revised_delivery_head
+                or self.project.get("check_overflow") or self.project.get("script_diagnostic")
+                or mem.get("refreshed_review") or mem.get("after_commit_review") or mem.get("git_after_repair")
+                or mem.get("cuts") or last.get("changed_during_run") or last.get("capture_incomplete")
+            ):
+                return ""
             pending = probe(head)
             if ((pending is not True and pending != "after_commit")
                     or (box and box.waiting()) or (hooks.cancel and hooks.cancel.is_set())):
                 return ""
+            if renewed:
+                # The ordinary git check already handles some tested repairs.
+                # This note only asks for review. It grants no command or replay.
+                if pending is not True or budget_left():
+                    return ""
+                mem["refreshed_review"] = 1
+                return ("Delivery changed since review. A later save remains outside any new local commit. "
+                        "Compare git status --short and the intended diff with the request. Check affected "
+                        "behavior, including any unresolved tests. Only if ready, commit the reviewed paths "
+                        "as requested and verify HEAD and status. Never include unrelated changes, amend or "
+                        "push. If blocked, report exactly what remains uncommitted.")
+            if pending is True and callable(snapshot_delivery):
+                first_review_head = head
+                reviewed_blobs = snapshot_delivery()
             mem["finish_review"] = 1
             verification = (
                 "Check any remaining requirements. "
@@ -2110,6 +2138,7 @@ class Loop:
                 "delivery_review",
                 "finish_review",
                 "idle_finish_review",
+                "refreshed_review",
                 "revision_reviews",
                 "after_commit_review",
                 "first_check_prompt",
@@ -4438,9 +4467,8 @@ class Loop:
                     mem["reads"].append([len(messages) - 1, path, first, last])
                 elif tool.kind == "write" and (not step.error) and (name != "todo_write") and (not unchanged):
                     if name in ("project_edit", "project_write") and path:
-                        edited = (
-                            name == "project_edit"
-                            and validating()
+                        saved_revision = (
+                            validating()
                             and (step.decision == "allow")
                             and (tool.origin == "project")
                             and (not c.get("gate"))
@@ -4462,6 +4490,18 @@ class Loop:
                             and (len(self.project.get("made") or []) == made_n + 1)
                             and (self.project["made"][-1] == self.project["head"])
                         )
+                        if (saved_revision and first_review_head and tool.sandboxed
+                                and not (mem.get("refreshed_review") or step.flags or self.project.get("save_error")
+                                         or self.project.get("save_uncertain"))):
+                            # Inode and timestamp changes alone are not progress.
+                            # Only a full save can supply a digest. Unknown prior
+                            # contents require a native edit or verified creation.
+                            digest = snapshot_delivery().get(path)
+                            comparable = (name == "project_edit" or path in reviewed_blobs
+                                          or self.project.get("created_in_save") is True)
+                            if digest and comparable and digest != reviewed_blobs.get(path):
+                                revised_delivery_head = self.project["head"]
+                        edited = name == "project_edit" and saved_revision
                         if edited and mem["errors"]:
                             # A new confirmed edit can legitimately need the same
                             # failing test. Preserve diagnostic history, unresolved
