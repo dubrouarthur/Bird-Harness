@@ -1187,10 +1187,42 @@ MALFORMED = {
 }
 
 
+# Only schema-owned categories reach a retry. Never quote a rejected value,
+# synthesize an edit or change the allowed actions.
+_NATIVE_PROBLEM = {
+    "read_cli": {
+        "offset": "Omit offset and limit. Choose the inclusive first and last line numbers.",
+        "range": "Use each bound once. Check start and to_line are positive and in ascending order.",
+        "fields": "Remove unsupported parameters. For a first page send path alone.",
+        "path": "Provide the nonempty relative path of one known file.",
+    },
+    "edit": {
+        "shape": "At the top level send only path and edits. Put old and new inside an edits item.",
+        "array": "Send edits as an array of 1 to 20 changes to the same file.",
+        "keys": "Remove extra fields from each item. Only old, new and optionally line are supported.",
+        "old": "A replacement needs a nonblank old string. Use exact text already observed in the file.",
+        "new": "Supply new as a string, including an explicit empty string for a deletion.",
+        "same": "An item repeats old unchanged. Omit that item and check whether any edit remains necessary.",
+        "line": "An optional line must be a positive integer in the original file.",
+    },
+}
+
+
 def _native_retry(issue, lang):
     if not isinstance(issue, dict):
         return MALFORMED[lang]
     kind, pos = (issue.get("kind"), issue.get("position"))
+    problem = issue.get("problem")
+    if lang == "en" and isinstance(problem, str):
+        if kind == "mixed_actions" and problem == "shell_group":
+            return ("No action ran. Multiple project_run calls cannot share a turn. "
+                    "Send just the next necessary command and wait for its result. "
+                    "Group independent project_read calls separately.")
+        if isinstance(kind, str) and type(pos) is int and 1 <= pos <= 99:
+            detail = _NATIVE_PROBLEM.get(kind, {}).get(problem)
+            if detail:
+                name = "project_edit" if kind == "edit" else "project_read"
+                return f"Call {pos} rejected. This batch did not run. For {name} use one fresh call. {detail}"
     if kind in ("read_cli", "read_hosted") and type(pos) is int and (1 <= pos <= 99):
         first = "start" if kind == "read_cli" else "from_line"
         return (
@@ -2519,6 +2551,7 @@ class Loop:
             if hooks.cancel is not None and hooks.cancel.is_set():
                 return finish("stopped", content)
             validated_batch = False
+            read_ids = ()
             if not queue:
                 if mem.get("asset_recovery") == "fill":
                     if self.head() != self.project.get("head"):
@@ -3311,6 +3344,13 @@ class Loop:
                     and not (parse_error or limit_hit or dangling or broken_batch or any(pre_notes))
                     and len(calls) == len(parsed["tool_calls"])
                 )
+                # Keep native read receipts paired before rendering. The
+                # wire adapter fills in missing ids later, after retention
+                # checks. Never adopt a provider id or reconstruct on resume.
+                if (validated_batch and isinstance(native, NativeCalls)
+                        and self.live.get("output_pages") is True
+                        and all(c["name"] == "project_read" for c in calls)):
+                    read_ids = tuple(item["id"] for item in messages[-1]["tool_calls"])
                 queue = copy.deepcopy(calls)
                 pre_notes = list(pre_notes) + [[] for _ in range(len(queue) - len(pre_notes))]
                 progress = False
@@ -4452,7 +4492,10 @@ class Loop:
                               and result.startswith(guard.wrap_untrusted("", run.lang))
                               and (name != "project_run" or previous_receipt is not self.project.get("last_run"))),
                 )
-                messages.append({"role": "tool", "content": result})
+                tool_row = {"role": "tool", "content": result}
+                if read_ids and name == "project_read" and len(read_ids) == batch_size:
+                    tool_row["tool_call_id"] = read_ids[batch_size - len(queue) - 1]
+                messages.append(tool_row)
                 if (
                     not cache_seen
                     and name == "project_run"

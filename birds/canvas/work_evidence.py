@@ -737,8 +737,26 @@ def _go_recheck(project, checks, key, scope, cmd, row, receipt, output, host_go_
     if display := _GO_DISPLAY.fullmatch(cmd):
         row["go_display_of"] = hashlib.sha256(json.dumps([scope, display["base"]]).encode()).hexdigest()[:32]
         return
+    targets = (key,)
+    # Only the one-use host proof, after all suite checks, may cover a less
+    # verbose display of the identical package list. Keep an explicit cache
+    # bypass mandatory if the display requested it. Never rewrite a command
+    # for replay, strip a selection flag, or retain package names.
+    if (host_go_summary and not scope and row.get("confirmed_summary") is True
+            and row["status"] == "ok" and not receipt.get("regression")
+            and not project.get("script_diagnostic")):
+        direct = re.fullmatch(r"go test (?P<flags>-v(?: -count=1)?|-count=1 -v)"
+                              r"(?P<packages>(?: [\w.][\w./-]*)*)", cmd)
+        if direct and not any(".." in p.split("/") or "//" in p for p in direct["packages"].split()):
+            options = ("", " -v")
+            if "-count=1" in direct["flags"]:
+                options += (" -count=1", " -count=1 -v", " -v -count=1")
+            targets += tuple(hashlib.sha256(json.dumps(
+                [scope, "go test" + opt + direct["packages"]]).encode()).hexdigest()[:32] for opt in options)
     older = [k for k, item in checks.items() if k != key and item.get("runner") == "go test"
-             and item.get("status") == "unknown" and item.get("go_display_of") == key
+             and item.get("status") == "unknown" and item.get("go_display_of") in targets
+             and not item.get("required_passes") and not item.get("assertion_failed")
+             and (not item.get("no_replay") or item.get("metadata_only"))
              and (not host_go_summary or item.get("head") == row["head"])]
     if not older or len(output) > 8192:
         return
@@ -893,8 +911,8 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
                        and not receipt.get("suite_issue") and not receipt.get("error")
                        and 0 < len(output) <= 8192)
     if scoped == cmd and not wrapper:
-        if long_repository is True:
-            _go_recheck(project, checks, key, scope, cmd, row, receipt, output, host_go_summary)
+        if long_repository is True and not host_go_summary:
+            _go_recheck(project, checks, key, scope, cmd, row, receipt, output, False)
         if receipt.get("checked_tail") is True:
             _display_recheck(project, checks, key, scope, cmd, row, receipt, output)
     if receipt.get("checked_tail") is True:
@@ -977,6 +995,8 @@ def observe(project: dict, args: dict, receipt: dict, output: str = "", *,
             return
         del row["needs_summary"]
     if scoped == cmd and not wrapper and row.get("confirmed_summary") is True:
+        if host_go_summary:
+            _go_recheck(project, checks, key, scope, cmd, row, receipt, output, True)
         _display_recheck(project, checks, key, scope, cmd, row, receipt, output)
     if (scoped == cmd and not wrapper and not row.get("no_replay") and receipt.get("head") == project.get("head")
             and _ENV_PLAIN.fullmatch(cmd) and not project.get("check_overflow")):

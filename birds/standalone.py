@@ -777,7 +777,9 @@ def _grep_pages(command, text, *, overlaps=None):
         if not match or ".." in match[1] or "//" in match[1]:
             return []
         path = match[1]
-        if start < left or start + len(row) > right:
+        # A visible fragment of a hit need not identify the file. Count
+        # only a complete path:line: in either preview window (ignore ./).
+        if start + match.end() <= left or start + match.start(1) >= right:
             seen.add(path)
         else:
             hidden.setdefault(path, start)
@@ -1467,6 +1469,40 @@ def _same_file_edits(calls):
     return {"name": "project_edit", "arguments": {"path": path, "edits": combined}}
 
 
+def _rejected_shape(kind, args):
+    """Classify a rejected native proposal without retaining any argument."""
+    if not isinstance(args, dict):
+        return None
+    if kind == "read_cli":
+        if set(args) & {"offset", "limit", "length", "line_count", "num_lines"}:
+            return "offset"
+        if set(args) - {"path", "start", "to_line", "start_line", "from_line", "line_start",
+                        "end_line", "line_end", "end"}:
+            return "fields"
+        if not isinstance(args.get("path"), str) or not args["path"].strip():
+            return "path"
+        return "range"
+    if kind != "edit":
+        return None
+    if "edits" not in args or set(args) != {"path", "edits"}:
+        return "shape"
+    edits = args["edits"]
+    if not isinstance(edits, list) or not 1 <= len(edits) <= 20:
+        return "array"
+    for item in edits:
+        if not isinstance(item, dict) or set(item) - {"old", "new", "line"}:
+            return "keys"
+        if not isinstance(item.get("old"), str) or not item["old"].strip():
+            return "old"
+        if not isinstance(item.get("new"), str):
+            return "new"
+        if item["new"] == item["old"]:
+            return "same"
+        if "line" in item and (type(item["line"]) is not int or item["line"] < 1):
+            return "line"
+    return None
+
+
 def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=False, read_only=False,
                     commit_tool=False, native=False, worker_root_digest=None, single_read=False):
     """Preserve native truncation for Loop and reject malformed batches atomically."""
@@ -1499,11 +1535,13 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
         schemas["project_output"] = _SAVED_OUTPUT["function"]["parameters"]
     malformed = ("", reason, {"incomplete_tool_batch": True})
 
-    def rejected(kind, position=None, missing=None):
+    def rejected(kind, position=None, missing=None, *, proposal=None):
         # Keep the original decoder contract outside the work loop. Only fixed
         # categories, a local ordinal and a schema-owned key can reach the retry.
         if diagnostics:
             malformed[2]["batch_issue"] = {"kind": kind, "position": position, "missing": missing}
+            if native and repo_tools and (problem := _rejected_shape(kind, proposal)):
+                malformed[2]["batch_issue"]["problem"] = problem
             if kind == "read_cli" and len(calls) == 1 and calls[0]["function"]["name"] == "project_read":
                 body = msg.get("content")
                 if not (body is None or body == "" or (isinstance(body, list) and all(
@@ -1607,12 +1645,12 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
                 try:
                     args = read_arguments(args, "start")
                 except ValueError:
-                    return rejected("read_cli", index + 1)
+                    return rejected("read_cli", index + 1, proposal=args)
             if name == "project_edit":
                 try:
                     args = edit_arguments(args)
                 except (ValueError, RecursionError):
-                    return rejected("edit", index + 1)
+                    return rejected("edit", index + 1, proposal=args)
             if native and repo_tools and commit_tool and worker_root_digest and not read_only:
                 if name in ("project_edit", "project_write", "project_read") and "path" in args:
                     args = {**args, "path": _relative_proposal(args["path"], worker_root_digest)}
@@ -1629,9 +1667,9 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
                             issue["single_commit"] = True
                     return result
                 if name == "project_read" and not missing:
-                    return rejected("read_cli", index + 1)
+                    return rejected("read_cli", index + 1, proposal=args)
                 if name == "project_edit" and missing != "path":
-                    return rejected("edit", index + 1)
+                    return rejected("edit", index + 1, proposal=args)
                 return rejected("schema", index + 1, missing)
             # This classifies a proposal, never a permission. No parallel shell
             # execution. Each tool still goes through Loop in order. Admit at
@@ -1664,7 +1702,10 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
         if not groupable:
             merged = _same_file_edits(admitted) if native and repo_tools and commit_tool else None
             if not merged:
-                return rejected("mixed_actions")
+                result = rejected("mixed_actions")
+                if diagnostics and native and sum(c["name"] == "project_run" for c in admitted) > 1:
+                    result[2]["batch_issue"]["problem"] = "shell_group"
+                return result
             admitted = [merged]
         if native:
             from birds.canvas.work import NativeCalls
