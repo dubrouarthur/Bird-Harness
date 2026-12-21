@@ -3,7 +3,7 @@ import csv
 import io
 from pathlib import Path
 
-from random20 import chart119, paired88
+from random20 import chart119, map138, paired88
 from random20 import live79, progression, results
 from random20.feedback84 import closing87, report as feedback
 from round35 import expanded, report
@@ -37,6 +37,7 @@ def generate():
     files["random20/paired88.svg"] = paired88.chart()
     files["random20/scores.md"] = results.report()
     for en, code in ((True, "en"), (False, "fr")):
+        files[f"random20/draw138-{code}.svg"] = map138.render(en)
         if paired := chart119.render(en):
             files[f"random20/paired119-{code}.svg"] = paired
         files[f"random20/feedback84/versions-{code}.svg"] = feedback.version_chart(en)

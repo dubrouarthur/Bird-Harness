@@ -53,9 +53,9 @@ Internet autorisé. Premiers essais avec verdict sur le tirage fixe de 9 tâches
 
 **H126 reste incomplète.** Seuls 2/20 premiers essais ont un verdict. [Interruption du fournisseur et tests H127–H128](../bench/campaign/random20/audit126.md). Bird n’a pas de rang officiel.
 
-**[H137 · Édition par ligne et mesure des tests](../bench/campaign/random20/audit137.md)**. 52 contrôles ciblés réussis sur 52 en local, contre 16 sur 52 sur H135. Aucun verdict Qwen. Les huit lots H124 et H126 comptent aussi au moins 0,2410 USD d’inférence sur des essais interrompus, hors tableaux.
+**[Comparatif sur les 11 tâches](../bench/campaign/random20/draw138-fr.svg)** · H119 en résout 4 en 3 288 appels, OpenHands SDK 10 en 1 336 appels. [H138](../bench/campaign/random20/audit138.md) réussit 42/42 contrôles locaux ciblés sur l’exécution des tests, contre 12/42 pour H137. Aucun verdict Qwen pour H138. Sur 14 lots, les essais interrompus représentent au moins 0,4702 USD d’inférence hors classement.
 
-Études locales précédentes · [Régressions et journaux](../bench/campaign/random20/audit131.md) · [Comparaison des lanceurs](../bench/campaign/random20/audit133.md) · [Lecture et édition](../bench/campaign/random20/audit135.md)
+Études locales précédentes · [Régressions et journaux](../bench/campaign/random20/audit131.md) · [Comparaison des lanceurs](../bench/campaign/random20/audit133.md) · [Lecture et édition](../bench/campaign/random20/audit135.md) · [Édition par ligne et mesure des tests](../bench/campaign/random20/audit137.md)
 
 ### Chaque candidate face à H117 stable
 

@@ -53,9 +53,9 @@ Internet enabled. First attempts with verifier results on the fixed draw of 9/87
 
 **H126 is incomplete.** Only 2/20 first attempts have a verdict. [Provider interruption and H127–H128 tests](bench/campaign/random20/audit126.md). No official Bird rank.
 
-**[H137 · Safer line edits and test detection](bench/campaign/random20/audit137.md)**. 52/52 targeted local checks passed, up from 16/52 on H135. No Qwen grade. The eight H124 and H126 batches also recorded at least $0.2410 in inference on interrupted trials outside the tables.
+**[Full 11-task comparison](bench/campaign/random20/draw138-en.svg)** · H119 solved 4/11 in 3,288 calls against 10/11 in 1,336 calls for OpenHands SDK. [H138](bench/campaign/random20/audit138.md) passed 42/42 targeted local checks for test execution, up from 12/42 on H137. No Qwen verdict for H138. Across 14 jobs, interrupted trials account for at least $0.4702 in inference outside the rankings.
 
-Earlier local studies · [Regression checks and logs](bench/campaign/random20/audit131.md) · [Launcher parity](bench/campaign/random20/audit133.md) · [Reading and editing](bench/campaign/random20/audit135.md)
+Earlier local studies · [Regression checks and logs](bench/campaign/random20/audit131.md) · [Launcher parity](bench/campaign/random20/audit133.md) · [Reading and editing](bench/campaign/random20/audit135.md) · [Line edits and test detection](bench/campaign/random20/audit137.md)
 
 ### Each candidate vs. stable H117
 

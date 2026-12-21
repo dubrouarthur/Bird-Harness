@@ -301,19 +301,23 @@ def recent_grades(en, path):
             f"[Interruption du fournisseur et tests H127–H128]({path}/audit126.md). Bird n’a pas de rang officiel.",
         )]
     lines += ["", tr(
-        f"**[H137 · Safer line edits and test detection]({path}/audit137.md)**. "
-        "52/52 targeted local checks passed, up from 16/52 on H135. No Qwen grade. "
-        "The eight H124 and H126 batches also recorded at least $0.2410 in inference "
-        "on interrupted trials outside the tables.",
-        f"**[H137 · Édition par ligne et mesure des tests]({path}/audit137.md)**. "
-        "52 contrôles ciblés réussis sur 52 en local, contre 16 sur 52 sur H135. Aucun verdict Qwen. "
-        "Les huit lots H124 et H126 comptent aussi au moins 0,2410 USD d’inférence "
-        "sur des essais interrompus, hors tableaux.",
+        f"**[Full 11-task comparison]({path}/draw138-en.svg)** · H119 solved 4/11 in 3,288 calls "
+        "against 10/11 in 1,336 calls for OpenHands SDK. "
+        f"[H138]({path}/audit138.md) passed 42/42 targeted local checks for test execution, "
+        "up from 12/42 on H137. No Qwen verdict for H138. Across 14 jobs, interrupted trials "
+        "account for at least $0.4702 in inference outside the rankings.",
+        f"**[Comparatif sur les 11 tâches]({path}/draw138-fr.svg)** · H119 en résout 4 en 3 288 appels, "
+        "OpenHands SDK 10 en 1 336 appels. "
+        f"[H138]({path}/audit138.md) réussit 42/42 contrôles locaux ciblés sur l’exécution des tests, "
+        "contre 12/42 pour H137. Aucun verdict Qwen pour H138. Sur 14 lots, les essais interrompus "
+        "représentent au moins 0,4702 USD d’inférence hors classement.",
     ), "", tr(
         f"Earlier local studies · [Regression checks and logs]({path}/audit131.md) · "
-        f"[Launcher parity]({path}/audit133.md) · [Reading and editing]({path}/audit135.md)",
+        f"[Launcher parity]({path}/audit133.md) · [Reading and editing]({path}/audit135.md) · "
+        f"[Line edits and test detection]({path}/audit137.md)",
         f"Études locales précédentes · [Régressions et journaux]({path}/audit131.md) · "
-        f"[Comparaison des lanceurs]({path}/audit133.md) · [Lecture et édition]({path}/audit135.md)",
+        f"[Comparaison des lanceurs]({path}/audit133.md) · [Lecture et édition]({path}/audit135.md) · "
+        f"[Édition par ligne et mesure des tests]({path}/audit137.md)",
     )]
     lines += against_stable(data, en)
     lines += kgateway_repeats(data, en)
