@@ -5,6 +5,7 @@ from __future__ import annotations
 import dataclasses
 import difflib
 import re
+from bisect import bisect_right
 from dataclasses import dataclass
 
 MAX_EDITS = 20
@@ -191,21 +192,25 @@ def _pick(spans: list[Span], line: int | None) -> Span | None:
 def _find(
     text: str, lines: list[str], old: str, idx: int, replace_all: bool, line: int | None = None
 ) -> list[Span]:
-    count = text.count(old)
-    if count > MAX_MATCHES:
-        raise EditError(
-            f"edit {idx}: `old` matches {count} times: more than {MAX_MATCHES} at once is refused. Quote a longer `old`, or rewrite the file with project_write."
-        )
     height = old.count("\n") + (0 if old.endswith("\n") else 1)
     want = old.removesuffix("\n").split("\n")
-    if count:
-        spans, at, row, seen = ([], 0, 0, 0)
-        for _ in range(count):
-            pos = text.index(old, at)
-            row += text.count("\n", seen, pos)
-            seen = pos
-            spans.append(Span(row, row + height, "exact", pos))
-            at = pos + len(old)
+    # str.count skips overlapping starts. In three identical rows a two-row
+    # selection can start at either row 1 or row 2. Resolve the line hint
+    # against both candidates before making any replacement.
+    spans = []
+    at = row = seen = 0
+    while (pos := text.find(old, at)) >= 0:
+        if len(spans) == MAX_MATCHES:
+            raise EditError(
+                f"edit {idx}: more than {MAX_MATCHES} matches at once is refused. "
+                "Quote a longer original string, or rewrite the file with project_write."
+            )
+        row += text.count("\n", seen, pos)
+        seen = pos
+        spans.append(Span(row, row + height, "exact", pos))
+        at = pos + 1
+    if spans:
+        count = len(spans)
         if count == 1 or replace_all:
             return spans
         one = _pick(spans, line)
@@ -291,11 +296,39 @@ def _line_starts(text: str) -> list[int]:
     return out
 
 
-def apply(text: str, edits: list[dict]) -> Result:
+def _physical_plan(original, starts, plan):
+    """Translate an LF-view edit plan to slices of the unmodified file."""
+    physical = _line_starts(original)
+
+    def position(offset):
+        row = bisect_right(starts, offset) - 1
+        return physical[row] + offset - starts[row]
+
+    for a, b, repl, n, line, span in plan:
+        if "\n" in repl:
+            # Preserve the replaced boundaries. For extra rows use the
+            # insertion site's ending, or the last one before EOF.
+            first = bisect_right(starts, a) - 1
+            final = min(bisect_right(starts, b) - 1, len(physical) - 2)
+            chunks = repl.split("\n")
+            for i in range(len(chunks) - 1):
+                end = physical[min(first + i, final) + 1]
+                if original[end - 2:end] == "\r\n":
+                    chunks[i] += "\r"
+            repl = "\n".join(chunks)
+        yield position(a), position(b), repl, n, line, span
+
+
+def apply(text: str, edits: list[dict], *, preserve_endings: bool = False) -> Result:
     if not isinstance(edits, list) or not edits:
         raise EditError("give at least one edit: {old, new}.")
     if len(edits) > MAX_EDITS:
         raise EditError(f"at most {MAX_EDITS} edits in one call: split the change.")
+    # Match on the same view as project_read. A raw LF-only search in a
+    # mixed file can appear unique even when two displayed blocks coincide.
+    original = text if preserve_endings and "\r\n" in text else None
+    if original is not None:
+        text = text.replace("\r\n", "\n")
     lines = text.split("\n")
     starts = _line_starts(text)
     crlf = text.count("\r\n") * 2 > text.count("\n") > 0
@@ -304,6 +337,8 @@ def apply(text: str, edits: list[dict]) -> Result:
     total = 0
     for n, e in enumerate(edits, 1):
         old, new = (str(e.get("old") or ""), str(e.get("new") if e.get("new") is not None else ""))
+        if original is not None:
+            old, new = old.replace("\r\n", "\n"), new.replace("\r\n", "\n")
         if not old.strip():
             raise EditError(f"edit {n}: `old` is empty. To create or replace a whole file use project_write.")
         if old == new:
@@ -367,6 +402,9 @@ def apply(text: str, edits: list[dict]) -> Result:
             )
         if b > reach:
             reach, reach_n = (b, n)
+    if original is not None:
+        plan = list(_physical_plan(original, starts, plan))
+        text = original
     parts, changed, at = ([], [], 0)
     for a, b, repl, _n, _line, _span in plan:
         parts += [text[at:a], repl]

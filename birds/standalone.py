@@ -1156,18 +1156,11 @@ class Project:
             # Do not attribute an external change to this editor.
             self.state["head"] = observed["head"]
             old = observed["output"]
-            # Match LF tool input against uniform CRLF files but hash the original
-            # bytes. Leave mixed line endings untouched outside edited spans.
-            crlf = "\r\n" in old and old.count("\n") == old.count("\r\n")
-            edits = args["edits"]
-            if crlf:
-                edits = [{k: v.replace("\r\n", "\n") if isinstance(v, str) else v
-                          for k, v in edit.items()} for edit in edits]
             try:
-                updated = exactedit.apply(old.replace("\r\n", "\n") if crlf else old, edits)
+                updated = exactedit.apply(old, args["edits"], preserve_endings=True)
             except exactedit.EditError as exc:
                 raise guard.ToolError(_edit_refusal(exc)) from None
-            content = updated.text.replace("\n", "\r\n") if crlf else updated.text
+            content = updated.text
             if content == old:
                 raise guard.ToolError("No edits applied. The batch would leave this file unchanged.")
             # Prepare before the write, emit only on a successful atomic save.
