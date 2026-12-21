@@ -118,6 +118,34 @@ def _destination(path,create):
 def _version(info):
     return (info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns,info.st_nlink)
 
+def _review_bytes(path,limit):
+    # A Git worktree can be untrusted. Never follow a symlink, spawn another
+    # command or read a file outside the local .git directory for this signal.
+    directory,name=_destination(path,False)
+    try:
+        try:fd=os.open(name,os.O_NOFOLLOW|os.O_NONBLOCK|os.O_RDONLY,dir_fd=directory)
+        except FileNotFoundError:return None
+        with os.fdopen(fd,'rb') as f:
+            before=os.fstat(fd)
+            if not stat.S_ISREG(before.st_mode) or before.st_size>limit:raise ValueError()
+            raw=f.read(limit+1)
+            if len(raw)!=before.st_size or _version(before)!=_version(os.fstat(fd)):raise ValueError()
+            return raw
+    finally:os.close(directory)
+
+def _review_position():
+    try:
+        ref=_review_bytes('.git/HEAD',512)
+        if not ref:return None
+        tip=None
+        if ref.startswith(b'ref: '):
+            branch=ref[5:].strip().decode('ascii')
+            if not re.fullmatch(r'refs/heads/[a-zA-Z0-9._/-]+',branch) or '..' in branch:return None
+            tip=_review_bytes('.git/'+branch,128)
+        index=_review_bytes('.git/index',8*1024*1024)
+        return ref,tip,hashlib.sha256(index).digest() if index is not None else None
+    except (OSError,ValueError,OverflowError):return None
+
 def _save(a):
     import fcntl,shutil
     from contextlib import ExitStack
@@ -564,7 +592,15 @@ def main(name,a):
         # Execute the original command exactly once, with unchanged privileges.
         mark=re.fullmatch(r'cd (/[A-Za-z0-9_./-]{1,255}) && [A-Za-z0-9_./:+,@%= \t-]{1,768}',a['command'])
         root=mark and not a.get('directory') and not a.get('background') and mark[1]==os.getcwd()
+        prior=None
+        if (not a.get('background') and a.get('directory') in (None,'','.')
+                and re.match(r'git +(?:add|commit|switch|checkout) ',a['command'])):
+            prior=_review_position()
         result=run(a)
+        if (prior is not None and type(result.get('exit')) is int and result['exit']==0
+                and not result.get('timed_out') and not result.get('capture_incomplete')):
+            current=_review_position()
+            if current is not None and current!=prior:result['git_position_changed']=True
         if root and mark[1]==os.getcwd():result['root_cd']=True
         return result
     if name=='project_write':return _save(a)
@@ -1021,6 +1057,7 @@ class Project:
         self.pages = _OutputPages()
         self.recovery_head = None
         self.only_git = True
+        self.git_review_epoch = 0
         # A local, turn-only absence check. Never a test pass or replay right.
         from birds.canvas.check_binding import BindingReview
 
@@ -1271,6 +1308,7 @@ class Project:
             if result["head"] != previous:
                 raise guard.ToolError("Workspace changed. Check HEAD and status before proceeding.")
             self.committed_snapshot = previous
+            self.git_review_epoch += 1
             return result["output"]
         if name == "project_run":
             self.state["last_run"] = {"command": args["command"].strip(), "directory": args.get("directory", ""),
@@ -1393,6 +1431,9 @@ class Project:
             # Sanitize before recording a run, not only on delivery to the model.
             text = work.unforge(guard.defang(guard.redact(result["output"])))
             ok = result["exit"] == 0 and not result["timed_out"]
+            if (ok and result.get("git_position_changed") is True and previous and previous == head
+                    and not result.get("capture_incomplete") and not args.get("background")):
+                self.git_review_epoch += 1
             self.state["last_run"] = {"command": args["command"].strip(), "directory": args.get("directory", ""),
                                       "head": previous, "complete": True, "ok": ok, "exit": result["exit"],
                                       "timed_out": result["timed_out"], "error": "" if ok else text[-500:],
@@ -2183,6 +2224,22 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
 
     test_goal = "" if read_only else _test_goal(task)
     full_suite = test_goal and full_requested(task)
+    # When a commit was not requested, check only the absence of an
+    # observation after an actual save. Do not turn a question, a fixture
+    # description or a conditional request into an execution requirement.
+    manual_after_edit = (
+        test_goal == "manual" and not initial
+        and not re.search(
+            r"\b(?:no|never|not|don.t|cannot|without|avoid|skip|only|limit\w*|approval|permission|"
+            r"optional\w*|if|unless|explain|example|manual\w*|sans|pas|jamais|sauf|accord|si|"
+            r"seulement|uniquement|interdit\w*|manuel\w*|exemple|explique\w*)\b", task, re.IGNORECASE,
+        )
+        and bool(re.search(
+            r"(?:^|[.!;]\s+|\b(?:then|and|puis|et)\s+)(?:please\s+)?"
+            r"(?:test (?:the|each|both|all|it)\b|test(?:e|ez) (?:le|la|les|chaque|tous|toutes)\b)",
+            task, re.IGNORECASE,
+        ))
+    )
     # observe() replaces a row on every check. A previous turn's pass, even on
     # unchanged files, is not a fresh run in response to this request.
     prior_checks = dict(project.state.get("check_evidence") or {})
@@ -2193,10 +2250,10 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         if test_goal == "manual":
             # Manual testing need not involve a recognized suite. Report
             # only an absence of observations, never infer a pass.
-            if (track_commit and project.state.get("head")
-                    and project.possible_check_head != project.state["head"]):
-                return ("The requested tests remain unverified. No independent execution check was "
-                        "observed on this revision. Do not repeat a successful commit.")
+            if ((track_commit or (manual_after_edit and project.recovery_head == project.state.get("head")))
+                    and project.state.get("head") and project.possible_check_head != project.state["head"]):
+                gap = "The requested tests remain unverified. No independent execution check was observed on this revision."
+                return gap + (" Do not repeat a successful commit." if track_commit else "")
             return ""
         head = project.state.get("head")
         bindings = []
@@ -2565,11 +2622,12 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         policy = work.WorkPolicy(lang="en", max_steps=max_steps, segment_s=seconds, session_s=seconds,
                                  out_tokens=min(120000, max_steps * max_output_tokens), extend_steps=0)
     live = {"delivery_check": receipt} if destination and delivery_checkpoints else {}
+    live["git_review_epoch"] = lambda: project.git_review_epoch
     if track_commit and not external_limits:
         # Standalone only. Keep the step, tool, token and wall limits. Additional
         # shell capacity never applies to shared VMs, web policies or Harbor.
         policy.execs = max(policy.execs, min(48, max_steps))
-    if test_goal and (test_goal != "manual" or track_commit):
+    if test_goal and (test_goal != "manual" or track_commit or manual_after_edit):
         live["test_gap"] = test_gap
     if track_commit:
         live["git_check"] = git_check
@@ -2730,19 +2788,31 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         run = loop.run([{"role": "system", "content": guide}, *history, {"role": "user", "content": task}])
         outstanding = (project.final_checks() if run.stop_reason == "answer" else
                        work_evidence.summary(project.state, project.state["head"], "en"))
+        # Fixed, non-exclusive telemetry. A missing branch and an unverified
+        # test can coexist. Never infer a grade from either or export any text.
+        gaps = {}
+        if outstanding:
+            gaps["gap_evidence"] = 1
+        if project.state.get("save_uncertain"):
+            gaps["gap_save"] = 1
         if run.stop_reason != "answer" and project.state.get("save_uncertain"):
             outstanding = " ".join(filter(None, [_SAVE_PENDING, outstanding]))
         if destination and (status := receipt()) != "present":
+            gaps["gap_office"] = 1
             message = ("Office file missing or invalid." if status == "missing"
                        else "Office file could not be verified.")
             outstanding = " ".join(filter(None, [message, outstanding]))
         if initial:
             notice = git_check() if track_commit else "Git delivery unverified. No clean starting revision."
+            if notice:
+                gaps["gap_git"] = 1
             outstanding = " ".join(filter(None, [notice, outstanding]))
         if not outstanding and run.stop_reason == "answer" and test_goal and (gap := test_gap()):
+            gaps["gap_test"] = 1
             outstanding = ("Local commit confirmed. " if track_commit else "") + gap
         answer = run.answer if not outstanding else outstanding
         if (getattr(run, "report", None) or {}).get("work", {}).get("stop_detail") == "partial_text":
+            gaps["gap_text"] = 1
             notice = "Incomplete response. The model stopped mid-answer after two continuations."
             outstanding = " ".join(filter(None, [notice, outstanding]))
             answer = notice + "\n\n" + answer
@@ -2751,6 +2821,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             if caution and caution not in answer:
                 answer = caution + "\n\n" + answer
         if fallback:
+            gaps["gap_branch"] = 1
             warning = ("The requested branch was missing. The isolated copy used the host-pinned default "
                        "as the starting point. The requested base is unverified.")
             outstanding = " ".join(filter(None, [warning, outstanding]))
@@ -2763,7 +2834,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     conversation.pop(field, None)
         report = (getattr(run, "report", None) or {}).get("work", {})
         counters = {k: v for k, v in report.items()
-                    if (k in work.IDLE_REVIEW_COUNTERS or k in {"gates", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
+                    if (k in work.IDLE_REVIEW_COUNTERS or k in work.RUN_REFUSALS or k in {"gates", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "changed_test_runs", "invalidated_summaries",
                              "native_rows", "native_new_rows", "native_after_shell", "shell_after_native",
@@ -2775,6 +2846,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     and type(v) is int}
         if report.get("stop_detail") in ("idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch", "partial_text"):
             counters["stop_" + report["stop_detail"]] = 1
+        counters.update(gaps)
         records.append({"answer": answer})
         return {"answer": answer, "stop": run.stop_reason, "calls": len(records) - 1,
                 "provider_requests": agent.provider_requests, "outstanding": outstanding, "usage": run.usage,

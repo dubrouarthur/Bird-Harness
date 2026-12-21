@@ -32,6 +32,19 @@ IDLE_REVIEW_COUNTERS = frozenset({
 })
 
 
+# Fixed numeric buckets only. Keep the aggregate for older hosts. Historical
+# aggregates cannot be assigned a cause retrospectively.
+RUN_REFUSALS = (
+    "refused_resume", "refused_browser_retry", "refused_browser_incomplete",
+    "refused_probe", "refused_repeat", "refused_failing_test", "refused_idle",
+)
+
+
+def _refuse_run(mem, reason):
+    mem["runs_refused"] += 1
+    mem[reason] = mem.get(reason, 0) + 1
+
+
 def _int(v) -> int | None:
     return v if isinstance(v, int) and (not isinstance(v, bool)) and (v > 0) else None
 
@@ -2206,6 +2219,7 @@ class Loop:
                 "max_steps": policy.max_steps,
             }
             for counter in (
+                *RUN_REFUSALS,
                 "read_overlaps",
                 "read_restorations",
                 "shell_overlaps",
@@ -3446,7 +3460,7 @@ class Loop:
                     if tool.kind == "write":
                         mem["artifact_reminder_head"] = self.project.get("head")
                     if tool.kind == "exec" or name == "check_page":
-                        mem["runs_refused"] += 1
+                        _refuse_run(mem, "refused_resume")
                     messages.append(
                         {
                             "role": "tool",
@@ -3461,7 +3475,7 @@ class Loop:
                     and (stop := browser_retry_stop(self.project.get("last_page") or {}, head, args))
                 ):
                     queue.pop(0)
-                    mem["runs_refused"] += 1
+                    _refuse_run(mem, "refused_browser_retry")
                     refused_checks += 1
                     messages.append({"role": "tool", "content": "Not rerun. " + stop})
                     continue
@@ -3478,6 +3492,20 @@ class Loop:
                         )
                         continue
                 key = _call_key(name, args)
+                # Git staging and commit can change a read-only observation
+                # without changing any source files. Keep the original effect
+                # keys for resume, permissions and mutations. Do not clear the
+                # global idle counter, test evidence or other history.
+                if (name == "project_run" and tool.origin == "project"
+                        and not args.get("background") and args.get("directory") in (None, "", ".")
+                        and args.get("command") in (
+                            "git status", "git status -s", "git status --short", "git status --porcelain",
+                            "git diff", "git diff --stat", "git diff --check", "git diff --cached",
+                            "git diff --cached --stat", "git diff --staged", "git diff --staged --stat",
+                        ) and callable(position := self.live.get("git_review_epoch"))):
+                    epoch = position()
+                    if type(epoch) is int and epoch > 0:
+                        key += f":review:{epoch}"
                 if (
                     name == "check_page"
                     and repeated_call == (key, head)
@@ -3485,7 +3513,7 @@ class Loop:
                     and (self.project.get("last_page") is unproven_page)
                 ):
                     queue.pop(0)
-                    mem["runs_refused"] += 1
+                    _refuse_run(mem, "refused_browser_incomplete")
                     refused_checks += 1
                     messages.append(
                         {
@@ -3506,7 +3534,7 @@ class Loop:
                     and _successful_probe(self.project.get("last_run") or {})
                 ):
                     queue.pop(0)
-                    mem["runs_refused"] += 1
+                    _refuse_run(mem, "refused_probe")
                     messages.append(
                         {
                             "role": "tool",
@@ -3550,7 +3578,7 @@ class Loop:
                         # A refused command has no result. Do not copy the
                         # previous receipt or count it as another execution.
                         if tool.kind == "exec":
-                            mem["runs_refused"] += 1
+                            _refuse_run(mem, "refused_repeat")
                         continue
                     grade = 0 if streak == REPEAT_AT[0] else 1 if streak == REPEAT_AT[1] else None
                 looks = (tool.kind == "exec" or name == "check_page") and (not c.get("gate"))
@@ -3621,7 +3649,7 @@ class Loop:
                 ):
                     queue.pop(0)
                     pre.pop(id(c), None)
-                    mem["runs_refused"] += 1
+                    _refuse_run(mem, "refused_failing_test")
                     messages.append(
                         {
                             "role": "tool",
@@ -3755,7 +3783,7 @@ class Loop:
                 if looks and mem["runs_idle"] >= policy.runs_idle[1]:
                     queue.pop(0)
                     pre.pop(id(c), None)
-                    mem["runs_refused"] += 1
+                    _refuse_run(mem, "refused_idle")
                     note = RUNS_REFUSED.format(n=mem["runs_idle"])
                     if validating() and self.live.get("repo_milestones") is True:
                         note = "Command not run. Repeated shell inspection is paused. Use project_read for a specific file. Fix a real missing requirement with project_edit or project_write. Do not touch files just to reset the counter. If blocked, report the gap."

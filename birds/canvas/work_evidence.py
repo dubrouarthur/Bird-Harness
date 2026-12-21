@@ -2075,11 +2075,19 @@ def terminal_source(project, mem, head, args, result):
     if (not isinstance(cmd, str) or not isinstance(directory, str) or not isinstance(result, str)
             or len(result) > 14000 or "project_output" in result or "[stderr]" in result):
         return False
+    receipt = project.get("last_run") or {}
+    if any(receipt.get(k) for k in ("capture_incomplete", "omitted", "truncated", "clipped", "checked_tail")):
+        return False
     if not literal_source(cmd.strip(), directory):
-        # Post-execution only. The shell reports sed's exit status, so require
-        # the exact nl grammar and let source_window verify every line number.
-        window = _PIPE_WINDOW.fullmatch(cmd.strip(" \t")) if len(cmd) <= 1024 else None
-        if not window or window["reader"] == "cat" or (project.get("last_run") or {}).get("capture_incomplete"):
+        # Post-execution only. Let source_window validate both the full
+        # receipt and exact file + line locations. A pipeline suffix cannot
+        # attest success of the original search.
+        if len(cmd) > 1024:
+            return False
+        stripped = cmd.strip(" \t")
+        window = _PIPE_WINDOW.fullmatch(stripped)
+        direct = ("|" not in cmd and stripped.startswith(("grep ", "rg ", "git grep ", "awk ")))
+        if not direct and (not window or window["reader"] == "cat"):
             return False
     observed = source_window(project, mem, head, args, result)
     if not observed:
