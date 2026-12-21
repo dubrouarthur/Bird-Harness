@@ -1387,6 +1387,7 @@ class Loop:
         pre_edit_head = self.project.get("head") if self.live.get("pre_edit_allowed") is True else None
         pre_edit_rendered = False
         terminal_notice_at = -1
+        checked_modules = set()
         terminal_reads = work_evidence.TerminalReadPairs()
         opening_errors = set()
 
@@ -2158,6 +2159,7 @@ class Loop:
                 "post_commit_status",
                 "terminal_views",
                 "terminal_read_pairs",
+                "test_scope_progress",
                 "opening_read",
                 "delivery_review",
                 "finish_review",
@@ -4144,6 +4146,22 @@ class Loop:
                         if (not c.get("gate") and not step.flags and not resume and validating()
                                 and self.live.get("repo_milestones") is True
                                 and callable(self.live.get("unsubmitted"))):
+                            # An identical short green summary can belong to a different
+                            # module. Count only distinct selections after actual dispatch.
+                            if (validated_batch and batch_size == 1 and tool.sandboxed
+                                    and callable(snapshot_delivery) and callable(self.live.get("git_check"))
+                                    and self.live.get("retain_repository_context") is True
+                                    and self.live.get("pre_edit_allowed") is True and mem.get("files")
+                                    and policy.runs_idle == (5, 8) and mem["runs_idle"] < policy.runs_idle[1]
+                                    and not (mem["runs_refused"] or mem["gates"] or mem["cuts"]
+                                             or mem.get("resuming_empty") or mem.get("partial")
+                                             or mem.get("read_retry_only") or mem.get("delivered_at_limit")
+                                             or mem.get("reserved_suite") or mem.get("asset_recovery"))
+                                    and len(result) <= result_cap()
+                                    and work_evidence.fresh_test_module(self.project, head, args, checked_modules)
+                                    and looks):
+                                looks = False
+                                mem["test_scope_progress"] = mem.get("test_scope_progress", 0) + 1
                             drift.observe(self.project, head, args, gen)
                             # Notify on the actual test receipt. A generated report
                             # is enough to invalidate the revision. Do not mark the

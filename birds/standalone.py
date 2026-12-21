@@ -2508,7 +2508,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                              "revision_events", "revision_probes", "revision_reviews", "checkpoint_read", "filter_review", "growth_review",
                              "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry", "pre_edit_hint",
                              "microcompactions", "compactions", "piped_check_prompt", "writes", "runs",
-                             "terminal_read_pairs", "opening_read", "refreshed_review", "test_change_notice"})
+                             "test_scope_progress", "terminal_read_pairs", "opening_read", "refreshed_review", "test_change_notice"})
                     and type(v) is int}
         if report.get("stop_detail") in ("idle", "replays", "same_check", "flip", "restricted_read", "invalid_read", "invalid_batch", "partial_text"):
             counters["stop_" + report["stop_detail"]] = 1

@@ -967,6 +967,46 @@ def current_test(project: dict, head) -> bool:
                 and any(r.get("confirmed_summary") is True for r in (project.get("check_evidence") or {}).values()))
 
 
+_DIRECT_MODULE = re.compile(
+    r"(?:(?:python3? -m )?(?:pytest|unittest)(?: -[qv])? "
+    r"(?P<py>(?:[A-Za-z_]\w*/)*(?:test_\w+|\w+_test)\.py)"
+    r"|node --test (?P<js>(?:[A-Za-z_]\w*/)*[A-Za-z_]\w*\.(?:spec|test)\.[cm]?js))",
+    re.ASCII,
+)
+
+
+def fresh_test_module(project, head, args, seen):
+    """Recognize a *completed* new test selection even when two summaries match.
+
+    No action is created, retried or authorized here. Do not retain command
+    arguments, reset a prior refusal or treat one selection as a wider pass.
+    """
+    cmd = args.get("command")
+    last = project.get("last_run") or {}
+    if (len(seen) >= MAX_CHECKS or set(args) != {"command"} or not isinstance(cmd, str)
+            or len(cmd) > 512 or last.get("command") != cmd or last.get("directory")
+            or any(last.get(k) for k in ("capture_incomplete", "truncated", "clipped", "omitted", "error"))
+            or not head or (project.get("made") or [None])[-1] != head
+            or any(project.get(k) for k in ("save_uncertain", "save_error"))
+            or not current_test(project, head)):
+        return False
+    match = _DIRECT_MODULE.fullmatch(cmd)
+    if not match:
+        return False
+    key = hashlib.sha256(json.dumps(["", cmd]).encode()).hexdigest()[:32]
+    row = (project.get("check_evidence") or {}).get(key) or {}
+    if (row.get("command") != cmd or row.get("directory") != "" or row.get("no_replay")
+            or row.get("confirmed_summary") is not True or row.get("status") != "ok"
+            or row.get("head") != head):
+        return False
+    identity = hashlib.sha256((match["py"] or match["js"]).encode()).digest()
+    if identity in seen:
+        return False
+    seen.add(identity)
+    # First module establishes the comparison, never changes the idle decision.
+    return len(seen) > 1
+
+
 def final_suite(project: dict, args: dict, head) -> bool:
     """Reserve one slot for a requested literal suite, never a shell chain or a repeated check."""
     cmd = args.get("command")
