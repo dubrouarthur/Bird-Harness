@@ -48,14 +48,14 @@
 <text x="762" y="303" font-size="16" font-weight="700" fill="#1655b4">=25/26</text>
 <rect x="16" y="320" width="888" height="40" rx="8" fill="#e9f1ff"/>
 <text x="30" y="345" font-size="16" font-weight="700" fill="#192946">H139</text>
-<text x="122" y="345" font-size="16" font-weight="700" fill="#1655b4">2/5</text>
+<text x="122" y="345" font-size="16" font-weight="700" fill="#1655b4">3/6</text>
 <rect x="184" y="328" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="328" width="102.4" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="328" width="128.0" height="8" rx="3" fill="#1655b4"/>
 <rect x="184" y="341" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="341" width="102.4" height="8" rx="3" fill="#626e82"/>
-<text x="473" y="345" font-size="16" font-weight="550" fill="#626e82">2/5</text>
-<text x="585" y="345" font-size="16" font-weight="550" fill="#192946">4/5</text>
-<text x="762" y="345" font-size="16" font-weight="700" fill="#1655b4">=10/26</text>
+<rect x="184" y="341" width="128.0" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="345" font-size="16" font-weight="550" fill="#626e82">3/6</text>
+<text x="585" y="345" font-size="16" font-weight="550" fill="#192946">5/6</text>
+<text x="762" y="345" font-size="16" font-weight="700" fill="#1655b4">=5/26</text>
 <text x="30" y="395" font-size="19" font-weight="710" fill="#192946">Terminal-Bench 2.1</text>
 <text x="30" y="420" font-size="14" font-weight="650" fill="#1655b4">Bird</text>
 <text x="122" y="420" font-size="14" font-weight="650" fill="#1655b4">Résolues</text>
@@ -91,14 +91,14 @@
 <text x="762" y="541" font-size="16" font-weight="700" fill="#1655b4">=1/26</text>
 <rect x="16" y="558" width="888" height="40" rx="8" fill="#e9f1ff"/>
 <text x="30" y="583" font-size="16" font-weight="700" fill="#192946">H139</text>
-<text x="122" y="583" font-size="16" font-weight="700" fill="#1655b4">2/6</text>
+<text x="122" y="583" font-size="16" font-weight="700" fill="#1655b4">2/7</text>
 <rect x="184" y="566" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="566" width="85.33" height="8" rx="3" fill="#1655b4"/>
+<rect x="184" y="566" width="73.14" height="8" rx="3" fill="#1655b4"/>
 <rect x="184" y="579" width="256" height="8" rx="3" fill="#dce2ee"/>
-<rect x="184" y="579" width="128.0" height="8" rx="3" fill="#626e82"/>
-<text x="473" y="583" font-size="16" font-weight="550" fill="#626e82">3/6</text>
-<text x="585" y="583" font-size="16" font-weight="550" fill="#192946">5/6</text>
-<text x="762" y="583" font-size="16" font-weight="700" fill="#1655b4">=22/26</text>
+<rect x="184" y="579" width="146.29" height="8" rx="3" fill="#626e82"/>
+<text x="473" y="583" font-size="16" font-weight="550" fill="#626e82">4/7</text>
+<text x="585" y="583" font-size="16" font-weight="550" fill="#192946">6/7</text>
+<text x="762" y="583" font-size="16" font-weight="700" fill="#1655b4">=23/26</text>
 <text x="30" y="628" font-size="14" font-weight="600" fill="#192946">Bleu · candidat     Gris · H117     = ex æquo sur les réussites     Premiers essais notés</text>
 <text x="30" y="654" font-size="14" font-weight="450" fill="#626e82">Qwen4-35B-A3B · effort élevé · comparaison locale · essais sans verdict exclus</text>
 </g></svg>

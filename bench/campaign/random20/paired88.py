@@ -310,9 +310,9 @@ def recent_grades(en, path):
         "représentent au moins 0,4702 USD d’inférence hors classement.",
     ), "", tr(
         f"**[H139 · {sum(PLAN[i]['attempt']=='1' for i in data.get(139, {}))}/20 graded tasks]({path}/audit141.md)** · "
-        "Only first attempts with a verdict count. H140 and H141 have local tests only. H117 remains stable.",
+        "Only first attempts with a verdict count. H140–H142 have local tests only. H117 remains stable.",
         f"**[H139 · {sum(PLAN[i]['attempt']=='1' for i in data.get(139, {}))}/20 tâches notées]({path}/audit141.md)** · "
-        "Seuls les premiers essais avec verdict comptent. H140 et H141 ont des tests locaux uniquement. H117 reste stable.",
+        "Seuls les premiers essais avec verdict comptent. H140 à H142 ont des tests locaux uniquement. H117 reste stable.",
     ), "", tr(
         f"![Bird against H117 on the same first attempts]({path}/progress141-en.svg)",
         f"![Bird et H117 sur les mêmes premiers essais]({path}/progress141-fr.svg)",

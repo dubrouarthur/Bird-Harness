@@ -120,6 +120,49 @@ python -B "$d/offline141.py" ../h141
 
 H140 passe 4 131 tests locaux, H141 en passe 4 267, avec quatre tests ignorés sur chaque révision. Les 136 nouveaux contrôles ciblent les défauts étudiés. Ils ne comptent pas dans un score de résolution.
 
+## Où H139 perd des tâches sur Terminal-Bench
+
+Point fixe du 21 décembre à 07 h 25 UTC. Parmi les sept premiers verdicts Terminal communs, trois tâches passent de réussite à échec, une fait le chemin inverse. Les trois autres ne changent pas de verdict. Les [reçus](receipts89.json) donnent les appels, les contrôles du vérificateur et le motif d’arrêt. Un contrôle n’est pas une tâche.
+
+| Créneau du tirage | Appels H117 → H139 | Contrôles réussis H117 → H139 | Arrêt H139 |
+|---|---:|---:|---|
+| 2 | 51 → 136 | 9/9 → 6/9 | Réponse |
+| 8 | 23 → 8 | 1/1 → 0/1 | Réponse |
+| 11 | 14 → 24 | 6/6 → 5/6 | Réponse |
+| 13 | 143 → 27 | 1/2 → 2/2 | Réponse |
+
+Les trois pertes ont une fin normale et aucun problème ouvert dans le journal. Deux ont pris davantage d’appels, la troisième moins. Le nombre de tours ou le motif d’arrêt ne disent donc pas si le contrat est respecté. Sur le créneau 2, H117 avait même réussi avec un arrêt `stuck`.
+
+Le créneau 5 reste en échec. H139 comptabilise 38 commandes refusées et 28 exécutées, puis un arrêt pour absence de progression. Le [compteur du moteur](https://github.com/dubrouarthur/Bird-Harness/blob/66055fb660dad1cf83d36e94d4e1349ce421bc76/birds/canvas/work.py#L3409-L3718) agrège sept branches, dont les répétitions de commandes, les inspections sans progrès et les reprises après interruption. Le reçu ne donne pas leur répartition. Avant de changer un seuil, il faut distinguer ces motifs et éprouver les deux cas opposés, une inspection justifiée après un changement et la répétition d’une commande sans effet. Aucune attribution à une restriction réseau n’est possible à partir de ce compteur.
+
+## H142 et la portée des tests
+
+[Code de l’expérience](https://github.com/dubrouarthur/Bird-Harness/tree/9d5503c55a267356147421a9c2cc98670ce7cd62) · [Scénarios](https://github.com/dubrouarthur/Bird-Harness/blob/9d5503c55a267356147421a9c2cc98670ce7cd62/tests/test_local_substitute142.py) · [Détecteur](https://github.com/dubrouarthur/Bird-Harness/blob/9d5503c55a267356147421a9c2cc98670ce7cd62/birds/canvas/check_binding.py)
+
+Un test définit sa propre fonction `rate` et vérifie que `rate(3)` renvoie 4. Le test réussit, mais la fonction du module de l’application renvoie 5. Une sonde indépendante importe ce module et constate l’erreur. H141 laisse passer la contradiction. H142 signale la définition locale lors de la sauvegarde et garde la vérification ouverte si elle ne porte que sur ce substitut apparent. Une fonction de référence volontaire reste permise. Autre défaut reproduit, l’exécution d’un test nommé pouvait suffire à satisfaire une demande explicite d’exécuter toute la suite.
+
+| Comportements attendus sur dépôts Git neufs | H141 | H142 |
+|---|---:|---:|
+| Repérer le substitut et reconnaître une correction vérifiée sur une nouvelle révision | 0/2 | 2/2 |
+| Respecter la différence entre demande ciblée et suite complète | 1/2 | 2/2 |
+| Conserver les bons verdicts avec un import réel sur code cassé, sur code correct et avec une fonction de référence distincte | 3/3 | 3/3 |
+| **Scénarios de développement** | **4/7** | **7/7** |
+
+Les propositions du modèle sont scriptées. Git, Python et les tests s’exécutent réellement. Ces scénarios ciblent les défauts corrigés. Ils ne mesurent ni la généralisation à des tâches inédites ni la réponse de Qwen à l’avertissement. Ils ne démontrent pas que ces défauts ont causé les pertes de H139.
+
+L’analyse se limite aux fonctions Python simples vues pendant la session, aux sauvegardes complètes et à quelques formes directes d’assertions. Elle ignore notamment les liaisons dynamiques détectées et les imports ambigus. Elle garde des empreintes, examine au plus 64 fichiers à la fois et ignore les sources au-delà de 32 768 caractères. La reconnaissance des demandes explicites en français et en anglais couvre certaines commandes `pytest` et `unittest`. Aucun test supplémentaire n’est lancé automatiquement. L’absence d’avertissement ne certifie pas la couverture.
+
+Pour reproduire les sept scénarios sans inférence, utiliser deux copies Git aux révisions H141 et H142 avec les dépendances de test installées. L’exécution sur H141 doit afficher trois échecs. La suite locale complète de H142 compte 4 316 tests réussis et quatre ignorés.
+
+```sh
+tmp=$(mktemp -d)
+cp ../h142/tests/test_local_substitute142.py "$tmp/compare142.py"
+for tree in ../h141 ../h142
+do
+  (cd "$tree" && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest -q -p no:cacheprovider "$tmp/compare142.py")
+done
+```
+
 ## Avant la prochaine dépense
 
 1. Réutiliser les données existantes et isoler les décisions défaillantes. Vérifier aussi les réussites afin de préserver les parcours qui fonctionnent.
