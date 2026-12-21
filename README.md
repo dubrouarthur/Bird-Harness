@@ -21,6 +21,14 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 [Watch the MP4](https://raw.githubusercontent.com/dubrouarthur/Bird-Harness/main/docs/bird-demo.mp4) · Real output from `bird demo` and `bird check sales.xlsx --sheet Sales --charts 1` on 0.1.7. Both run offline. Playback is retimed for reading. The workbook preview is an illustration of the sample file.
 
 <!-- bird-progress -->
+### H147 · Qwen4-35B-A3B · High effort
+
+Shared first attempts only. H147 totals and differences against H117 then H139. Inference USD excludes hosting and ungraded attempts. No official rank.
+
+| Suite | H147 graded | Shared | H117 | H139 | H147 | OpenHands SDK | Calls (Δ) | USD (Δ) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Terminal-Bench 2.1 | 1/87 (1.15%) | 1/87 | 0/1 | 1/1 | 0/1 | 1/1 | 128 (-15 / +101) | 0.0363 (-0.0015 / +0.0324) |
+
 ### Qwen4-35B-A3B · High effort · 19 shared tasks
 
 Local comparison with 25 public harnesses. The draw covers 20/195 tasks (10.26%). 19/195 (9.74%) have a first verdict for all three revisions. Slot 3 is excluded for everyone. DeepSWE (10 tasks) and Terminal-Bench (9) each weigh 50%.
@@ -68,6 +76,7 @@ Internet enabled. First attempts with verifier results on the fixed draw of 9/87
 | [H124](https://github.com/dubrouarthur/Bird-Harness/tree/e44525e166771130e62de7dfcccda4d399b77aaf) | 7/9 | 8.0% | 3/7 | =15/26 | 6/7 | 522 | 0.1716 |
 | [H126](https://github.com/dubrouarthur/Bird-Harness/tree/65e760b2d16ba9690f69ea2176034367af066861) | 2/9 | 2.3% | 2/2 | =1/26 | 2/2 | 117 | 0.0395 |
 | [H139](https://github.com/dubrouarthur/Bird-Harness/tree/66055fb660dad1cf83d36e94d4e1349ce421bc76) | 9/9 | 10.3% | 3/9 | =21/26 | 7/9 | 544 | 0.1953 |
+| [H147](https://github.com/dubrouarthur/Bird-Harness/tree/2b09ee94d5cd4220e6b00b65e1c66ade2f92f4ab) | 1/9 | 1.1% | 0/1 | =25/26 | 1/1 | 128 | 0.0363 |
 
 **H126 is incomplete.** Only 2/20 first attempts have a verdict. [Provider interruption and H127–H128 tests](bench/campaign/random20/audit126.md). No official Bird rank.
 
@@ -91,6 +100,7 @@ Same first attempts within each row. Scores show tasks solved and, for DeepSWE, 
 | Terminal-Bench 2.1 | H124 | 3/7 | 3/7 | — | +22 |
 | Terminal-Bench 2.1 | H126 | 1/2 | 2/2 | — | -77 |
 | Terminal-Bench 2.1 | H139 | 4/9 | 3/9 | — | -73 |
+| Terminal-Bench 2.1 | H147 | 0/1 | 0/1 | — | -15 |
 | DeepSWE 1.1 | H118 | 4/9 · 435/503 | 4/9 · 459/503 | 0 | +100 |
 | DeepSWE 1.1 | H119 | 4/10 · 435/541 | 3/10 · 452/541 | -35 | -110 |
 | DeepSWE 1.1 | H120 | 4/10 · 435/541 | 1/10 · 445/541 | +1 | -316 |
@@ -217,6 +227,7 @@ Graded attempts only. Different subsets. Compare each row with Bird 86 and 25 pu
 | [Bird 126](https://github.com/dubrouarthur/Bird-Harness/tree/65e760b2d16ba9690f69ea2176034367af066861) | Terminal-Bench 2.1 | 2/87 · 2.3% | 2/2 · 100.0% | 117 | 1/2 | 180 | =1/26 | 100.0% |
 | [Bird 139](https://github.com/dubrouarthur/Bird-Harness/tree/66055fb660dad1cf83d36e94d4e1349ce421bc76) | Terminal-Bench 2.1 | 9/87 · 10.3% | 3/9 · 33.3% | 544 | 5/9 | 551 | =21/26 | 77.8% |
 | [Bird 139](https://github.com/dubrouarthur/Bird-Harness/tree/66055fb660dad1cf83d36e94d4e1349ce421bc76) | DeepSWE 1.1 | 10/108 · 9.3% | 3/10 · 30.0% | 2517 | 0/10 | 2671 | =23/26 | 90.0% |
+| [Bird 147](https://github.com/dubrouarthur/Bird-Harness/tree/2b09ee94d5cd4220e6b00b65e1c66ade2f92f4ab) | Terminal-Bench 2.1 | 1/87 · 1.1% | 0/1 · 0.0% | 128 | 0/1 | 79 | =25/26 | 100.0% |
 
 ### DeepSWE · Three common tasks
 

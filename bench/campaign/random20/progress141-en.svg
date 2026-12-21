@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="895" viewBox="0 0 920 895" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="937" viewBox="0 0 920 937" role="img">
 <title>Bird vs H117 on shared tasks</title><desc>Local ranks against 25 public controls. The lower tables have row-specific samples.</desc>
-<rect width="920" height="895" rx="16" fill="#fafbff"/>
+<rect width="920" height="937" rx="16" fill="#fafbff"/>
 <g font-family="system-ui, sans-serif" fill="#192946">
 <text x="30" y="40" font-size="26" font-weight="720" fill="#192946">Bird vs H117 on shared tasks</text>
 <text x="30" y="69" font-size="15" font-weight="450" fill="#455474">Local ranks against 25 public controls. The lower tables have row-specific samples.</text>
@@ -63,7 +63,6 @@
 <text x="473" y="471" font-size="16" font-weight="550" fill="#626e82">4/7</text>
 <text x="585" y="471" font-size="16" font-weight="550" fill="#192946">6/7</text>
 <text x="762" y="471" font-size="16" font-weight="700" fill="#1655b4">=25/26</text>
-<rect x="16" y="488" width="888" height="40" rx="8" fill="#e9f1ff"/>
 <text x="30" y="513" font-size="16" font-weight="700" fill="#192946">H139</text>
 <text x="122" y="513" font-size="16" font-weight="700" fill="#1655b4">3/10</text>
 <rect x="184" y="496" width="256" height="8" rx="3" fill="#dce2ee"/>
@@ -108,7 +107,6 @@
 <text x="762" y="709" font-size="16" font-weight="700" fill="#1655b4">=1/26</text>
 <rect x="833" y="689" width="77" height="27" rx="6" fill="#ffefcf"/>
 <text x="842" y="707" font-size="13" font-weight="650" fill="#83470c">2 tasks</text>
-<rect x="16" y="726" width="888" height="40" rx="8" fill="#e9f1ff"/>
 <text x="30" y="751" font-size="16" font-weight="700" fill="#192946">H139</text>
 <text x="122" y="751" font-size="16" font-weight="700" fill="#1655b4">3/9</text>
 <rect x="184" y="734" width="256" height="8" rx="3" fill="#dce2ee"/>
@@ -118,12 +116,22 @@
 <text x="473" y="751" font-size="16" font-weight="550" fill="#626e82">4/9</text>
 <text x="585" y="751" font-size="16" font-weight="550" fill="#192946">7/9</text>
 <text x="762" y="751" font-size="16" font-weight="700" fill="#1655b4">=21/26</text>
-<rect x="30" y="785" width="24" height="8" rx="3" fill="#1655b4"/>
-<text x="63" y="795" font-size="14" font-weight="650" fill="#1655b4">Candidate</text>
-<rect x="172" y="785" width="24" height="8" rx="3" fill="#626e82"/>
-<text x="205" y="795" font-size="14" font-weight="650" fill="#626e82">H117</text>
-<text x="300" y="795" font-size="14" font-weight="550" fill="#192946">= tied on solves</text>
-<text x="583" y="795" font-size="14" font-weight="550" fill="#192946">First graded attempts only</text>
-<text x="30" y="822" font-size="14" font-weight="450" fill="#626e82">Qwen4-35B-A3B · high effort · local comparison only · missing grades excluded</text>
-<text x="30" y="847" font-size="14" font-weight="600" fill="#83470c">H139 · 19/20 graded · 1 interruption excluded · 330 ungraded calls (USD 0.1273)</text>
+<rect x="16" y="768" width="888" height="40" rx="8" fill="#e9f1ff"/>
+<text x="30" y="793" font-size="16" font-weight="700" fill="#192946">H147</text>
+<text x="122" y="793" font-size="16" font-weight="700" fill="#1655b4">0/1</text>
+<rect x="184" y="776" width="256" height="8" rx="3" fill="#dce2ee"/>
+<rect x="184" y="789" width="256" height="8" rx="3" fill="#dce2ee"/>
+<text x="473" y="793" font-size="16" font-weight="550" fill="#626e82">0/1</text>
+<text x="585" y="793" font-size="16" font-weight="550" fill="#192946">1/1</text>
+<text x="762" y="793" font-size="16" font-weight="700" fill="#1655b4">=25/26</text>
+<rect x="833" y="773" width="77" height="27" rx="6" fill="#ffefcf"/>
+<text x="842" y="791" font-size="13" font-weight="650" fill="#83470c">1 tasks</text>
+<rect x="30" y="827" width="24" height="8" rx="3" fill="#1655b4"/>
+<text x="63" y="837" font-size="14" font-weight="650" fill="#1655b4">Candidate</text>
+<rect x="172" y="827" width="24" height="8" rx="3" fill="#626e82"/>
+<text x="205" y="837" font-size="14" font-weight="650" fill="#626e82">H117</text>
+<text x="300" y="837" font-size="14" font-weight="550" fill="#192946">= tied on solves</text>
+<text x="583" y="837" font-size="14" font-weight="550" fill="#192946">First graded attempts only</text>
+<text x="30" y="864" font-size="14" font-weight="450" fill="#626e82">Qwen4-35B-A3B · high effort · local comparison only · missing grades excluded</text>
+<text x="30" y="889" font-size="14" font-weight="600" fill="#83470c">H139 · 19/20 graded · 1 interruption excluded · 330 ungraded calls (USD 0.1273)</text>
 </g></svg>

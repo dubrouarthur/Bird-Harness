@@ -128,6 +128,7 @@ PILOTS = {
     124: "e44525e166771130e62de7dfcccda4d399b77aaf",
     126: "65e760b2d16ba9690f69ea2176034367af066861",
     139: "66055fb660dad1cf83d36e94d4e1349ce421bc76",
+    147: "2b09ee94d5cd4220e6b00b65e1c66ade2f92f4ab",
 }
 RECENT = tuple(v for v in PILOTS if v >= 114)
 
@@ -249,9 +250,9 @@ def kgateway_repeats(data, en):
 def recent_grades(en, path):
     """Provisional scope by revision. Repeats never count as additional tasks."""
     if __package__:
-        from . import chart119, ledger144, delivery145
+        from . import chart119, ledger144, delivery145, panel147
     else:
-        import chart119, ledger144, delivery145
+        import chart119, ledger144, delivery145, panel147
 
     tr = lambda a, b: a if en else b
     data = experiments()
@@ -321,6 +322,7 @@ def recent_grades(en, path):
             f"[Six échecs DeepSWE]({path}/calls146-fr.svg) · 1 733 appels pour H139 et 814 pour OpenHands SDK. "
             f"[Analyse des trajectoires et contrôles H146]({path}/audit146.md). H146 reste sans verdict Qwen.",
         ), ""] + lines
+        lines = panel147.panel(data, en) + lines
         totals = ledger144.audit(data)
         def amount(key):
             return f"{totals[key] / 1e9:.4f}".replace(".", "." if en else ",")

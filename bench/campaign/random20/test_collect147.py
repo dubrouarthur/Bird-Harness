@@ -12,6 +12,18 @@ MOCK = {
 }
 
 
+@pytest.fixture(autouse=True)
+def mock_campaign(monkeypatch):
+    # Isolate synthetic identities from published receipts, including negative controls.
+    monkeypatch.setitem(pilot.base.ledger.PILOTS, 147, MOCK["revision"])
+
+
+def test_registered_campaign_rejects_another_pin(monkeypatch):
+    monkeypatch.setitem(pilot.base.ledger.PILOTS, 147, "f" * 40)
+    with pytest.raises(ValueError, match="pilot conflict"):
+        pilot.collect({"33d": events(15)}, [], MOCK)
+
+
 def events(slot):
     rows = session(slot)
     rows[0] = "profile147 " + json.dumps(

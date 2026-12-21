@@ -16523,5 +16523,57 @@
     "postgrade_classes": {
       "assertion": 6
     }
+  },
+  {
+    "revision": "2b09ee94d5cd4220e6b00b65e1c66ade2f92f4ab",
+    "slot": 13,
+    "benchmark": "terminal-bench-2.1",
+    "task": "code-from-image",
+    "attempt": "1",
+    "v": 147,
+    "profile_job": "6b2924f5b24e6835cb5d9a31",
+    "reward": 0,
+    "calls": 128,
+    "nano": 36316968,
+    "input": 2460276,
+    "output": 56294,
+    "elapsed": 476.25,
+    "maxctx": 35369,
+    "notice": 0,
+    "terminal_notice_at": 9,
+    "first_write_request": 9,
+    "changed": 11,
+    "first_clear": 34,
+    "requests_with_clear": 95,
+    "tools": {
+      "head": 1,
+      "project_run": 82,
+      "looks_read": 22,
+      "nonzero": 11,
+      "returned": 82,
+      "zero": 71,
+      "project_write": 16,
+      "write_ok": 16,
+      "project_read": 8
+    },
+    "counters": {
+      "writes": 16,
+      "runs": 82,
+      "gates": 2,
+      "compactions": 0,
+      "microcompactions": 43,
+      "malformed_calls": 0,
+      "runs_refused": 23,
+      "refused_idle": 23
+    },
+    "open_issue": false,
+    "stop": "answer",
+    "ctrf": {
+      "tests": 2,
+      "passed": 0,
+      "failed": 2,
+      "skipped": 0,
+      "other": 0
+    }
   }
 ]
