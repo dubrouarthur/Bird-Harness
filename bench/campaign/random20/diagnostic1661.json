@@ -1,0 +1,85 @@
+{
+  "job": "6b2a2c801ba84414f28a3877",
+  "provisional": true,
+  "source": "b1cd5777266a4b5336af71a24e7e9e0f289d0f5b",
+  "slots": [
+    15,
+    7,
+    9
+  ],
+  "attempt": 1,
+  "verdicts": [
+    {
+      "slot": 15,
+      "reward": 0,
+      "calls": 131,
+      "nano": 33670980,
+      "stop": "answer",
+      "f2p_passed": 127,
+      "f2p_total": 137,
+      "p2p_passed": 3134,
+      "p2p_total": 3134,
+      "input": 4719870,
+      "output": 42479,
+      "elapsed": 725.02,
+      "local_loopback": true,
+      "attempt": 1,
+      "v": 166,
+      "profile": "bird-cycle-166.1",
+      "model": "Qwen/Qwen4-35B-A3B:pearl-research",
+      "effort": "high",
+      "network": "loopback",
+      "harness": "bird",
+      "revision": "b1cd5777266a4b5336af71a24e7e9e0f289d0f5b",
+      "counters": {
+        "gates": 2,
+        "malformed_calls": 4,
+        "runs_refused": 0,
+        "tracked_checks": 11,
+        "stale_checks": 11,
+        "failed_here": 0,
+        "open_checks": 11
+      }
+    },
+    {
+      "slot": 7,
+      "reward": 0,
+      "calls": 173,
+      "nano": 71713028,
+      "stop": "answer",
+      "f2p_passed": 56,
+      "f2p_total": 69,
+      "p2p_passed": 279,
+      "p2p_total": 282,
+      "input": 8739261,
+      "output": 100605,
+      "elapsed": 1275.26,
+      "local_loopback": true,
+      "attempt": 1,
+      "v": 166,
+      "profile": "bird-cycle-166.1",
+      "model": "Qwen/Qwen4-35B-A3B:pearl-research",
+      "effort": "high",
+      "network": "loopback",
+      "harness": "bird",
+      "revision": "b1cd5777266a4b5336af71a24e7e9e0f289d0f5b",
+      "counters": {
+        "gates": 2,
+        "malformed_calls": 3,
+        "runs_refused": 1,
+        "tracked_checks": 11,
+        "stale_checks": 6,
+        "failed_here": 0,
+        "open_checks": 11
+      }
+    }
+  ],
+  "ungraded": [
+    {
+      "slot": 9,
+      "phase": "offline preparation before activation",
+      "error": "TypeError",
+      "manager": "pnpm@9.14.2"
+    }
+  ]
+}

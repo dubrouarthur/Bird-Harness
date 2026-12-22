@@ -43,14 +43,14 @@ def brief(en):
         header = "Benchmark | Shared / planned"
         note = ("Development results only. The Git and Python panels use Bird's own instructions. "
                 "DeepSWE uses mini's instructions and Bash schema for H162 and mini. "
-                "The production CLI remains on H117. No official rank.")
+                "At the time of this earlier experiment, the CLI used H117. No official rank.")
         older = "Earlier measurements and other cohorts"
     else:
         lead = "Un essai par tâche. Taux de réussite puis coût moyen estimé de l’inférence par tâche en USD, hors hébergement. Chaque ligne retient les tâches notées pour les trois harnais."
         header = "Banc d’essai | Communes / prévues"
         note = ("Résultats expérimentaux. Git et Python utilisent les consignes propres à Bird. "
                 "Pour DeepSWE, H162 et mini reçoivent les consignes et le schéma Bash de mini. "
-                "La CLI stable conserve H117. Aucun rang officiel.")
+                "Lors de cette ancienne expérience, la CLI utilisait H117. Aucun rang officiel.")
         older = "Mesures précédentes et autres échantillons"
     label = "Public benchmark" if en else "Benchmark public"
     local = "Local experiments with Bird's own instructions" if en else "Tests locaux avec les consignes de Bird"

@@ -24,7 +24,7 @@
 | [Git](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/local162.md) | 16/18 | **100.0% (16/16)**<br>*$0.029* | 93.8% (15/16)<br>*$0.031* | **100.0% (16/16)**<br>*$0.036* |
 | [Python](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/local162.md) | 31/32 | 51.6% (16/31)<br>*$0.046* | **58.1% (18/31)**<br>*$0.061* | 54.8% (17/31)<br>*$0.039* |
 
-Development results only. The Git and Python panels use Bird's own instructions. DeepSWE uses mini's instructions and Bash schema for H162 and mini. The production CLI remains on H117. No official rank.
+Development results only. The Git and Python panels use Bird's own instructions. DeepSWE uses mini's instructions and Bash schema for H162 and mini. At the time of this earlier experiment, the CLI used H117. No official rank.
 
 [H162](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/port162.md) · [OpenHands vs mini](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/contrast162.md) · [Qwen4-35B-A3B](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/results.md)
 

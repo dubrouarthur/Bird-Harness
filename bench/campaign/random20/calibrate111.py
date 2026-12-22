@@ -147,7 +147,7 @@ git status --porcelain --untracked-files=no |head -5
                 + ver
                 + " --strip-components=1",
             )
-            b.files.write("/tmp/reg", "")
+            b.files.write("/tmp/reg", b"")
             shell = (
                 "set -e;dir=$HOME/.cache/node/corepack/v1/pnpm/"
                 + ver

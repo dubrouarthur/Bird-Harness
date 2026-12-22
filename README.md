@@ -22,6 +22,19 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 
 [Deploy a saved Bird Studio agent on Vercel](examples/studio-vercel) · standalone or embedded, with a visitor passcode.
 
+### DeepSWE 1.1 · H166.1 CLI diagnostic
+
+| First attempts on the same tasks | H166 research SDK | H166.1 CLI |
+|---|---:|---:|
+| FastAPI · new / existing tests passed | **137/137 · 3134/3134** | 127/137 · 3134/3134 |
+| Bandit · new / existing tests passed | 69/69 · 281/282 | 56/69 · 279/282 |
+| Solved · 2 common tasks | **1/2** | 0/2 |
+| Calls · inference USD | 242 · $0.2502 | 304 · $0.1054 |
+
+Qwen4-35B-A3B, high effort, Pearl, loopback only. Clack stopped during CLI setup before the model ran. It is excluded from both columns. Two of three selected tasks received verdicts (2/108 of DeepSWE). Both test groups must pass in full. Totals exclude hosting. This compares different runners, so the difference cannot be attributed to the controller alone. This diagnostic gives no AskBird score or official rank.
+
+[Verified counters](bench/campaign/random20/diagnostic1661.json) · [Job](https://huggingface.co/jobs/adubrou/6b2a2c801ba84414f28a3877) · [Tested revision](https://github.com/dubrouarthur/Bird-Harness/commit/b1cd5777266a4b5336af71a24e7e9e0f289d0f5b)
+
 ### H166 research snapshot · Qwen4-35B-A3B · high effort
 
 First attempts graded independently via Pearl. Only graded trials contribute to totals. The research runner differs from the CLI. No official rank.
@@ -57,7 +70,7 @@ First attempts graded independently via Pearl. Only graded trials contribute to 
 | [Git](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/local162.md) | 16/18 | **100.0% (16/16)**<br>*$0.029* | 93.8% (15/16)<br>*$0.031* | **100.0% (16/16)**<br>*$0.036* |
 | [Python](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/local162.md) | 31/32 | 51.6% (16/31)<br>*$0.046* | **58.1% (18/31)**<br>*$0.061* | 54.8% (17/31)<br>*$0.039* |
 
-Development results only. The Git and Python panels use Bird's own instructions. DeepSWE uses mini's instructions and Bash schema for H162 and mini. The production CLI remains on H117. No official rank.
+Development results only. The Git and Python panels use Bird's own instructions. DeepSWE uses mini's instructions and Bash schema for H162 and mini. At the time of this earlier experiment, the CLI used H117. No official rank.
 
 [H162](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/port162.md) · [OpenHands vs mini](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/contrast162.md) · [Qwen4-35B-A3B](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/results.md)
 

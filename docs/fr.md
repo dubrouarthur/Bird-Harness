@@ -22,6 +22,19 @@ Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer
 
 [Déployer un agent Bird Studio sur Vercel](../examples/studio-vercel) · page autonome ou intégrée, protégée par un code visiteur.
 
+### DeepSWE 1.1 · Diagnostic de la CLI H166.1
+
+| Premier essai sur les mêmes tâches | H166 expérimental SDK | CLI H166.1 |
+|---|---:|---:|
+| FastAPI · nouveaux tests / tests existants réussis | **137/137 · 3 134/3 134** | 127/137 · 3 134/3 134 |
+| Bandit · nouveaux tests / tests existants réussis | 69/69 · 281/282 | 56/69 · 279/282 |
+| Tâches résolues sur les deux tâches communes | **1/2** | 0/2 |
+| Appels · inférence en USD | 242 · 0,2502 $ | 304 · 0,1054 $ |
+
+Qwen4-35B-A3B, effort élevé, Pearl, réseau limité à la boucle locale. Clack a été interrompu pendant la préparation de la CLI, avant tout appel au modèle. Il est exclu des deux colonnes. Deux des trois tâches choisies ont reçu un verdict, soit 2 sur 108 dans DeepSWE. Les deux groupes de tests doivent réussir intégralement. Les coûts excluent l’hébergement. Les programmes d’exécution diffèrent, ce qui empêche d’isoler l’effet du contrôleur. Ce diagnostic ne donne ni score AskBird ni rang officiel.
+
+[Compteurs vérifiés](../bench/campaign/random20/diagnostic1661.json) · [Job](https://huggingface.co/jobs/adubrou/6b2a2c801ba84414f28a3877) · [Révision testée](https://github.com/dubrouarthur/Bird-Harness/commit/b1cd5777266a4b5336af71a24e7e9e0f289d0f5b)
+
 ### H166 en cours d’évaluation · Qwen4-35B-A3B · effort élevé
 
 Premiers essais via Pearl avec vérificateur indépendant. Seuls les essais notés entrent dans les totaux. La CLI et l’environnement de recherche diffèrent. Aucun rang officiel.
@@ -57,7 +70,7 @@ Premiers essais via Pearl avec vérificateur indépendant. Seuls les essais not�
 | [Git](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/local162.md) | 16/18 | **100,0 % (16/16)**<br>*0,029 $* | 93,8 % (15/16)<br>*0,031 $* | **100,0 % (16/16)**<br>*0,036 $* |
 | [Python](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/local162.md) | 31/32 | 51,6 % (16/31)<br>*0,046 $* | **58,1 % (18/31)**<br>*0,061 $* | 54,8 % (17/31)<br>*0,039 $* |
 
-Résultats expérimentaux. Git et Python utilisent les consignes propres à Bird. Pour DeepSWE, H162 et mini reçoivent les consignes et le schéma Bash de mini. La CLI stable conserve H117. Aucun rang officiel.
+Résultats expérimentaux. Git et Python utilisent les consignes propres à Bird. Pour DeepSWE, H162 et mini reçoivent les consignes et le schéma Bash de mini. Lors de cette ancienne expérience, la CLI utilisait H117. Aucun rang officiel.
 
 [H162](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/port162.md) · [OpenHands vs mini](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/contrast162.md) · [Qwen4-35B-A3B](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/results.md)
 

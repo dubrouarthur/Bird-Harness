@@ -24,7 +24,7 @@
 | [Git](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/local162.md) | 16/18 | **100,0 % (16/16)**<br>*0,029 $* | 93,8 % (15/16)<br>*0,031 $* | **100,0 % (16/16)**<br>*0,036 $* |
 | [Python](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/local162.md) | 31/32 | 51,6 % (16/31)<br>*0,046 $* | **58,1 % (18/31)**<br>*0,061 $* | 54,8 % (17/31)<br>*0,039 $* |
 
-Résultats expérimentaux. Git et Python utilisent les consignes propres à Bird. Pour DeepSWE, H162 et mini reçoivent les consignes et le schéma Bash de mini. La CLI stable conserve H117. Aucun rang officiel.
+Résultats expérimentaux. Git et Python utilisent les consignes propres à Bird. Pour DeepSWE, H162 et mini reçoivent les consignes et le schéma Bash de mini. Lors de cette ancienne expérience, la CLI utilisait H117. Aucun rang officiel.
 
 [H162](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/port162.md) · [OpenHands vs mini](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/contrast162.md) · [Qwen4-35B-A3B](https://github.com/dubrouarthur/Bird-Harness/blob/main/bench/campaign/ovh159/results.md)
 
