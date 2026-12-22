@@ -21,6 +21,11 @@ from dataclasses import asdict, dataclass, field
 
 from birds.canvas import work_evidence
 from birds.harness import controller as harness
+from birds.harness.h166 import project_review
+from birds.harness.h166.browser import (
+    browser_retry_stop,
+    page_gate,
+)
 from birds.harness.h166.decision import (
     NativeCalls,
     project_proof,
@@ -36,34 +41,6 @@ def _int(v) -> int | None:
 
 SUPERSEDED = "[superseded: {path} was read again or changed later in this turn]"
 EARLY_COMPACT_TOKENS = 12000
-BROWSER_UNAVAILABLE = "Repeated browser attempts on this revision lacked measurements. Changing scenarios will not help. Report what remains unverified. Do not edit the project just to retry."
-BROWSER_REPLAY_FAILED = "An original check still failed on replay. A passing alternative cannot prove a fix. Correct the code if the requirement warrants it, or report the remaining failure. Do not change the page to satisfy a mistaken check."
-
-
-def browser_suite_id(checks: list[dict]) -> str:
-    rows = sorted(
-        json.dumps({k: v for k, v in check.items() if k != "name"}, sort_keys=True) for check in checks
-    )
-    return _digest(json.dumps(rows))
-
-
-def browser_retry_stop(page: dict, head, args: dict) -> str:
-    if not head or page.get("head") != head:
-        return ""
-    if page.get("recovered_suite") and args.get("checks"):
-        from birds.canvas import acceptance
-
-        if browser_suite_id(acceptance.clean(args["checks"])) == page["recovered_suite"]:
-            return "This substitute suite was already played. Use the actual results of the original checks."
-    if not page.get("ok"):
-        outages = page.get("technical_failures")
-        if outages == 3 or (outages == 2 and (not page.get("prior_js") or args.get("checks"))):
-            return BROWSER_UNAVAILABLE
-        if page.get("replay_exhausted"):
-            return BROWSER_REPLAY_FAILED
-    return ""
-
-
 PRIOR_JS = {
     "fr": "Dernier contrôle incomplet. Un contrôle antérieur de cette même version a relevé une erreur JavaScript ({error}). Vérifie sa cause dans le code. Si la demande autorise les modifications, corrige-la et teste la nouvelle version. Ne rejoue pas une action au résultat incertain sur la version inchangée.",
     "en": "Latest check incomplete. An earlier check of this same revision found a JavaScript error ({error}). Inspect its cause in the code. If edits are in scope, fix it and test the new revision. Do not replay an action with an unknown outcome on the unchanged revision.",
@@ -1918,7 +1895,12 @@ class Loop:
                     messages,
                     turn_at,
                     early=True,
-                    retain_reads=not recover and validating() and (self.live.get("repo_milestones") is True),
+                    retain_reads=not recover and (
+                        (validating() and self.live.get("repo_milestones") is True)
+                        or (turn166 is not None and ACTIVE.sdk_step and project_review.retain_reads(
+                            self, mem, web=web_views, flagged=run.flagged,
+                        ))
+                    ),
                 )
             ):
                 mark()
@@ -3025,7 +3007,10 @@ class Loop:
                         content, mem["partial"] = (join_cut(mem["partial"], content), "")
                     if mem["steer_pending"] or (box is not None and box.waiting()):
                         continue
-                    gate = self._gate(mem, budget_left(), unproven_page)
+                    spent = budget_left()
+                    gate = self._gate(mem, spent, unproven_page)
+                    if turn166 is not None and ACTIVE.sdk_step:
+                        gate = project_review.review_source(self, mem, spent, gate)
                     if (
                         gate is None
                         and validating()
@@ -4773,21 +4758,10 @@ class Loop:
             return None
         if self.extra.get("page") and "check_page" in self.tools and (head or not self.extra.get("new")):
             page = self.project.get("last_page") or {}
-            if not page or page.get("head") != head:
-                return ("check", "")
-            if head and page.get("prior_js"):
-                return ("note", PRIOR_JS[lang].format(error=page["prior_js"]))
-            if (
-                page.get("checked")
-                and (not page.get("ok"))
-                and (page is not unproven_page)
-                and (not page.get("incomplete"))
-                and (not page.get("replay_exhausted"))
-            ):
-                return (
-                    "note",
-                    GATE_PAGE[lang].format(problems="; ".join(page.get("problems") or [])[:600] or "?"),
-                )
+            decision = page_gate(page, head, unproven=page is unproven_page,
+                                 prior_error=PRIOR_JS[lang], repair=GATE_PAGE[lang])
+            if decision:
+                return decision
         if pending := work_evidence.summary(self.project, head, lang):
             if mem.get("test_notice") != (notice := _digest(str(head) + pending)):
                 mem["test_notice"] = notice

@@ -6,6 +6,8 @@ from pathlib import Path
 def test_shared_controller_digest():
     root = Path(__file__).resolve().parents[1]
     digests = {
+        "birds/harness/h166/project_review.py": "3edc018b568f25a1b093b557210f44ee8b7d2f5dbbb1d5e9d264262bed37adeb",
+        "birds/harness/h166/browser.py": "edec77d964b02ecf3dd7ae7c37cf9271a8153a0050efa813164ea8e766009781",
         "birds/harness/controller.py": "6c28153100b2940ba622f52f25a9c188e1677531e0b369eaabd76e155a9d1863",
         "birds/harness/h166/LICENSE.OpenHands": "14a9b631c658eee682c6c2973525fbdf808c3457176bc47513052c559cc5ce86",
         "birds/harness/h166/__init__.py": "57bce5d90696d4d26b218bdd9fdef615560477a0925a2a89fe0c4f638c249a13",
