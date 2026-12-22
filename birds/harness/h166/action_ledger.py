@@ -21,7 +21,6 @@ from openhands.sdk.event import (
     UserRejectObservation,
 )
 
-
 _KNOWN = frozenset(
     {
         "terminal",

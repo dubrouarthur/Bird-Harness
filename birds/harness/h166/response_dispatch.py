@@ -19,7 +19,6 @@ from openhands.sdk.event import MessageEvent
 from openhands.sdk.llm import LLMResponse, Message, TextContent
 from openhands.sdk.logger import get_logger
 
-
 if TYPE_CHECKING:
     from openhands.sdk.conversation import (
         ConversationCallbackType,

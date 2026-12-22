@@ -9,18 +9,11 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from pydantic import Field, PrivateAttr, ValidationError, model_validator
-
 import openhands.sdk.security.analyzer as analyzer
 import openhands.sdk.security.risk as risk
 from openhands.sdk.agent.base import AgentBase
 from openhands.sdk.agent.critic_mixin import CriticMixin
 from openhands.sdk.agent.parallel_executor import ParallelToolExecutor
-from .response_dispatch import (
-    LLMResponseType,
-    ResponseDispatchMixin,
-    classify_response,
-)
 from openhands.sdk.agent.stream_context import StreamContext
 from openhands.sdk.agent.utils import (
     aprepare_llm_messages,
@@ -87,7 +80,13 @@ from openhands.sdk.tool import (
     Action,
     Observation,
 )
+from pydantic import Field, PrivateAttr, ValidationError, model_validator
 
+from .response_dispatch import (
+    LLMResponseType,
+    ResponseDispatchMixin,
+    classify_response,
+)
 
 if TYPE_CHECKING:
     from openhands.sdk.llm.llm import LLMCallContext
@@ -99,7 +98,6 @@ from openhands.sdk.tool.builtins import (
     ThinkAction,
 )
 from openhands.sdk.tool.builtins.vision_inspect import VISION_INSPECT_TOOL_NAME
-
 
 logger = get_logger(__name__)
 maybe_init_laminar()

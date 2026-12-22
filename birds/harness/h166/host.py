@@ -15,7 +15,7 @@ from types import SimpleNamespace
 os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
 from openhands.sdk.event import ActionEvent, AgentErrorEvent, ObservationEvent, UserRejectObservation
-from openhands.sdk.llm import Message, MessageToolCall, TextContent
+from openhands.sdk.llm import Message, MessageToolCall
 from openhands.sdk.tool.schema import Action, Observation
 
 from .action_ledger import ActionLedger
