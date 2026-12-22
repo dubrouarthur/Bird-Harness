@@ -26,6 +26,8 @@ class Cycle:
         self.inherited = ()
         self.calls = 0
         self.decisions = 0
+        self.driver = None
+        self._selected = None
         self._busy = Lock()
 
     def stopped(self):
@@ -53,18 +55,46 @@ class Cycle:
         self._settled()
         self.actions = turn
 
-    def project_request(self, agent, prompt, think, **options):
+    def project_request(self, agent, prompt, think, *, frame=None, decision_step=True, **options):
         from .decision import project_request
 
         self._settled()
         if self.stopped():
             raise Stopped
+        self._selected = None
+        if frame is not None:
+            if not self.release.sdk_step or self.actions is None or frame[0] is not prompt:
+                raise Unsettled("SDK input must match the admitted project request")
+            if self.driver is None:
+                from .sdk_turn import Driver
+                self.driver = Driver()
+            out, stream, decision = self.driver.step(agent, *frame[1:], think, **options)
+            if decision_step:
+                self._selected = out, decision
+            return out, stream
         return project_request(agent, prompt, think, **options)
+
+    def chat_step(self, agent, rows, tools, think, send):
+        self._settled()
+        if self.stopped():
+            raise Stopped
+        if self.driver is None:
+            from .sdk_turn import Driver
+            self.driver = Driver()
+        return self.driver.step(agent, rows, tools, None, think, send_chat=send)
 
     def decode(self, out, think, max_calls):
         from .decision import decode
 
-        decision = decode(out, think, max_calls)
+        if self._selected is not None:
+            previous, decision = self._selected
+            self._selected = None
+            if previous is not out:
+                raise Unsettled("SDK decision does not belong to this response")
+        elif self.release.sdk_step and self.actions is not None:
+            raise Unsettled("Missing SDK project decision")
+        else:
+            decision = decode(out, think, max_calls)
         self.decisions += 1
         return decision
 
@@ -121,8 +151,24 @@ def driven(fn):
             result = fn(*args, **kwargs)
             if cycle.calls and isinstance(getattr(result, "report", None), dict):
                 result.report["model_cycle"] = {"release": cycle.release.key, "requests": cycle.calls}
+            if cycle.driver is not None and isinstance(getattr(result, "report", None), dict):
+                result.report["sdk_steps"] = cycle.driver.steps
             return result
     return drive
+
+
+def text_step(agent, rows, send):
+    """A tool-free generation, including a final check, uses the same SDK.
+    Never put a proposal from this path in the action queue.
+    """
+    cycle = _current.get()
+    if cycle is None:
+        with scope():
+            return text_step(agent, rows, send)
+    if not cycle.release.sdk_step:
+        return send(rows, [])
+    out, stream, _ = cycle.chat_step(agent, rows, [], False, send)
+    return out, stream
 
 
 def request(transport, /, *args, **kwargs):

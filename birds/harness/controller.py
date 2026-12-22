@@ -4,11 +4,11 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from .h166 import delivery
-from .h166.cycle import Stopped, Unsettled, current, driven, request, scope
+from .h166.cycle import Stopped, Unsettled, current, driven, request, scope, text_step
 from .releases import ACTIVE
 
 __all__ = ["delivery", "ACTIVE", "HARNESS_VERSION", "HARNESS_RELEASE", "controller", "tool_batch", "invoke",
-           "Stopped", "Unsettled", "current", "driven", "request"]
+           "Stopped", "Unsettled", "current", "driven", "request", "text_step"]
 
 HARNESS_VERSION = ACTIVE.version
 HARNESS_RELEASE = ACTIVE.key

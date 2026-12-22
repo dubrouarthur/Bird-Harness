@@ -2255,7 +2255,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     conversation.pop(field, None)
         report = (getattr(run, "report", None) or {}).get("work", {})
         counters = {k: v for k, v in report.items()
-                    if k in {"gates", "model_decisions", "proof_review", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
+                    if k in {"gates", "model_decisions", "sdk_steps", "proof_review", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
                              "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry",

@@ -1377,7 +1377,10 @@ class Loop:
                     and "project_run" in self.tools and not policy.capped(self.tools["project_run"])
                     and policy.end_gates > 0 and mem["runs_idle"] < policy.runs_idle[1])
 
+        sdk_frame = None
+
         def render_prompt(tok, rows, tools, think):
+            nonlocal sdk_frame
             nonlocal history_length
             if tools and mem.get("read_retry_only"):
                 tools = [
@@ -1476,7 +1479,10 @@ class Loop:
                             "terminal request with project_run only if permitted. Otherwise explain the limitation. "
                             "Do not replace, weaken or mark the browser checks as passed."
                         )}]
-            prompt = render(tok, _model_view(view), tools, think)
+            projected = _model_view(view)
+            prompt = render(tok, projected, tools, think)
+            if turn166 is not None and ACTIVE.sdk_step:
+                sdk_frame = prompt, projected, tools, render
             history_length = len(prompt)
             if window and (
                 rows is not before_windows
@@ -1731,9 +1737,12 @@ class Loop:
                 or est + min(max_out, max(OUT_FLOOR, int(window * OUT_SHARE))) + MARGIN > window
             )
 
-        def generate(prompt, think: bool, deadline: float, cap: int, quiet: bool = False):
+        def generate(prompt, think: bool, deadline: float, cap: int, quiet: bool = False, *, decision=False):
+            if turn166 is not None and ACTIVE.sdk_step and sdk_frame is None:
+                raise harness.Unsettled("Missing SDK project input")
             out, stream = cycle.project_request(
                 agent, prompt, think, cap=min(int(cap), policy.out_tokens - tokens_out()),
+                frame=sdk_frame, decision_step=decision,
                 deadline=min(deadline, t0 + policy.session_s - policy.spent_s),
                 recovering=bool(mem.get("resuming_empty")) or mem.get("asset_recovery") == "fill",
                 quiet=quiet,
@@ -2101,6 +2110,8 @@ class Loop:
                     run.report["work"][counter] = mem[counter]
             if turn166 is not None and ACTIVE.proof_review:
                 run.report["work"]["model_decisions"] = cycle.decisions
+                if cycle.driver is not None:
+                    run.report["work"]["sdk_steps"] = cycle.driver.steps
                 run.report["work"]["proof_review"] = int(bool(mem.get("proof_review")))
             if self.project.get("check_evidence"):
                 head = self.project.get("head")
@@ -2714,7 +2725,7 @@ class Loop:
                 if mem["compact"]["n"] != handoffs and t_gen + MIN_GENERATION_S > segment_end:
                     return defer_generation()
                 try:
-                    out, stream = generate(prompt, think, hard_end, room)
+                    out, stream = generate(prompt, think, hard_end, room, decision=True)
                 except harness.Stopped:
                     return finish("stopped", content)
                 except EndpointError as e:
