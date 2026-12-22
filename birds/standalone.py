@@ -2007,6 +2007,8 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             "answer now. Do not infer that other tests passed."
         )
 
+    from birds.harness import controller as harness
+
     class Client(Agent):
         single_repair = False
         recover_reads = False
@@ -2055,7 +2057,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
             self.provider_requests += 1
             if trajectory:
                 records.begin_request(self.provider_requests)
-            data = transport(payload, None if external_limits else max(1, deadline - start))
+            data = harness.request(transport, payload, None if external_limits else max(1, deadline - start))
             answer, reason, recovery = decode_response(
                 data, diagnostics=True, saved_output=bool(project.pages.items), repo_tools=planning,
                 worker_root_digest=initial.get("root_digest"),
@@ -2228,7 +2230,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
         run = loop.run([{"role": "system", "content": guide}, *history, {"role": "user", "content": task}])
         outstanding = (project.final_checks() if run.stop_reason == "answer" else
                        work_evidence.summary(project.state, project.state["head"], "en"))
-        if destination and (status := receipt()) != "present":
+        if destination and harness.delivery.disposition(status := receipt()) != "deliver":
             message = ("Office file missing or invalid." if status == "missing"
                        else "Office file could not be verified.")
             outstanding = " ".join(filter(None, [message, outstanding]))

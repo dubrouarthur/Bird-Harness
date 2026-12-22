@@ -5,16 +5,19 @@ resume queue. SDK events are transient. Only counters reach the run report.
 """
 from __future__ import annotations
 
-from ..controller import controller
+from ..releases import ACTIVE
+from ..toolresult import ToolResult
 
 
 class ToolBatch:
-    def __init__(self, agent, run, queue, generation):
+    def __init__(self, agent, run, queue, generation, *, release=ACTIVE):
         self.agent = agent
         self.run = run
         self.generation = generation
-        self.counts = counts = vars(run).setdefault("_h166_counts", {})
-        self.turn = controller(counts)
+        self.counts = counts = vars(run).setdefault(f"_{release.state_key}_counts", {})
+        self.turn = release.turn(counts)
+        self.notices = set()
+        self.release = release.key
         # Keep malformed values for the existing validation/repair path. Never
         # convert a malformed argument into an executable empty argument list.
         self.source = list(queue)
@@ -62,10 +65,16 @@ class ToolBatch:
             raise RuntimeError("H166 receipt mismatch")
         if step.decision == "pause":
             self.counts["pauses"] = self.counts.get("pauses", 0) + 1
-        self.turn.observe(slot, step, receipt=step.info if isinstance(step.info, dict) else None)
+        notice = self.turn.observe(slot, step, receipt=step.info if isinstance(step.info, dict) else None)
         if self.turn.invalid:
             self.ok = False
             raise RuntimeError("H166 unresolved action")
+        # Guide the next model decision without authorizing another action,
+        # mutating the delivery card or stripping a visual review attachment.
+        if notice and notice not in self.notices and type(result) in (str, ToolResult):
+            self.notices.add(notice)
+            text = f"[H{self.release}] {notice} Do not repeat unchanged writes.\n{result}"
+            result = ToolResult(text, result.images) if isinstance(result, ToolResult) else text
         return step, result
 
     def close(self):

@@ -3,17 +3,23 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-HARNESS_VERSION = 166
+from .h166 import delivery
+from .h166.cycle import Stopped, Unsettled, current, driven, request
+from .releases import ACTIVE
+
+__all__ = ["delivery", "ACTIVE", "HARNESS_VERSION", "HARNESS_RELEASE", "controller", "tool_batch", "invoke",
+           "Stopped", "Unsettled", "current", "driven", "request"]
+
+HARNESS_VERSION = ACTIVE.version
+HARNESS_RELEASE = ACTIVE.key
 
 
 def controller(counts):
-    from .h166.host import ProjectTurn
-    return ProjectTurn(counts)
+    return ACTIVE.turn(counts)
 
 
 def tool_batch(*args, **kwargs):
-    from .h166.dispatch import ToolBatch
-    return ToolBatch(*args, **kwargs)
+    return ACTIVE.batch(*args, **kwargs)
 
 
 def invoke(agent, operation, fn, /, *args, **kwargs):
@@ -49,9 +55,15 @@ def invoke(agent, operation, fn, /, *args, **kwargs):
             decision="pause" if stop == "confirm" else "allow", tool=operation,
             error=stop not in {"", "answer", "confirm", "canvas"}, flags=[],
         )
-        turn.observe(item, step, receipt={"timeout": stop == "timeout"})
+        receipt = {"timeout": stop == "timeout"}
+        report = getattr(result, "report", None)
+        if ACTIVE.extended and stop in {"", "answer"} and isinstance(report, dict):
+            receipt["failed"] = bool(report.get("engine_failure") or report.get("project_error"))
+            receipt["incomplete"] = bool(report.get("atelier_incomplete") or report.get("office_delivery_issues"))
+        turn.observe(item, step, receipt=receipt)
     if not turn.commit():
         raise RuntimeError("Unmatched Bird operation. Inspect the last delivery before retrying.")
     if isinstance(getattr(result, "report", None), dict):
-        result.report["controller"] = {"version": HARNESS_VERSION, "operation": operation, **counts}
+        result.report["controller"] = {"version": HARNESS_VERSION, "release": HARNESS_RELEASE,
+                                       "operation": operation, **counts}
     return result

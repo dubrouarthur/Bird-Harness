@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 
 from birds.canvas import work_evidence
+from birds.harness import controller as harness
 
 LANGS = ("fr", "en")
 
@@ -1326,6 +1327,7 @@ class Loop:
             "flagged": run.flagged,
         }
 
+    @harness.driven
     def run(
         self, messages: list[dict] | None = None, *, resume: dict | None = None, decision: bool | None = None
     ):
@@ -1338,6 +1340,7 @@ class Loop:
         from birds.render import prompt as render
 
         focus = self.extra.get("focus_long_runs") is True
+        web_views = self.live.get("web_project_views") is True
 
         def validating():
             return (
@@ -1429,6 +1432,23 @@ class Loop:
                     advice = READ_NUDGE[lang]
                 if advice:
                     view = [*view, {"role": "user", "content": harness_note(advice)}]
+            if (tools and turn166 is not None and web_views and view and view[-1].get("role") == "tool"
+                    and not (run.flagged or policy.tainted or policy.ask_runs or mem.get("read_retry_only")
+                             or mem.get("asset_recovery") or mem.get("partial") or mem.get("steer_pending")
+                             or mem.get("steer_seen") or mem.get("resuming_empty"))):
+                focused = turn166.next_tools(tools, gen, self.project.get("head"), self.project.get("last_run"))
+                if focused is not tools:
+                    try:
+                        current = callable(self.head) and self.head() == self.project.get("head")
+                    except Exception:
+                        current = False
+                    if current:
+                        tools = focused
+                        view = [*view, {"role": "user", "content": harness_note(
+                            "The browser check is still unresolved. Before retrying, address the separate "
+                            "terminal request with project_run only if permitted. Otherwise explain the limitation. "
+                            "Do not replace, weaken or mark the browser checks as passed."
+                        )}]
             prompt = render(tok, _model_view(view), tools, think)
             history_length = len(prompt)
             if window and (
@@ -1469,10 +1489,12 @@ class Loop:
         else:
             gen, queue, pre_notes = (0, [], [])
             mem = {}
-        from birds.harness.controller import HARNESS_VERSION, controller
+        from birds.harness.controller import ACTIVE, HARNESS_VERSION, controller
+        cycle = harness.current()
         turn166 = None
         if self.live.get("harness_version") == HARNESS_VERSION:
-            turn166 = controller(mem.setdefault("h166", {}))
+            turn166 = controller(mem.setdefault(ACTIVE.state_key, {}))
+            cycle.bind(turn166)
         mem.setdefault("hist", [])
         mem.setdefault("errors", {})
         mem.setdefault("targets", [])
@@ -1735,7 +1757,7 @@ class Loop:
                 return ""
             try:
                 out, stream = generate(prompt, False, hard_end, room)
-            except EndpointError:
+            except (EndpointError, harness.Stopped, harness.Unsettled):
                 return ""
             text = guard.redact(parse_output(out.get("text") or "")["content"]).strip()
             if stream is not None:
@@ -1774,7 +1796,7 @@ class Loop:
                         if not (cut or out.get("cut_call") or out.get("incomplete_tool_batch")):
                             text = parse_output(out.get("text") or "")["content"]
                             summary = unforge(guard.redact(text)).strip()
-                    except EndpointError:
+                    except (EndpointError, harness.Stopped, harness.Unsettled):
                         summary = ""
                 if len(summary) < 80:
                     summary, comp["fail"] = ("", comp["fail"] + 1)
@@ -1999,7 +2021,8 @@ class Loop:
             except Exception:
                 run.report = {}
             if turn166 is not None:
-                run.report["harness"] = {"version": HARNESS_VERSION, "engine": "openhands-sdk", **turn166.counts}
+                run.report["harness"] = {"version": HARNESS_VERSION, "engine": ACTIVE.engine,
+                                         "release": ACTIVE.key, **turn166.counts}
             run.report["work"] = {
                 "steps": gen,
                 "calls": policy.calls,
@@ -2346,10 +2369,13 @@ class Loop:
         delivery_receipt = None
         context_retries = 0
         retry_output = max_out
-        while True:
-            if hooks.cancel is not None and hooks.cancel.is_set():
+        def pending_actions():
+            return bool(queue)
+
+        for phase in cycle.schedule(pending_actions, hooks.cancel):
+            if phase == "stopped":
                 return finish("stopped", content)
-            if not queue:
+            if phase == "model":
                 if mem.get("asset_recovery") == "fill":
                     if self.head() != self.project.get("head"):
                         return finish("timeout", MODEL_UNCERTAIN[lang])
@@ -2656,6 +2682,8 @@ class Loop:
                     return defer_generation()
                 try:
                     out, stream = generate(prompt, think, hard_end, room)
+                except harness.Stopped:
+                    return finish("stopped", content)
                 except EndpointError as e:
                     if e.kind in ("context_full", "context_too_long") and context_retries < MAX_CONTEXT_RETRIES:
                         gap_chars = context_gap(e, prompt, room + MARGIN)
@@ -3600,6 +3628,14 @@ class Loop:
                     if name == "check_page":
                         page = self.project.get("last_page") or {}
                         proof = {"failed": not page.get("ok") or page.get("head") != head}
+                        if (not c.get("gate") and step.decision in ("allow", "confirmed")
+                                and not step.error and tool.origin == "project" and web_views):
+                            turn166.after_browser(gen, head, page, self.extra.get("words"))
+                    if turn166.extended:
+                        if name == "project_run" and proof is None and not step.error:
+                            proof = {"unverified": True}
+                        if proof is None:
+                            proof = step.info if isinstance(step.info, dict) else {}
                     turn166.observe(c, step, receipt=proof)
                 queue.pop(0)
                 same_error = 0
@@ -4649,7 +4685,7 @@ class Loop:
             callable(receipt)
             and (not mem.get("delivery_notice"))
             and (not (self.policy.tainted or self.policy.ask_runs))
-            and (receipt() == "missing")
+            and harness.delivery.disposition(receipt(), allowed=True) == "repair"
         ):
             mem["delivery_notice"] = True
             return (

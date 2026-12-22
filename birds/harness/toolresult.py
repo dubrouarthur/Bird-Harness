@@ -24,3 +24,12 @@ def is_data_image(url, max_bytes: int = MAX_IMAGE_BYTES) -> bool:
     except (binascii.Error, ValueError):
         return False
     return 0 < len(raw) <= max_bytes and _MAGIC[m.group(1)](raw)
+
+
+class ToolResult(str):
+    """Text observation with validated inline previews, never remote URLs."""
+
+    def __new__(cls, text="", images=()):
+        value = super().__new__(cls, text)
+        value.images = tuple(filter(is_data_image, images or ()))
+        return value

@@ -428,6 +428,7 @@ class _ActionBatch:
                 )
                 or getattr(observations[0], "is_error", False)
                 or getattr(observations[0], "timeout", False)
+                or getattr(observations[0], "incomplete", False)
                 or getattr(observations[0], "exit_code", 0) not in (0, None)
             ):
                 if action.tool_name != FinishTool.name:

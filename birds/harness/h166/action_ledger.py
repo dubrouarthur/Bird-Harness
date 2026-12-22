@@ -99,7 +99,7 @@ class ActionLedger:
         else:
             obs = event.observation
             code = getattr(obs, "exit_code", 0)
-            if getattr(obs, "timeout", False) or code == -1:
+            if getattr(obs, "timeout", False) or getattr(obs, "incomplete", False) or code == -1:
                 status = "incomplete"
             elif obs.is_error or code not in (0, None):
                 status = "error"

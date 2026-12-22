@@ -20,6 +20,7 @@ from openhands.sdk.tool.schema import Action, Observation
 
 from .action_ledger import ActionLedger
 from .agent import Agent, _ActionBatch
+from .evidence import assess
 from .response_dispatch import LLMResponseType, ResponseDispatchMixin, classify_response
 
 
@@ -29,6 +30,7 @@ class ProjectAction(Action):
 
 class ProjectObservation(Observation):
     timeout: bool = False
+    incomplete: bool = False
     exit_code: int | None = None
 
 
@@ -54,10 +56,16 @@ class ProjectTurn(ResponseDispatchMixin):
     No SDK local workspace or untrusted plugin is ever loaded in the API.
     """
 
-    def __init__(self, counters):
+    def __init__(self, counters, *, extended=None):
+        if extended is None:
+            from ..releases import ACTIVE
+            extended = ACTIVE.extended
+        self.extended = extended
+        self._reviewed = self._review_generation = None
         self.counts = counters
         self.ledger = ActionLedger(self._measure)
         self.pending = {}
+        self.open_batch = False
         self.receipts = {}
         self.state = State()
         self.sequence = 0
@@ -123,6 +131,7 @@ class ProjectTurn(ResponseDispatchMixin):
             self.invalid = True
             return []
         self.pending = {id(c): a for c, a in zip(calls, self.actions, strict=True)}
+        self.open_batch = True
         return list(calls)
 
     def observe(self, call, step, *, receipt=None):
@@ -130,23 +139,52 @@ class ProjectTurn(ResponseDispatchMixin):
         if event is None or event.tool_name != step.tool:
             self.invalid = True
             return
+        guidance = ""
         if step.decision not in ("allow", "confirmed"):
             outcome = UserRejectObservation(
                 tool_name=event.tool_name, tool_call_id=event.tool_call_id,
                 action_id=event.id, rejection_source="hook", rejection_reason="Policy denied",
             )
         else:
-            receipt = receipt or {}
-            code = receipt.get("exit_code", receipt.get("exit"))
+            evidence = assess(step.tool, receipt, extended=self.extended)
+            guidance = evidence.guidance
             outcome = ObservationEvent(
                 tool_name=event.tool_name, tool_call_id=event.tool_call_id, action_id=event.id,
                 observation=ProjectObservation(
-                    is_error=bool(step.error or step.flags or receipt.get("failed") or receipt.get("ok") is False),
-                    timeout=bool(receipt.get("timeout") or receipt.get("timed_out")),
-                    exit_code=code if type(code) is int else None,
+                    is_error=bool(step.error or step.flags or evidence.failed),
+                    timeout=evidence.timeout, incomplete=evidence.incomplete, exit_code=evidence.code,
                 ),
             )
         self.receipts[event.id] = [outcome]
+        return guidance
+
+    def after_browser(self, generation, head, page, words):
+        """One decision on another requested check before retrying this revision.
+
+        Do not invent a command, change a gate, replay a tool or persist user text.
+        A new browser check remains available on the following decision.
+        """
+        if (not self.extended or not head or head == self._reviewed or page.get("head") != head
+                or not page.get("checked") or page.get("ok") or not isinstance(words, str)):
+            return
+        import re
+        if not re.search(r"\b(?:terminal|project_run|shell|ligne de commande|command line)\b", words, re.I):
+            return
+        if not re.search(r"\b(?:ex[ée]cute[rz]?|lance[rz]?|run|execute|invoke)\b", words, re.I):
+            return
+        if re.search(r"\b(?:never|not|no|don't|don’t|without|avoid|sans|pas|jamais|interdit)\b", words, re.I):
+            return
+        self._reviewed, self._review_generation = head, generation
+
+    def next_tools(self, tools, generation, head, last_run):
+        """Do not modify the approved tool set. Adjust one model view only."""
+        if (not self.extended or not head or self._reviewed != head or generation != self._review_generation
+                or (last_run or {}).get("head") == head):
+            return tools
+        names = [entry.get("function", {}).get("name") for entry in tools]
+        if "project_run" not in names or "check_page" not in names:
+            return tools
+        return [entry for entry, name in zip(tools, names, strict=True) if name != "check_page"]
 
     def skipped(self, call):
         # An explicit refusal in the host loop is a terminal observation too.
@@ -165,6 +203,7 @@ class ProjectTurn(ResponseDispatchMixin):
     def commit(self):
         self.batch._collect(self.actions, [self.receipts.get(a.id, []) for a in self.actions])
         Agent._commit_batch(self, self, self.actions, self.batch, self._emit)
+        self.open_batch = False
         if self.pending or self.invalid:
             self.counts["unmatched"] = self.counts.get("unmatched", 0) + 1
             return False
