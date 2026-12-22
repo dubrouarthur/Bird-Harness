@@ -22,6 +22,24 @@ Pour une demande sur plusieurs lignes, tapez `/paste`, puis `/send` pour envoyer
 
 [Déployer un agent Bird Studio sur Vercel](../examples/studio-vercel) · page autonome ou intégrée, protégée par un code visiteur.
 
+### H166.2 · DeepSWE 1.1 · Qwen4-35B-A3B
+
+Premiers essais, effort élevé, Pearl, réseau en boucle locale.
+
+| Vérification indépendante | SDK H166 de recherche | H166.2 CLI |
+|---|---:|---:|
+| FastAPI | **137/137 · 3134/3134** | **137/137 · 3134/3134** |
+| Bandit | 69/69 · 281/282 | 66/69 · 282/282 |
+| Clack | **82/82 · 643/643** | 65/82 · 643/643 |
+| Résolues | 2/3 | 1/3 |
+| Appels · inférence en USD | 335 · $0,3334 | 544 · $0,2188 |
+
+Nouveaux tests · tests existants. Les deux séries doivent réussir intégralement. 3/3 tâches sélectionnées notées dans les deux essais (2,78 % des 108). Coût hors hébergement. Ce diagnostic ciblé de la CLI ne donne ni rang officiel ni score du service en ligne.
+
+Sur les deux tâches également notées pour H166.1 (FastAPI et Bandit), H166.2 résout 1/2 en 363 appels contre 0/2 en 304. Clack n’avait pas de verdict H166.1. FastAPI a demandé 243 appels à H166.2 contre 127 au SDK. Sur Clack, 11 contrôles restent ouverts à la fin du tour, dont 10 liés à une ancienne révision. Ces compteurs ne permettent pas d’attribuer la cause des échecs.
+
+[Compteurs](../bench/campaign/random20/diagnostic1662.json) · [Job](https://huggingface.co/jobs/adubrou/6b2a6a0d1ba84414f28a8c96) · [Révision testée](https://github.com/dubrouarthur/Bird-Harness/commit/0b6c0c87dc39b41c4d9ddd01ee114465013437b8)
+
 ### DeepSWE 1.1 · Diagnostic de la CLI H166.1
 
 | Premier essai sur les mêmes tâches | H166 expérimental SDK | CLI H166.1 |

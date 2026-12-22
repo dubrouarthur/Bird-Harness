@@ -22,6 +22,24 @@ Use `/paste` for several lines, then `/send` to submit or `/cancel` to discard. 
 
 [Deploy a saved Bird Studio agent on Vercel](examples/studio-vercel) · standalone or embedded, with a visitor passcode.
 
+### H166.2 · DeepSWE 1.1 · Qwen4-35B-A3B
+
+First attempts, high effort, Pearl, loopback only.
+
+| Independent check | H166 research SDK | H166.2 CLI |
+|---|---:|---:|
+| FastAPI | **137/137 · 3134/3134** | **137/137 · 3134/3134** |
+| Bandit | 69/69 · 281/282 | 66/69 · 282/282 |
+| Clack | **82/82 · 643/643** | 65/82 · 643/643 |
+| Solved | 2/3 | 1/3 |
+| Calls · inference USD | 335 · $0.3334 | 544 · $0.2188 |
+
+New tests · existing tests. Both must pass in full. 3/3 selected tasks graded in both runs (2.78% of 108). Inference excludes hosting. This targeted CLI check gives no official rank or hosted product score.
+
+On the two tasks also graded for H166.1 (FastAPI and Bandit), H166.2 solved 1/2 in 363 calls versus 0/2 in 304. Clack had no H166.1 verdict. H166.2 used 243 calls on FastAPI alone, versus 127 for the SDK. It still had 11 open checks on Clack, including 10 tied to older revisions. Those counters describe the final state and do not establish why a test failed.
+
+[Counters](bench/campaign/random20/diagnostic1662.json) · [Job](https://huggingface.co/jobs/adubrou/6b2a6a0d1ba84414f28a8c96) · [Tested revision](https://github.com/dubrouarthur/Bird-Harness/commit/0b6c0c87dc39b41c4d9ddd01ee114465013437b8)
+
 ### DeepSWE 1.1 · H166.1 CLI diagnostic
 
 | First attempts on the same tasks | H166 research SDK | H166.1 CLI |
