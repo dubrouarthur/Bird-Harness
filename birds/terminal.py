@@ -212,6 +212,7 @@ def _help(plain):
     say("First run")
     commands([
         ("bird demo", "Try Bird offline, no Docker or key needed"),
+        ("bird doctor --harness", "Check the SDK offline"),
         ("bird setup", "Prepare Docker"),
         ("bird doctor --sandbox", "Test the sandbox with sample files"),
     ])
@@ -221,11 +222,73 @@ def _help(plain):
     return 0
 
 
+def _harness_check():
+    """Submit one fixed proposal through the project driver, without any executor or provider."""
+    import hashlib
+    from types import SimpleNamespace
+
+    from birds.harness import controller
+    from birds.harness.h166 import browser, project_review
+    from birds.harness.h166.decision import NativeCalls
+
+    if not controller.ACTIVE.sdk_step:
+        raise RuntimeError("SDK disabled")
+    # Use the same ordered public modules as the hosted health check.
+    root = Path(browser.__file__).parent
+    files = ("sdk_turn.py", "host.py", "browser.py", "project_review.py")
+    digest = hashlib.sha256(b"".join((root / name).read_bytes() for name in files)).hexdigest()
+    rows = [{"role": "user", "content": "Inspect the sample file."}]
+    tools = [{"type": "function", "function": {"name": "project_read"}}]
+    proposal = {"name": "project_read", "arguments": {"path": "example.txt"}}
+
+    def render(tokenizer, messages, offered, thinking):
+        if messages != rows or offered != tools:
+            raise RuntimeError("Unexpected SDK input")
+        return "sample"
+
+    def reply(prompt, think, deadline, **options):
+        if prompt != "sample":
+            raise RuntimeError("Unexpected SDK request")
+        return {"native_transport": True, "validated_calls": NativeCalls((proposal,))}, None
+
+    driver = SimpleNamespace(cfg=SimpleNamespace(max_calls_per_step=1, max_tokens=64), tok=None, _generate=reply)
+    with controller.scope() as cycle:
+        cycle.bind(controller.controller({}))
+        prompt = render(None, rows, tools, False)
+        result, _ = cycle.project_request(driver, prompt, False, frame=(prompt, rows, tools, render),
+                                          cap=64, deadline=None, recovering=False, quiet=True)
+        decision = cycle.decode(result, False, 1)
+        if cycle.driver.steps != 1 or decision.broken or decision.parsed["tool_calls"] != [proposal]:
+            raise RuntimeError("SDK proposal missing")
+        if not (callable(browser.page_gate) and callable(project_review.review_source)):
+            raise RuntimeError("Project review missing")
+        return {"harness_release": cycle.release.key, "harness_engine": "sdk_step", "steps": cycle.driver.steps,
+                "harness_project_digest": digest}
+
+
 def _doctor(argv, plain):
     cli = _Parser(prog="bird doctor", description="Check local prerequisites without contacting a model provider.")
     cli.add_argument("--json", action="store_true", help="Print one JSON object for scripts")
-    cli.add_argument("--sandbox", action="store_true", help="Run an offline Python test and verify the exported result")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--sandbox", action="store_true", help="Run an offline Python test and verify the exported result")
+    mode.add_argument("--harness", action="store_true", help="Check one offline SDK decision without Docker or a model")
     args = cli.parse_args(argv)
+    if args.harness:
+        # Keep dependency banners and private exception details out of diagnostics.
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                result = _harness_check()
+        except Exception:
+            result = {}
+        ok = bool(result)
+        if args.json:
+            print(json.dumps({"ok": ok, "version": standalone.VERSION, "mode": "offline", **result}))
+        elif ok:
+            print(f"H{result['harness_release']}   One SDK decision verified with a simulated reply.")
+            print("Project digest", result["harness_project_digest"])
+        else:
+            print("SDK check failed. Check BIRD_HARNESS_RELEASE or reinstall Bird.")
+        return int(not ok)
     checks = {}
 
     def record(name, status, detail):

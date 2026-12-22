@@ -171,3 +171,40 @@ def test_export_failure_does_not_expose_provider_text_or_hide_cleanup(local, cap
     assert "Export incomplete" in output.err and "Task incomplete" in output.err
     assert "\033" not in output.out and "partial" in output.out
     assert docker.call_args_list[-1].args == ("rm", "-f", CID)
+
+
+def test_harness_doctor_exercises_a_real_decision_without_docker_or_model(local, monkeypatch, capsys):
+    import hashlib
+    from pathlib import Path
+
+    from birds.harness.h166.agent import Agent
+
+    step = Agent._step
+    calls = []
+
+    def observe(*args, **kw):
+        calls.append(True)
+        return step(*args, **kw)
+
+    monkeypatch.setattr(Agent, "_step", observe)
+    assert terminal.main(["doctor", "--harness", "--json"]) == 0
+    data = json.loads(_output(capsys).out)
+    root = Path(terminal.__file__).parent / "harness/h166"
+    files = ("sdk_turn.py", "host.py", "browser.py", "project_review.py")
+    digest = hashlib.sha256(b"".join((root / name).read_bytes() for name in files)).hexdigest()
+    assert data == {"ok": True, "version": terminal.standalone.VERSION, "mode": "offline",
+                    "harness_release": "166", "harness_engine": "sdk_step",
+                    "steps": 1, "harness_project_digest": digest}
+    assert calls == [True] and not any(mock.called for mock in local)
+
+
+def test_harness_doctor_never_falls_back_or_exposes_errors(local, monkeypatch, capsys):
+    from birds.harness.h166.agent import Agent
+
+    def fail(*args, **kw):
+        raise RuntimeError(PRIVATE)
+
+    monkeypatch.setattr(Agent, "_step", fail)
+    assert terminal.main(["doctor", "--harness", "--json"]) == 1
+    assert json.loads(_output(capsys).out) == {"ok": False, "version": terminal.standalone.VERSION, "mode": "offline"}
+    assert not any(mock.called for mock in local)
