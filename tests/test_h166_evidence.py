@@ -180,7 +180,7 @@ def test_generator_waits_for_receipt_and_commit_no_reentry_or_write_replay():
         assert calls == ["one"]
         return result
 
-    assert exercise().report["model_cycle"] == {"release": "166.1", "requests": 1}
+    assert exercise().report["model_cycle"] == {"release": "166.2", "requests": 1}
     with pytest.raises(RuntimeError):
         api.current()
 

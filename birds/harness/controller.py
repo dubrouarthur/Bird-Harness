@@ -4,7 +4,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from .h166 import delivery
-from .h166.cycle import Stopped, Unsettled, current, driven, request
+from .h166.cycle import Stopped, Unsettled, current, driven, request, scope
 from .releases import ACTIVE
 
 __all__ = ["delivery", "ACTIVE", "HARNESS_VERSION", "HARNESS_RELEASE", "controller", "tool_batch", "invoke",
@@ -40,7 +40,11 @@ def invoke(agent, operation, fn, /, *args, **kwargs):
     if announce is not None:
         announce()
     try:
-        result = fn(*args, **kwargs)
+        cancel = getattr(getattr(agent, "hooks", None), "cancel", None)
+        with scope(cancel) as operation_cycle:
+            result = fn(*args, **kwargs)
+        if operation_cycle.calls:
+            counts["direct_requests"] = operation_cycle.calls
     except BaseException:
         # A cancelled tool may have side effects. Retain the original error.
         turn.ledger.close()
@@ -60,6 +64,12 @@ def invoke(agent, operation, fn, /, *args, **kwargs):
         if ACTIVE.extended and stop in {"", "answer"} and isinstance(report, dict):
             receipt["failed"] = bool(report.get("engine_failure") or report.get("project_error"))
             receipt["incomplete"] = bool(report.get("atelier_incomplete") or report.get("office_delivery_issues"))
+            work = report.get("work")
+            if ACTIVE.proof_review and isinstance(work, dict):
+                if type(work.get("failed_here")) is int and work["failed_here"] > 0:
+                    receipt["failed"] = True
+                if type(work.get("open_checks")) is int and work["open_checks"] > 0:
+                    receipt["incomplete"] = True
         turn.observe(item, step, receipt=receipt)
     if not turn.commit():
         raise RuntimeError("Unmatched Bird operation. Inspect the last delivery before retrying.")

@@ -121,7 +121,7 @@ def read_arguments(args, first):
     return out
 
 
-def call_text(name: str, arguments, *, first_line="from_line") -> str:
+def call_text(name: str, arguments, *, first_line="from_line", quote_strings=False) -> str:
     if not isinstance(name, str) or not name.strip() or (not re.fullmatch("[\\w. -]+", name)):
         raise ValueError("invalid tool name")
     if isinstance(arguments, str):
@@ -167,11 +167,11 @@ def call_text(name: str, arguments, *, first_line="from_line") -> str:
                 raw = re.sub("^```[a-zA-Z]*\\s*|\\s*```$", "", raw)
             if raw.startswith("{"):
                 json.loads(raw, object_pairs_hook=unique_arguments)
+    from birds.harness.h166.decision import argument_text
+
     out = [f"<tool_call>\n<function={name}>\n"]
     for k, v in arguments.items():
-        raw = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
-        if _RESERVED_TAG.search(raw):
-            raw = json.dumps(v, ensure_ascii=False).replace("<", "\\u003c")
+        raw = argument_text(name, k, v, _RESERVED_TAG, quote_strings=quote_strings)
         out.append(f"<parameter={k}>\n{raw}\n</parameter>\n")
     out.append("</function>\n</tool_call>")
     return "".join(out)

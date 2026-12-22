@@ -21,6 +21,11 @@ from dataclasses import asdict, dataclass, field
 
 from birds.canvas import work_evidence
 from birds.harness import controller as harness
+from birds.harness.h166.decision import (
+    NativeCalls,
+    project_proof,
+    review_changed_revision,
+)
 
 LANGS = ("fr", "en")
 
@@ -203,13 +208,6 @@ def command_prefix(command: object) -> str:
 def is_install(command: object) -> bool:
     raw = str(command or "")
     return bool(_INSTALL.search(raw) or _INSTALL.search(_QUOTES.sub("", raw)))
-
-
-@dataclass(frozen=True)
-class NativeCalls:
-    """An in-process receipt from a validating adapter, never deserialized from a model."""
-
-    calls: tuple[dict, ...]
 
 
 @dataclass
@@ -1332,11 +1330,25 @@ class Loop:
         self, messages: list[dict] | None = None, *, resume: dict | None = None, decision: bool | None = None
     ):
         from birds.canvas import work_focus
-        from birds.harness import compaction, extras, guard, meter, models, reflexion, repair
-        from birds.harness.agent import MAX_CONTEXT_RETRIES, Run, Step, context_gap, shrink_messages
+        from birds.harness import (
+            compaction,
+            extras,
+            guard,
+            meter,
+            models,
+            reflexion,
+            repair,
+        )
+        from birds.harness.agent import (
+            MAX_CONTEXT_RETRIES,
+            Run,
+            Step,
+            context_gap,
+            shrink_messages,
+        )
         from birds.harness.config import Context
         from birds.harness.llm import EndpointError
-        from birds.parse import dangling_call, parse_output, parse_step
+        from birds.parse import parse_output, parse_step
         from birds.render import prompt as render
 
         focus = self.extra.get("focus_long_runs") is True
@@ -1356,6 +1368,14 @@ class Loop:
         windows = []
         reminders = {}
         delivery_notice = ""
+
+        def can_review_proof():
+            return (turn166 is not None and ACTIVE.proof_review and not self.extra.get("page")
+                    and not (policy.ask_runs or policy.tainted or run.flagged or mem.get("read_retry_only")
+                             or mem.get("asset_recovery") or mem.get("partial") or mem.get("resuming_empty")
+                             or mem.get("steer_pending") or mem.get("steer_seen"))
+                    and "project_run" in self.tools and not policy.capped(self.tools["project_run"])
+                    and policy.end_gates > 0 and mem["runs_idle"] < policy.runs_idle[1])
 
         def render_prompt(tok, rows, tools, think):
             nonlocal history_length
@@ -1418,6 +1438,13 @@ class Loop:
                 timed = delivery_clock.reminder(self.clock(), self.project, delivery_notice)
                 if timed:
                     view = [*view, {"role": "user", "content": harness_note(timed)}]
+            # Visible only to the next model decision after an edit. No persistent
+            # transcript mutation, including on context retries and compaction.
+            if (tools and view and view[-1].get("role") == "tool" and gen and gen == mem.get("wrote_at")
+                    and can_review_proof() and self.project.get("made")
+                    and self.project["made"][-1] == self.project.get("head")
+                    and (proof := project_proof(self.project)) and proof.stale and not proof.passed):
+                view = [*view, {"role": "user", "content": harness_note(proof.advise(lang))}]
             # Single-render feedback only. Never write into history or let a
             # controller note displace a user message or another recovery step.
             if (tools and view and view[-1].get("role") == "tool"
@@ -1705,15 +1732,12 @@ class Loop:
             )
 
         def generate(prompt, think: bool, deadline: float, cap: int, quiet: bool = False):
-            cfg.max_tokens = max(1, min(int(cap), policy.out_tokens - tokens_out()))
-            deadline = min(deadline, t0 + policy.session_s - policy.spent_s)
-            try:
-                recovering = bool(mem.get("resuming_empty")) or mem.get("asset_recovery") == "fill"
-                out, stream = agent._generate(
-                    prompt, think, deadline, quiet=quiet, recovering=recovering and (not quiet)
-                )
-            finally:
-                cfg.max_tokens = max_out
+            out, stream = cycle.project_request(
+                agent, prompt, think, cap=min(int(cap), policy.out_tokens - tokens_out()),
+                deadline=min(deadline, t0 + policy.session_s - policy.spent_s),
+                recovering=bool(mem.get("resuming_empty")) or mem.get("asset_recovery") == "fill",
+                quiet=quiet,
+            )
             run.usage.append(
                 {
                     k: out.get(k)
@@ -1999,6 +2023,12 @@ class Loop:
                     )
                     if k in mem
                 }
+            if (reason == "answer" and turn166 is not None and ACTIVE.proof_review
+                    and not self.extra.get("page") and self.project.get("made")
+                    and (proof := project_proof(self.project)) and proof.unresolved):
+                text = proof.final(lang, text)
+                if messages and messages[-1].get("role") == "assistant" and not messages[-1].get("tool_calls"):
+                    messages[-1]["content"] = text
             run.stop_reason, run.answer = (reason, text)
             run.messages = messages
             if box is not None:
@@ -2069,6 +2099,9 @@ class Loop:
             ):
                 if counter in mem:
                     run.report["work"][counter] = mem[counter]
+            if turn166 is not None and ACTIVE.proof_review:
+                run.report["work"]["model_decisions"] = cycle.decisions
+                run.report["work"]["proof_review"] = int(bool(mem.get("proof_review")))
             if self.project.get("check_evidence"):
                 head = self.project.get("head")
                 rows = self.project["check_evidence"].values()
@@ -2732,41 +2765,10 @@ class Loop:
                 mem.pop("plain", None)
                 fresh = False
                 mem["speed"] = [*mem["speed"][-4:], round(self.clock() - t_gen, 1)]
-                broken_batch = out.get("incomplete_tool_batch")
-                example = out.get("literal_tool_example") is True
-                if example and (
-                    think
-                    and (not out.get("native_transport"))
-                    or out.get("cut_call")
-                    or out.get("finish_reason") == "length"
-                    or any(t in (out.get("text") or "") for t in ("<think>", "</think>", "<|im_end|>"))
-                ):
-                    broken_batch = True
-                text = "" if broken_batch else out.get("text") or ""
-                if not example and "</think>" not in text and (think or text.lstrip().startswith("<think>")):
-                    cut = dangling_call(text) if "<function" in text or "<tool_call>" in text else None
-                    text = (
-                        "<think>" + text + "</think>"
-                        if cut is None
-                        else "<think>" + text[:cut] + "</think>" + text[cut:]
-                    )
-                limit_hit = out.get("finish_reason") == "length"
-                example = example and (not broken_batch)
-                native = out.get("validated_calls")
-                if isinstance(native, NativeCalls):
-                    # Only the trusted adapter can construct this type. Do not
-                    # splice text into a native batch or accept a partial batch.
-                    if (not out.get("native_transport") or example or broken_batch
-                            or limit_hit or out.get("cut_call") or out.get("text")
-                            or not 1 <= len(native.calls) <= cfg.max_calls_per_step):
-                        broken_batch = True
-                    parsed = {"reasoning": "", "content": "",
-                              "tool_calls": [] if broken_batch else list(native.calls)}
-                    parse_error = bool(broken_batch)
-                elif example:
-                    parsed, parse_error = ({"reasoning": "", "content": text, "tool_calls": []}, False)
-                else:
-                    parsed, parse_error = parse_step(text, truncated=limit_hit)
+                decoded = cycle.decode(out, think, cfg.max_calls_per_step)
+                broken_batch, example, text = decoded.broken, decoded.example, decoded.text
+                limit_hit, native = decoded.at_limit, decoded.native
+                parsed, parse_error = decoded.parsed, decoded.parse_error
                 if mem.pop("read_retry_only", False) and (not broken_batch):
                     proposed = parsed["tool_calls"]
                     args = proposed[0]["arguments"] if len(proposed) == 1 else {}
@@ -3039,8 +3041,14 @@ class Loop:
                         gate = ("note", review)
                     if (gate is None or gate[0] == "note") and (review := submission_review()):
                         gate = ("note", (gate[1] + " " if gate else "") + review)
+                    if (gate is None and can_review_proof() and mem["gates"] >= policy.end_gates
+                            and not budget_left() and not (hooks.cancel and hooks.cancel.is_set())
+                            and callable(self.head) and self.head() == self.project.get("head")):
+                        gate = review_changed_revision(self.project, mem, lang)
                     if gate is None:
                         return finish("answer", content)
+                    if turn166 is not None and ACTIVE.proof_review:
+                        mem["last_gate_head"] = self.project.get("head")
                     mem["gates"] += 1
                     if gate[0] in ("rerun", "check"):
                         call = (

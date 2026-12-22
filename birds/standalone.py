@@ -1416,10 +1416,8 @@ def decode_response(data, *, diagnostics=False, saved_output=False, repo_tools=F
                 json.dumps(args, ensure_ascii=False, allow_nan=False).encode("utf-8")
                 admitted.append(dict(name=name, arguments=args))
                 continue
-            # Keep JSON-looking strings (including whole files) strings in the text parser.
-            packed = {k: json.dumps(v, ensure_ascii=False).replace("<", r"\u003c") if isinstance(v, str) else v
-                      for k, v in args.items()}
-            rendered.append(call_text(name, packed, first_line="start"))
+            # Encode literal strings once, after schema and envelope validation.
+            rendered.append(call_text(name, args, first_line="start", quote_strings=True))
         # Preserve native truncation diagnostics above, even when mislabeled as
         # stop/tool_calls. Never expose a second, textual batch to the loop.
         if re.search(r"<(?:tool_call|function)\b", answer.replace("<|im_end|>", "")):
@@ -2257,7 +2255,7 @@ def session(task, *, model, effort, transport, prefix, trajectory=None, max_step
                     conversation.pop(field, None)
         report = (getattr(run, "report", None) or {}).get("work", {})
         counters = {k: v for k, v in report.items()
-                    if k in {"gates", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
+                    if k in {"gates", "model_decisions", "proof_review", "runs_refused", "malformed_calls", "inspection_reviews", "inspection_prompts", "open_checks",
                              "tracked_checks", "check_overflow", "stale_checks", "failed_here",
                              "source_rows", "new_rows", "drifting_views", "retry_after_edit", "delivery_review", "finish_review", "idle_finish_review",
                              "after_commit_review", "build_test_hint", "example_test_hint", "read_schema_retry",

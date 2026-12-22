@@ -11,6 +11,7 @@ class Release:
     version: int
     engine: str
     extended: bool
+    proof_review: bool = False
 
     def cycle(self):
         from .h166.cycle import Cycle
@@ -34,6 +35,7 @@ class Release:
 _BUILDS = (
     Release("166.0", 166, "openhands-sdk", False),
     Release("166.1", 166, "openhands-sdk", True),
+    Release("166.2", 166, "openhands-sdk", True, proof_review=True),
 )
 
 
@@ -44,4 +46,4 @@ def select(key):
     raise ValueError("Unsupported Bird harness release")
 
 
-ACTIVE = select(os.environ.get("BIRD_HARNESS_RELEASE", "166.1"))
+ACTIVE = select(os.environ.get("BIRD_HARNESS_RELEASE", "166.2"))
